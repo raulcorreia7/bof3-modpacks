@@ -14,8 +14,8 @@ bof3-enhanced "/path/to/game.cue" --plugin scripts/plugin.luau
 ```
 
 Look for **Teepo - I'll keep watch. You lead.** in the overlay or log at startup. Omit the
-plugin to turn it off. Classic and vanilla mode do not run it. Enhanced accepts one plugin per
-session.
+plugin to turn it off. Classic and vanilla mode do not run it. The direct `--plugin` flag selects one file. Use Game → Mods to combine this
+pack with other scripts on Enhanced desktop RC1.
 
 ## When Teepo speaks
 

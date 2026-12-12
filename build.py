@@ -8,51 +8,142 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SCRIPT = "scripts/main.luau"
-
-
 PLUGIN = "scripts/plugin.luau"
-RUNTIME = {"nightfall", "teepo"}
+THEME = "theme.toml"
+EMBLEM = "assets/ui/emblem.txt"
+PROFILE = "profile.toml"
+DEFAULT_EMBER = "light.toml"
+VARIANTS = {
+    "ember-aurora": "aurora",
+    "ember-prism": "prism",
+    "ember-comfort": "comfort",
+    "ember-sharp": "hd",
+}
 
-PACKS = {
-    "ember-hd": ("hd", "light", "comfort", "aurora"),
+PROFILES = {
+    "ember-hd": ("hd", "light", "comfort", "aurora", "prism"),
     "teepo": ("teepo",),
     "nightfall": ("ash", "gilt", "hollow", "eclipse"),
 }
 
+# Each archive publishes one selectable entry point. Older files remain available by path.
+PACKS = {
+    "ember-hd": ("Ember HD Light", "profile"),
+    "ember-aurora": ("Ember HD Aurora", "profile"),
+    "ember-prism": ("Ember HD Prism", "profile"),
+    "ember-comfort": ("Ember HD Comfort", "profile"),
+    "ember-sharp": ("Ember HD", "profile"),
+    "teepo": ("Teepo Scout", "script"),
+    "nightfall": ("Nightfall", "script"),
+    "second-wind": ("Second Wind", "script"),
+    "bounty": ("Bounty", "script"),
+    "wildcard": ("Wildcard", "script"),
+    "auto-battle": ("Auto Battle", "script"),
+    "lagoon": ("Lagoon", "theme"),
+    "solstice": ("Solstice", "theme"),
+    "orchid": ("Orchid", "theme"),
+    "christmas": ("Christmas", "theme"),
+    "30th-anniversary": ("30th Anniversary", "theme"),
+}
+
+DESCRIPTIONS = {
+    "ember-aurora": "Highlight violet and gold with a palette glow mask, 4x rendering and 16:9 widescreen.",
+    "ember-prism": "Use contrast-adaptive sharpening, cool shadows and 4x rendering in 16:9.",
+    "ember-comfort": "Switch to the Comfort graphics profile. Disable to restore your previous look.",
+    "ember-sharp": "Select the full HD profile with 4x rendering and selective glow.",
+    "ember-hd": "Use Light graphics with 2x textures and sharp scaling. Disable to restore your previous look.",
+    "teepo": "Show field tips and post-battle advice. Party members and rewards stay the same.",
+    "nightfall": "Take seeded vows, hunt bounties and risk rewards throughout the story. Use separate saves.",
+    "second-wind": "Restore party HP and AP after each victory.",
+    "bounty": "Double EXP and Zenny from victories, up to 1000 extra of each.",
+    "wildcard": "Roll for a reward or setback based on turns, injuries and your route seed.",
+    "auto-battle": "Start Auto in ordinary random battles. Hold Cancel during combat to resume manual control.",
+    "lagoon": "Switch to a cool teal interface with bright mint highlights. Replaces the active theme.",
+    "solstice": "Switch to warm amber accents and deep shadows. Replaces the active theme.",
+    "orchid": "Switch to a dark violet interface with pink highlights. Replaces the active theme.",
+    "christmas": "Dress the Enhanced overlay in evergreen, warm white and a pixel tree.",
+    "30th-anniversary": "Celebrate 30 years with gold on deep plum and a pixel crown.",
+}
+
+ENTRY_PATHS = {"script": PLUGIN, "theme": THEME, "profile": PROFILE}
+
+
+def generate_profile(luau: Path, root: Path, profile: str) -> bytes:
+    name = f"{profile}.toml"
+    data = subprocess.check_output(
+        [luau, root / SCRIPT, "-a", profile], encoding="utf-8"
+    )
+    if data != (root / name).read_text(encoding="utf-8"):
+        raise ValueError(f"{root.name}/{name} differs from the Luau output")
+    tomllib.loads(data)
+    return data.encode()
+
 
 def build(luau: Path, output: Path, key: str) -> None:
-    root = ROOT / key
-    scripts = [SCRIPT, PLUGIN] if key in RUNTIME else [SCRIPT]
+    name, kind = PACKS[key]
+    root = ROOT / (
+        "themes" if kind == "theme" else "ember-hd" if key in VARIANTS else key
+    )
+    manifest = f'api_version = 1\nid = "{key}"\nname = "{name}"\n'
+    manifest += f'{kind} = "{ENTRY_PATHS[kind]}"\n'
+    manifest += f'description = "{DESCRIPTIONS[key]}"\n'
     entries = {
-        name: (root / name).read_bytes() for name in ("mod.toml", "README.md", *scripts)
+        "mod.toml": manifest.encode(),
+        "README.md": (root / "README.md").read_bytes(),
     }
-    manifest = tomllib.loads(entries["mod.toml"].decode())
-    if (
-        manifest["id"] != key
-        or manifest["edition"] != "enhanced"
-        or manifest["scripts"] != scripts
-    ):
-        raise ValueError(f"Incorrect manifest for {key}")
-    if key in RUNTIME:
-        source = entries[PLUGIN]
+
+    if kind == "theme":
+        entries[SCRIPT] = (root / SCRIPT).read_bytes()
+        palette = generate_profile(luau, root, key)
+        pixels = tomllib.loads(palette.decode())["ui"].get("emblem")
+        if pixels is not None:
+            marker = f'emblem = "{pixels}"\n'.encode()
+            if not palette.endswith(marker):
+                raise ValueError(f"{key} must end with the generated emblem")
+            palette = palette.removesuffix(marker)
+            entries["mod.toml"] += f'emblem = "{EMBLEM}"\n'.encode()
+            entries[EMBLEM] = pixels.encode("ascii")
+        entries[THEME] = palette
+
+    if key in PROFILES:
+        scripts = [SCRIPT, PLUGIN] if kind == "script" else [SCRIPT]
+        legacy = (root / "mod.toml").read_bytes()
+        metadata = tomllib.loads(legacy.decode())
+        if (
+            metadata["id"] != key
+            or metadata["edition"] != "enhanced"
+            or metadata["scripts"] != scripts
+        ):
+            raise ValueError(f"Incorrect legacy manifest for {key}")
+        entries["metadata.toml"] = legacy
+        entries[SCRIPT] = (root / SCRIPT).read_bytes()
+        for profile in PROFILES[key]:
+            entries[f"{profile}.toml"] = generate_profile(luau, root, profile)
+
+    if kind == "script":
+        source = (root / PLUGIN).read_bytes()
         if (
             len(source) > 8192
             or not source.startswith(b"--!strict\n")
             or b"\0" in source
         ):
             raise ValueError(f"Invalid v1 runtime source for {key}")
-    for profile in PACKS[key]:
-        name = f"{profile}.toml"
-        data = subprocess.check_output([luau, root / SCRIPT, "-a", profile], text=True)
-        if data != (root / name).read_text(encoding="utf-8"):
-            raise ValueError(f"{name} differs from the Luau output")
-        tomllib.loads(data)
-        entries[name] = data.encode()
+        entries[PLUGIN] = source
+
+    if kind == "profile":
+        if key in VARIANTS:
+            entries[PROFILE] = generate_profile(luau, root, VARIANTS[key]).split(
+                b"[audio]", 1
+            )[0]
+            entries[SCRIPT] = (root / SCRIPT).read_bytes()
+        else:
+            entries[PROFILE] = entries[DEFAULT_EMBER]
+
     output.mkdir(parents=True, exist_ok=True)
     pack = output / f"bof3-{key}.pk4"
     with zipfile.ZipFile(pack, "w") as archive:
-        for name, content in sorted(entries.items()):
-            info = zipfile.ZipInfo(name)
+        for path, content in sorted(entries.items()):
+            info = zipfile.ZipInfo(path)
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             archive.writestr(info, content)

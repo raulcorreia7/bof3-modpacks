@@ -5,7 +5,8 @@ local profile = args[1]
 local light = profile == "light"
 local qol = profile == "comfort"
 local aurora = profile == "aurora"
-assert(profile == "hd" or light or qol or aurora, "Choose hd, light, comfort or aurora")
+local prism = profile == "prism"
+assert(profile == "hd" or light or qol or aurora or prism, "Choose hd, light, comfort, aurora or prism")
 
 -- Validate the entire palette before printing any TOML.
 local colors = {"0xC073FF", "0xFFE593"}
@@ -29,7 +30,7 @@ print("[video]")
 setting("internal_res", if light then 2 else 4)
 setting("aspect", "display")
 setting("widescreen", if light then "off" else "16_9")
-setting("present_shader", if light then "sharp_bilinear" else "pixel_art_aa")
+setting("present_shader", if light then "sharp_bilinear" elseif prism then "cas" else "pixel_art_aa")
 setting("tex_3d_filter", "sharp_bilinear")
 setting("texture_policy", "polys_only")
 setting("texture_scale", "2x")
@@ -38,7 +39,7 @@ setting("post_aa", if light then "off" else "smaa")
 setting("color_24bit", true)
 setting("chroma_smooth", true)
 setting("dither", if light then "auto" else "deband")
-setting("display_effect", if light then "off" else "selective_glow")
+setting("display_effect", if light then "off" elseif prism then "cool_shadows" else "selective_glow")
 setting("vsync", "auto")
 
 if qol then

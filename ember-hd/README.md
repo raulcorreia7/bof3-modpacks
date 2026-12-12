@@ -1,6 +1,12 @@
 # Ember HD
 
-Use the standard Enhanced preview 4 build and your own US game disc image. Start directly from
+On Enhanced desktop RC1, copy a PK4 into `mods/` and open Game → Mods. Select
+`ember-hd` for Light, `ember-sharp` for HD, `ember-aurora` for palette glow,
+`ember-prism` for CAS or `ember-comfort` for HD with flash reduction. Switching
+profiles restores your previous values. The selectable Comfort pack changes only video.
+
+For a direct launch, the Light archive also includes all five full configuration files.
+Use your own US game disc image. Start directly from
 the downloaded PK4. Replace the paths with yours. On Windows use `bof3-enhanced.exe`.
 
 ```sh
@@ -25,6 +31,9 @@ Profiles share the normal Enhanced save storage. Omit both flags to return to yo
   Release to toggle fast-forward. Save moves to the bottom.
 - **`pack:aurora.toml`** uses HD with lavender and gold highlights. The glow follows matching
   colors across the screen, including movies. Two objects of the same color can both glow.
+- **`pack:prism.toml`** pairs HD rendering and SMAA with contrast-adaptive sharpening (CAS)
+  and Cool Shadows. It sharpens fine detail and cools dark colors more strongly near the corners.
+  Bright areas keep their original color. Choose Prism for a crisper image without glow.
 
 These effects work on the existing artwork. The pack contains no game data, replacement meshes,
 texture artwork or per-object light masks. To keep HD effects with the original camera width,
@@ -45,7 +54,7 @@ line to return to brightness-based glow.
 
 ## Generate a profile
 
-The included strict Luau script runs outside the game. Players can use all four profiles without
+The included strict Luau script runs outside the game. Players can use all five profiles without
 installing Luau. With Luau 0.750, run these commands from the extracted pack folder to generate
 a Comfort profile or a custom Aurora profile with turquoise and amber highlights.
 
@@ -54,5 +63,5 @@ luau scripts/main.luau -a comfort > my-comfort.toml
 luau scripts/main.luau -a aurora 30D5C8 FFBF00 > my-aurora.toml
 ```
 
-The first argument is `hd`, `light`, `comfort` or `aurora`. Only Aurora accepts extra arguments.
-Use up to four six-digit hex colors without a prefix. Omit them to keep lavender and gold.
+The first argument is `hd`, `light`, `comfort`, `prism` or `aurora`. Only Aurora accepts extra
+arguments. Use up to four six-digit hex colors without a prefix. Omit them to keep lavender and gold.
