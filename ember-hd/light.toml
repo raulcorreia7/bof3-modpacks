@@ -1,0 +1,15 @@
+[video]
+internal_res = 2
+aspect = "display"
+widescreen = "off"
+present_shader = "sharp_bilinear"
+tex_3d_filter = "sharp_bilinear"
+texture_policy = "polys_only"
+texture_scale = "2x"
+texture_scale_algo = "mmpx"
+post_aa = "off"
+color_24bit = true
+chroma_smooth = true
+dither = "auto"
+display_effect = "off"
+vsync = "auto"
