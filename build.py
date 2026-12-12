@@ -11,7 +11,8 @@ SCRIPT = "scripts/main.luau"
 
 
 PACKS = {
-    "ember-hd": ("hd", "light", "comfort"),
+    "ember-hd": ("hd", "light", "comfort", "aurora"),
+    "teepo": ("teepo",),
     "nightfall": ("ash", "gilt", "hollow", "eclipse"),
 }
 

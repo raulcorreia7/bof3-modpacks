@@ -3,7 +3,8 @@
 local profile = ...
 local light = profile == "light"
 local qol = profile == "comfort"
-assert(profile == "hd" or light or qol, "Choose hd, light or comfort")
+local aurora = profile == "aurora"
+assert(profile == "hd" or light or qol or aurora, "Choose hd, light, comfort or aurora")
 
 local function setting(name: string, value: string | number | boolean)
     local text = if type(value) == "string" then string.format("%q", value) else tostring(value)
@@ -38,4 +39,9 @@ if qol then
     print("[radial]")
     setting("slot_1", "fast_forward")
     setting("slot_4", "save")
+end
+
+if aurora then
+    print("[ember]")
+    print("colors = [0xC073FF, 0xFFE593]")
 end
