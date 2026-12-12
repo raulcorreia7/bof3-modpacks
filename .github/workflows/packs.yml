@@ -21,7 +21,9 @@ jobs:
           curl --fail --location --retry 3 -o luau.zip https://github.com/luau-lang/luau/releases/download/0.750/luau-ubuntu.zip
           echo '4590dfc8af7dfcec163ab8a0947a5f90dbdca7bb5e12e2cb169dbe8f6e878cab  luau.zip' | sha256sum -c -
           unzip -q luau.zip luau luau-analyze -d compiler
-          compiler/luau-analyze ./*/scripts/main.luau
+          compiler/luau-analyze ./*/scripts/*.luau
+          compiler/luau nightfall/test_plugin.luau
+          compiler/luau teepo/tests/plugin_test.luau
       - name: Rebuild profiles and compare archives
         run: |
           python3 build.py compiler/luau dist

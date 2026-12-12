@@ -1,10 +1,24 @@
 --!strict
 -- Generate a native Enhanced config. No script runs inside the game.
-local profile = ...
+local args: {string} = {...}
+local profile = args[1]
 local light = profile == "light"
 local qol = profile == "comfort"
 local aurora = profile == "aurora"
 assert(profile == "hd" or light or qol or aurora, "Choose hd, light, comfort or aurora")
+
+-- Validate the entire palette before printing any TOML.
+local colors = {"0xC073FF", "0xFFE593"}
+if #args > 1 then
+    assert(aurora, "Only aurora accepts color arguments")
+    assert(#args <= 5, "Choose at most four colors")
+    colors = {}
+    for i = 2, #args do
+        local rgb = args[i]
+        assert(#rgb == 6 and string.match(rgb, "^%x+$"), "Use six hex digits per color, e.g. C073FF")
+        table.insert(colors, "0x" .. string.upper(rgb))
+    end
+end
 
 local function setting(name: string, value: string | number | boolean)
     local text = if type(value) == "string" then string.format("%q", value) else tostring(value)
@@ -24,7 +38,7 @@ setting("post_aa", if light then "off" else "smaa")
 setting("color_24bit", true)
 setting("chroma_smooth", true)
 setting("dither", if light then "auto" else "deband")
-setting("display_effect", if light then "off" else "ember")
+setting("display_effect", if light then "off" else "selective_glow")
 setting("vsync", "auto")
 
 if qol then
@@ -42,6 +56,6 @@ if qol then
 end
 
 if aurora then
-    print("[ember]")
-    print("colors = [0xC073FF, 0xFFE593]")
+    print("[glow]")
+    print("colors = [" .. table.concat(colors, ", ") .. "]")
 end

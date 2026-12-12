@@ -11,5 +11,5 @@ post_aa = "smaa"
 color_24bit = true
 chroma_smooth = true
 dither = "deband"
-display_effect = "ember"
+display_effect = "selective_glow"
 vsync = "auto"
