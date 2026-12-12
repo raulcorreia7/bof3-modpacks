@@ -49,6 +49,15 @@ Use Python 3.11 or newer and Luau 0.750. Run `python3 build.py luau dist`, follo
 `luau teepo/tests/plugin_test.luau`. Generated profiles must match their committed copies.
 The ZIP files use a stable order and timestamp. They contain no disc data or interpreter.
 
+## Generate the store catalog
+
+Run `python3 catalog.py dist/live v0.1.0-rc.1 > catalog.toml` for the release's built PK4s.
+The generator reads `mod.toml` inside each archive and writes the name, description, download URL,
+SHA-256 digest and byte count in pack ID order. Use the actual public release tag. Compare every
+URL, digest and byte count with the published assets before updating the
+[official catalog](https://github.com/raulcorreia7/bof3-mods/blob/main/catalog.toml).
+Run `python3 -m unittest -v test_catalog` to check the generator.
+
 ## Replay checks
 
 For each plugin or the eight-pack example, start with a fresh save directory, Light profile and seed 42. Add

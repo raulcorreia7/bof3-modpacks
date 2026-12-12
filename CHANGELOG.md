@@ -1,5 +1,10 @@
 # Mod pack changelog
 
+## Store catalog · 2026-12-13
+
+- Added a deterministic catalog generator for the published PK4s, using each archive's manifest,
+  SHA-256 digest and byte count.
+
 ## 0.1.0-rc.1 · 2026-12-13
 
 - Six portable scripts can run together. Nightfall adds six vows, shrines, escalating challenges
