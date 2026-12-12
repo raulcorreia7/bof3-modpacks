@@ -1,0 +1,21 @@
+[expedition]
+seed = 42
+path = 0
+charm = 2
+[video]
+internal_res = 2
+aspect = "display"
+widescreen = "16_9"
+texture_scale = "2x"
+texture_scale_algo = "mmpx"
+display_effect = "nightfall"
+present_shader = "sharp_bilinear"
+color_24bit = true
+chroma_smooth = true
+flash_reduction = true
+[audio]
+pause_on_focus_loss = true
+[gameplay]
+rewind_enabled = false
+mute_fast_forward = true
+fast_forward_speed = 3

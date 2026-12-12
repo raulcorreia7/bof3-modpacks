@@ -1,0 +1,8 @@
+id = "ember-hd"
+version = "0.1.0"
+edition = "enhanced"
+api = 1
+schema = 1
+dependencies = []
+capabilities = ["luau"]
+scripts = ["scripts/main.luau"]

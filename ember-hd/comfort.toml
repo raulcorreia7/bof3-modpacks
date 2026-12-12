@@ -1,0 +1,26 @@
+[video]
+internal_res = 4
+aspect = "display"
+widescreen = "16_9"
+present_shader = "pixel_art_aa"
+tex_3d_filter = "sharp_bilinear"
+texture_policy = "polys_only"
+texture_scale = "2x"
+texture_scale_algo = "xbrz"
+post_aa = "smaa"
+color_24bit = true
+chroma_smooth = true
+dither = "deband"
+display_effect = "ember"
+vsync = "auto"
+flash_reduction = true
+[audio]
+pause_on_focus_loss = true
+mute_on_focus_loss = true
+[gameplay]
+rewind_enabled = true
+fast_forward_speed = 3
+mute_fast_forward = true
+[radial]
+slot_1 = "fast_forward"
+slot_4 = "save"
