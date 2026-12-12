@@ -2,6 +2,21 @@
 seed = 42
 path = 2
 charm = 3
+combat = true
+hunt = true
+soul = 3
+weapon = 3
+victory_script = """
+--!strict
+-- Last Light rewards a narrow escape with the whole party alive.
+return function(win: {wounded: number, fallen: number}): (number, number)
+    if win.wounded > 0 and win.fallen == 0 then
+        return 5 * win.wounded, 3
+    end
+    return 0, 0
+end
+"""
+
 [video]
 internal_res = 2
 aspect = "display"

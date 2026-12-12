@@ -23,7 +23,24 @@ print("[expedition]")
 print("seed = " .. tostring(seed))
 print("path = " .. tostring(path))
 print("charm = " .. tostring(charm))
+local soul = if profile == "eclipse" then draw(3) + 1 else path + 1
+local weapon = if profile == "eclipse" then draw(3) + 1 else path + 1
+print("combat = true")
+print("hunt = true")
+print("soul = " .. tostring(soul))
+print("weapon = " .. tostring(weapon))
 print([[
+victory_script = """
+--!strict
+-- Last Light rewards a narrow escape with the whole party alive.
+return function(win: {wounded: number, fallen: number}): (number, number)
+    if win.wounded > 0 and win.fallen == 0 then
+        return 5 * win.wounded, 3
+    end
+    return 0, 0
+end
+"""
+
 [video]
 internal_res = 2
 aspect = "display"
