@@ -5,7 +5,9 @@ method. Keep a separate save directory. Earned EXP and Zenny persist in normal s
 
 ## Portable plugin for Enhanced
 
-Use an Enhanced build with Luau plugin API v1. Select the script explicitly when mounting the pack.
+On Enhanced desktop RC1, copy the PK4 into `mods/` beside the executable. Open Game → Mods
+to enable Nightfall or use `--mod nightfall --victory-seed 42` to try one run. For direct
+launches on builds with the Luau v1 API, select the script explicitly when mounting the pack.
 
 ```sh
 mkdir -p nightfall-saves
@@ -24,15 +26,41 @@ $env:BOF3_SAVE_DIR = "$PWD\nightfall-saves"
 
 ### Pick a road
 
-The starting message names your road. Change the seed by three to keep the road and reroll
-objectives. A trade only happens if it leaves at least one point in its source reward and the
-destination can receive the entire gain.
+The session message names your road and any optional vow. Pick the seed before launch. The road
+applies automatically whenever you meet its condition. A trade must leave at least one point in
+the source reward and enough space for the entire gain in the destination.
 
-| Seed example | Road | Condition | Change to this payout |
+| Seed | Road | Condition | Change to this payout |
 | --- | --- | --- | --- |
 | 42 | Ash | Win within three rounds | +6 EXP for 2 Zenny |
 | 43 | Gilt | Everyone above half HP | +8 Zenny for 2 EXP |
 | 44 | Hollow | Exactly one wounded survivor and no fallen allies | +8 EXP and +8 Zenny |
+
+### Choose a vow
+
+Try seed **53** for Hollow with Red Tide. Keep exactly one ally wounded and finish in three rounds.
+You can earn the Hollow bonus, the Red Tide bonus and Last Light together. A wounded ally is alive
+and at half HP or less. The game checks health at victory, before any healing.
+
+| Ash | Gilt | Hollow | Vow | Condition for the bonus |
+| ---: | ---: | ---: | --- | --- |
+| 42 | 43 | 44 | Open road | Play without a vow |
+| 45 | 46 | 47 | Lone Wolf | Win with a one-member roster and no fallen ally |
+| 48 | 49 | 50 | Duel | Defeat a one-enemy roster within three rounds |
+| 51 | 52 | 53 | Red Tide | Win within three rounds with exactly one wounded ally and nobody fallen |
+| 54 | 55 | 56 | Unbroken | Meet the rotating story pact with everyone above half HP |
+| 57 | 58 | 59 | Hourglass | Win on round three with nobody fallen |
+| 60 | 61 | 62 | Pilgrim | Win in round four or later with nobody fallen |
+
+Add 21 to a seed to keep its road and vow while changing the mix of omens and events. Each
+successful vow adds **9 EXP and 6 Zenny**, plus one of each per tier. A tier is twelve battles on
+the save's battle counter, with a maximum of eight tiers at 96 battles. Loading an established
+save picks up its existing count.
+
+Lone Wolf and Duel require a host reporting `party_count` and `enemy_count`, respectively. Fallen
+participants still count. A lone survivor in a three-person party cannot earn Lone Wolf. Duel checks
+the size of the enemy roster. The API cannot verify which targets an attack hit or whether you
+used single-target skills. These challenges never remove party members or block story battles.
 
 ### Read the signs
 
@@ -43,15 +71,39 @@ destination can receive the entire gain.
   The plugin reports the result at victory. Last Light adds five EXP per wounded survivor and
   three Zenny when at least one ally is wounded and everyone survives.
 - **Elite bounty.** Scripted encounters and one in five field battle counter values offer a bounty.
-  Win in three rounds or fewer with everyone alive to earn another 12 EXP and 12 Zenny.
-- **Settlement.** These effects stack. The final message gives the total EXP and Zenny changes
-  before the party splits EXP. Empty reward pools stay empty. A wounded ally is alive and at
-  half HP or less. Missing an objective carries no additional cost.
+  Win in three rounds or fewer with everyone alive to earn 12 EXP and 12 Zenny, plus 3 EXP and
+  4 Zenny per tier. At tier eight the bounty is worth 36 EXP and 44 Zenny.
+- **Moonwell.** Look for this tag beside the area omen. Finish a paid battle with a wounded
+  ally and nobody fallen to request party HP and AP restoration. A successful Pilgrim vow can
+  trigger the same effect outside a Moonwell. The host must grant `restore_party` permission.
+  A shrine is an area rule. There is no map object to find or interact with.
 
-The portable script uses area messages and victory adjustments throughout the story. It leaves
-enemy stats, encounters, inventory and travel alone. Re-entering an area restores the same omen
-for the same seed. No quest progress is stored between calls. For contributor checks from the
-source directory, run `luau-analyze scripts/plugin.luau test_plugin.luau` and
+### Watch for events
+
+From battle six onward, the seed, area, encounter and saved battle counter select one of nineteen
+outcomes. Nine can trigger the following effects. The other ten leave the usual rewards alone.
+You can repeat a fight from the same state to try a different tactic.
+
+| Event | Condition | Change to the payout |
+| --- | --- | --- |
+| Hidden spring | At least one wounded ally and nobody fallen | Request the same healing as a Moonwell |
+| Blood Rose | Exactly one wounded ally and nobody fallen | +16 EXP plus one per tier |
+| Tollgate | Finish on round three | +24 Zenny plus one per tier |
+| Mirror | Everyone above half HP | +5 EXP and +10 Zenny plus one Zenny per tier |
+| Deep Vault | Reach round five with nobody fallen at victory | +18 EXP plus one per tier |
+| Echo | Meet the rotating story pact | Collect the pact reward a second time |
+| Ambush | Win on round one with nobody fallen | +30 Zenny |
+| Blood Debt | Exactly one wounded ally and nobody fallen | Trade 4 Zenny for 15 EXP |
+| Bone Mint | Everyone above half HP | Trade 3 EXP for 18 Zenny |
+
+Effects stack. The final message gives the total EXP and Zenny changes before the party splits
+EXP. Empty reward pools stay empty. Blood Debt and Bone Mint check the payout after other bonuses,
+including the road trade. Missing an objective carries no additional cost. The display may condense
+a long list of bonuses to fit the 96-character message limit.
+
+The portable script leaves enemy stats, encounters, inventory and travel alone. Re-entering an
+area restores the same omen for the same seed. No quest progress is stored between calls.
+From the source directory, run `luau-analyze scripts/plugin.luau test_plugin.luau` and
 `luau test_plugin.luau`. The test file stays outside the PK4.
 
 ## Expedition profiles for modded Enhanced

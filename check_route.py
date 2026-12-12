@@ -20,7 +20,7 @@ def verify(root: Path, plugin: str) -> None:
         if marker not in images:
             raise ValueError(f"Missing or out-of-order scene {marker}")
     messages = [line for line in log.splitlines() if "  plugin  frame " in line]
-    if plugin == "nightfall":
+    if plugin in ("nightfall", "multi"):
         expected = [
             "Nightfall | Ash",
             "Glass Chapel",
@@ -29,6 +29,20 @@ def verify(root: Path, plugin: str) -> None:
         ]
     else:
         expected = ["Teepo - I'll keep watch. You lead."]
+    if plugin == "multi":
+        expected.extend(
+            ["Teepo - I'll keep watch.", "Bounty | +9 EXP", "Wildcard | 2 Pickpocket"]
+        )
+        adjustments = [
+            line.split("victory adjustments ")[1]
+            for line in log.splitlines()
+            if "victory adjustments " in line
+        ]
+        if adjustments != [
+            "exp=0 zenny=0 restore=true",
+            "exp=26 zenny=72 restore=true",
+        ]:
+            raise ValueError(f"Unexpected combined victory changes {adjustments}")
     for fragment in expected:
         if sum(fragment in line for line in messages) != 1:
             raise ValueError(f"Expected one occurrence of {fragment!r}")
@@ -36,7 +50,7 @@ def verify(root: Path, plugin: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("plugin", choices=("nightfall", "teepo"))
+    parser.add_argument("plugin", choices=("nightfall", "teepo", "multi"))
     parser.add_argument("observations", type=Path)
     args = parser.parse_args()
     verify(args.observations, args.plugin)

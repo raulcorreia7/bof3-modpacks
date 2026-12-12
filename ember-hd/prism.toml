@@ -1,0 +1,15 @@
+[video]
+internal_res = 4
+aspect = "display"
+widescreen = "16_9"
+present_shader = "cas"
+tex_3d_filter = "sharp_bilinear"
+texture_policy = "polys_only"
+texture_scale = "2x"
+texture_scale_algo = "xbrz"
+post_aa = "smaa"
+color_24bit = true
+chroma_smooth = true
+dither = "deband"
+display_effect = "cool_shadows"
+vsync = "auto"

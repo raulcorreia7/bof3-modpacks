@@ -1,5 +1,6 @@
 """Exercise the seed boundaries, dialogue and generated scripts in release packs."""
 
+import re
 import subprocess
 import sys
 import tempfile
@@ -7,7 +8,20 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-from build import PACKS, PLUGIN, RUNTIME, SCRIPT
+from build import (
+    DEFAULT_EMBER,
+    DESCRIPTIONS,
+    EMBLEM,
+    ENTRY_PATHS,
+    PACKS,
+    PLUGIN,
+    PROFILE,
+    PROFILES,
+    ROOT,
+    SCRIPT,
+    THEME,
+    VARIANTS,
+)
 
 
 def check_bonus(script: str, *, pacts: bool = True) -> None:
@@ -67,17 +81,99 @@ def check_scout(config: dict) -> None:
     assert config["young"] != config["adult"]
 
 
-for key, profiles in PACKS.items():
-    with zipfile.ZipFile(f"dist/bof3-{key}.pk4") as pack:
+def check_theme(data: bytes, key: str) -> None:
+    config = tomllib.loads(data.decode())
+    assert set(config) == {"ui"}
+    theme = config["ui"]
+    colors = {
+        "backdrop",
+        "rail",
+        "card",
+        "card_active",
+        "border",
+        "accent",
+        "text_primary",
+        "text_secondary",
+        "text_muted",
+        "danger",
+    }
+    expected = {"style", *colors}
+    if key in {"christmas", "30th-anniversary"}:
+        expected.add("emblem")
+        emblem = theme["emblem"]
+        assert re.fullmatch(r"[0-3]{256}", emblem)
+        assert set(emblem) == {"0", "1", "2", "3"}
+    assert set(theme) == expected and theme["style"] == "modern"
+    for role in colors:
+        color = theme[role]
+        assert type(color) is int and 0 <= color <= 0xFFFFFF
+
+
+output = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "dist"
+assert {path.name for path in output.glob("*.pk4")} == {
+    f"bof3-{key}.pk4" for key in PACKS
+}
+for key, (name, kind) in PACKS.items():
+    root = ROOT / (
+        "themes" if kind == "theme" else "ember-hd" if key in VARIANTS else key
+    )
+    profiles = PROFILES.get(key, ())
+    entry = ENTRY_PATHS[kind]
+    with zipfile.ZipFile(output / f"bof3-{key}.pk4") as pack:
         assert pack.testzip() is None
-        assert set(pack.namelist()) == {
-            SCRIPT,
-            *([PLUGIN] if key in RUNTIME else []),
-            "mod.toml",
-            "README.md",
-            *(f"{name}.toml" for name in profiles),
+        manifest = tomllib.loads(pack.read("mod.toml").decode())
+        assert re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key)
+        seasonal = key in {"christmas", "30th-anniversary"}
+        assert manifest == {
+            **({"emblem": EMBLEM} if seasonal else {}),
+            "api_version": 1,
+            "id": key,
+            "name": name,
+            "description": DESCRIPTIONS[key],
+            kind: entry,
         }
-        assert pack.read(SCRIPT).startswith(b"--!strict\n")
+        assert 0 < len(manifest["description"].encode()) <= 128
+        assert type(manifest["api_version"]) is int
+
+        expected = {"mod.toml", "README.md", entry}
+        if profiles:
+            expected.update(
+                {SCRIPT, "metadata.toml", *(f"{name}.toml" for name in profiles)}
+            )
+            assert pack.read("metadata.toml") == (root / "mod.toml").read_bytes()
+        if kind == "script":
+            source = pack.read(PLUGIN)
+            assert source == (root / PLUGIN).read_bytes()
+            assert (
+                source.startswith(b"--!strict\n")
+                and len(source) <= 8192
+                and b"\0" not in source
+            )
+        if kind == "theme":
+            expected.add(SCRIPT)
+            data = pack.read(THEME)
+            if seasonal:
+                expected.add(EMBLEM)
+                pixels = pack.read(EMBLEM)
+                assert len(pixels) == 256
+                data += b'emblem = "' + pixels + b'"\n'
+            assert data == (root / f"{key}.toml").read_text(encoding="utf-8").encode()
+            check_theme(data, key)
+        if key in VARIANTS:
+            expected.add(SCRIPT)
+            assert (
+                pack.read(PROFILE)
+                == (root / f"{VARIANTS[key]}.toml")
+                .read_text(encoding="utf-8")
+                .encode()
+                .split(b"[audio]", 1)[0]
+            )
+        elif kind == "profile":
+            assert pack.read(PROFILE) == pack.read(DEFAULT_EMBER)
+        if SCRIPT in expected:
+            assert pack.read(SCRIPT).startswith(b"--!strict\n")
+        assert pack.namelist() == sorted(expected)
+        assert pack.read("README.md") == (root / "README.md").read_bytes()
         for profile in profiles:
             config = tomllib.loads(pack.read(f"{profile}.toml").decode())
             assert ("expedition" in config) == (key == "nightfall")
@@ -86,12 +182,14 @@ for key, profiles in PACKS.items():
                 continue
             assert config["video"]["display_effect"] == (
                 "cool_shadows"
-                if key == "nightfall"
+                if key == "nightfall" or profile == "prism"
                 else "off"
                 if profile == "light"
                 else "selective_glow"
             )
             assert ("glow" in config) == (profile == "aurora")
+            if profile == "prism":
+                assert config["video"]["present_shader"] == "cas"
             if profile == "aurora":
                 assert config["video"]["display_effect"] == "selective_glow"
                 assert config["glow"]["colors"] == [0xC073FF, 0xFFE593]
@@ -148,4 +246,11 @@ for size in range(1, 5):
     ]
 for invalid in (["bad"], ["12XYZ3"], ["FFFFFF"] * 5):
     result = subprocess.run([*palette, *invalid], check=False, capture_output=True)
+    assert result.returncode and not result.stdout
+
+theme_generator = [sys.argv[1], str(ROOT / "themes" / SCRIPT)]
+for invalid in ([], ["unknown"], ["lagoon", "extra"]):
+    result = subprocess.run(
+        [*theme_generator, "-a", *invalid], check=False, capture_output=True
+    )
     assert result.returncode and not result.stdout

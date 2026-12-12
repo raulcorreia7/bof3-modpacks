@@ -1,0 +1,12 @@
+[ui]
+style = "modern"
+backdrop = 0x180D0B
+rail = 0x2C1712
+card = 0x371E17
+card_active = 0x523025
+border = 0xCC8F67
+accent = 0xFFD063
+text_primary = 0xFFFBEC
+text_secondary = 0xF9DAB8
+text_muted = 0xD6B597
+danger = 0xFF9A9F
