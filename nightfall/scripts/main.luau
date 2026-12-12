@@ -1,6 +1,7 @@
 --!strict
 -- The same seed gives the same opening choices. The engine resolves each victory.
-local profile, seedText, charmText = ...
+local profile, seedText, charmText, mode = ...
+assert(mode == nil or mode == "last-light", "Optional fourth argument must be last-light")
 local seed = tonumber(seedText or "42")
 assert(seed and seed >= 1 and seed <= 2147483647 and seed % 1 == 0, "Invalid seed")
 local paths: {[string]: number} = { ash = 0, gilt = 1, hollow = 2 }
@@ -29,15 +30,52 @@ print("combat = true")
 print("hunt = true")
 print("soul = " .. tostring(soul))
 print("weapon = " .. tostring(weapon))
+if mode ~= "last-light" then
+    print([[
+story_hints = [
+    "Swift Fang  1-2 rounds (+8 EXP +4 Z)",
+    "Hold Fast  no fallen (+5 EXP +8 Z)",
+    "Red Thread  any wounded (+6 EXP +6 Z)",
+    "Third Bell  3-5 rounds (+9 EXP +5 Z)",
+    "Dawn Guard  all above half (+4 EXP +12 Z)",
+    "Long Watch  4+ rounds (+7 EXP +10 Z)",
+]
+]])
+end
 print([[
 victory_script = """
 --!strict
--- Last Light rewards a narrow escape with the whole party alive.
-return function(win: {wounded: number, fallen: number}): (number, number)
+type Win = {
+    seed: number, area: number, battle_count: number, turns: number,
+    wounded: number, fallen: number,
+}
+
+return function(win: Win): (number, number)
+    local exp, cash = 0, 0
+    -- Last Light rewards a narrow escape with the whole party alive.
     if win.wounded > 0 and win.fallen == 0 then
-        return 5 * win.wounded, 3
-    end
-    return 0, 0
+        exp, cash = 5 * win.wounded, 3
+    end]])
+if mode ~= "last-light" then
+    print([[
+    -- The first command and the result screen see the same saved counter.
+    local pact = (win.seed + 5 * win.area + win.battle_count) % 6
+    if pact == 0 and win.turns >= 1 and win.turns <= 2 then
+        return exp + 8, cash + 4
+    elseif pact == 1 and win.fallen == 0 then
+        return exp + 5, cash + 8
+    elseif pact == 2 and win.wounded > 0 then
+        return exp + 6, cash + 6
+    elseif pact == 3 and win.turns >= 3 and win.turns <= 5 then
+        return exp + 9, cash + 5
+    elseif pact == 4 and win.wounded == 0 and win.fallen == 0 then
+        return exp + 4, cash + 12
+    elseif pact == 5 and win.turns >= 4 then
+        return exp + 7, cash + 10
+    end]])
+end
+print([[
+    return exp, cash
 end
 """
 
@@ -47,7 +85,7 @@ aspect = "display"
 widescreen = "16_9"
 texture_scale = "2x"
 texture_scale_algo = "mmpx"
-display_effect = "nightfall"
+display_effect = "cool_shadows"
 present_shader = "sharp_bilinear"
 color_24bit = true
 chroma_smooth = true
