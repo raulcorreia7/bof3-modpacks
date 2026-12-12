@@ -1,0 +1,37 @@
+name: Mod packs
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify Luau 0.750
+        run: |
+          curl --fail --location --retry 3 -o luau.zip https://github.com/luau-lang/luau/releases/download/0.750/luau-ubuntu.zip
+          echo '4590dfc8af7dfcec163ab8a0947a5f90dbdca7bb5e12e2cb169dbe8f6e878cab  luau.zip' | sha256sum -c -
+          unzip -q luau.zip luau luau-analyze -d compiler
+          compiler/luau-analyze ./*/scripts/main.luau
+      - name: Rebuild profiles and compare archives
+        run: |
+          python3 build.py compiler/luau dist
+          python3 build.py compiler/luau repeat
+          diff -r dist repeat
+          python3 test_packs.py compiler/luau
+          cd dist
+          sha256sum -- *.pk4 > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: modpacks
+          path: dist/*
+          if-no-files-found: error
