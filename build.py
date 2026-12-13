@@ -14,7 +14,24 @@ EMBLEM = "assets/ui/emblem.txt"
 EMBLEM_THEMES = {"christmas", "30th-anniversary"}
 PROFILE = "profile.toml"
 LOCALIZATION = "assets/localization.toml"
-LOCALES = {"locale-en": "en", "locale-pt-pt": "pt-PT"}
+LOCALIZATION_FONT = "assets/localization.hex"
+LOCALIZATION_FONT_LICENSE = "assets/FONT-LICENSE.txt"
+LOCALES = {
+    "locale-en": "en",
+    "locale-pt-pt": "pt-PT",
+    "locale-pt-br": "pt-BR",
+    "locale-de-de": "de-DE",
+    "locale-fr-fr": "fr-FR",
+    "locale-it-it": "it-IT",
+    "locale-es-es": "es-ES",
+    "locale-ru-ru": "ru-RU",
+    "locale-pl-pl": "pl-PL",
+    "locale-ja-jp": "ja-JP",
+    "locale-zh-cn": "zh-CN",
+    "locale-zh-tw": "zh-TW",
+    "locale-ko-kr": "ko-KR",
+}
+FONT_LOCALES = {"ja-JP", "zh-CN", "zh-TW", "ko-KR", "ru-RU", "pl-PL"}
 DEFAULT_EMBER = "light.toml"
 VARIANTS = {
     "ember-aurora": "aurora",
@@ -30,9 +47,21 @@ PROFILES = {
 }
 
 # Each archive publishes one selectable entry point. Older files remain available by path.
+# Language names use Latin script so they can be read before the pack's font is active.
 PACKS = {
     "locale-en": ("English Reference", "localization"),
     "locale-pt-pt": ("Português (Portugal)", "localization"),
+    "locale-pt-br": ("Português (Brasil)", "localization"),
+    "locale-de-de": ("Deutsch (Deutschland)", "localization"),
+    "locale-fr-fr": ("Français (France)", "localization"),
+    "locale-it-it": ("Italiano (Italia)", "localization"),
+    "locale-es-es": ("Español (España)", "localization"),
+    "locale-ru-ru": ("Russkiy (Russia)", "localization"),
+    "locale-pl-pl": ("Polski (Polska)", "localization"),
+    "locale-ja-jp": ("Nihongo (Japan)", "localization"),
+    "locale-zh-cn": ("Zhongwen (China, Simplified)", "localization"),
+    "locale-zh-tw": ("Zhongwen (Taiwan, Traditional)", "localization"),
+    "locale-ko-kr": ("Hangugeo (South Korea)", "localization"),
     "ember-hd": ("Ember HD Light", "profile"),
     "ember-aurora": ("Ember HD Aurora", "profile"),
     "ember-prism": ("Ember HD Prism", "profile"),
@@ -55,7 +84,18 @@ PACKS = {
 
 DESCRIPTIONS = {
     "locale-en": "Use the English reference for supported Enhanced settings, search and title text.",
-    "locale-pt-pt": "Traduz as definições, pesquisa e atalho do título Enhanced para português europeu.",
+    "locale-pt-pt": "Menus, definições, pesquisa e atalho no ecrã de título do Enhanced em português europeu.",
+    "locale-pt-br": "Menus, configurações, busca e atalho na tela de título do Enhanced em português do Brasil.",
+    "locale-de-de": "Deutsche Menüs, Einstellungen und Suche für Enhanced mit Schnellzugriff auf dem Titelbildschirm.",
+    "locale-fr-fr": "Menus, paramètres, recherche et raccourci de l’écran titre d’Enhanced en français de France.",
+    "locale-it-it": "Menu, impostazioni, ricerca e scorciatoia dalla schermata del titolo di Enhanced in italiano.",
+    "locale-es-es": "Menús, ajustes, búsqueda y acceso desde la pantalla de título de Enhanced en español de España.",
+    "locale-ru-ru": "Enhanced menus, settings, search and title shortcut in Russian.",
+    "locale-pl-pl": "Menu, ustawienia, wyszukiwanie i skrót na ekranie tytułowym Enhanced po polsku.",
+    "locale-ja-jp": "Enhanced menus, settings, search and title shortcut in Japanese.",
+    "locale-zh-cn": "Enhanced menus, settings, search and title shortcut in Simplified Chinese for China.",
+    "locale-zh-tw": "Enhanced menus, settings, search and title shortcut in Traditional Chinese for Taiwan.",
+    "locale-ko-kr": "Enhanced menus, settings, search and title shortcut in Korean for South Korea.",
     "ember-aurora": "Highlight violet and gold with a palette glow mask, 4x rendering and 16:9 widescreen.",
     "ember-prism": "Use contrast-adaptive sharpening, cool shadows and 4x rendering in 16:9.",
     "ember-comfort": "Switch to the Comfort graphics profile. Disable to restore your previous look.",
@@ -143,6 +183,10 @@ def build(luau: Path, output: Path, key: str) -> None:
 
     if kind == "localization":
         entries[LOCALIZATION] = (root / LOCALIZATION).read_bytes()
+        if LOCALES[key] in FONT_LOCALES:
+            for path in (LOCALIZATION_FONT, LOCALIZATION_FONT_LICENSE):
+                entries[path] = (root / path).read_bytes()
+            entries["mod.toml"] += f'font = "{LOCALIZATION_FONT}"\n'.encode()
 
     if kind == "theme":
         entries[SCRIPT] = (root / SCRIPT).read_bytes()

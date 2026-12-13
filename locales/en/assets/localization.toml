@@ -1,6 +1,18 @@
 version = 1
 
 [strings]
+"action.resume.label" = "Resume"
+"action.resume.help" = "Return immediately to the game."
+"action.rewind.label" = "Rewind Timeline"
+"action.rewind.help" = "Scrub backward through recent gameplay frames."
+"action.exit.label" = "Exit Game"
+"action.exit.help" = "Close the game."
+"action.exit.confirm" = "Exit the game?"
+"value.slot" = "Slot"
+"value.empty" = "empty"
+"value.unreadable" = "unreadable"
+"action.language.label" = "Language"
+"action.language.help" = "Change the menu language. Game dialogue stays in its original language."
 "action.reset_all.confirm" = "Reset every setting and binding to the defaults?"
 "action.reset_all.help" = "Restore all port settings and bindings to defaults."
 "action.reset_all.label" = "Reset All Settings"

@@ -1,29 +1,37 @@
 # Overlay languages
 
-Use **English Reference** or **Português (Portugal)** for supported Enhanced overlay text. Install a
-language through **Game → Mod Store** or copy its PK4 next to the executable under `mods/`. Enable
-it in **Game → Mods**. Switching languages leaves your theme, display profile and gameplay scripts
-in place. Disabling the language restores your local catalog or Enhanced's built-in English.
+Choose **Game → Language** below Resume in Enhanced. Auto follows the system language and region.
+Keep the included `languages/` folder next to the executable. No download is needed. A language
+manually enabled in **Game → Mods** overrides the bundled selection until you disable it.
 
-| Pack                 | Pack ID        | Source catalog                                                |
-| -------------------- | -------------- | ------------------------------------------------------------- |
-| English Reference    | `locale-en`    | [English catalog](en/assets/localization.toml)                |
-| Português (Portugal) | `locale-pt-pt` | [European Portuguese catalog](pt-PT/assets/localization.toml) |
+| Language | Pack ID | Catalog |
+| --- | --- | --- |
+| English Reference | `locale-en` | [en](en/assets/localization.toml) |
+| Português (Portugal) | `locale-pt-pt` | [pt-PT](pt-PT/assets/localization.toml) |
+| Português (Brasil) | `locale-pt-br` | [pt-BR](pt-BR/assets/localization.toml) |
+| Deutsch (Deutschland) | `locale-de-de` | [de-DE](de-DE/assets/localization.toml) |
+| Français (France) | `locale-fr-fr` | [fr-FR](fr-FR/assets/localization.toml) |
+| Italiano (Italia) | `locale-it-it` | [it-IT](it-IT/assets/localization.toml) |
+| Español (España) | `locale-es-es` | [es-ES](es-ES/assets/localization.toml) |
+| Russkiy (Russia) | `locale-ru-ru` | [ru-RU](ru-RU/assets/localization.toml) |
+| Polski (Polska) | `locale-pl-pl` | [pl-PL](pl-PL/assets/localization.toml) |
+| Nihongo (Japan) | `locale-ja-jp` | [ja-JP](ja-JP/assets/localization.toml) |
+| Zhongwen (China, Simplified) | `locale-zh-cn` | [zh-CN](zh-CN/assets/localization.toml) |
+| Zhongwen (Taiwan, Traditional) | `locale-zh-tw` | [zh-TW](zh-TW/assets/localization.toml) |
+| Hangugeo (South Korea) | `locale-ko-kr` | [ko-KR](ko-KR/assets/localization.toml) |
 
-The language packs cover supported Enhanced settings, menus, search and the title-screen Settings
-shortcut. The game continues to use the original dialogue from your disc. Unicode text uses
-Enhanced's existing glyph fallback.
+These 337 keys cover the title shortcut, settings, search and navigation. The original game dialogue
+comes from your disc. Diagnostic messages, some actions and user-created mod text can remain in English.
 
-## Translate the overlay
+## Localize a menu
 
-1. Copy the English catalog and translate its values. Keep `version = 1`, the quoted keys, and
-   configuration tokens such as `video.widescreen` unchanged. Use single-line UTF-8 text.
-1. Put the catalog in `assets/localization.toml` inside the PK4. It is a data payload. The manifest
-   declares `localization = "assets/localization.toml"`.
-1. Run `python3 test_locales.py` from the pack source repository root. It checks key coverage,
-   Unicode, size limits and configuration tokens.
-
-The RC2 English reference contains 325 keys from the Enhanced settings registry and overlay call
-sites. Those keys include game fixes, random rolls, controller vibration, and radial hints. When the
-hooks change, compare the exported English values as well as the key set, then update each
-translation. Dynamic device names still come from the host.
+1. Start with the English catalog. Keep identifiers, option tokens and command-line flags intact.
+   Describe the action in the terms players use on the target platform. Check actual controls,
+   including the difference between selecting a radial wedge and changing a save slot.
+2. Keep short labels distinct. Try the menu at a small window size with a keyboard and controller.
+   Use native punctuation and accents. Keep brand names and technical filter names recognizable.
+3. Put the UTF-8 catalog in `assets/localization.toml`. For additional glyphs, run
+   `uv run --script tools/locale_font.py` with the font versions documented in the generator. Check
+   the regional face, include the OFL notice and declare `font = "assets/localization.hex"`.
+4. Run `python3 test_locales.py` for keys, configuration tokens, glyph coverage and archive checks.
+   Review the result with a speaker of the target variety before marking the locale final.

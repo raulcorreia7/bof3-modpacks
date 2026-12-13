@@ -1,8 +1,12 @@
 # Português (Portugal)
 
-Traduz para português europeu o texto suportado dos menus, das definições, da pesquisa e do atalho
-**Definições** no ecrã de título do Enhanced. Ativa **Português (Portugal)** no menu **Mods**. Ao
-desativá-lo, o Enhanced volta ao catálogo local ou ao inglês integrado.
+Para usar os menus e a pesquisa em português de Portugal, abre **Game → Language** e escolhe
+**Português (Portugal)**. Também podes abrir as **Definições** no ecrã de título. Para voltar
+a usar o idioma do sistema, escolhe **Auto** em **Jogo → Idioma**.
 
-Os diálogos do jogo continuam a vir do disco original. As traduções do Enhanced estão no ficheiro
+As ajudas descrevem o que faz cada opção e como usar o comando ou o teclado. O catálogo usa
+**slot** para uma posição de gravação e **setor** para uma opção do menu radial. Mantém nomes
+como **Vanilla+** e siglas como **HP** para facilitar a leitura no jogo.
+
+O Enhanced apresenta os diálogos do disco original. Podes consultar a tradução dos menus em
 `assets/localization.toml`.

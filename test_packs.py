@@ -15,8 +15,11 @@ from build import (
     EMBLEM,
     EMBLEM_THEMES,
     ENTRY_PATHS,
+    FONT_LOCALES,
     LOCALES,
     LOCALIZATION,
+    LOCALIZATION_FONT,
+    LOCALIZATION_FONT_LICENSE,
     PACKS,
     PLUGIN,
     PROFILE,
@@ -180,8 +183,10 @@ for key, (name, kind) in PACKS.items():
         manifest = tomllib.loads(pack.read("mod.toml").decode())
         assert re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key)
         seasonal = key in EMBLEM_THEMES
+        font = kind == "localization" and LOCALES[key] in FONT_LOCALES
         assert manifest == {
             **({"emblem": EMBLEM} if seasonal else {}),
+            **({"font": LOCALIZATION_FONT} if font else {}),
             "api_version": 1,
             "id": key,
             "name": name,
@@ -199,6 +204,10 @@ for key, (name, kind) in PACKS.items():
             assert pack.read("metadata.toml") == (root / "mod.toml").read_bytes()
         if kind == "localization":
             assert pack.read(LOCALIZATION) == (root / LOCALIZATION).read_bytes()
+        if font:
+            for asset in (LOCALIZATION_FONT, LOCALIZATION_FONT_LICENSE):
+                expected.add(asset)
+                assert pack.read(asset) == (root / asset).read_bytes()
         if kind == "script":
             source = pack.read(PLUGIN)
             assert source == (root / PLUGIN).read_bytes()
