@@ -4,14 +4,17 @@ import argparse
 import subprocess
 import tomllib
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent
 SCRIPT = "scripts/main.luau"
 PLUGIN = "scripts/plugin.luau"
 THEME = "theme.toml"
 EMBLEM = "assets/ui/emblem.txt"
+EMBLEM_THEMES = {"christmas", "30th-anniversary"}
 PROFILE = "profile.toml"
+LOCALIZATION = "assets/localization.toml"
+LOCALES = {"locale-en": "en", "locale-pt-pt": "pt-PT"}
 DEFAULT_EMBER = "light.toml"
 VARIANTS = {
     "ember-aurora": "aurora",
@@ -28,6 +31,8 @@ PROFILES = {
 
 # Each archive publishes one selectable entry point. Older files remain available by path.
 PACKS = {
+    "locale-en": ("English Reference", "localization"),
+    "locale-pt-pt": ("Português (Portugal)", "localization"),
     "ember-hd": ("Ember HD Light", "profile"),
     "ember-aurora": ("Ember HD Aurora", "profile"),
     "ember-prism": ("Ember HD Prism", "profile"),
@@ -47,6 +52,8 @@ PACKS = {
 }
 
 DESCRIPTIONS = {
+    "locale-en": "Use the English reference for supported Enhanced settings, search and title text.",
+    "locale-pt-pt": "Traduz as definições, pesquisa e atalho do título Enhanced para português europeu.",
     "ember-aurora": "Highlight violet and gold with a palette glow mask, 4x rendering and 16:9 widescreen.",
     "ember-prism": "Use contrast-adaptive sharpening, cool shadows and 4x rendering in 16:9.",
     "ember-comfort": "Switch to the Comfort graphics profile. Disable to restore your previous look.",
@@ -65,7 +72,12 @@ DESCRIPTIONS = {
     "30th-anniversary": "Celebrate 30 years with gold on deep plum and a pixel crown.",
 }
 
-ENTRY_PATHS = {"script": PLUGIN, "theme": THEME, "profile": PROFILE}
+ENTRY_PATHS = {
+    "localization": LOCALIZATION,
+    "script": PLUGIN,
+    "theme": THEME,
+    "profile": PROFILE,
+}
 
 
 def generate_profile(luau: Path, root: Path, profile: str) -> bytes:
@@ -79,11 +91,44 @@ def generate_profile(luau: Path, root: Path, profile: str) -> bytes:
     return data.encode()
 
 
+def read_emblem(root: Path, key: str) -> bytes:
+    asset = root / PurePosixPath(EMBLEM).parent / f"{key}.txt"
+    pixels = asset.read_text(encoding="ascii").removesuffix("\n")
+    if len(pixels) != 256 or set(pixels).difference("0123"):
+        raise ValueError(f"{asset} must contain 256 pixels with indices 0 to 3")
+    return pixels.encode("ascii")
+
+
+def validate_entry(path: str) -> None:
+    entry = PurePosixPath(path)
+    if (
+        not entry.parts
+        or entry.is_absolute()
+        or ".." in entry.parts
+        or "\\" in path
+        or entry.as_posix() != path
+    ):
+        raise ValueError(f"Invalid archive path: {path}")
+    if len(entry.parts) == 1:
+        allowed = path == "README.md" or entry.suffix == ".toml"
+    elif entry.parts[0] == "scripts":
+        allowed = entry.suffix == ".luau"
+    else:
+        allowed = entry.parts[0] == "assets" and entry.suffix.lower() not in {
+            ".lua",
+            ".luau",
+        }
+    if not allowed:
+        raise ValueError(f"Unexpected archive entry: {path}")
+
+
 def build(luau: Path, output: Path, key: str) -> None:
     name, kind = PACKS[key]
     root = ROOT / (
         "themes" if kind == "theme" else "ember-hd" if key in VARIANTS else key
     )
+    if kind == "localization":
+        root = ROOT / "locales" / LOCALES[key]
     manifest = f'api_version = 1\nid = "{key}"\nname = "{name}"\n'
     manifest += f'{kind} = "{ENTRY_PATHS[kind]}"\n'
     manifest += f'description = "{DESCRIPTIONS[key]}"\n'
@@ -92,18 +137,15 @@ def build(luau: Path, output: Path, key: str) -> None:
         "README.md": (root / "README.md").read_bytes(),
     }
 
+    if kind == "localization":
+        entries[LOCALIZATION] = (root / LOCALIZATION).read_bytes()
+
     if kind == "theme":
         entries[SCRIPT] = (root / SCRIPT).read_bytes()
-        palette = generate_profile(luau, root, key)
-        pixels = tomllib.loads(palette.decode())["ui"].get("emblem")
-        if pixels is not None:
-            marker = f'emblem = "{pixels}"\n'.encode()
-            if not palette.endswith(marker):
-                raise ValueError(f"{key} must end with the generated emblem")
-            palette = palette.removesuffix(marker)
+        entries[THEME] = generate_profile(luau, root, key)
+        if key in EMBLEM_THEMES:
+            entries[EMBLEM] = read_emblem(root, key)
             entries["mod.toml"] += f'emblem = "{EMBLEM}"\n'.encode()
-            entries[EMBLEM] = pixels.encode("ascii")
-        entries[THEME] = palette
 
     if key in PROFILES:
         scripts = [SCRIPT, PLUGIN] if kind == "script" else [SCRIPT]
@@ -139,6 +181,8 @@ def build(luau: Path, output: Path, key: str) -> None:
         else:
             entries[PROFILE] = entries[DEFAULT_EMBER]
 
+    for path in entries:
+        validate_entry(path)
     output.mkdir(parents=True, exist_ok=True)
     pack = output / f"bof3-{key}.pk4"
     with zipfile.ZipFile(pack, "w") as archive:

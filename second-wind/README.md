@@ -1,23 +1,22 @@
 # Second Wind
 
-Ask Enhanced to restore the party after every victory, including fights with no EXP or Zenny.
-The engine controls the recovery effect. Second Wind changes no reward amounts.
+Recover party HP and AP after a victory when Enhanced grants recovery permission. This applies to
+victories with no EXP or Zenny as well. Reward amounts stay the same.
 
-Run this from the extracted pack or the `second-wind` directory with a compatible Enhanced build.
+## Play
+
+Install `bof3-second-wind.pk4` through **Game → Mod Store** or copy it to `mods/` next to Enhanced.
+Enable **Second Wind** in **Game → Mods**. Use `--mod second-wind` for an explicit launch selection.
+
+The victory callback requests recovery only when `permissions.restore_party` is true. Enhanced
+applies the recovery. If messages are enabled, the overlay reports the request. Turning Second Wind
+off stops future requests. Use a separate save folder to keep your usual run intact.
+
+## Check the source
+
+From the `second-wind` source directory, run with Luau 0.750.
 
 ```sh
-bof3-enhanced "/path/to/game.cue" --plugin scripts/plugin.luau
-```
-
-The plugin requires the v1 victory hook and `permissions.restore_party`. If that permission is
-missing or denied, the plugin stays silent and requests nothing. It never requests recovery on
-escape, defeat or area entry. With messages enabled, the overlay confirms the request.
-
-Omit the plugin to disable future recovery. Use a separate save to keep your usual run intact.
-
-## Test
-
-```sh
-luau-analyze scripts/plugin.luau test_plugin.luau
+luau-analyze --mode=strict scripts/plugin.luau test_plugin.luau
 luau test_plugin.luau
 ```

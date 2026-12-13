@@ -1,16 +1,16 @@
 --!strict
 -- Enhanced v1 starts a fresh VM for every hook. Only messages leave this file.
 type Victory = {
-    encounter: number,
-    battle_count: number,
-    turns: number,
-    wounded: number,
-    fallen: number,
+    read encounter: number,
+    read battle_count: number,
+    read turns: number,
+    read wounded: number,
+    read fallen: number,
 }
 type Context = {
-    seed: number,
-    game: {area: number, fast_forward: boolean, victory: Victory?},
-    permissions: {message: boolean},
+    read seed: number,
+    read game: {read area: number, read fast_forward: boolean, read victory: Victory?},
+    read permissions: {read message: boolean},
 }
 type Output = {message: string}
 

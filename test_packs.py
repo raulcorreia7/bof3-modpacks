@@ -1,6 +1,7 @@
 """Exercise the seed boundaries, dialogue and generated scripts in release packs."""
 
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -12,7 +13,10 @@ from build import (
     DEFAULT_EMBER,
     DESCRIPTIONS,
     EMBLEM,
+    EMBLEM_THEMES,
     ENTRY_PATHS,
+    LOCALES,
+    LOCALIZATION,
     PACKS,
     PLUGIN,
     PROFILE,
@@ -21,7 +25,51 @@ from build import (
     SCRIPT,
     THEME,
     VARIANTS,
+    validate_entry,
 )
+
+
+def find_luau() -> tuple[Path, str]:
+    command = shutil.which(sys.argv[1])
+    if command is None:
+        raise ValueError(f"Luau interpreter not found: {sys.argv[1]}")
+    interpreter = Path(command).absolute()
+    analyzer = shutil.which(str(interpreter.with_name("luau-analyze"))) or shutil.which(
+        "luau-analyze"
+    )
+    if analyzer is None:
+        raise ValueError("luau-analyze is required to verify the packs")
+    return interpreter, analyzer
+
+
+LUAU, ANALYZER = find_luau()
+
+
+def check_sources() -> None:
+    tests = sorted({*ROOT.glob("*/test_plugin.luau"), *ROOT.glob("*/tests/**/*.luau")})
+    sources = sorted(
+        {*ROOT.glob("*/scripts/**/*.luau"), *ROOT.glob("tests/**/*.luau"), *tests}
+    )
+    for source in sources:
+        assert source.read_bytes().startswith(b"--!strict\n"), source
+    subprocess.run([ANALYZER, "--mode=strict", *sources], check=True)
+    for test in tests:
+        subprocess.run([LUAU, test], check=True)
+
+
+def check_archive_layout() -> None:
+    for path in (
+        "preview.png",
+        "plugin.luau",
+        "assets/plugin.Luau",
+        "scripts/preview.png",
+        "assets/../escaped.png",
+    ):
+        try:
+            validate_entry(path)
+        except ValueError:
+            continue
+        raise AssertionError(f"Accepted an invalid archive path: {path}")
 
 
 def check_bonus(script: str, *, pacts: bool = True) -> None:
@@ -31,8 +79,12 @@ def check_bonus(script: str, *, pacts: bool = True) -> None:
         + str(pacts).lower()
         + """
 assert(type(bonus) == "function")
+type Win = {
+    seed: number, area: number, battle_count: number, turns: number,
+    wounded: number, fallen: number,
+}
 local rewards = {{8, 4}, {5, 8}, {6, 6}, {9, 5}, {4, 12}, {7, 10}}
-local function check(win, index)
+local function check(win: Win, index: number)
     local turns, wounded, fallen = win.turns, win.wounded, win.fallen
     local goals = {
         turns == 1 or turns == 2, fallen == 0, wounded > 0,
@@ -63,13 +115,11 @@ check({seed=2147483647, area=255, battle_count=4294967295, turns=4, wounded=1, f
     )
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / "bonus.luau"
-        source.write_text(script, encoding="utf-8")
-        analyzer = Path(sys.argv[1]).with_name("luau-analyze")
-        if analyzer.is_file():
-            subprocess.run([analyzer, source], check=True)
-        harness = f"local bonus = (function()\n{script}\nend)()\n{cases}"
+        body = script.removeprefix("--!strict\n")
+        harness = f"--!strict\nlocal bonus = (function()\n{body}\nend)()\n{cases}"
         source.write_text(harness, encoding="utf-8")
-        subprocess.run([sys.argv[1], source], check=True)
+        subprocess.run([ANALYZER, "--mode=strict", source], check=True)
+        subprocess.run([LUAU, source], check=True)
 
 
 def check_scout(config: dict) -> None:
@@ -98,7 +148,7 @@ def check_theme(data: bytes, key: str) -> None:
         "danger",
     }
     expected = {"style", *colors}
-    if key in {"christmas", "30th-anniversary"}:
+    if key in EMBLEM_THEMES:
         expected.add("emblem")
         emblem = theme["emblem"]
         assert re.fullmatch(r"[0-3]{256}", emblem)
@@ -109,6 +159,8 @@ def check_theme(data: bytes, key: str) -> None:
         assert type(color) is int and 0 <= color <= 0xFFFFFF
 
 
+check_sources()
+check_archive_layout()
 output = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "dist"
 assert {path.name for path in output.glob("*.pk4")} == {
     f"bof3-{key}.pk4" for key in PACKS
@@ -117,13 +169,17 @@ for key, (name, kind) in PACKS.items():
     root = ROOT / (
         "themes" if kind == "theme" else "ember-hd" if key in VARIANTS else key
     )
+    if kind == "localization":
+        root = ROOT / "locales" / LOCALES[key]
     profiles = PROFILES.get(key, ())
     entry = ENTRY_PATHS[kind]
     with zipfile.ZipFile(output / f"bof3-{key}.pk4") as pack:
         assert pack.testzip() is None
+        for path in pack.namelist():
+            validate_entry(path)
         manifest = tomllib.loads(pack.read("mod.toml").decode())
         assert re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key)
-        seasonal = key in {"christmas", "30th-anniversary"}
+        seasonal = key in EMBLEM_THEMES
         assert manifest == {
             **({"emblem": EMBLEM} if seasonal else {}),
             "api_version": 1,
@@ -141,6 +197,8 @@ for key, (name, kind) in PACKS.items():
                 {SCRIPT, "metadata.toml", *(f"{name}.toml" for name in profiles)}
             )
             assert pack.read("metadata.toml") == (root / "mod.toml").read_bytes()
+        if kind == "localization":
+            assert pack.read(LOCALIZATION) == (root / LOCALIZATION).read_bytes()
         if kind == "script":
             source = pack.read(PLUGIN)
             assert source == (root / PLUGIN).read_bytes()
@@ -152,12 +210,16 @@ for key, (name, kind) in PACKS.items():
         if kind == "theme":
             expected.add(SCRIPT)
             data = pack.read(THEME)
+            assert data == (root / f"{key}.toml").read_text(encoding="utf-8").encode()
             if seasonal:
                 expected.add(EMBLEM)
                 pixels = pack.read(EMBLEM)
-                assert len(pixels) == 256
+                asset = root / Path(EMBLEM).parent / f"{key}.txt"
+                assert (
+                    pixels
+                    == asset.read_text(encoding="ascii").removesuffix("\n").encode()
+                )
                 data += b'emblem = "' + pixels + b'"\n'
-            assert data == (root / f"{key}.toml").read_text(encoding="utf-8").encode()
             check_theme(data, key)
         if key in VARIANTS:
             expected.add(SCRIPT)
@@ -171,7 +233,7 @@ for key, (name, kind) in PACKS.items():
         elif kind == "profile":
             assert pack.read(PROFILE) == pack.read(DEFAULT_EMBER)
         if SCRIPT in expected:
-            assert pack.read(SCRIPT).startswith(b"--!strict\n")
+            assert pack.read(SCRIPT) == (root / SCRIPT).read_bytes()
         assert pack.namelist() == sorted(expected)
         assert pack.read("README.md") == (root / "README.md").read_bytes()
         for profile in profiles:
@@ -214,7 +276,7 @@ for key, (name, kind) in PACKS.items():
                     assert hint.isascii() and hint.isprintable()
                 check_bonus(run["victory_script"])
 
-command = [sys.argv[1], f"nightfall/{SCRIPT}", "-a", "eclipse"]
+command = [LUAU, ROOT / "nightfall" / SCRIPT, "-a", "eclipse"]
 last = subprocess.check_output([*command, "42", "1", "last-light"], text=True)
 run = tomllib.loads(last)["expedition"]
 assert "story_hints" not in run
@@ -237,7 +299,7 @@ for invalid in ("0", "-1", "2.5", "2147483648", "oops"):
         != 0
     )
 
-palette = [sys.argv[1], "ember-hd/scripts/main.luau", "-a", "aurora"]
+palette = [LUAU, ROOT / "ember-hd" / SCRIPT, "-a", "aurora"]
 for size in range(1, 5):
     colors = ["30D5C8", "ffbf00", "000001", "ffffff"][:size]
     result = subprocess.check_output([*palette, *colors], text=True)
@@ -248,9 +310,16 @@ for invalid in (["bad"], ["12XYZ3"], ["FFFFFF"] * 5):
     result = subprocess.run([*palette, *invalid], check=False, capture_output=True)
     assert result.returncode and not result.stdout
 
-theme_generator = [sys.argv[1], str(ROOT / "themes" / SCRIPT)]
-for invalid in ([], ["unknown"], ["lagoon", "extra"]):
+theme_generator = [LUAU, ROOT / "themes" / SCRIPT, "-a"]
+for invalid in ([], ["unknown"], ["lagoon", "extra"], ["christmas", "4" * 256]):
     result = subprocess.run(
-        [*theme_generator, "-a", *invalid], check=False, capture_output=True
+        [*theme_generator, *invalid], check=False, capture_output=True
     )
     assert result.returncode and not result.stdout
+pixels = (
+    (ROOT / "themes/assets/ui/christmas.txt")
+    .read_text(encoding="ascii")
+    .removesuffix("\n")
+)
+palette = subprocess.check_output([*theme_generator, "christmas", pixels], text=True)
+assert tomllib.loads(palette)["ui"]["emblem"] == pixels

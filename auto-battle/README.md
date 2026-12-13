@@ -1,25 +1,22 @@
 # Auto Battle
 
-Start ordinary random battles in the game's original Auto mode. Use the normal in-game
-cancel control to take over and choose commands for the rest of that fight.
+Start eligible ordinary random battles in the game's Auto mode. Hold the normal in-game Cancel
+control to take over for the rest of the fight. Scripted battles stay manual.
 
-Run this from the extracted pack or the `auto-battle` directory.
+## Play
 
-```sh
-bof3-enhanced "/path/to/game.cue" --plugin scripts/plugin.luau
-```
+Install `bof3-auto-battle.pk4` through **Game → Mod Store** or copy it to `mods/` next to Enhanced.
+Enable **Auto Battle** in **Game → Mods**. Use `--mod auto-battle` for an explicit launch selection.
 
-This plugin needs Enhanced with the Luau v1 `on_battle_commands` hook. Earlier builds that
-do not recognize the hook reject the plugin. The engine grants `permissions.auto_battle`
-once at the eligible idle command menu of an ordinary random battle. It controls which
-encounters qualify and keeps manual cancellation in effect. Scripted battles stay manual.
+The `on_battle_commands` callback asks the host to start Auto when `permissions.auto_battle` is
+true. Enhanced decides when the command menu is eligible and handles manual cancellation. The
+original game chooses Auto's commands. Turn the pack off to start future fights in manual mode.
 
-The plugin requests Auto only. It never simulates button presses, chooses spells or changes
-rewards. Omit the plugin to start future fights in manual mode.
+## Check the source
 
-## Test
+From the `auto-battle` source directory, run with Luau 0.750.
 
 ```sh
-luau-analyze scripts/plugin.luau test_plugin.luau
+luau-analyze --mode=strict scripts/plugin.luau test_plugin.luau
 luau test_plugin.luau
 ```

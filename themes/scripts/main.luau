@@ -28,49 +28,14 @@ local palettes: {[string]: {number}} = {
     },
 }
 
--- A row of pixels uses 0 for transparency, 1 for accent, 2 for primary text, and 3 for danger.
-local emblems: {[string]: {string}} = {
-    christmas = {
-        "0000000000000000",
-        "0000000200000200",
-        "0020002220000000",
-        "0000000200000000",
-        "0000000100000000",
-        "0000001110000000",
-        "0000013111000200",
-        "0000001110000000",
-        "0200011111000000",
-        "0000111131100000",
-        "0000011111000000",
-        "0000113111100000",
-        "0001111111110000",
-        "0000000330000020",
-        "0022022222202000",
-        "0000000000000000",
-    },
-    ["30th-anniversary"] = {
-        "0000000000000000",
-        "0000000110000000",
-        "0001001111001000",
-        "0001101111011000",
-        "0001111111111000",
-        "0000113113110000",
-        "0000111111110000",
-        "0000000000000000",
-        "0000222002220000",
-        "0000002002020000",
-        "0000222002020000",
-        "0000002002020000",
-        "0000222002220000",
-        "0000000000000000",
-        "0000111111110000",
-        "0000000000000000",
-    },
-}
-
 local args: {string} = {...}
 local name = args[1]
-assert(#args == 1 and palettes[name], "Choose lagoon, solstice, orchid, christmas or 30th-anniversary")
+assert((#args == 1 or #args == 2) and palettes[name], "Choose lagoon, solstice, orchid, christmas or 30th-anniversary")
+-- Optional indexed pixels are provided by the caller before any TOML is printed.
+local emblem: string? = args[2]
+if emblem then
+    assert(#emblem == 256 and emblem:match("^[0-3]+$"), "An emblem needs 256 pixels using digits 0 through 3")
+end
 local palette = palettes[name]
 assert(#palette == #roles, "Each UI role needs a color")
 print("[ui]")
@@ -78,11 +43,6 @@ print('style = "modern"')
 for i, role in ipairs(roles) do
     print(string.format("%s = 0x%06X", role, palette[i]))
 end
-local emblem = emblems[name]
 if emblem then
-    assert(#emblem == 16, "An emblem needs 16 rows")
-    for _, row in ipairs(emblem) do
-        assert(#row == 16 and row:match("^[0-3]+$"), "An emblem row needs 16 pixels using digits 0 through 3")
-    end
-    print(string.format('emblem = "%s"', table.concat(emblem)))
+    print(string.format('emblem = "%s"', emblem))
 end

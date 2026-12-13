@@ -1,69 +1,128 @@
-# Enhanced modpacks
+# Breath of Fire III Enhanced mods
 
-Use the [Enhanced desktop release](https://github.com/raulcorreia7/bof3-downloads/releases)
-and your own US game disc. Download trusted PK4s from the
-[separate mod releases](https://github.com/raulcorreia7/bof3-mods/releases).
-Copy them into the `mods` folder beside the executable and open **Game → Mods**.
-New packs start disabled. Choose one display profile, one theme and any combination of scripts.
-Changing a pack's payload requires enabling it again.
+Choose a new look for Enhanced, translate its settings, or add rules that respond to battles. Use
+your own USA game disc. The desktop executable and the 18 optional PK4 packs are separate downloads.
+[Enhanced desktop releases](https://github.com/raulcorreia7/bof3-downloads/releases) ·
+[Mod pack releases](https://github.com/raulcorreia7/bof3-mods/releases) · [Changelog](CHANGELOG.md)
 
-## Choose a pack
+## Get a pack in game
 
-| Pack | What changes |
-| --- | --- |
-| [Ember HD](ember-hd/README.md) | Choose Light, HD, Comfort, Aurora or Prism. Aurora adds a violet and gold glow mask. |
-| [Overlay themes](themes/README.md) | Lagoon, Solstice, Orchid, Christmas and 30th Anniversary each replace the previous theme. |
-| [Nightfall](nightfall/README.md) | Take on seeded challenges, vows, shrines and risk-reward events across your existing playthrough. |
-| [Teepo Scout](teepo/README.md) | Get field tips and post-battle advice. The party roster stays the same. |
-| [Auto Battle](auto-battle/README.md) | Start Auto for eligible random encounters. Manual input takes priority. |
-| [Second Wind](second-wind/README.md) | Recover party HP and AP following a victory. |
-| [Bounty](bounty/README.md) | Double eligible EXP and Zenny within the game's adjustment limits. |
-| [Wildcard](wildcard/README.md) | Roll a seeded prize or penalty after each fight. |
+1. Pause Enhanced desktop RC2 and open **Game → Mod Store**. Select **Refresh Catalog** to connect.
+1. Choose a pack, check its source and description, and confirm the install. Install one pack at a
+   time.
+1. When the store reports **Installed. Enable in Mods.**, go back to **Game → Mods** and enable it.
 
-## Try a single run
+Opening the store makes no network request until you select **Refresh Catalog**. Enhanced checks the
+listed size and SHA-256 digest before installing. Choose publishers and catalogs you trust.
 
-Create a separate save folder. Replace the disc path and use the pack IDs you want.
-Explicit selections ignore your saved mod list for that run.
+To install manually, copy the individual `.pk4` files into `mods/` next to the executable and launch
+Enhanced. Keep the archives intact. The Mods menu can enable several gameplay scripts together and
+one pack each for display, theme, and language. Selecting a different pack of the same kind replaces
+the active display, theme, or language pack. A changed payload requires enabling the pack again.
+Classic and Enhanced in `--vanilla` mode leave the packs inactive.
+
+### Choose what to change
+
+| Pack                                   | What to expect                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| [Ember HD](ember-hd/README.md)         | Five display profiles, from Light to 4× rendering with glow or sharpening |
+| [Overlay themes](themes/README.md)     | Lagoon, Solstice, Orchid, Christmas, and 30th Anniversary                 |
+| [Overlay languages](locales/README.md) | English Reference and Português (Portugal)                                |
+| [Nightfall](nightfall/README.md)       | Seeded roads, vows and battle rewards                                     |
+| [Teepo Scout](teepo/README.md)         | Field tips and post-battle advice                                         |
+| [Auto Battle](auto-battle/README.md)   | Auto at eligible random-battle command menus                              |
+| [Second Wind](second-wind/README.md)   | Party recovery after victory                                              |
+| [Bounty](bounty/README.md)             | Extra EXP and Zenny at victory                                            |
+| [Wildcard](wildcard/README.md)         | Roll for a reward or setback based on how you fight                       |
+
+### Try a single run
+
+Replace the disc and executable paths in this example. An explicit `--mod` selection takes
+precedence over the saved selection for that run. Use a separate save folder for scripts that change
+rewards or recovery. Those effects remain in any game saves you make while playing.
 
 ```sh
 mkdir -p nightfall-saves
 BOF3_SAVE_DIR="$PWD/nightfall-saves" ./bof3-enhanced "/path/to/game.cue" \
-  --mods-dir ./mods --mod ember-hd --mod lagoon --mod nightfall --mod teepo \
-  --mod bounty --mod second-wind --mod auto-battle --mod wildcard --victory-seed 42
+  --mods-dir ./mods --mod ember-hd --mod nightfall --victory-seed 42
 ```
 
-All scripts see the same battle result. The host applies the sum once, limited to a change
-of 1,000 in each direction per reward. Disabling a script stops its future events. Keep a
-backup because rewards and recovery already saved remain in the game. Keep manual state
-files and their `.mods` sidecars together. A sidecar records the selected pack fingerprints
-and seed and cannot load code.
+Keep manual save states and their sibling `.mods` files together. The sidecar records the enabled
+pack fingerprints and seed. Enhanced warns if they differ when you load the state. Enable matching
+packs yourself in **Game → Mods**. Loading a state leaves your active selection in place.
 
-Classic and Enhanced's `--vanilla` mode skip these packs. Older native Expedition profiles
-require separate development features. The portable scripts keep the existing story, maps
-and enemies. The HD profiles process your disc artwork at runtime.
+## Make a pack
 
-## Build and test
+A PK4 is a ZIP archive. Put a `mod.toml` manifest at the root and give it a unique lowercase ID with
+hyphens. Each manifest selects one payload.
 
-Use Python 3.11 or newer and Luau 0.750. Run `python3 build.py luau dist`, followed by
-`python3 test_packs.py luau`, `luau nightfall/test_plugin.luau` and
-`luau teepo/tests/plugin_test.luau`. Generated profiles must match their committed copies.
-The ZIP files use a stable order and timestamp. They contain no disc data or interpreter.
+| Pack type        | Payload                    | What it controls                                                      |
+| ---------------- | -------------------------- | --------------------------------------------------------------------- |
+| Display profile  | `profile.toml`             | Immediate video settings, with an optional glow palette               |
+| Overlay theme    | `theme.toml`               | Menu colors, with an optional indexed emblem under `assets/`          |
+| Overlay language | `assets/localization.toml` | UTF-8 translations for supported Enhanced overlay strings             |
+| Gameplay script  | `scripts/plugin.luau`      | Callbacks for session start, area entry, battle commands, and victory |
 
-## Generate the store catalog
+Store Luau source in `scripts/` and media in `assets/`. Menu themes and translations use their own
+pack data. The game continues to load its original assets from your disc. The Enhanced download
+includes the format reference in `docs/packs.md` and the hook reference in `docs/plugin-luau.md`.
 
-Run `python3 catalog.py dist/live v0.1.0-rc.1 > catalog.toml` for the release's built PK4s.
-The generator reads `mod.toml` inside each archive and writes the name, description, download URL,
-SHA-256 digest and byte count in pack ID order. Use the actual public release tag. Compare every
-URL, digest and byte count with the published assets before updating the
-[official catalog](https://github.com/raulcorreia7/bof3-mods/blob/main/catalog.toml).
-Run `python3 -m unittest -v test_catalog` to check the generator.
+### Write a gameplay callback
 
-## Replay checks
+Start the file with `--!strict` and return a table with `api_version = 1` and the hooks you use.
+Declare context fields `read` in Luau and keep the source within 8 KiB. Enhanced freezes the context
+and gives each callback a fresh VM. Only victory supplies `game.victory`. Check the permission for
+each effect before returning it.
 
-For each plugin or the eight-pack example, start with a fresh save directory, Light profile and seed 42. Add
-`--headless --fast-cd-load --unthrottled --input route.txt --frames 15300 --out obs` to the launch.
-Use the flattened `dauna-exterior` route from the port test suite. Run
-`python3 check_route.py nightfall obs`, `python3 check_route.py teepo obs` or `python3 check_route.py multi obs` on the resulting
-report. The check requires the mine, both bosses and the exterior deck in order, and checks
-plugin messages. Nightfall must report the expected Ash payout once. The Luau unit cases
-check reward math separately. Keep observations and saves out of the packs.
+```luau
+--!strict
+type Context = {read permissions: {read message: boolean}}
+
+local function welcome(ctx: Context): {message: string}?
+    return if ctx.permissions.message then {message = "Ready for the road."} else nil
+end
+
+return {api_version = 1, on_session_start = welcome}
+```
+
+Scripts can request a printable ASCII message of up to 96 characters, permitted EXP or Zenny
+adjustments and party recovery after victory, or Auto at an eligible battle command menu. Every
+victory callback sees the same battle result. Enhanced combines permitted changes and caps each
+reward adjustment at 1,000 in either direction.
+
+## Build and verify the source
+
+Use Python 3.11 or newer and Luau 0.750. Put `luau` and `luau-analyze` on `PATH`, or pass the path
+to `luau` with `luau-analyze` beside it. Run these commands from this repository's root.
+
+```sh
+python3 build.py luau dist/rc2
+python3 test_packs.py luau dist/rc2
+python3 test_locales.py
+python3 -m unittest -v test_catalog
+```
+
+`build.py` runs the profile and theme generators, compares their output with the checked-in TOML,
+and writes the 18 archives in a stable order with fixed ZIP timestamps. `test_packs.py` type-checks
+pack scripts, tests and legacy victory callbacks with strict Luau. It also checks the runtime hooks
+against a frozen v1 context, exercises behavior and inspects the archive entries. The workflow
+builds twice and compares the resulting bytes.
+
+To prepare the public Mod Store catalog, supply the final archive directory and the actual release
+tag.
+
+```sh
+python3 catalog.py dist/rc2 v0.1.0-rc.2 > catalog.toml
+```
+
+The generator reads each pack's manifest and writes its release URL, SHA-256 digest and byte count.
+Compare the catalog against the exact published assets. The public releases carry the finished PK4s,
+and the public Mod Store reads the
+[official catalog](https://github.com/raulcorreia7/bof3-mods/blob/main/catalog.toml). Build scripts,
+pack sources and engine integration tests stay in their development repositories.
+
+### Check a gameplay replay
+
+`check_route.py` checks an Enhanced observation directory from the private integration suite's Dauna
+exterior route. Run it with `nightfall`, `teepo` or `multi` and the path to the observations. The
+report and log let the check verify scene order and plugin effects. Use seed 42 for this route.
