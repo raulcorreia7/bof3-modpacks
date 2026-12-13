@@ -1,11 +1,24 @@
 # Second Wind
 
 Recover party HP and AP after a victory when Enhanced grants recovery permission. This applies to
-victories with no EXP or Zenny as well. Reward amounts stay the same.
+victories with no EXP or Zenny as well. EXP and Zenny stay the same.
+
+## Win cleanly
+
+Defeat at least two enemies in one or two rounds with everyone above half HP. From battle
+10 on the save counter, these wins have a 1 in 48 chance of a supply request. The number of
+winning rolls doubles every ten battles, reaching **8 in 48** at battle 40.
+
+Second Wind requests an Antidote. From battle 30, one quarter of winning rolls upgrade to a
+Panacea. The battle count and `--victory-seed` determine the roll. Missing the challenge
+leaves your usual recovery intact.
+
+Only a paid victory with item permission qualifies. Another pack can claim the item slot first.
+The message reports the request, which can fail if the inventory or item stack is full.
 
 ## Play
 
-Install `bof3-second-wind.pk4` through **Game → Mod Store** or copy it to `mods/` next to Enhanced.
+Enhanced RC3 includes this pack.
 Enable **Second Wind** in **Game → Mods**. Use `--mod second-wind` for an explicit launch selection.
 
 The victory callback requests recovery only when `permissions.restore_party` is true. Enhanced

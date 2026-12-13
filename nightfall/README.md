@@ -3,9 +3,9 @@
 Pick a seeded road, then change how you fight to earn its rewards. Nightfall announces area omens
 and scores the party's battle result through Enhanced's Luau v1 hooks.
 
-Install `bof3-nightfall.pk4` through **Game → Mod Store** or copy it to `mods/` next to Enhanced.
-Enable **Nightfall** in **Game → Mods**. Use a separate save folder. EXP and Zenny earned while the
-pack is active persist in normal game saves.
+Enhanced RC3 includes this pack.
+Enable **Nightfall** in **Game → Mods**. Use a separate save folder. EXP, Zenny and items earned
+while the pack is active persist in normal game saves.
 
 To try a particular road and vow for one run, pass a seed when launching Enhanced. Replace the disc
 and executable paths in this example.
@@ -44,15 +44,53 @@ and at half HP or less. The game checks health at victory, before any healing.
 |  57 |   58 |     59 | Hourglass | Win on round three with nobody fallen                                   |
 |  60 |   61 |     62 | Pilgrim   | Win in round four or later with nobody fallen                           |
 
-Add 21 to a seed to keep its road and vow while changing the mix of omens and events. Each
-successful vow adds **9 EXP and 6 Zenny**, plus one of each per tier. A tier is twelve battles on
-the save's battle counter, with a maximum of eight tiers at 96 battles. Loading an established save
-picks up its existing count.
+Add 21 to a seed to keep its road and vow while changing the mix of omens and events. A successful
+vow adds a base **9 EXP and 6 Zenny**, scaled by the stakes of the fight. Loading an established
+save picks up its existing battle count.
 
 Lone Wolf and Duel require a host reporting `party_count` and `enemy_count`, respectively. Fallen
 participants still count. A lone survivor in a three-person party cannot earn Lone Wolf. Duel checks
 the size of the enemy roster. The API cannot verify which targets an attack hit or whether you used
 single-target skills. These challenges never remove party members or block story battles.
+
+## Rising stakes
+
+Every paid battle adds to the run's stakes. Bigger base rewards add pressure, and the seed, area,
+encounter and battle counter pick the multiplier. Later fights can pay much more or take a bigger
+bite out of the payout. The tables show starting values.
+
+```text
+progress = max(0, battle count + 2 * floor(sqrt(base EXP + base Zenny)) - 16)
+heat = progress * (2 + event roll % 5)
+doublings = min(6, floor(heat / 200))
+remainder = heat % 200 while doublings is below 6, otherwise 0
+amount = floor(base amount * 2^doublings * (200 + remainder) / 200)
+```
+
+The multiplier doubles every 200 heat, rising between steps until it reaches 64×. Progress can
+continue past 96 battles. Trades scale both their price and gain and only run when both pools can
+absorb the full adjustment. The host allows a change of at most 1,000 per pool per battle.
+Nightfall keeps each paid pool between 1 and 9,999,999.
+
+## Face fortified elites
+
+At the opening command menu, a compatible host can give enemies extra HP when it grants Nightfall
+`fortify` permission. A field battle can roll an elite from battle one. The first two scripted
+opening fights keep their original HP. The same seed, area, encounter, story step, battle count and
+living party produce the same result.
+
+Ravenous, Armored and Dire elites start at **8%, 12% and 16%** extra HP. Each 24 battles doubles the
+bonus, counting three additional battles per extra living ally and eight for a scripted encounter.
+The bonus stops at **100%**. The chance rises from two in nineteen for one living ally at the
+start, adding one per extra living ally and one per 24 battles, up to eight in nineteen. The host
+can announce the elite and play a short cue if it grants those permissions.
+
+## Read the fight
+
+With a compatible host, Nightfall can offer advice when the first command menu opens in round
+three or five. In round three, a living foe at 25% HP or lower prompts you to focus your attacks.
+In round five, a living foe at 50% HP or higher prompts you to check your AP. Both apply in scripted
+fights as well as field encounters. Message and sound permissions apply independently.
 
 ## Read the signs
 
@@ -63,8 +101,7 @@ single-target skills. These challenges never remove party members or block story
   plugin reports the result at victory. Last Light adds five EXP per wounded survivor and three
   Zenny when at least one ally is wounded and everyone survives.
 - **Elite bounty.** Scripted encounters and one in five field battle counter values offer a bounty.
-  Win in three rounds or fewer with everyone alive to earn 12 EXP and 12 Zenny, plus 3 EXP and 4
-  Zenny per tier. At tier eight the bounty is worth 36 EXP and 44 Zenny.
+  Win in three rounds or fewer with everyone alive to earn a base 12 EXP and 12 Zenny.
 - **Moonwell.** Look for this tag beside the area omen. Finish a paid battle with a wounded ally and
   nobody fallen to request party HP and AP restoration. A successful Pilgrim vow can trigger the
   same effect outside a Moonwell. The host must grant `restore_party` permission. The rule applies
@@ -74,8 +111,8 @@ single-target skills. These challenges never remove party members or block story
 
 Meet the current pact to put its bonus into the wager. A clean party takes the whole bonus in
 Zenny. Exactly one wounded ally with nobody fallen converts it all to EXP. Two or more wounded
-allies or any fallen ally forfeit the pact bonus. Hold Fast's usual 5 EXP and 8 Zenny becomes
-13 EXP or 13 Zenny. Losing the wager costs only the pact bonus.
+allies or any fallen ally forfeit the pact bonus. At starting stakes, Hold Fast's 5 EXP and 8 Zenny
+becomes 13 EXP or 13 Zenny. Losing the wager forfeits the pact bonus.
 
 The wager needs both base reward pools. If the destination cannot hold the full converted bonus,
 the pact keeps its usual split. Echo cannot double a pact under the Black Lantern. Health is
@@ -84,20 +121,25 @@ checked at victory before Moonwell healing.
 ## Watch for events
 
 From battle six onward, the seed, area, encounter and saved battle counter select one of nineteen
-outcomes. Nine can trigger the following effects. The other ten leave the usual rewards alone. You
-can repeat a fight from the same state to try a different tactic.
+event rolls. Several rolls leave the usual payout alone. You can repeat a fight from the same state
+to try a different tactic.
 
 | Event         | Condition                                      | Change to the payout                         |
 | ------------- | ---------------------------------------------- | -------------------------------------------- |
 | Hidden spring | At least one wounded ally and nobody fallen    | Request the same healing as a Moonwell       |
-| Blood Rose    | Exactly one wounded ally and nobody fallen     | +16 EXP plus one per tier                    |
-| Tollgate      | Finish on round three                          | +24 Zenny plus one per tier                  |
-| Mirror        | Everyone above half HP                         | +5 EXP and +10 Zenny plus one Zenny per tier |
-| Deep Vault    | Reach round five with nobody fallen at victory | +18 EXP plus one per tier                    |
+| Blood Rose    | Exactly one wounded ally and nobody fallen     | +16 EXP                                     |
+| Tollgate      | Finish on round three                          | +24 Zenny                                   |
+| Mirror        | Everyone above half HP                         | +5 EXP and +10 Zenny                         |
+| Deep Vault    | Reach round five with nobody fallen at victory | +18 EXP                                     |
 | Echo          | Meet the pact outside a Black Lantern area    | Collect the pact reward a second time        |
 | Ambush        | Win on round one with nobody fallen            | +30 Zenny                                    |
 | Blood Debt    | Exactly one wounded ally and nobody fallen     | Trade 4 Zenny for 15 EXP                     |
 | Bone Mint     | Everyone above half HP                         | Trade 3 EXP for 18 Zenny                     |
+| Jackal Toll   | Beat a seeded one- to three-round deadline with nobody fallen | Win +12 EXP and +12 Zenny or pay up to 6 Zenny, falling back to EXP |
+
+Jackal Toll starts on one of the nineteen rolls. Heat of 100 or 400 opens a second or third roll.
+The toll leaves at least one point in a base reward pool. When the host grants cue permission,
+Deep Vault, Echo, Ambush and Jackal outcomes can play a short interface sound.
 
 The final message gives the total EXP and Zenny changes before the party splits EXP. Empty reward
 pools stay empty. Blood Debt and Bone Mint check the payout after other bonuses, including the road
@@ -105,6 +147,24 @@ trade. The display may condense a long list of bonuses to fit the 96-character m
 
 Re-entering an area restores the same omen for the same seed. Nightfall derives the results from the
 current snapshot and battle counter, so it can reproduce an objective after a save restore.
+
+## Earn bonus loot
+
+Keep everyone alive to earn at most one bonus consumable per paid victory. Combining a clean
+Black Lantern wager with a successful elite bounty earns a Healing Herb. The seeded events offer
+other rewards for taking a risk, lasting longer or winning quickly.
+
+| Item | How to earn it |
+| --- | --- |
+| Healing Herb (3) | Win an elite bounty and take the Black Lantern bonus in Zenny. |
+| Vitamin (4) | Trigger Blood Rose with exactly one wounded ally. |
+| Wisdom Seed (7) | Trigger Deep Vault by reaching round five. |
+| Antidote (10) | Trigger Ambush by winning on round one. |
+| Panacea (13) | Trigger Echo by meeting the pact outside a Black Lantern area. |
+
+Event loot takes priority if you also qualify for a Healing Herb. Battles that award neither EXP
+nor Zenny give no loot. The plugin requests an item only when the host grants the `consumable`
+permission. Hosts without that permission keep the original EXP, Zenny and healing rules.
 
 ## Story pacts
 

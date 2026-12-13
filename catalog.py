@@ -42,7 +42,9 @@ def read_pack(path: Path) -> tuple[dict[str, str], bytes]:
 def render(directory: Path, tag: str) -> str:
     """Return the version 1 catalog, ordered by archive filename."""
     if not RELEASE_TAG.fullmatch(tag):
-        raise ValueError("expected a release tag with letters, digits, dots, underscores or hyphens")
+        raise ValueError(
+            "expected a release tag with letters, digits, dots, underscores or hyphens"
+        )
     paths = sorted(directory.glob("*.pk4"))
     if not paths:
         raise ValueError(f"no PK4s in {directory}")
@@ -56,7 +58,8 @@ def render(directory: Path, tag: str) -> str:
         fields["sha256"] = hashlib.sha256(data).hexdigest()
         lines.extend(("", "[[packs]]"))
         lines.extend(
-            f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in fields.items()
+            f"{key} = {json.dumps(value, ensure_ascii=False)}"
+            for key, value in fields.items()
         )
         lines.append(f"bytes = {len(data)}")
     return "\n".join(lines) + "\n"
@@ -64,7 +67,9 @@ def render(directory: Path, tag: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path, help="directory containing the built PK4s")
+    parser.add_argument(
+        "directory", type=Path, help="directory containing the built PK4s"
+    )
     parser.add_argument("tag", help="mod release tag for the download URLs")
     args = parser.parse_args()
     try:

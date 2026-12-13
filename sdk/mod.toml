@@ -1,0 +1,5 @@
+api_version = 1
+id = "round-scout"
+name = "Round Scout"
+description = "Count living foes when the first round opens. Requires Enhanced RC3."
+script = "scripts/plugin.luau"

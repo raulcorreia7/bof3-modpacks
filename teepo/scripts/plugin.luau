@@ -1,24 +1,27 @@
 --!strict
--- Enhanced v1 starts a fresh VM for every hook. Only messages leave this file.
+-- Enhanced v1 starts a fresh VM for every hook.
 type Victory = {
     read encounter: number,
     read battle_count: number,
     read turns: number,
     read wounded: number,
     read fallen: number,
+    read exp: number,
+    read zenny: number,
+    read enemy_count: number,
 }
 type Context = {
     read seed: number,
     read game: {read area: number, read fast_forward: boolean, read victory: Victory?},
-    read permissions: {read message: boolean},
+    read permissions: {read message: boolean, read consumable: boolean?, read rewards: boolean},
 }
-type Output = {message: string}
+type Output = {message: string?, consumable: number?, zenny: number?}
 
-local function say(ctx: Context, text: string?): Output?
-    if not ctx.permissions.message or not text then
-        return nil
+local function say(ctx: Context, text: string?, item: number?): Output?
+    if ctx.permissions.message and text then
+        return {message = "Teepo - " .. text, consumable = item}
     end
-    return {message = "Teepo - " .. text}
+    return if item then {consumable = item} else nil
 end
 
 local function start(ctx: Context): Output?
@@ -35,12 +38,40 @@ local places: {[number]: string} = {
     [26] = "At the manor, watch the patrols before you move.",
     [27] = "Check the side rooms. A grand entrance is rarely the only way in.",
     [56] = "These halls look alike. Pick a landmark before you take the next turn.",
-    [77] = "Take the lighthouse one floor at a time. Check your supplies.",
     [82] = "Before you climb, keep a separate save to come back to.",
     [150] = "An oasis. Take your time here and check your water before leaving.",
     [189] = "Travel by night. Keep an eye on the stars and your water.",
     [193] = "Fill up on water before the desert. A wrong turn can cost us.",
 }
+
+type Patrol = {hint: string, foes: number, rounds: number, item: number, reward: string}
+local lighthouse: Patrol = {
+    hint = "Lighthouse drill: beat 3+ foes within 4 rounds. Keep everyone above half HP.",
+    foes = 3, rounds = 4, item = 4, reward = "Good lighthouse sweep. A Vitamin, if you have room.",
+}
+local tidalCaves: Patrol = {
+    hint = "Tidal Caves drill: beat 2+ foes within 2 rounds. Keep everyone above half HP.",
+    foes = 2, rounds = 2, item = 13, reward = "We cleared them before the tide. A Panacea, if you have room.",
+}
+local patrols: {[number]: Patrol?} = {[77] = lighthouse, [106] = tidalCaves, [107] = tidalCaves}
+
+local function supplies(ctx: Context, win: Victory, patrol: Patrol): Output?
+    local tier = math.min(4, math.floor(win.battle_count / 20))
+    local base = 1 + (ctx.seed + ctx.game.area + win.enemy_count) % 3
+    local bonus = 0
+    if ctx.permissions.rewards and win.zenny > 0 then
+        bonus = math.clamp(9999999 - win.zenny, 0, base * 2 ^ tier)
+    end
+    local item = if ctx.permissions.consumable then patrol.item else nil
+    if bonus == 0 and not item then
+        return nil
+    end
+    local line = if item then patrol.reward else "Good work on that scout drill."
+    if bonus > 0 then line ..= " | +" .. bonus .. " Z" end
+    local result = say(ctx, line, item) or {} :: Output
+    result.zenny = if bonus > 0 then bonus else nil
+    return result
+end
 
 local function enter(ctx: Context): Output?
     local area = ctx.game.area
@@ -50,7 +81,8 @@ local function enter(ctx: Context): Output?
         end
         return say(ctx, "Try changing the lure before you give up on a fishing spot.")
     end
-    return say(ctx, places[area])
+    local patrol = patrols[area]
+    return say(ctx, if patrol then patrol.hint else places[area])
 end
 
 local tips = {
@@ -80,6 +112,13 @@ local function victory(ctx: Context): Output?
     end
     if win.encounter ~= 0 then
         return nil
+    end
+    local patrol = patrols[ctx.game.area]
+    if patrol and (win.exp > 0 or win.zenny > 0)
+        and win.enemy_count >= patrol.foes and win.turns >= 1 and win.turns <= patrol.rounds
+    then
+        local result = supplies(ctx, win, patrol)
+        if result then return result end
     end
     if win.turns >= 6 then
         return say(ctx, "That took a while. Focus on one target to cut down incoming attacks.")

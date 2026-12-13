@@ -1,7 +1,7 @@
 # Português (Portugal)
 
 Para usar os menus e a pesquisa em português de Portugal, abre **Game → Language** e escolhe
-**Português (Portugal)**. Também podes abrir as **Definições** no ecrã de título. Para voltar
+**PT Portugal**. Também podes abrir as **Definições** no ecrã de título. Para voltar
 a usar o idioma do sistema, escolhe **Auto** em **Jogo → Idioma**.
 
 As ajudas descrevem o que faz cada opção e como usar o comando ou o teclado. O catálogo usa

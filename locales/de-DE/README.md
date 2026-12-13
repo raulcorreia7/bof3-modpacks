@@ -1,6 +1,6 @@
 # Deutsch (Deutschland)
 
-Pausiere das Spiel und wähle unter **Game → Language** den Eintrag **Deutsch (Deutschland)**.
+Pausiere das Spiel und wähle unter **Game → Language** den Eintrag **Deutsch**.
 Für die manuelle Installation kopierst du die PK4-Datei in den Ordner `mods/` neben der
 Enhanced-Programmdatei.
 

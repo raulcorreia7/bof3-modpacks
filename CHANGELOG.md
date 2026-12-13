@@ -2,6 +2,16 @@
 
 ## 0.1.0-rc.3 · 2026-12-13
 
+- Enhanced RC3 includes all 19 optional packs and 13 menu languages. Choose mods in **Game → Mods**.
+  Use RC3 for this set of scripts.
+- The Round Scout starter includes strict Luau types, an example and a fixture. The new round
+  callback lets Nightfall react to enemy HP during scripted and random encounters.
+- Black Lantern joins the five existing themes. Lagoon, Orchid and Solstice also get pixel emblems.
+- Ember HD and Aurora use brightmaps for selected colors in upscaled textures. HD, Comfort and
+  Aurora scale sprites and scenery. Light keeps the original camera width.
+- Nightfall can turn eligible random encounters into elite fights. Bounty and Wildcard raise their
+  stakes as you progress. Shared Training, Second Wind and Field Triage add seeded rewards.
+  Auto Battle and Teepo Scout pay more for drills later in the story.
 - Nightfall's Black Lantern omen puts your pact reward at stake. End the fight with everyone
   healthy for Zenny or one ally wounded and nobody fallen for EXP. More injuries cost the pact
   bonus. You keep the normal battle rewards. The Echo event cannot duplicate this wager.

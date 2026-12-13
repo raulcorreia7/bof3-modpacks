@@ -1,19 +1,20 @@
 # Overlay themes
 
-Choose a palette for Enhanced's menus and settings. Install a theme through **Game → Mod Store** or
-copy its PK4 into `mods/` next to the executable. In **Game → Mods**, enable the theme by name.
+Choose a palette for Enhanced's menus and settings. Enhanced RC3 includes these themes. In **Game → Mods**, enable the theme by name.
 Enabling another theme replaces the current one. Disable the active theme to restore the usual
 overlay.
 
-| Theme            | Pack ID            | Palette                                  |
+| Theme            | Pack ID            | Palette and emblem                       |
 | ---------------- | ------------------ | ---------------------------------------- |
-| Lagoon           | `lagoon`           | Deep ocean blues and mint highlights     |
-| Solstice         | `solstice`         | Walnut panels and amber accents          |
-| Orchid           | `orchid`           | Dark violet panels and pink highlights   |
+| Lagoon           | `lagoon`           | Deep teal, mint and a breaking wave      |
+| Solstice         | `solstice`         | Walnut, warm amber and a sunrise         |
+| Orchid           | `orchid`           | Dark violet, pink and an orchid blossom  |
 | Christmas        | `christmas`        | Evergreen, warm white and a pixel tree   |
 | 30th Anniversary | `30th-anniversary` | Gold on plum with a pixel crown and “30” |
+| Black Lantern    | `black-lantern`    | Blue-black, copper and a glowing lantern |
 
-Use a pack ID for a one-run selection, for example `--mod christmas`.
+Use a pack ID for a one-run selection, for example `--mod christmas`. Pair Black Lantern with the
+Nightfall expedition or use it on its own.
 
 ## Make a palette
 
@@ -21,9 +22,9 @@ Set `style = "modern"` in `theme.toml` and give each color a six-digit RGB integ
 `accent = 0x45F3CC` gives Lagoon its mint highlight. Check that primary text remains readable
 against both the active card and the darker panels.
 
-Christmas and 30th Anniversary store an indexed 16×16 emblem in `assets/ui/emblem.txt` in the PK4.
-In the source tree, their pixel files live under `assets/ui/`. Read and write the 256 digits in row
-order, from left to right and top to bottom. In the packaged file, omit the trailing newline.
+Each theme stores an indexed 16×16 emblem in `assets/ui/emblem.txt` in the PK4. In the source tree,
+the pixel files live under `assets/ui/`. Read and write the 256 digits in row order, from left to
+right and top to bottom. In the packaged file, omit the trailing newline.
 
 | Digit | Color        |
 | ----- | ------------ |

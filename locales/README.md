@@ -7,18 +7,18 @@ manually enabled in **Game → Mods** overrides the bundled selection until you 
 | Language | Pack ID | Catalog |
 | --- | --- | --- |
 | English Reference | `locale-en` | [en](en/assets/localization.toml) |
-| Português (Portugal) | `locale-pt-pt` | [pt-PT](pt-PT/assets/localization.toml) |
-| Português (Brasil) | `locale-pt-br` | [pt-BR](pt-BR/assets/localization.toml) |
-| Deutsch (Deutschland) | `locale-de-de` | [de-DE](de-DE/assets/localization.toml) |
-| Français (France) | `locale-fr-fr` | [fr-FR](fr-FR/assets/localization.toml) |
+| PT Portugal | `locale-pt-pt` | [pt-PT](pt-PT/assets/localization.toml) |
+| PT Brasil | `locale-pt-br` | [pt-BR](pt-BR/assets/localization.toml) |
+| Deutsch | `locale-de-de` | [de-DE](de-DE/assets/localization.toml) |
+| Français | `locale-fr-fr` | [fr-FR](fr-FR/assets/localization.toml) |
 | Italiano (Italia) | `locale-it-it` | [it-IT](it-IT/assets/localization.toml) |
-| Español (España) | `locale-es-es` | [es-ES](es-ES/assets/localization.toml) |
+| Español | `locale-es-es` | [es-ES](es-ES/assets/localization.toml) |
 | Russkiy (Russia) | `locale-ru-ru` | [ru-RU](ru-RU/assets/localization.toml) |
 | Polski (Polska) | `locale-pl-pl` | [pl-PL](pl-PL/assets/localization.toml) |
 | Nihongo (Japan) | `locale-ja-jp` | [ja-JP](ja-JP/assets/localization.toml) |
-| Zhongwen (China, Simplified) | `locale-zh-cn` | [zh-CN](zh-CN/assets/localization.toml) |
-| Zhongwen (Taiwan, Traditional) | `locale-zh-tw` | [zh-TW](zh-TW/assets/localization.toml) |
-| Hangugeo (South Korea) | `locale-ko-kr` | [ko-KR](ko-KR/assets/localization.toml) |
+| Zhongwen (Hans) | `locale-zh-cn` | [zh-CN](zh-CN/assets/localization.toml) |
+| Zhongwen (Hant) | `locale-zh-tw` | [zh-TW](zh-TW/assets/localization.toml) |
+| Hangugeo | `locale-ko-kr` | [ko-KR](ko-KR/assets/localization.toml) |
 
 These 339 keys cover the title shortcut, settings, search and navigation. The original game dialogue
 comes from your disc. Diagnostic messages, some actions and user-created mod text can remain in English.

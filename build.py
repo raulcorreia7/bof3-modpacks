@@ -9,9 +9,17 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parent
 SCRIPT = "scripts/main.luau"
 PLUGIN = "scripts/plugin.luau"
+MAX_SCRIPT_BYTES = 12 * 1024
 THEME = "theme.toml"
 EMBLEM = "assets/ui/emblem.txt"
-EMBLEM_THEMES = {"christmas", "30th-anniversary"}
+EMBLEM_THEMES = {
+    "lagoon",
+    "solstice",
+    "orchid",
+    "christmas",
+    "30th-anniversary",
+    "black-lantern",
+}
 PROFILE = "profile.toml"
 LOCALIZATION = "assets/localization.toml"
 LOCALIZATION_FONT = "assets/localization.hex"
@@ -50,18 +58,18 @@ PROFILES = {
 # Language names use Latin script so they can be read before the pack's font is active.
 PACKS = {
     "locale-en": ("English Reference", "localization"),
-    "locale-pt-pt": ("Português (Portugal)", "localization"),
-    "locale-pt-br": ("Português (Brasil)", "localization"),
-    "locale-de-de": ("Deutsch (Deutschland)", "localization"),
-    "locale-fr-fr": ("Français (France)", "localization"),
+    "locale-pt-pt": ("PT Portugal", "localization"),
+    "locale-pt-br": ("PT Brasil", "localization"),
+    "locale-de-de": ("Deutsch", "localization"),
+    "locale-fr-fr": ("Français", "localization"),
     "locale-it-it": ("Italiano (Italia)", "localization"),
-    "locale-es-es": ("Español (España)", "localization"),
+    "locale-es-es": ("Español", "localization"),
     "locale-ru-ru": ("Russkiy (Russia)", "localization"),
     "locale-pl-pl": ("Polski (Polska)", "localization"),
     "locale-ja-jp": ("Nihongo (Japan)", "localization"),
-    "locale-zh-cn": ("Zhongwen (China, Simplified)", "localization"),
-    "locale-zh-tw": ("Zhongwen (Taiwan, Traditional)", "localization"),
-    "locale-ko-kr": ("Hangugeo (South Korea)", "localization"),
+    "locale-zh-cn": ("Zhongwen (Hans)", "localization"),
+    "locale-zh-tw": ("Zhongwen (Hant)", "localization"),
+    "locale-ko-kr": ("Hangugeo", "localization"),
     "ember-hd": ("Ember HD Light", "profile"),
     "ember-aurora": ("Ember HD Aurora", "profile"),
     "ember-prism": ("Ember HD Prism", "profile"),
@@ -80,6 +88,7 @@ PACKS = {
     "orchid": ("Orchid", "theme"),
     "christmas": ("Christmas", "theme"),
     "30th-anniversary": ("30th Anniversary", "theme"),
+    "black-lantern": ("Black Lantern", "theme"),
 }
 
 DESCRIPTIONS = {
@@ -96,24 +105,25 @@ DESCRIPTIONS = {
     "locale-zh-cn": "Enhanced menus, settings, search and title shortcut in Simplified Chinese for China.",
     "locale-zh-tw": "Enhanced menus, settings, search and title shortcut in Traditional Chinese for Taiwan.",
     "locale-ko-kr": "Enhanced menus, settings, search and title shortcut in Korean for South Korea.",
-    "ember-aurora": "Highlight violet and gold with a palette glow mask, 4x rendering and 16:9 widescreen.",
-    "ember-prism": "Use contrast-adaptive sharpening, cool shadows and 4x rendering in 16:9.",
+    "ember-aurora": "Highlight violet and gold with a palette glow mask, 4x rendering and automatic widescreen.",
+    "ember-prism": "Use contrast-adaptive sharpening, cool shadows and 4x rendering in automatic widescreen.",
     "ember-comfort": "Switch to the Comfort graphics profile. Disable to restore your previous look.",
     "ember-sharp": "Select the full HD profile with 4x rendering and selective glow.",
     "ember-hd": "Use Light graphics with 2x textures and sharp scaling. Disable to restore your previous look.",
-    "teepo": "Show field tips and post-battle advice. Party members and rewards stay the same.",
-    "nightfall": "Take seeded vows, hunt bounties and risk rewards throughout the story. Use separate saves.",
-    "second-wind": "Restore party HP and AP after each victory.",
-    "bounty": "Double EXP and Zenny from victories, up to 1000 extra of each.",
-    "shared-training": "Earn extra EXP when two or more allies survive. Makes up part of the group EXP split.",
-    "field-triage": "Recover party HP and AP after a fallen ally or a long fight with widespread injuries.",
-    "wildcard": "Roll for a reward or setback based on turns, injuries and your route seed.",
-    "auto-battle": "Start Auto in ordinary random battles. Hold Cancel during combat to resume manual control.",
-    "lagoon": "Switch to a cool teal interface with bright mint highlights. Replaces the active theme.",
-    "solstice": "Switch to warm amber accents and deep shadows. Replaces the active theme.",
-    "orchid": "Switch to a dark violet interface with pink highlights. Replaces the active theme.",
+    "teepo": "RC3 required. Follow scout tips and earn supplies at the Lighthouse and Tidal Caves. Keeps your current party.",
+    "nightfall": "RC3 required. Stake your bonus on a pact, hunt elites and win supplies. Use separate saves.",
+    "second-wind": "RC3 required. Restore HP and AP after each victory. Earn supplies for clean wins against groups.",
+    "bounty": "RC3 required. Double battle rewards up to 1000 extra per pool. Fulfil seeded contracts for supplies.",
+    "shared-training": "RC3 required. Earn extra EXP when two or more allies survive. Makes up part of the group EXP split.",
+    "field-triage": "RC3 required. Recover party HP and AP after a fallen ally or a long fight with widespread injuries.",
+    "wildcard": "RC3 required. Roll for a reward or setback based on turns, injuries and your route seed.",
+    "auto-battle": "RC3 required. Auto with low HP warnings and supply drills. Hold Cancel to take over.",
+    "lagoon": "Give the Enhanced overlay deep teal panels, mint highlights and a breaking-wave emblem.",
+    "solstice": "Give the Enhanced overlay walnut panels, warm amber and a sunrise emblem.",
+    "orchid": "Give the Enhanced overlay dark violet panels, pink highlights and an orchid emblem.",
     "christmas": "Dress the Enhanced overlay in evergreen, warm white and a pixel tree.",
     "30th-anniversary": "Celebrate 30 years with gold on deep plum and a pixel crown.",
+    "black-lantern": "Pair with Nightfall or use on its own. Blue-black panels, copper highlights and a glowing lantern emblem.",
 }
 
 ENTRY_PATHS = {
@@ -213,7 +223,7 @@ def build(luau: Path, output: Path, key: str) -> None:
     if kind == "script":
         source = (root / PLUGIN).read_bytes()
         if (
-            len(source) > 8192
+            len(source) > MAX_SCRIPT_BYTES
             or not source.startswith(b"--!strict\n")
             or b"\0" in source
         ):

@@ -1,15 +1,19 @@
 [video]
 internal_res = 4
 aspect = "display"
-widescreen = "16_9"
+widescreen = "auto"
 present_shader = "pixel_art_aa"
 tex_3d_filter = "sharp_bilinear"
-texture_policy = "polys_only"
+texture_policy = "all"
 texture_scale = "2x"
 texture_scale_algo = "xbrz"
-post_aa = "smaa"
+aa_mode = "msaa_2x"
+post_aa = "off"
+motion_interpolation = true
 color_24bit = true
 chroma_smooth = true
 dither = "deband"
 display_effect = "selective_glow"
 vsync = "auto"
+[glow]
+colors = [0xFFE593, 0xFF8531, 0x7BEFFF]

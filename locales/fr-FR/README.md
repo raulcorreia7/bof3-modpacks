@@ -1,6 +1,6 @@
 # Français (France)
 
-Mettez le jeu en pause, ouvrez **Game → Language** et sélectionnez **Français (France)**. Pour une
+Mettez le jeu en pause, ouvrez **Game → Language** et sélectionnez **Français**. Pour une
 installation manuelle, copiez le fichier PK4 dans le dossier `mods/`, à côté de l’exécutable
 Enhanced.
 

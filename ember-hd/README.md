@@ -1,23 +1,29 @@
 # Ember HD
 
-Choose a display profile for your screen and GPU. Install its PK4 through **Game → Mod Store** or
-copy it to `mods/` next to Enhanced. Open **Game → Mods** and enable the profile by name.
+Choose a display profile for your screen and GPU. Enhanced RC3 includes these profiles. Open **Game → Mods** and enable the profile by name.
 
 | Profile | Pack ID         | Picture                                                                                    |
 | ------- | --------------- | ------------------------------------------------------------------------------------------ |
 | Light   | `ember-hd`      | 2× rendering, 2× MMPX textures and sharp bilinear output. Keeps the original camera width. |
-| HD      | `ember-sharp`   | 4× rendering, 16:9 geometry, 2× xBRZ textures, SMAA, debanding and Selective Glow.         |
-| Comfort | `ember-comfort` | HD rendering with flash reduction.                                                         |
+| HD      | `ember-sharp`   | 4× rendering, automatic widescreen, 2× xBRZ sprites and scenery, MSAA 2× and Selective Glow.         |
+| Comfort | `ember-comfort` | HD rendering with flash reduction and motion smoothing off.                                                         |
 | Aurora  | `ember-aurora`  | HD rendering with a violet and gold Selective Glow palette.                                |
 | Prism   | `ember-prism`   | 4× rendering with contrast-adaptive sharpening, SMAA and Cool Shadows.                     |
 
+HD, Aurora and Prism smooth supported field camera motion. You can turn it off under
+**Display → Screen Filters**. Prism leaves sprites at native texel detail. HD, Comfort and Aurora
+scale the original artwork from your own disc at runtime. These are display profiles and include
+no replacement models or disc textures.
+
 Start with Light on a slower GPU or when wide geometry reveals gaps outside a map. Selective Glow
-follows matching colors across the screen, including movies. Disabling a profile restores your
+follows matching colors across the screen, including movies. On upscaled textures, HD and Aurora
+also preserve the brightness of matching source colors under dim lighting. The effect depends on
+the palette in each scene. Disabling a profile restores your
 previous settings and preserves manual changes you made while it was enabled.
 
 ## Use a standalone configuration
 
-`bof3-ember-hd.pk4` also contains the five complete historical TOML configurations. Use a direct
+`bof3-ember-hd.pk4` also contains the five complete TOML configurations. Use a direct
 launch to try one. Replace the paths with yours.
 
 ```sh

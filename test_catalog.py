@@ -29,7 +29,8 @@ class CatalogTest(unittest.TestCase):
         }
         with zipfile.ZipFile(path, "w") as archive:
             manifest = "\n".join(
-                f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in metadata.items()
+                f"{key} = {json.dumps(value, ensure_ascii=False)}"
+                for key, value in metadata.items()
             )
             archive.writestr("mod.toml", "api_version = 1\n" + manifest + "\n")
         return path
@@ -60,7 +61,11 @@ class CatalogTest(unittest.TestCase):
         )
 
     def test_rejects_empty_or_oversized_metadata(self) -> None:
-        for field, value in (("name", ""), ("description", "é" * 65), ("id", "a" * 129)):
+        for field, value in (
+            ("name", ""),
+            ("description", "é" * 65),
+            ("id", "a" * 129),
+        ):
             with self.subTest(field=field):
                 self.pack("a-pack", **{field: value})
                 with self.assertRaisesRegex(ValueError, f"{field} must contain"):

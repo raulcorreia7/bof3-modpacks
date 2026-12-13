@@ -1,14 +1,17 @@
 --!strict
 local plugin = require("../scripts/plugin")
-local win = {encounter = 0, battle_count = 1, turns = 2, wounded = 0, fallen = 0}
+local win = {
+    encounter = 0, battle_count = 1, turns = 2, wounded = 0, fallen = 0,
+    exp = 20, zenny = 10, enemy_count = 2,
+}
 local ctx = {
     seed = 0,
     game = {area = 4, fast_forward = false, victory = nil :: typeof(win)?},
-    permissions = {message = true},
+    permissions = {message = true, consumable = true :: boolean?, rewards = false},
 }
-local function message(result: {message: string}?): string
+local function message(result: {message: string?, consumable: number?}?): string
     assert(result)
-    local text = result.message
+    local text = assert(result.message)
     assert(#text <= 96 and text:match("^Teepo %- [ -~]+$"))
     for key in (result :: any) do
         assert(key == "message")
@@ -63,8 +66,60 @@ for _ in seen do
     distinct += 1
 end
 assert(distinct == 4)
+
+ctx.game.area, win.battle_count, win.enemy_count, win.turns = 77, 1, 3, 4
+assert(message(plugin.on_area_enter(ctx)):find("3+ foes", 1, true) ~= nil)
+local function supply(item: number, name: string)
+    local result = assert(plugin.on_victory(ctx))
+    local text = assert(result.message)
+    assert(text:find(name, 1, true) and #text <= 96 and text:match("^Teepo %- [ -~]+$"))
+    assert(result.consumable == item)
+end
+supply(4, "Vitamin")
+win.turns = 5
+assert(plugin.on_victory(ctx) == nil)
+win.turns, win.enemy_count = 4, 2
+assert(plugin.on_victory(ctx) == nil)
+win.enemy_count, win.wounded = 3, 1
+assert(message(plugin.on_victory(ctx)):find("half HP", 1, true) ~= nil)
+win.wounded, win.fallen = 0, 1
+assert(message(plugin.on_victory(ctx)):find("went down", 1, true) ~= nil)
+win.fallen, win.encounter = 0, 2
+assert(message(plugin.on_victory(ctx)):find("Nue", 1, true) ~= nil)
+win.encounter, win.turns = 0, 2
+for _, area in {106, 107} do
+    ctx.game.area = area
+    assert(message(plugin.on_area_enter(ctx)):find("2+ foes", 1, true) ~= nil)
+    supply(13, "Panacea")
+end
+win.turns = 3
+assert(plugin.on_victory(ctx) == nil)
+win.turns, win.exp, win.zenny = 2, 0, 0
+assert(plugin.on_victory(ctx) == nil)
+win.zenny, ctx.permissions.message = 10, false
+local silent = assert(plugin.on_victory(ctx))
+assert(silent.consumable == 13 and silent.message == nil)
+ctx.permissions.consumable = false
+assert(plugin.on_victory(ctx) == nil)
+ctx.permissions.consumable = nil
+assert(plugin.on_victory(ctx) == nil)
+
 ctx.game.area = 4
 ctx.permissions.message = false
 assert(plugin.on_session_start(ctx) == nil)
 assert(plugin.on_area_enter(ctx) == nil)
+assert(plugin.on_victory(ctx) == nil)
+
+-- Scout cash can still be awarded after another pack claimed the one consumable.
+ctx.game.area, ctx.seed, ctx.permissions.rewards = 106, 2, true
+for rank, battle in {1, 20, 40, 60, 80} do
+    win.battle_count = battle
+    local result = assert(plugin.on_victory(ctx))
+    assert(result.zenny == 2 ^ (rank - 1) and not result.consumable and not result.message)
+end
+win.battle_count, ctx.seed = 4294967295, 4
+assert(assert(plugin.on_victory(ctx)).zenny == 48)
+win.zenny = 9999998
+assert(assert(plugin.on_victory(ctx)).zenny == 1)
+win.zenny = 9999999
 assert(plugin.on_victory(ctx) == nil)

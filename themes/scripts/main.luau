@@ -26,11 +26,16 @@ local palettes: {[string]: {number}} = {
         0x171020, 0x241733, 0x302142, 0x463257, 0xB7A1CC, 0xFFD476,
         0xFFFAEF, 0xEDE0FD, 0xCDBAD9, 0xFF9CB3,
     },
+    ["black-lantern"] = {
+        0x090C11, 0x111823, 0x1A2330, 0x34292A, 0x7C8796, 0xF5AE88,
+        0xFFF0DC, 0xE6CABA, 0xB5C0CF, 0xFF7880,
+    },
 }
 
 local args: {string} = {...}
 local name = args[1]
-assert((#args == 1 or #args == 2) and palettes[name], "Choose lagoon, solstice, orchid, christmas or 30th-anniversary")
+assert((#args == 1 or #args == 2) and palettes[name],
+    "Choose lagoon, solstice, orchid, christmas, 30th-anniversary or black-lantern")
 -- Optional indexed pixels are provided by the caller before any TOML is printed.
 local emblem: string? = args[2]
 if emblem then

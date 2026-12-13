@@ -20,6 +20,7 @@ from build import (
     LOCALIZATION,
     LOCALIZATION_FONT,
     LOCALIZATION_FONT_LICENSE,
+    MAX_SCRIPT_BYTES,
     PACKS,
     PLUGIN,
     PROFILE,
@@ -51,11 +52,17 @@ LUAU, ANALYZER = find_luau()
 def check_sources() -> None:
     tests = sorted({*ROOT.glob("*/test_plugin.luau"), *ROOT.glob("*/tests/**/*.luau")})
     sources = sorted(
-        {*ROOT.glob("*/scripts/**/*.luau"), *ROOT.glob("tests/**/*.luau"), *tests}
+        {
+            *ROOT.glob("*/scripts/**/*.luau"),
+            *ROOT.glob("tests/**/*.luau"),
+            *ROOT.glob("sdk/**/*.luau"),
+            *tests,
+        }
     )
     for source in sources:
         assert source.read_bytes().startswith(b"--!strict\n"), source
     subprocess.run([ANALYZER, "--mode=strict", *sources], check=True)
+    subprocess.run([LUAU, ROOT / "sdk/check.luau"], check=True)
     for test in tests:
         subprocess.run([LUAU, test], check=True)
 
@@ -182,10 +189,10 @@ for key, (name, kind) in PACKS.items():
             validate_entry(path)
         manifest = tomllib.loads(pack.read("mod.toml").decode())
         assert re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key)
-        seasonal = key in EMBLEM_THEMES
+        has_emblem = key in EMBLEM_THEMES
         font = kind == "localization" and LOCALES[key] in FONT_LOCALES
         assert manifest == {
-            **({"emblem": EMBLEM} if seasonal else {}),
+            **({"emblem": EMBLEM} if has_emblem else {}),
             **({"font": LOCALIZATION_FONT} if font else {}),
             "api_version": 1,
             "id": key,
@@ -213,14 +220,14 @@ for key, (name, kind) in PACKS.items():
             assert source == (root / PLUGIN).read_bytes()
             assert (
                 source.startswith(b"--!strict\n")
-                and len(source) <= 8192
+                and len(source) <= MAX_SCRIPT_BYTES
                 and b"\0" not in source
             )
         if kind == "theme":
             expected.add(SCRIPT)
             data = pack.read(THEME)
             assert data == (root / f"{key}.toml").read_text(encoding="utf-8").encode()
-            if seasonal:
+            if has_emblem:
                 expected.add(EMBLEM)
                 pixels = pack.read(EMBLEM)
                 asset = root / Path(EMBLEM).parent / f"{key}.txt"
@@ -258,7 +265,16 @@ for key, (name, kind) in PACKS.items():
                 if profile == "light"
                 else "selective_glow"
             )
-            assert ("glow" in config) == (profile == "aurora")
+            assert ("glow" in config) == (profile in {"aurora", "hd"})
+            if profile == "hd":
+                assert config["glow"]["colors"] == [0xFFE593, 0xFF8531, 0x7BEFFF]
+            if key == "ember-hd" and profile != "light":
+                video = config["video"]
+                assert video["widescreen"] == "auto"
+                assert video["motion_interpolation"] == (profile != "comfort")
+                assert video["texture_policy"] == (
+                    "polys_only" if profile == "prism" else "all"
+                )
             if profile == "prism":
                 assert config["video"]["present_shader"] == "cas"
             if profile == "aurora":
@@ -325,10 +341,11 @@ for invalid in ([], ["unknown"], ["lagoon", "extra"], ["christmas", "4" * 256]):
         [*theme_generator, *invalid], check=False, capture_output=True
     )
     assert result.returncode and not result.stdout
-pixels = (
-    (ROOT / "themes/assets/ui/christmas.txt")
-    .read_text(encoding="ascii")
-    .removesuffix("\n")
-)
-palette = subprocess.check_output([*theme_generator, "christmas", pixels], text=True)
-assert tomllib.loads(palette)["ui"]["emblem"] == pixels
+for key in sorted(EMBLEM_THEMES):
+    pixels = (
+        (ROOT / "themes" / Path(EMBLEM).parent / f"{key}.txt")
+        .read_text(encoding="ascii")
+        .removesuffix("\n")
+    )
+    inline_theme = subprocess.check_output([*theme_generator, key, pixels], text=True)
+    assert tomllib.loads(inline_theme)["ui"]["emblem"] == pixels

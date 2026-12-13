@@ -7,6 +7,7 @@ tex_3d_filter = "sharp_bilinear"
 texture_policy = "polys_only"
 texture_scale = "2x"
 texture_scale_algo = "mmpx"
+aa_mode = "off"
 post_aa = "off"
 color_24bit = true
 chroma_smooth = true

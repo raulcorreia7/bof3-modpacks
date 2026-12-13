@@ -1,13 +1,13 @@
 # Breath of Fire III Enhanced mods
 
 Choose a new look for Enhanced, translate its settings, or add rules that respond to battles. Use
-your own USA game disc. Enhanced includes 13 menu languages. Download the 18 other PK4s separately.
+your own USA game disc. Enhanced RC3 includes 13 menu languages and 19 optional packs. Enable your choices in **Game → Mods**.
 [Enhanced desktop releases](https://github.com/raulcorreia7/bof3-downloads/releases) ·
 [Mod pack releases](https://github.com/raulcorreia7/bof3-mods/releases) · [Changelog](CHANGELOG.md)
 
 ## Get a pack in game
 
-1. Pause Enhanced desktop RC2 and open **Game → Mod Store**. Select **Refresh Catalog** to connect.
+1. For additional packs, pause Enhanced desktop and open **Game → Mod Store**. Select **Refresh Catalog** to connect.
 1. Choose a pack, check its source and description, and confirm the install. Install one pack at a
    time.
 1. When the store reports **Installed. Enable in Mods.**, go back to **Game → Mods** and enable it.
@@ -26,9 +26,9 @@ Classic and Enhanced in `--vanilla` mode leave the packs inactive.
 | Pack                                   | What to expect                                                            |
 | -------------------------------------- | ------------------------------------------------------------------------- |
 | [Ember HD](ember-hd/README.md)         | Five display profiles, from Light to 4× rendering with glow or sharpening |
-| [Overlay themes](themes/README.md)     | Lagoon, Solstice, Orchid, Christmas, and 30th Anniversary                 |
+| [Overlay themes](themes/README.md)     | Black Lantern, Lagoon, Solstice, Orchid, Christmas and 30th Anniversary                 |
 | [Overlay languages](locales/README.md) | 13 catalogs in Game → Language, with regional fonts where needed                                |
-| [Nightfall](nightfall/README.md)       | Seeded roads, vows and battle rewards                                     |
+| [Nightfall](nightfall/README.md)       | Seeded roads, vows, elite encounters and escalating rewards                                     |
 | [Teepo Scout](teepo/README.md)         | Field tips and post-battle advice                                         |
 | [Auto Battle](auto-battle/README.md)   | Auto at eligible random-battle command menus                              |
 | [Second Wind](second-wind/README.md)   | Party recovery after victory                                              |
@@ -63,7 +63,7 @@ hyphens. Each manifest selects one payload.
 | Display profile  | `profile.toml`             | Immediate video settings, with an optional glow palette               |
 | Overlay theme    | `theme.toml`               | Menu colors, with an optional indexed emblem under `assets/`          |
 | Overlay language | `assets/localization.toml` | UTF-8 translations for supported Enhanced overlay strings             |
-| Gameplay script  | `scripts/plugin.luau`      | Callbacks for session start, area entry, battle commands, and victory |
+| Gameplay script  | `scripts/plugin.luau`      | Callbacks for session start, area entry, battle start, battle commands and victory |
 
 Store Luau source in `scripts/` and media in `assets/`. Menu themes and translations use their own
 pack data. The game continues to load its original assets from your disc. The Enhanced download
@@ -71,8 +71,12 @@ includes the format reference in `docs/packs.md` and the hook reference in `docs
 
 ### Write a gameplay callback
 
+Start with [Round Scout](sdk/README.md). Its strict Luau test imports the same
+[v1 types](sdk/api.luau) used to check all eight gameplay packs. The example uses
+`on_battle_round` to count living enemies at the first command menu.
+
 Start the file with `--!strict` and return a table with `api_version = 1` and the hooks you use.
-Declare context fields `read` in Luau and keep the source within 8 KiB. Enhanced freezes the context
+Declare context fields `read` in Luau and keep the source within 12 KiB. Enhanced freezes the context
 and gives each callback a fresh VM. Only victory supplies `game.victory`. Check the permission for
 each effect before returning it.
 
@@ -86,6 +90,10 @@ end
 
 return {api_version = 1, on_session_start = welcome}
 ```
+
+On RC3, read `ctx.game.world` for the scenario, party, position and current battle when available.
+The first eligible `on_battle_commands` callback can request up to 100% extra HP for a random encounter.
+One plugin per paid victory may add a supported consumable. Check the corresponding permission first.
 
 Scripts can request a printable ASCII message of up to 96 characters, permitted EXP or Zenny
 adjustments and party recovery after victory, or Auto at an eligible battle command menu. Every
@@ -105,7 +113,7 @@ python3 -m unittest -v test_catalog
 ```
 
 `build.py` runs the profile and theme generators, compares their output with the checked-in TOML,
-and writes the 31 archives in a stable order with fixed ZIP timestamps. `test_packs.py` type-checks
+and writes the 32 archives in a stable order with fixed ZIP timestamps. `test_packs.py` type-checks
 pack scripts, tests and legacy victory callbacks with strict Luau. It also checks the runtime hooks
 against a frozen v1 context, exercises behavior and inspects the archive entries. The workflow
 builds twice and compares the resulting bytes.

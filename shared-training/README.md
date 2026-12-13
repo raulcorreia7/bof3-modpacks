@@ -1,14 +1,21 @@
 # Shared Training
 
 Recover part of the EXP each ally loses to the victory split when two or more allies survive.
-Build `bof3-shared-training.pk4` with the [repository build command](../README.md#build-and-verify-the-source).
-Copy it into `mods/` next to Enhanced and enable **Shared Training** in **Game → Mods**. Use
+Enhanced RC3 includes this pack. Enable **Shared Training** in **Game → Mods**. Use
 `--mod shared-training` for one run.
 
-The pack estimates the normal per-ally award by dividing the EXP pool by the number of living
-battle participants and rounding up. It moves that estimate halfway toward the solo award,
-rounding the increase up. With 30 EXP and three living allies, the estimated share is 10 EXP.
-Shared Training requests another 28 EXP to bring the pool to 58 and the estimated share to 20.
+## Train together
+
+Each surviving ally recovers part of the gap between their normal share and the solo award.
+The base starts at 30%. Every five battles, the training boost above 29% doubles from one
+point to two, four, eight and finally sixteen. A roll based on the save's battle count and
+`--victory-seed` adds zero to five points. Keep everyone standing against a larger enemy
+group for five more points. The rate tops out at **50%**.
+
+With 30 EXP split three ways, each ally normally gets 10. On battle 10 with seed 1, the 33%
+rate aims for 17 per ally. Beat four enemies without a casualty and the 38% rate targets 18.
+The game rounds shares up, so the pack asks for just enough to reach each target, adding 19
+or 22 EXP to the pool. Hosts without a battle counter retain the original half-gap rate.
 
 The host limits the bonus to 1,000 EXP and the pool to 9,999,999. A solo survivor, a zero-EXP
 victory or a capped increase too small to improve the estimated share earns no bonus. The game

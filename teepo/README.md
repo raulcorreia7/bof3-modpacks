@@ -1,11 +1,10 @@
 # Teepo Scout
 
-Get field tips and post-battle advice in Enhanced's message overlay. Install `bof3-teepo.pk4`
-through **Game → Mod Store** or copy it to `mods/` next to Enhanced. Enable **Teepo Scout** in
+Get field tips and post-battle advice in Enhanced's message overlay. Enhanced RC3 includes this pack. Enable **Teepo Scout** in
 **Game → Mods**. Use `--mod teepo` for an explicit launch selection.
 
-Watch for **Teepo - I'll keep watch. You lead.** at session start. Teepo's advice uses the area and
-the last battle result. The party roster and reward amounts stay the same.
+Watch for **Teepo - I'll keep watch. You lead.** at session start. In this pack Teepo accompanies
+you as a scout in the message overlay.
 
 ## When Teepo speaks
 
@@ -16,6 +15,19 @@ the last battle result. The party roster and reward amounts stay the same.
   count is divisible by three. Add `--victory-seed 42` to vary the rotation.
 - After the Dragon Lord and Myria battles the scout stays silent. Most area transitions are quiet
   too.
+
+## Scout supplies
+
+Follow Teepo's advice in a paid random battle and finish without any falls or allies at half HP or
+less.
+
+- **Inside the Lighthouse**, defeat three or more foes within four rounds for a Vitamin.
+- **Inside the Tidal Caves**, defeat two or more foes within two rounds for a Panacea.
+
+Enhanced limits supplies to one claim per victory across enabled packs and needs room for the item.
+A completed drill also earns 1–3 bonus Zenny based on the victory seed, area, and number of enemies.
+The multiplier doubles every 20 recorded battles up to 16×, for at most 48 Zenny per drill. The
+scout tips also work on earlier Enhanced builds without supply rewards.
 
 ## Source and compatibility
 

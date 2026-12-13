@@ -29,13 +29,17 @@ end
 print("[video]")
 setting("internal_res", if light then 2 else 4)
 setting("aspect", "display")
-setting("widescreen", if light then "off" else "16_9")
+setting("widescreen", if light then "off" else "auto")
 setting("present_shader", if light then "sharp_bilinear" elseif prism then "cas" else "pixel_art_aa")
 setting("tex_3d_filter", "sharp_bilinear")
-setting("texture_policy", "polys_only")
+setting("texture_policy", if light or prism then "polys_only" else "all")
 setting("texture_scale", "2x")
 setting("texture_scale_algo", if light then "mmpx" else "xbrz")
-setting("post_aa", if light then "off" else "smaa")
+setting("aa_mode", if light or prism then "off" else "msaa_2x")
+setting("post_aa", if prism then "smaa" else "off")
+if not light then
+    setting("motion_interpolation", not qol)
+end
 setting("color_24bit", true)
 setting("chroma_smooth", true)
 setting("dither", if light then "auto" else "deband")
@@ -59,4 +63,7 @@ end
 if aurora then
     print("[glow]")
     print("colors = [" .. table.concat(colors, ", ") .. "]")
+elseif profile == "hd" then
+    print("[glow]")
+    print("colors = [0xFFE593, 0xFF8531, 0x7BEFFF]")
 end
