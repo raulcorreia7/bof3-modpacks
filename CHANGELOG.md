@@ -13,6 +13,16 @@
   contracts upgrade more often, and their premium keeps doubling to rank six.
 - Shared Training now pays every survivor the full solo EXP share, silently.
 - Auto Battle no longer pays victory drills; it starts Auto battles and warns at low HP.
+- All menu languages now cover the scaling, encounter, battle-chance, stat-scaling and
+  infinite-resource cheat settings, with regenerated bitmap fonts.
+
+## 0.1.0 · 2026-12-13
+
+- The 32 archives include 19 optional packs and 13 menu languages. Enhanced 0.1.0
+  already includes the language set. Choose **Game → Language** to switch offline.
+- Each language covers the full Enhanced settings catalog at the time, synced with the
+  current menu labels. Dialogue still comes from the original disc.
+- All runtime scripts pass strict Luau analysis and reproducible pack builds.
 
 ## 0.1.0-rc.3 · 2026-12-13
 
