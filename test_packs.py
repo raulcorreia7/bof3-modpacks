@@ -20,9 +20,6 @@ from build import (
     FONT_LOCALES,
     LOCALE_NAMES,
     LOCALES,
-    LOCALIZATION,
-    LOCALIZATION_FONT,
-    LOCALIZATION_FONT_LICENSE,
     MAX_SCRIPT_BYTES,
     PACKS,
     PLUGIN,
@@ -227,23 +224,17 @@ for key, (name, kind) in PACKS.items():
             )
             assert pack.read("metadata.toml") == (root / "mod.toml").read_bytes()
         if kind == "languages":
-            for locale_key in sorted(LOCALES):
-                locale = LOCALES[locale_key]
+            # Entry set only; source bytes and glyphs are checked in test_locales.py.
+            for locale in LOCALES.values():
                 code = locale.lower()
-                source = ROOT / "locales" / locale
-                catalog_path = f"{BUNDLE_DIR}/{code}.toml"
-                expected.add(catalog_path)
-                assert pack.read(catalog_path) == (source / LOCALIZATION).read_bytes()
+                expected.add(f"{BUNDLE_DIR}/{code}.toml")
                 if locale in FONT_LOCALES:
-                    for bundled, original in (
-                        (f"{BUNDLE_DIR}/{code}.hex", LOCALIZATION_FONT),
+                    expected.update(
                         (
+                            f"{BUNDLE_DIR}/{code}.hex",
                             f"{BUNDLE_DIR}/{code}-font-license.txt",
-                            LOCALIZATION_FONT_LICENSE,
-                        ),
-                    ):
-                        expected.add(bundled)
-                        assert pack.read(bundled) == (source / original).read_bytes()
+                        )
+                    )
         if kind == "script":
             source = pack.read(PLUGIN)
             assert source == (root / PLUGIN).read_bytes()
