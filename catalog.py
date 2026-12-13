@@ -49,11 +49,23 @@ def render(directory: Path, tag: str) -> str:
     if not paths:
         raise ValueError(f"no PK4s in {directory}")
     lines = ["version = 1"]
+    listed = 0
     for path in paths:
         try:
+            # The languages bundle ships with Enhanced in languages/; it is
+            # not a selectable store pack, so it stays out of the catalog.
+            # Malformed archives fall through to read_pack for its errors.
+            with zipfile.ZipFile(path) as archive:
+                bundle = archive.namelist().count("mod.toml") == 1 and (
+                    "languages"
+                    in tomllib.loads(archive.read("mod.toml").decode("utf-8"))
+                )
+            if bundle:
+                continue
             fields, data = read_pack(path)
         except (OSError, ValueError, zipfile.BadZipFile) as error:
             raise ValueError(f"{path}: {error}") from error
+        listed += 1
         fields["url"] = f"{RELEASE_URL}/{tag}/{path.name}"
         fields["sha256"] = hashlib.sha256(data).hexdigest()
         lines.extend(("", "[[packs]]"))
@@ -62,6 +74,8 @@ def render(directory: Path, tag: str) -> str:
             for key, value in fields.items()
         )
         lines.append(f"bytes = {len(data)}")
+    if not listed:
+        raise ValueError(f"no PK4s in {directory}")
     return "\n".join(lines) + "\n"
 
 

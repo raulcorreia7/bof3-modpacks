@@ -10,12 +10,15 @@ import zipfile
 from pathlib import Path
 
 from build import (
+    BUNDLE_DIR,
+    BUNDLE_FILE,
     DEFAULT_EMBER,
     DESCRIPTIONS,
     EMBLEM,
     EMBLEM_THEMES,
     ENTRY_PATHS,
     FONT_LOCALES,
+    LOCALE_NAMES,
     LOCALES,
     LOCALIZATION,
     LOCALIZATION_FONT,
@@ -172,49 +175,75 @@ def check_theme(data: bytes, key: str) -> None:
 check_sources()
 check_archive_layout()
 output = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "dist"
+def pack_filename(key: str) -> str:
+    return BUNDLE_FILE if key == "languages" else f"bof3-{key}.pk4"
+
+
 assert {path.name for path in output.glob("*.pk4")} == {
-    f"bof3-{key}.pk4" for key in PACKS
+    pack_filename(key) for key in PACKS
 }
 for key, (name, kind) in PACKS.items():
     root = ROOT / (
         "themes" if kind == "theme" else "ember-hd" if key in VARIANTS else key
     )
-    if kind == "localization":
-        root = ROOT / "locales" / LOCALES[key]
+    if kind == "languages":
+        root = ROOT / "locales"
     profiles = PROFILES.get(key, ())
-    entry = ENTRY_PATHS[kind]
-    with zipfile.ZipFile(output / f"bof3-{key}.pk4") as pack:
+    entry = ENTRY_PATHS.get(kind)
+    with zipfile.ZipFile(output / pack_filename(key)) as pack:
         assert pack.testzip() is None
         for path in pack.namelist():
             validate_entry(path)
         manifest = tomllib.loads(pack.read("mod.toml").decode())
         assert re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key)
         has_emblem = key in EMBLEM_THEMES
-        font = kind == "localization" and LOCALES[key] in FONT_LOCALES
-        assert manifest == {
-            **({"emblem": EMBLEM} if has_emblem else {}),
-            **({"font": LOCALIZATION_FONT} if font else {}),
+        expected_manifest = {
             "api_version": 1,
             "id": key,
             "name": name,
             "description": DESCRIPTIONS[key],
-            kind: entry,
         }
+        if kind == "languages":
+            expected_manifest["languages"] = [
+                {
+                    "id": locale_key,
+                    "name": LOCALE_NAMES[locale_key],
+                    **({"font": True} if LOCALES[locale_key] in FONT_LOCALES else {}),
+                }
+                for locale_key in sorted(LOCALES)
+            ]
+        else:
+            expected_manifest[kind] = entry
+        if has_emblem:
+            expected_manifest["emblem"] = EMBLEM
+        assert manifest == expected_manifest
         assert 0 < len(manifest["description"].encode()) <= 128
         assert type(manifest["api_version"]) is int
 
-        expected = {"mod.toml", "README.md", entry}
+        expected = {"mod.toml", "README.md"} | ({entry} if entry else set())
         if profiles:
             expected.update(
                 {SCRIPT, "metadata.toml", *(f"{name}.toml" for name in profiles)}
             )
             assert pack.read("metadata.toml") == (root / "mod.toml").read_bytes()
-        if kind == "localization":
-            assert pack.read(LOCALIZATION) == (root / LOCALIZATION).read_bytes()
-        if font:
-            for asset in (LOCALIZATION_FONT, LOCALIZATION_FONT_LICENSE):
-                expected.add(asset)
-                assert pack.read(asset) == (root / asset).read_bytes()
+        if kind == "languages":
+            for locale_key in sorted(LOCALES):
+                locale = LOCALES[locale_key]
+                code = locale.lower()
+                source = ROOT / "locales" / locale
+                catalog_path = f"{BUNDLE_DIR}/{code}.toml"
+                expected.add(catalog_path)
+                assert pack.read(catalog_path) == (source / LOCALIZATION).read_bytes()
+                if locale in FONT_LOCALES:
+                    for bundled, original in (
+                        (f"{BUNDLE_DIR}/{code}.hex", LOCALIZATION_FONT),
+                        (
+                            f"{BUNDLE_DIR}/{code}-font-license.txt",
+                            LOCALIZATION_FONT_LICENSE,
+                        ),
+                    ):
+                        expected.add(bundled)
+                        assert pack.read(bundled) == (source / original).read_bytes()
         if kind == "script":
             source = pack.read(PLUGIN)
             assert source == (root / PLUGIN).read_bytes()

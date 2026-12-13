@@ -17,7 +17,8 @@ python3 -m unittest -v test_catalog
 ```
 
 `build.py` runs the profile and theme generators, compares their output with the checked-in TOML,
-and writes the 32 archives in a stable order with fixed ZIP timestamps. `test_packs.py` type-checks
+and writes the 20 archives (19 packs plus `languages.pk4`) in a stable order with fixed ZIP
+timestamps. `test_packs.py` type-checks
 pack scripts, tests and legacy victory callbacks with strict Luau. It also checks the runtime hooks
 against a frozen v1 context, exercises behavior and inspects the archive entries. The workflow
 builds twice and compares the resulting bytes.

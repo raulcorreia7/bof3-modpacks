@@ -9,7 +9,10 @@ import zipfile
 from pathlib import Path
 
 from build import (
+    BUNDLE_DIR,
+    BUNDLE_FILE,
     FONT_LOCALES,
+    LOCALE_NAMES,
     LOCALES,
     LOCALIZATION,
     LOCALIZATION_FONT,
@@ -75,7 +78,7 @@ class LocalePacks(unittest.TestCase):
 
     def test_complete_supported_v1_keys(self):
         reference = catalog("en")
-        self.assertEqual(len(reference), 339)
+        self.assertEqual(len(reference), 369)
         self.assertIn("action.language.label", reference)
         self.assertIn("action.language.help", reference)
         for locale in LOCALES.values():
@@ -97,45 +100,73 @@ class LocalePacks(unittest.TestCase):
             self.assertIn(f"setting.radial.slot_{slot}.label", reference)
             self.assertIn(f"setting.radial.slot_{slot}.help", reference)
 
-    def test_selectable_data_only_archives(self):
+    def test_bundled_data_only_archive(self):
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder)
-            for key, locale in LOCALES.items():
-                # Locale packs build independently of the script interpreter.
-                build(Path("does-not-exist"), output, key)
-                path = output / f"bof3-{key}.pk4"
-                first = path.read_bytes()
-                build(Path("does-not-exist"), output, key)
-                self.assertEqual(first, path.read_bytes())
-                with zipfile.ZipFile(path) as pack:
-                    font = locale in FONT_LOCALES
-                    expected = {"mod.toml", "README.md", LOCALIZATION}
-                    if font:
-                        expected.update((LOCALIZATION_FONT, LOCALIZATION_FONT_LICENSE))
-                    self.assertIsNone(pack.testzip())
-                    self.assertEqual(set(pack.namelist()), expected)
-                    manifest = tomllib.loads(pack.read("mod.toml").decode())
-                    self.assertEqual(manifest["localization"], LOCALIZATION)
-                    self.assertEqual(
-                        manifest.get("font"), LOCALIZATION_FONT if font else None
+            # The bundle builds independently of the script interpreter.
+            build(Path("does-not-exist"), output, "languages")
+            path = output / BUNDLE_FILE
+            first = path.read_bytes()
+            build(Path("does-not-exist"), output, "languages")
+            self.assertEqual(first, path.read_bytes())
+            with zipfile.ZipFile(path) as pack:
+                expected = {"mod.toml", "README.md"}
+                for locale in LOCALES.values():
+                    code = locale.lower()
+                    expected.add(f"{BUNDLE_DIR}/{code}.toml")
+                    if locale in FONT_LOCALES:
+                        expected.update(
+                            (
+                                f"{BUNDLE_DIR}/{code}.hex",
+                                f"{BUNDLE_DIR}/{code}-font-license.txt",
+                            )
+                        )
+                self.assertIsNone(pack.testzip())
+                self.assertEqual(set(pack.namelist()), expected)
+                manifest = tomllib.loads(pack.read("mod.toml").decode())
+                self.assertEqual(manifest["id"], "languages")
+                self.assertEqual(manifest["api_version"], 1)
+                self.assertLessEqual(len(manifest["description"].encode()), 128)
+                self.assertTrue(
+                    all(
+                        c.isascii() or "LATIN" in unicodedata.name(c, "")
+                        for c in manifest["name"]
                     )
-                    self.assertEqual(manifest["id"], key)
-                    self.assertEqual(manifest["api_version"], 1)
-                    self.assertLessEqual(len(manifest["description"].encode()), 128)
+                )
+                entries = manifest["languages"]
+                self.assertEqual(
+                    [entry["id"] for entry in entries], sorted(LOCALES)
+                )
+                for entry in entries:
+                    self.assertEqual(
+                        set(entry),
+                        {"id", "name"}
+                        | ({"font"} if LOCALES[entry["id"]] in FONT_LOCALES else set()),
+                        entry,
+                    )
+                    if "font" in entry:
+                        self.assertIs(entry["font"], True)
                     self.assertTrue(
                         all(
                             c.isascii() or "LATIN" in unicodedata.name(c, "")
-                            for c in manifest["name"]
-                        )
+                            for c in entry["name"]
+                        ),
+                        entry,
                     )
+                manifest_by_id = {entry["id"]: entry for entry in entries}
+                for key, locale in LOCALES.items():
+                    self.assertEqual(manifest_by_id[key]["name"], LOCALE_NAMES[key])
+                    code = locale.lower()
                     root = ROOT / "locales" / locale
                     self.assertEqual(
-                        pack.read(LOCALIZATION),
+                        pack.read(f"{BUNDLE_DIR}/{code}.toml"),
                         (root / LOCALIZATION).read_bytes(),
                     )
-                    if font:
-                        bitmap = pack.read(LOCALIZATION_FONT)
-                        license_text = pack.read(LOCALIZATION_FONT_LICENSE)
+                    if locale in FONT_LOCALES:
+                        bitmap = pack.read(f"{BUNDLE_DIR}/{code}.hex")
+                        license_text = pack.read(
+                            f"{BUNDLE_DIR}/{code}-font-license.txt"
+                        )
                         self.assertEqual(
                             bitmap, (root / LOCALIZATION_FONT).read_bytes()
                         )

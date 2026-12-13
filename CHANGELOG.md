@@ -1,5 +1,10 @@
 # Mod pack changelog
 
+## Unreleased
+
+- The 13 menu languages now ship as one `languages.pk4` bundle instead of 13 per-language packs.
+  Entry IDs stay `locale-*`, so saved choices are unchanged. The bundle is not a Mod Store pack.
+
 ## 0.1.0-rc.3 · 2026-12-13
 
 - Enhanced RC3 includes all 19 optional packs and 13 menu languages. Choose mods in **Game → Mods**.

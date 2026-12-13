@@ -24,6 +24,8 @@ PROFILE = "profile.toml"
 LOCALIZATION = "assets/localization.toml"
 LOCALIZATION_FONT = "assets/localization.hex"
 LOCALIZATION_FONT_LICENSE = "assets/FONT-LICENSE.txt"
+BUNDLE_DIR = "assets/localizations"
+BUNDLE_FILE = "languages.pk4"
 LOCALES = {
     "locale-en": "en",
     "locale-pt-pt": "pt-PT",
@@ -56,20 +58,25 @@ PROFILES = {
 
 # Each archive publishes one selectable entry point. Older files remain available by path.
 # Language names use Latin script so they can be read before the pack's font is active.
+# The 13 catalogs ship as one "languages" bundle; its entry IDs stay locale-*
+# so saved language choices and system-locale matching are unchanged.
+LOCALE_NAMES = {
+    "locale-en": "English Reference",
+    "locale-pt-pt": "PT Portugal",
+    "locale-pt-br": "PT Brasil",
+    "locale-de-de": "Deutsch",
+    "locale-fr-fr": "Français",
+    "locale-it-it": "Italiano (Italia)",
+    "locale-es-es": "Español",
+    "locale-ru-ru": "Russkiy (Russia)",
+    "locale-pl-pl": "Polski (Polska)",
+    "locale-ja-jp": "Nihongo (Japan)",
+    "locale-zh-cn": "Zhongwen (Hans)",
+    "locale-zh-tw": "Zhongwen (Hant)",
+    "locale-ko-kr": "Hangugeo",
+}
 PACKS = {
-    "locale-en": ("English Reference", "localization"),
-    "locale-pt-pt": ("PT Portugal", "localization"),
-    "locale-pt-br": ("PT Brasil", "localization"),
-    "locale-de-de": ("Deutsch", "localization"),
-    "locale-fr-fr": ("Français", "localization"),
-    "locale-it-it": ("Italiano (Italia)", "localization"),
-    "locale-es-es": ("Español", "localization"),
-    "locale-ru-ru": ("Russkiy (Russia)", "localization"),
-    "locale-pl-pl": ("Polski (Polska)", "localization"),
-    "locale-ja-jp": ("Nihongo (Japan)", "localization"),
-    "locale-zh-cn": ("Zhongwen (Hans)", "localization"),
-    "locale-zh-tw": ("Zhongwen (Hant)", "localization"),
-    "locale-ko-kr": ("Hangugeo", "localization"),
+    "languages": ("Languages", "languages"),
     "ember-hd": ("Ember HD Light", "profile"),
     "ember-aurora": ("Ember HD Aurora", "profile"),
     "ember-prism": ("Ember HD Prism", "profile"),
@@ -92,19 +99,7 @@ PACKS = {
 }
 
 DESCRIPTIONS = {
-    "locale-en": "Use the English reference for supported Enhanced settings, search and title text.",
-    "locale-pt-pt": "Menus, definições, pesquisa e atalho no ecrã de título do Enhanced em português europeu.",
-    "locale-pt-br": "Menus, configurações, busca e atalho na tela de título do Enhanced em português do Brasil.",
-    "locale-de-de": "Deutsche Menüs, Einstellungen und Suche für Enhanced mit Schnellzugriff auf dem Titelbildschirm.",
-    "locale-fr-fr": "Menus, paramètres, recherche et raccourci de l’écran titre d’Enhanced en français de France.",
-    "locale-it-it": "Menu, impostazioni, ricerca e scorciatoia dalla schermata del titolo di Enhanced in italiano.",
-    "locale-es-es": "Menús, ajustes, búsqueda y acceso desde la pantalla de título de Enhanced en español de España.",
-    "locale-ru-ru": "Enhanced menus, settings, search and title shortcut in Russian.",
-    "locale-pl-pl": "Menu, ustawienia, wyszukiwanie i skrót na ekranie tytułowym Enhanced po polsku.",
-    "locale-ja-jp": "Enhanced menus, settings, search and title shortcut in Japanese.",
-    "locale-zh-cn": "Enhanced menus, settings, search and title shortcut in Simplified Chinese for China.",
-    "locale-zh-tw": "Enhanced menus, settings, search and title shortcut in Traditional Chinese for Taiwan.",
-    "locale-ko-kr": "Enhanced menus, settings, search and title shortcut in Korean for South Korea.",
+    "languages": "Menu languages: English, Portuguese, German, French, Italian, Spanish, Russian, Polish, Japanese, Chinese and Korean.",
     "ember-aurora": "Highlight violet and gold with a palette glow mask, 4x rendering and automatic widescreen.",
     "ember-prism": "Use contrast-adaptive sharpening, cool shadows and 4x rendering in automatic widescreen.",
     "ember-comfort": "Switch to the Comfort graphics profile. Disable to restore your previous look.",
@@ -127,7 +122,6 @@ DESCRIPTIONS = {
 }
 
 ENTRY_PATHS = {
-    "localization": LOCALIZATION,
     "script": PLUGIN,
     "theme": THEME,
     "profile": PROFILE,
@@ -181,22 +175,39 @@ def build(luau: Path, output: Path, key: str) -> None:
     root = ROOT / (
         "themes" if kind == "theme" else "ember-hd" if key in VARIANTS else key
     )
-    if kind == "localization":
-        root = ROOT / "locales" / LOCALES[key]
+    if kind == "languages":
+        root = ROOT / "locales"
     manifest = f'api_version = 1\nid = "{key}"\nname = "{name}"\n'
-    manifest += f'{kind} = "{ENTRY_PATHS[kind]}"\n'
-    manifest += f'description = "{DESCRIPTIONS[key]}"\n'
+    if kind == "languages":
+        # Description must precede the array, or TOML puts it in the last entry.
+        manifest += f'description = "{DESCRIPTIONS[key]}"\n'
+        # Entries sort by pack ID, matching the order the separate packs
+        # were discovered in (by filename) before they were bundled.
+        for locale_key in sorted(LOCALES):
+            manifest += '\n[[languages]]'
+            manifest += f'\nid = "{locale_key}"'
+            manifest += f'\nname = "{LOCALE_NAMES[locale_key]}"'
+            if LOCALES[locale_key] in FONT_LOCALES:
+                manifest += "\nfont = true"
+        manifest += "\n"
+    else:
+        manifest += f'{kind} = "{ENTRY_PATHS[kind]}"\n'
+        manifest += f'description = "{DESCRIPTIONS[key]}"\n'
     entries = {
         "mod.toml": manifest.encode(),
         "README.md": (root / "README.md").read_bytes(),
     }
 
-    if kind == "localization":
-        entries[LOCALIZATION] = (root / LOCALIZATION).read_bytes()
-        if LOCALES[key] in FONT_LOCALES:
-            for path in (LOCALIZATION_FONT, LOCALIZATION_FONT_LICENSE):
-                entries[path] = (root / path).read_bytes()
-            entries["mod.toml"] += f'font = "{LOCALIZATION_FONT}"\n'.encode()
+    if kind == "languages":
+        for locale_key in sorted(LOCALES):
+            source = ROOT / "locales" / LOCALES[locale_key]
+            code = LOCALES[locale_key].lower()
+            entries[f"{BUNDLE_DIR}/{code}.toml"] = (source / LOCALIZATION).read_bytes()
+            if LOCALES[locale_key] in FONT_LOCALES:
+                font = f"{BUNDLE_DIR}/{code}.hex"
+                entries[font] = (source / LOCALIZATION_FONT).read_bytes()
+                license_path = f"{BUNDLE_DIR}/{code}-font-license.txt"
+                entries[license_path] = (source / LOCALIZATION_FONT_LICENSE).read_bytes()
 
     if kind == "theme":
         entries[SCRIPT] = (root / SCRIPT).read_bytes()
@@ -242,7 +253,7 @@ def build(luau: Path, output: Path, key: str) -> None:
     for path in entries:
         validate_entry(path)
     output.mkdir(parents=True, exist_ok=True)
-    pack = output / f"bof3-{key}.pk4"
+    pack = output / (BUNDLE_FILE if kind == "languages" else f"bof3-{key}.pk4")
     with zipfile.ZipFile(pack, "w") as archive:
         for path, content in sorted(entries.items()):
             info = zipfile.ZipInfo(path)

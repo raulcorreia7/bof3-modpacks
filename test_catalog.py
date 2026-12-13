@@ -76,6 +76,19 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "matching bof3-<id>"):
             render(self.directory, TAG)
 
+    def test_skips_languages_bundle(self) -> None:
+        bundle = self.directory / "languages.pk4"
+        with zipfile.ZipFile(bundle, "w") as archive:
+            archive.writestr(
+                "mod.toml",
+                'api_version = 1\nid = "languages"\nname = "Overlay languages"\nlanguages = []\n',
+            )
+        with self.assertRaisesRegex(ValueError, "no PK4s"):
+            render(self.directory, TAG)
+        self.pack("a-pack")
+        catalog = tomllib.loads(render(self.directory, TAG))
+        self.assertEqual([row["id"] for row in catalog["packs"]], ["a-pack"])
+
     def test_rejects_missing_manifest_and_input_packs(self) -> None:
         with self.assertRaisesRegex(ValueError, "no PK4s"):
             render(self.directory, TAG)
