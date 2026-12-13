@@ -13,6 +13,10 @@ stay as they are. When permissions allow it, the overlay shows the requested bon
 combines reward requests from all active scripts and caps the combined change. Turning Bounty off
 stops future bonuses. Existing rewards stay in your save.
 
+The base bonus itself grows as the road goes on: it doubles rewards early, adds half again from
+battle 40, and doubles them again from battle 80 (triple the original award in total, still
+subject to the host's per-pool cap).
+
 ## Hunt contracts
 
 Starting from battle 12, scripted battles, groups of three or more enemies, and fights worth at
@@ -27,14 +31,15 @@ at entry. Winning still earns the regular doubled payout when you miss a contrac
 | Hold the Line | Win in 4+ turns with a wounded ally and no KOs | Healing Herb |
 
 Contract rank rises every eight battles after battle 12 and by one for each enemy beyond
-your party size, up to rank six. A draw keyed to your seed and fight can upgrade the contract
-to High-stakes, with better odds at higher ranks. Quick Capture and Clean Sweep tighten their
-turn limits, and Hold the Line takes longer. At ranks one and two, the new limits are two turns,
-four turns and five or more turns, respectively. From rank three they are one turn, three turns
-and six or more turns.
+your party size, up to rank six (at least rank one once contracts start). A draw keyed to your
+seed and fight can upgrade the contract to High-stakes when it lands below the rank plus two,
+so higher ranks upgrade more often. Quick Capture and Clean Sweep tighten their turn limits,
+and Hold the Line takes longer. A High-stakes contract always uses the tighter limits: two
+turns for Quick Capture, four turns for Clean Sweep and five or more turns for Hold the Line;
+from rank three they tighten once more, to one turn, three turns and six or more turns.
 
-A successful High-stakes contract starts with an extra 25% of each base reward at rank one.
-That premium doubles per rank to 50%, 100%, and 200%, with 200% as the ceiling. The regular
+A successful High-stakes contract adds a premium over the base rate: 25% of each base reward
+at rank one, doubling per rank to 50%, 100%, 200%, 400% and 800% at rank six. The regular
 Bounty bonus and premium share the +1,000 per-pool cap. The contract also requests a Panacea.
 
 The victory overlay records whether you met the goal. The host can award at most one script

@@ -52,14 +52,14 @@ def render(directory: Path, tag: str) -> str:
     listed = 0
     for path in paths:
         try:
-            # The languages bundle ships with Enhanced in languages/; it is
-            # not a selectable store pack, so it stays out of the catalog.
+            # The languages and themes bundles ship with Enhanced; they are
+            # not selectable store packs, so they stay out of the catalog.
             # Malformed archives fall through to read_pack for its errors.
             with zipfile.ZipFile(path) as archive:
-                bundle = archive.namelist().count("mod.toml") == 1 and (
-                    "languages"
-                    in tomllib.loads(archive.read("mod.toml").decode("utf-8"))
-                )
+                bundle = False
+                if archive.namelist().count("mod.toml") == 1:
+                    manifest = tomllib.loads(archive.read("mod.toml").decode("utf-8"))
+                    bundle = "languages" in manifest or "themes" in manifest
             if bundle:
                 continue
             fields, data = read_pack(path)

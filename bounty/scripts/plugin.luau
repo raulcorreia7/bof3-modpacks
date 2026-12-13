@@ -20,7 +20,6 @@ type Output = {exp: number, zenny: number, message: string?, consumable: number?
 local healingHerb, vitamin, wisdomSeed, panacea = 3, 4, 7, 13
 local firstContractBattle = 12
 local maxRank = 6
-local maxPremiumExponent = 3
 local maxBonus = 1000
 local maxReward = 9999999
 
@@ -31,12 +30,36 @@ local function bonus(pool: number, rate: number): number
     return math.min(maxBonus, maxReward - pool, math.floor(pool * rate / 100))
 end
 
+-- The base payout grows with the road fought: double rewards early, then
+-- half again at battle 40 and double again at battle 80. The host still
+-- caps the combined change at 1000 per pool.
+local function baseRate(battleCount: number): number
+    if battleCount >= 80 then
+        return 200
+    end
+    if battleCount >= 40 then
+        return 150
+    end
+    return 100
+end
+
 local function contractRank(battleCount: number, pressure: number): number
-    return math.min(maxRank, (battleCount - firstContractBattle) // 8 + pressure)
+    local rank = (battleCount - firstContractBattle) // 8 + pressure
+    return math.clamp(rank, 1, maxRank)
 end
 
 local function contractDraw(seed: number, area: number, encounter: number, battleCount: number): number
     return (17 * seed + 7 * area + 5 * encounter + 13 * battleCount) % 11
+end
+
+-- A draw below the rank, or within two of it, upgrades the contract. The
+-- premium keeps doubling with rank instead of stopping at rank four.
+local function stakes(battleCount: number, pressure: number, draw: number): (number, boolean, number)
+    local rank = contractRank(battleCount, pressure)
+    local highStakes = draw < rank + 2
+    local difficulty = if highStakes then math.clamp(rank - 1, 1, 2) else 0
+    local premium = if highStakes then 25 * 2 ^ (rank - 1) else 0
+    return difficulty, highStakes, premium
 end
 
 local function hunt(seed: number, area: number, difficulty: number, win: Victory?): (string, string, number?)
@@ -63,12 +86,14 @@ local function start(ctx: StartContext): {message: string}?
     if not ctx.permissions.message or not world or world.battle_count < firstContractBattle then
         return nil
     end
-    local rank = contractRank(world.battle_count, 0)
     local battle = world.battle
-    local draw = if battle then contractDraw(ctx.seed, ctx.game.area, battle.encounter, world.battle_count) else nil
-    local difficulty = if draw and draw < rank then math.clamp(rank - 1, 1, 2) else 0
+    local difficulty = 0
+    if battle then
+        local draw = contractDraw(ctx.seed, ctx.game.area, battle.encounter, world.battle_count)
+        difficulty = stakes(world.battle_count, 0, draw)
+    end
     local title, goal = hunt(ctx.seed, ctx.game.area, difficulty, nil)
-    local warning = if (draw == nil or draw < maxRank) and difficulty < 2 then ". Pressure may tighten turns." else ""
+    local warning = if difficulty < 2 then ". Pressure may tighten turns." else ""
     return {message = "Bounty hunt | " .. title .. " | " .. goal .. warning}
 end
 
@@ -79,16 +104,13 @@ local function contract(seed: number, win: Victory): (string?, number?, number)
     end
 
     local pressure = math.max(0, win.enemy_count - win.party_count)
-    local rank = contractRank(win.battle_count, pressure)
     local draw = contractDraw(seed, win.area, win.encounter, win.battle_count)
-    local highStakes = draw < rank
-    local difficulty = if highStakes then math.clamp(rank - 1, 1, 2) else 0
+    local difficulty, highStakes, premium = stakes(win.battle_count, pressure, draw)
     local title, goal, earned = hunt(seed, win.area, difficulty, win)
     if highStakes then
         title = "High-stakes " .. title
     end
     if earned then
-        local premium = if highStakes then 25 * 2 ^ math.min(maxPremiumExponent, rank - 1) else 0
         return title .. " met", if highStakes then panacea else earned, premium
     end
     return title .. " | " .. goal, nil, 0
@@ -100,7 +122,8 @@ local function victory(ctx: Context): Output?
         return nil
     end
     local brief, earned, premium = contract(ctx.seed, win)
-    local exp, cash = bonus(win.exp, 100 + premium), bonus(win.zenny, 100 + premium)
+    local rate = baseRate(win.battle_count) + premium
+    local exp, cash = bonus(win.exp, rate), bonus(win.zenny, rate)
     local item = if ctx.permissions.consumable == true then earned else nil
     if exp == 0 and cash == 0 and item == nil then
         return nil

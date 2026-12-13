@@ -189,7 +189,3 @@ luau-analyze --mode=strict scripts/plugin.luau test_plugin.luau
 luau test_plugin.luau
 ```
 
-The archive also carries the historical `ash.toml`, `gilt.toml`, `hollow.toml` and `eclipse.toml`
-configurations for private development builds that included Expedition. The selectable Nightfall
-pack uses `scripts/plugin.luau`. To regenerate the historical Eclipse configuration for a compatible
-build, run `luau scripts/main.luau -a eclipse 83017` from the pack directory.

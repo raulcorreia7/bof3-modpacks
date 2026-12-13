@@ -1,8 +1,0 @@
-id = "nightfall"
-version = "0.1.0-rc.3"
-edition = "enhanced"
-api = 1
-schema = 1
-dependencies = []
-capabilities = ["luau"]
-scripts = ["scripts/main.luau", "scripts/plugin.luau"]

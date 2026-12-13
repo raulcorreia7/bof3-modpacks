@@ -10,15 +10,15 @@ ROOT = Path(__file__).resolve().parent
 SCRIPT = "scripts/main.luau"
 PLUGIN = "scripts/plugin.luau"
 MAX_SCRIPT_BYTES = 12 * 1024
-THEME = "theme.toml"
-EMBLEM = "assets/ui/emblem.txt"
-EMBLEM_THEMES = {
-    "lagoon",
-    "solstice",
-    "orchid",
-    "christmas",
-    "30th-anniversary",
-    "black-lantern",
+THEME_BUNDLE_DIR = "assets/themes"
+THEME_BUNDLE_FILE = "themes.pk4"
+THEMES = {
+    "lagoon": "Lagoon",
+    "solstice": "Solstice",
+    "orchid": "Orchid",
+    "christmas": "Christmas",
+    "30th-anniversary": "30th Anniversary",
+    "black-lantern": "Black Lantern",
 }
 PROFILE = "profile.toml"
 LOCALIZATION = "assets/localization.toml"
@@ -44,22 +44,20 @@ LOCALES = {
 FONT_LOCALES = {"ja-JP", "zh-CN", "zh-TW", "ko-KR", "ru-RU", "pl-PL"}
 DEFAULT_EMBER = "light.toml"
 VARIANTS = {
-    "ember-aurora": "aurora",
     "ember-prism": "prism",
-    "ember-comfort": "comfort",
     "ember-sharp": "hd",
 }
 
 PROFILES = {
-    "ember-hd": ("hd", "light", "comfort", "aurora", "prism"),
-    "teepo": ("teepo",),
-    "nightfall": ("ash", "gilt", "hollow", "eclipse"),
+    "ember-hd": ("hd", "light", "prism"),
 }
 
 # Each archive publishes one selectable entry point. Older files remain available by path.
 # Language names use Latin script so they can be read before the pack's font is active.
-# The 13 catalogs ship as one "languages" bundle; its entry IDs stay locale-*
-# so saved language choices and system-locale matching are unchanged.
+# The 13 catalogs ship as one "languages" bundle; entry IDs stay locale-*
+# so saved language choices and system-locale matching are unchanged. The six
+# overlay themes ship as one "themes" bundle the same way; entry IDs stay the
+# former pack IDs, so saved theme choices are unchanged.
 LOCALE_NAMES = {
     "locale-en": "English Reference",
     "locale-pt-pt": "PT Portugal",
@@ -77,54 +75,37 @@ LOCALE_NAMES = {
 }
 PACKS = {
     "languages": ("Languages", "languages"),
+    "themes": ("Overlay themes", "themes"),
     "ember-hd": ("Ember HD Light", "profile"),
-    "ember-aurora": ("Ember HD Aurora", "profile"),
     "ember-prism": ("Ember HD Prism", "profile"),
-    "ember-comfort": ("Ember HD Comfort", "profile"),
     "ember-sharp": ("Ember HD", "profile"),
-    "teepo": ("Teepo Scout", "script"),
     "nightfall": ("Nightfall", "script"),
     "second-wind": ("Second Wind", "script"),
     "bounty": ("Bounty", "script"),
     "shared-training": ("Shared Training", "script"),
-    "field-triage": ("Field Triage", "script"),
-    "wildcard": ("Wildcard", "script"),
     "auto-battle": ("Auto Battle", "script"),
-    "lagoon": ("Lagoon", "theme"),
-    "solstice": ("Solstice", "theme"),
-    "orchid": ("Orchid", "theme"),
-    "christmas": ("Christmas", "theme"),
-    "30th-anniversary": ("30th Anniversary", "theme"),
-    "black-lantern": ("Black Lantern", "theme"),
 }
 
 DESCRIPTIONS = {
     "languages": "Menu languages: English, Portuguese, German, French, Italian, Spanish, Russian, Polish, Japanese, Chinese and Korean.",
-    "ember-aurora": "Highlight violet and gold with a palette glow mask, 4x rendering and automatic widescreen.",
+    "themes": "Overlay themes: Lagoon, Solstice, Orchid, Christmas, 30th Anniversary and Black Lantern.",
     "ember-prism": "Use contrast-adaptive sharpening, cool shadows and 4x rendering in automatic widescreen.",
-    "ember-comfort": "Switch to the Comfort graphics profile. Disable to restore your previous look.",
     "ember-sharp": "Select the full HD profile with 4x rendering and selective glow.",
     "ember-hd": "Use Light graphics with 2x textures and sharp scaling. Disable to restore your previous look.",
-    "teepo": "RC3 required. Follow scout tips and earn supplies at the Lighthouse and Tidal Caves. Keeps your current party.",
     "nightfall": "RC3 required. Stake your bonus on a pact, hunt elites and win supplies. Use separate saves.",
     "second-wind": "RC3 required. Restore HP and AP after each victory. Earn supplies for clean wins against groups.",
-    "bounty": "RC3 required. Double battle rewards up to 1000 extra per pool. Fulfil seeded contracts for supplies.",
-    "shared-training": "RC3 required. Earn extra EXP when two or more allies survive. Makes up part of the group EXP split.",
-    "field-triage": "RC3 required. Recover party HP and AP after a fallen ally or a long fight with widespread injuries.",
-    "wildcard": "RC3 required. Roll for a reward or setback based on turns, injuries and your route seed.",
-    "auto-battle": "RC3 required. Auto with low HP warnings and supply drills. Hold Cancel to take over.",
-    "lagoon": "Give the Enhanced overlay deep teal panels, mint highlights and a breaking-wave emblem.",
-    "solstice": "Give the Enhanced overlay walnut panels, warm amber and a sunrise emblem.",
-    "orchid": "Give the Enhanced overlay dark violet panels, pink highlights and an orchid emblem.",
-    "christmas": "Dress the Enhanced overlay in evergreen, warm white and a pixel tree.",
-    "30th-anniversary": "Celebrate 30 years with gold on deep plum and a pixel crown.",
-    "black-lantern": "Pair with Nightfall or use on its own. Blue-black panels, copper highlights and a glowing lantern emblem.",
+    "bounty": "RC3 required. Escalating battle rewards, up to double again late in the road. Fulfil seeded contracts for supplies.",
+    "shared-training": "RC3 required. Every surviving ally earns the solo EXP share when two or more allies survive.",
+    "auto-battle": "RC3 required. Auto at eligible random-battle command menus, with low HP warnings. Hold Cancel to take over.",
 }
 
 ENTRY_PATHS = {
     "script": PLUGIN,
-    "theme": THEME,
     "profile": PROFILE,
+}
+BUNDLE_FILES = {
+    "languages": BUNDLE_FILE,
+    "themes": THEME_BUNDLE_FILE,
 }
 
 
@@ -140,7 +121,7 @@ def generate_profile(luau: Path, root: Path, profile: str) -> bytes:
 
 
 def read_emblem(root: Path, key: str) -> bytes:
-    asset = root / PurePosixPath(EMBLEM).parent / f"{key}.txt"
+    asset = root / "assets" / "ui" / f"{key}.txt"
     pixels = asset.read_text(encoding="ascii").removesuffix("\n")
     if len(pixels) != 256 or set(pixels).difference("0123"):
         raise ValueError(f"{asset} must contain 256 pixels with indices 0 to 3")
@@ -172,23 +153,32 @@ def validate_entry(path: str) -> None:
 
 def build(luau: Path, output: Path, key: str) -> None:
     name, kind = PACKS[key]
-    root = ROOT / (
-        "themes" if kind == "theme" else "ember-hd" if key in VARIANTS else key
-    )
+    root = ROOT / key
     if kind == "languages":
         root = ROOT / "locales"
+    elif kind == "themes":
+        root = ROOT / "themes"
+    elif key in VARIANTS:
+        root = ROOT / "ember-hd"
     manifest = f'api_version = 1\nid = "{key}"\nname = "{name}"\n'
-    if kind == "languages":
+    if kind in BUNDLE_FILES:
         # Description must precede the array, or TOML puts it in the last entry.
         manifest += f'description = "{DESCRIPTIONS[key]}"\n'
-        # Entries sort by pack ID, matching the order the separate packs
+        # Entries sort by entry ID, matching the order the separate packs
         # were discovered in (by filename) before they were bundled.
-        for locale_key in sorted(LOCALES):
-            manifest += '\n[[languages]]'
-            manifest += f'\nid = "{locale_key}"'
-            manifest += f'\nname = "{LOCALE_NAMES[locale_key]}"'
-            if LOCALES[locale_key] in FONT_LOCALES:
-                manifest += "\nfont = true"
+        if kind == "languages":
+            for locale_key in sorted(LOCALES):
+                manifest += '\n[[languages]]'
+                manifest += f'\nid = "{locale_key}"'
+                manifest += f'\nname = "{LOCALE_NAMES[locale_key]}"'
+                if LOCALES[locale_key] in FONT_LOCALES:
+                    manifest += "\nfont = true"
+        else:
+            for theme_id in sorted(THEMES):
+                manifest += '\n[[themes]]'
+                manifest += f'\nid = "{theme_id}"'
+                manifest += f'\nname = "{THEMES[theme_id]}"'
+                manifest += "\nemblem = true"
         manifest += "\n"
     else:
         manifest += f'{kind} = "{ENTRY_PATHS[kind]}"\n'
@@ -209,12 +199,12 @@ def build(luau: Path, output: Path, key: str) -> None:
                 license_path = f"{BUNDLE_DIR}/{code}-font-license.txt"
                 entries[license_path] = (source / LOCALIZATION_FONT_LICENSE).read_bytes()
 
-    if kind == "theme":
-        entries[SCRIPT] = (root / SCRIPT).read_bytes()
-        entries[THEME] = generate_profile(luau, root, key)
-        if key in EMBLEM_THEMES:
-            entries[EMBLEM] = read_emblem(root, key)
-            entries["mod.toml"] += f'emblem = "{EMBLEM}"\n'.encode()
+    if kind == "themes":
+        for theme_id in sorted(THEMES):
+            entries[f"{THEME_BUNDLE_DIR}/{theme_id}.toml"] = generate_profile(
+                luau, root, theme_id
+            )
+            entries[f"{THEME_BUNDLE_DIR}/{theme_id}.txt"] = read_emblem(root, theme_id)
 
     if key in PROFILES:
         scripts = [SCRIPT, PLUGIN] if kind == "script" else [SCRIPT]
@@ -243,9 +233,7 @@ def build(luau: Path, output: Path, key: str) -> None:
 
     if kind == "profile":
         if key in VARIANTS:
-            entries[PROFILE] = generate_profile(luau, root, VARIANTS[key]).split(
-                b"[audio]", 1
-            )[0]
+            entries[PROFILE] = generate_profile(luau, root, VARIANTS[key])
             entries[SCRIPT] = (root / SCRIPT).read_bytes()
         else:
             entries[PROFILE] = entries[DEFAULT_EMBER]
@@ -253,7 +241,7 @@ def build(luau: Path, output: Path, key: str) -> None:
     for path in entries:
         validate_entry(path)
     output.mkdir(parents=True, exist_ok=True)
-    pack = output / (BUNDLE_FILE if kind == "languages" else f"bof3-{key}.pk4")
+    pack = output / BUNDLE_FILES.get(kind, f"bof3-{key}.pk4")
     with zipfile.ZipFile(pack, "w") as archive:
         for path, content in sorted(entries.items()):
             info = zipfile.ZipInfo(path)

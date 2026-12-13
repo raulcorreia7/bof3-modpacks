@@ -19,7 +19,7 @@ includes the format reference in `docs/packs.md` and the hook reference in `docs
 ## Write a gameplay callback
 
 Start with [Round Scout](../sdk/README.md). Its strict Luau test imports the same
-[v1 types](../sdk/api.luau) used to check all eight gameplay packs. The example uses
+[v1 types](../sdk/api.luau) used to check all five shipped gameplay packs. The example uses
 `on_battle_round` to count living enemies at the first command menu.
 
 Start the file with `--!strict` and return a table with `api_version = 1` and the hooks you use.

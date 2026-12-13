@@ -4,6 +4,15 @@
 
 - The 13 menu languages now ship as one `languages.pk4` bundle instead of 13 per-language packs.
   Entry IDs stay `locale-*`, so saved choices are unchanged. The bundle is not a Mod Store pack.
+- The six overlay themes now ship as one `themes.pk4` bundle instead of six per-theme packs.
+  Entry IDs stay the former pack IDs, so saved theme choices are unchanged. The bundle is not
+  a Mod Store pack; Enhanced reads bundle entries in `mods/` next to the single packs.
+- Removed Teepo Scout, Wildcard and Field Triage, the Ember Aurora and Ember Comfort profiles,
+  and Nightfall's legacy Expedition configurations. The catalog drops from 19 packs to 8.
+- Bounty pays more as the road goes on: the base bonus grows at battles 40 and 80, High-stakes
+  contracts upgrade more often, and their premium keeps doubling to rank six.
+- Shared Training now pays every survivor the full solo EXP share, silently.
+- Auto Battle no longer pays victory drills; it starts Auto battles and warns at low HP.
 
 ## 0.1.0-rc.3 · 2026-12-13
 

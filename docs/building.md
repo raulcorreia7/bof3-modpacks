@@ -17,9 +17,9 @@ python3 -m unittest -v test_catalog
 ```
 
 `build.py` runs the profile and theme generators, compares their output with the checked-in TOML,
-and writes the 20 archives (19 packs plus `languages.pk4`) in a stable order with fixed ZIP
-timestamps. `test_packs.py` type-checks
-pack scripts, tests and legacy victory callbacks with strict Luau. It also checks the runtime hooks
+and writes the 10 archives (8 packs plus `languages.pk4` and `themes.pk4`) in a stable order
+with fixed ZIP timestamps. `test_packs.py` type-checks
+pack scripts and tests with strict Luau. It also checks the runtime hooks
 against a frozen v1 context, exercises behavior and inspects the archive entries. The workflow
 builds twice and compares the resulting bytes.
 
@@ -41,5 +41,5 @@ pack sources and engine integration tests stay in their development repositories
 ## Check a gameplay replay
 
 `check_route.py` checks an Enhanced observation directory from the private integration suite's Dauna
-exterior route. Run it with `nightfall`, `teepo` or `multi` and the path to the observations. The
+exterior route. Run it with `nightfall` or `multi` and the path to the observations. The
 report and log let the check verify scene order and plugin effects. Use seed 42 for this route.

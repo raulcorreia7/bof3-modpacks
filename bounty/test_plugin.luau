@@ -71,7 +71,9 @@ checkContract("Quick Capture met", 4)
 win.turns = 4
 checkContract("Quick Capture | 1-3 turns, no KOs", nil)
 win.encounter, win.enemy_count, win.turns = 0, 3, 3
-checkContract("Quick Capture met", 4)
+checkContract("High-stakes Quick Capture | 1-2 turns, no KOs", nil)
+win.turns = 2
+checkContract("High-stakes Quick Capture met", 13, 8, 10)
 
 win.enemy_count, win.exp, win.area = 2, 100, 1
 checkContract("Clean Sweep met", 7)
@@ -95,7 +97,7 @@ permissions.message = true
 -- Battle 24 upgrades Quick Capture only when the party is heavily outnumbered.
 win.area, win.wounded, win.battle_count, win.enemy_count, win.party_count = 0, 0, 24, 6, 2
 win.turns = 1
-checkContract("High-stakes Quick Capture met", 13, 300, 24)
+checkContract("High-stakes Quick Capture met", 13, 500, 40)
 win.turns = 2
 checkContract("High-stakes Quick Capture | 1 turn, no KOs", nil)
 win.enemy_count, win.party_count = 3, 3
@@ -111,9 +113,9 @@ win.turns = 1
 permissions.consumable = nil
 checkContract("High-stakes Quick Capture met", nil, 200, 16)
 
--- The same scripted hunt doubles its premium per extra enemy until the cap.
+-- The same scripted hunt doubles its premium per extra enemy all the way to rank six.
 win.battle_count, win.encounter, win.party_count = 12, 4, 2
-for rank, payout in {{125, 10}, {150, 12}, {200, 16}, {300, 24}, {300, 24}, {300, 24}} do
+for rank, payout in {{125, 10}, {150, 12}, {200, 16}, {300, 24}, {500, 40}, {900, 72}} do
     win.enemy_count = win.party_count + rank
     checkContract("High-stakes Quick Capture met", nil, payout[1], payout[2])
 end
@@ -122,3 +124,15 @@ checkContract("High-stakes Quick Capture met", nil, 1, 1000)
 
 win.exp, win.zenny = 0, 0
 assert(plugin.on_victory(ctx) == nil)
+
+-- The base rate itself climbs later in the road, even without a contract.
+win.exp, win.zenny, win.encounter, win.enemy_count = 7, 8, 0, 2
+win.battle_count = 39
+local plain = assert(plugin.on_victory(ctx))
+assert(plain.exp == 7 and plain.zenny == 8)
+win.battle_count = 40
+plain = assert(plugin.on_victory(ctx))
+assert(plain.exp == 10 and plain.zenny == 12)
+win.battle_count = 80
+plain = assert(plugin.on_victory(ctx))
+assert(plain.exp == 14 and plain.zenny == 16)

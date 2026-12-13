@@ -2,8 +2,8 @@
 
 Source for the optional packs of *Breath of Fire III* Enhanced: display profiles, overlay themes,
 menu languages and gameplay scripts. Players get the finished packs from the public releases;
-modders and developers build them here. Enhanced RC3 includes 13 menu languages and 19 optional
-packs.
+modders and developers build them here. Enhanced ships 13 menu languages and six overlay themes
+as bundled archives, plus 8 optional packs.
 
 [Enhanced desktop releases](https://github.com/raulcorreia7/bof3-downloads/releases) ·
 [Mod pack releases](https://github.com/raulcorreia7/bof3-mods/releases) · [Changelog](CHANGELOG.md)
@@ -18,17 +18,14 @@ Use your own USA game disc. In Enhanced desktop, pause and open **Game → Mod S
 
 | Pack                                         | What to expect                                                            |
 | -------------------------------------------- | ------------------------------------------------------------------------- |
-| [Ember HD](ember-hd/README.md)               | Five display profiles, from Light to 4× rendering with glow or sharpening |
-| [Overlay themes](themes/README.md)           | Black Lantern, Lagoon, Solstice, Orchid, Christmas and 30th Anniversary   |
+| [Ember HD](ember-hd/README.md)               | Three display profiles, from Light to 4× rendering with glow or sharpening |
+| [Overlay themes](themes/README.md)           | Six palettes in one bundle: Black Lantern, Lagoon, Solstice, Orchid, Christmas, 30th Anniversary |
 | [Overlay languages](locales/README.md)       | 13 catalogs in Game → Language, with regional fonts where needed          |
 | [Nightfall](nightfall/README.md)             | Seeded roads, vows, elite encounters and escalating rewards               |
-| [Teepo Scout](teepo/README.md)               | Field tips and post-battle advice                                         |
-| [Auto Battle](auto-battle/README.md)         | Auto at eligible random-battle command menus                              |
+| [Auto Battle](auto-battle/README.md)         | Auto at eligible random-battle command menus, with low HP warnings        |
 | [Second Wind](second-wind/README.md)         | Party recovery after victory                                              |
-| [Bounty](bounty/README.md)                   | Extra EXP and Zenny at victory                                            |
-| [Shared Training](shared-training/README.md) | Offset the EXP split for surviving allies                                 |
-| [Field Triage](field-triage/README.md)       | Recover after a casualty or a long fight with widespread injuries         |
-| [Wildcard](wildcard/README.md)               | Roll for a reward or setback based on how you fight                       |
+| [Bounty](bounty/README.md)                   | Escalating extra EXP and Zenny at victory, plus seeded hunt contracts     |
+| [Shared Training](shared-training/README.md) | Every survivor earns the solo EXP share                                   |
 
 ## Modders
 
