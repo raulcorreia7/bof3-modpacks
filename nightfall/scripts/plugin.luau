@@ -1,5 +1,5 @@
 --!strict
--- Portable v1 module. No libraries, retained state or native Expedition hooks.
+-- Portable v1 module with no retained state.
 type Victory = {
     read area: number, read encounter: number, read battle_count: number, read turns: number,
     read party_count: number?, read enemy_count: number?,
@@ -64,7 +64,7 @@ local function enter(ctx: Context): Output?
     local sign = omen(ctx.seed, ctx.game.area)
     local tag = if shrine(ctx.seed, ctx.game.area) then " | Moonwell" else ""
     if sign == 0 then
-        return speak(ctx, "Black Lantern | 1-3 rounds, one wounded, none fallen for +15 EXP and +25 Z." .. tag)
+        return speak(ctx, "Black Lantern | No falls. Clean pact = Z, 1 wounded = EXP, else lose bonus." .. tag)
     end
     return speak(ctx, omens[sign] .. tag)
 end
@@ -107,19 +107,28 @@ local function victory(ctx: Context): Output?
     local won = goals[pact]
     local exp = if won then xp[pact] else 0
     local cash = if won then gold[pact] else 0
-    local line = pacts[pact] .. (if won then " won" else " missed")
+    local title = pacts[pact] .. (if won then " won" else " missed")
+    local line = title
+    local sign = omen(ctx.seed, v.area)
+    local lantern = ""
+    if sign == 0 and won and canXP and canGold then
+        local pot = exp + cash
+        if clean and v.zenny + pot <= 9999999 then
+            exp, cash, lantern = 0, pot, " | Lantern Z"
+        elseif edge and v.exp + pot <= 9999999 then
+            exp, cash, lantern = pot, 0, " | Lantern EXP"
+        elseif not clean and not edge then
+            exp, cash, lantern = 0, 0, " | Lantern lost"
+        end
+        line ..= lantern
+    end
 
     if alive and v.wounded > 0 then
         exp += 5 * v.wounded
         cash += 3
         line ..= " | Last Light"
     end
-    local sign = omen(ctx.seed, v.area)
-    if sign == 0 and quick and edge then
-        exp += 15
-        cash += 25
-        line ..= " | Lantern"
-    elseif sign > 0 and goals[sign] then
+    if sign > 0 and goals[sign] then
         exp += omenXP[sign]
         cash += omenGold[sign]
         line ..= " | Omen"
@@ -140,7 +149,7 @@ local function victory(ctx: Context): Output?
         elseif roll == 4 and alive and v.turns >= 5 then
             exp += 18 + tier
             extra = "Deep Vault"
-        elseif roll == 5 and won then
+        elseif roll == 5 and won and sign ~= 0 then
             exp += xp[pact]
             cash += gold[pact]
             extra = "Echo"
@@ -205,7 +214,7 @@ local function victory(ctx: Context): Output?
     if ctx.permissions.message then
         local delta = " | " .. signed(exp) .. " EXP " .. signed(cash) .. " Z"
         if #line + #delta > 96 then
-            line = pacts[pact] .. (if won then " won" else " missed") .. " | " .. extra
+            line = title .. lantern .. " | " .. extra
         end
         out.message = line .. delta
     end

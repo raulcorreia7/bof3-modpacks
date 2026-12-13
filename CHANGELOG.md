@@ -1,5 +1,13 @@
 # Mod pack changelog
 
+## 0.1.0-rc.3 · 2026-12-13
+
+- Nightfall's Black Lantern omen puts your pact reward at stake. End the fight with everyone
+  healthy for Zenny or one ally wounded and nobody fallen for EXP. More injuries cost the pact
+  bonus. You keep the normal battle rewards. The Echo event cannot duplicate this wager.
+- Rewind Memory and its help text bring each catalog to 339 keys.
+- The 13 menu catalogs now explain the visible effect of graphics settings in plain language.
+
 ## 0.1.0-rc.2 · 2026-12-13
 
 - Enhanced desktop can browse the public catalog in **Game → Mod Store**. Confirm installs there and

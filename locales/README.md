@@ -20,7 +20,7 @@ manually enabled in **Game → Mods** overrides the bundled selection until you 
 | Zhongwen (Taiwan, Traditional) | `locale-zh-tw` | [zh-TW](zh-TW/assets/localization.toml) |
 | Hangugeo (South Korea) | `locale-ko-kr` | [ko-KR](ko-KR/assets/localization.toml) |
 
-These 337 keys cover the title shortcut, settings, search and navigation. The original game dialogue
+These 339 keys cover the title shortcut, settings, search and navigation. The original game dialogue
 comes from your disc. Diagnostic messages, some actions and user-created mod text can remain in English.
 
 ## Localize a menu

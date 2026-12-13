@@ -57,8 +57,8 @@ single-target skills. These challenges never remove party members or block story
 ## Read the signs
 
 - **Area omen.** On area entry, Nightfall shows a seeded objective and payout. Cinder Wake rewards
-  short fights. Long Vigil pays for reaching round four. In rare Black Lantern areas, win within
-  three rounds with exactly one wounded ally and no fallen allies for 15 EXP and 25 Zenny.
+  short fights. Long Vigil pays for reaching round four. A rare Black Lantern omen puts your
+  story pact reward at stake.
 - **Story pact.** Every paid victory checks one of the [six objectives below](#story-pacts). The
   plugin reports the result at victory. Last Light adds five EXP per wounded survivor and three
   Zenny when at least one ally is wounded and everyone survives.
@@ -69,6 +69,17 @@ single-target skills. These challenges never remove party members or block story
   nobody fallen to request party HP and AP restoration. A successful Pilgrim vow can trigger the
   same effect outside a Moonwell. The host must grant `restore_party` permission. The rule applies
   automatically in qualifying areas.
+
+### Black Lantern
+
+Meet the current pact to put its bonus into the wager. A clean party takes the whole bonus in
+Zenny. Exactly one wounded ally with nobody fallen converts it all to EXP. Two or more wounded
+allies or any fallen ally forfeit the pact bonus. Hold Fast's usual 5 EXP and 8 Zenny becomes
+13 EXP or 13 Zenny. Losing the wager costs only the pact bonus.
+
+The wager needs both base reward pools. If the destination cannot hold the full converted bonus,
+the pact keeps its usual split. Echo cannot double a pact under the Black Lantern. Health is
+checked at victory before Moonwell healing.
 
 ## Watch for events
 
@@ -83,15 +94,14 @@ can repeat a fight from the same state to try a different tactic.
 | Tollgate      | Finish on round three                          | +24 Zenny plus one per tier                  |
 | Mirror        | Everyone above half HP                         | +5 EXP and +10 Zenny plus one Zenny per tier |
 | Deep Vault    | Reach round five with nobody fallen at victory | +18 EXP plus one per tier                    |
-| Echo          | Meet the rotating story pact                   | Collect the pact reward a second time        |
+| Echo          | Meet the pact outside a Black Lantern area    | Collect the pact reward a second time        |
 | Ambush        | Win on round one with nobody fallen            | +30 Zenny                                    |
 | Blood Debt    | Exactly one wounded ally and nobody fallen     | Trade 4 Zenny for 15 EXP                     |
 | Bone Mint     | Everyone above half HP                         | Trade 3 EXP for 18 Zenny                     |
 
-Effects stack. The final message gives the total EXP and Zenny changes before the party splits EXP.
-Empty reward pools stay empty. Blood Debt and Bone Mint check the payout after other bonuses,
-including the road trade. Missing an objective carries no additional cost. The display may condense
-a long list of bonuses to fit the 96-character message limit.
+The final message gives the total EXP and Zenny changes before the party splits EXP. Empty reward
+pools stay empty. Blood Debt and Bone Mint check the payout after other bonuses, including the road
+trade. The display may condense a long list of bonuses to fit the 96-character message limit.
 
 Re-entering an area restores the same omen for the same seed. Nightfall derives the results from the
 current snapshot and battle counter, so it can reproduce an objective after a save restore.

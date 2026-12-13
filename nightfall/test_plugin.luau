@@ -46,8 +46,8 @@ assert(plugin.on_victory({seed=42, game={area=1}, permissions={message=true, rew
 
 -- Zero seed and area select the Lantern. Count one offers Hold Fast, no field elite.
 local x, z, text = payout(0, 0, 1, 2, 1, 0, 20, 20, 0)
-assert(x == 5 + 5 + 15 + 6 and z == 8 + 3 + 25 - 2)
-assert(string.find(text, "Last Light") and string.find(text, "Lantern"))
+assert(x == 5 + 8 + 5 + 6 and z == 3 - 2)
+assert(string.find(text, "Last Light") and string.find(text, "Lantern EXP"))
 local eliteX, eliteZ = payout(0, 0, 1, 2, 1, 0, 20, 20, 1)
 assert(eliteX == x + 12 and eliteZ == z + 12)
 local poorX, poorZ = payout(0, 0, 1, 2, 1, 0, 20, 2, 0)
@@ -60,6 +60,22 @@ assert(string.find(hollow, "Hollow") ~= nil)
 payout(42, 2, 3, 1, 0, 0, 9999999, 8, 0)
 payout(43, 2, 3, 1, 0, 0, 8, 9999999, 0)
 payout(4294967295, 255, 4294967295, 1, 3, 0, 10000000, 5, 0)
+
+-- Stay past round three to isolate the wager from the Ash road.
+local cleanX, cleanZ, cleanLine = payout(0, 0, 1, 4, 0, 0, 20, 20, 0)
+assert(cleanX == 0 and cleanZ == 5 + 8 and string.find(cleanLine, "Lantern Z"))
+local edgeX, edgeZ = payout(0, 0, 1, 4, 1, 0, 20, 20, 0)
+assert(edgeX - 5 == cleanZ and edgeZ == 3)
+local lostX, lostZ, lostLine = payout(0, 0, 1, 4, 2, 0, 20, 20, 0)
+assert(lostX == 10 and lostZ == 3 and string.find(lostLine, "Lantern lost"))
+local fallenX, fallenZ, fallenLine = payout(0, 0, 6, 1, 0, 1, 20, 20, 0)
+assert(fallenX == 6 and fallenZ == -2 and string.find(fallenLine, "Lantern lost"))
+local cappedX, cappedZ = payout(0, 0, 1, 4, 0, 0, 20, 9999990, 0)
+assert(cappedX == 5 and cappedZ == 8)
+local emptyX, emptyZ = payout(0, 0, 1, 4, 0, 0, 20, 0, 0)
+assert(emptyX == 5 and emptyZ == 0)
+local echoX, echoZ, echoLine = payout(0, 0, 16, 4, 0, 0, 20, 20, 0)
+assert(echoX == 0 and echoZ == 4 + 12 and not string.find(echoLine, "Echo"))
 
 local titles = {"Swift Fang", "Hold Fast", "Red Thread", "Third Bell", "Dawn Guard", "Long Watch"}
 local signs: {[string]: boolean} = {}

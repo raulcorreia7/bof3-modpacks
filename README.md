@@ -98,8 +98,8 @@ Use Python 3.11 or newer and Luau 0.750. Put `luau` and `luau-analyze` on `PATH`
 to `luau` with `luau-analyze` beside it. Run these commands from this repository's root.
 
 ```sh
-python3 build.py luau dist/rc2
-python3 test_packs.py luau dist/rc2
+python3 build.py luau dist/rc3
+python3 test_packs.py luau dist/rc3
 python3 test_locales.py
 python3 -m unittest -v test_catalog
 ```
@@ -114,7 +114,7 @@ To prepare the public Mod Store catalog, supply the final archive directory and 
 tag.
 
 ```sh
-python3 catalog.py dist/rc2 v0.1.0-rc.2 > catalog.toml
+python3 catalog.py dist/rc3 v0.1.0-rc.3 > catalog.toml
 ```
 
 The generator reads each pack's manifest and writes its release URL, SHA-256 digest and byte count.
