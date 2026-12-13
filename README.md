@@ -1,7 +1,7 @@
 # Breath of Fire III Enhanced mods
 
 Choose a new look for Enhanced, translate its settings, or add rules that respond to battles. Use
-your own USA game disc. The desktop executable and the 18 optional PK4 packs are separate downloads.
+your own USA game disc. The desktop executable and the 20 optional PK4 packs are separate downloads.
 [Enhanced desktop releases](https://github.com/raulcorreia7/bof3-downloads/releases) ·
 [Mod pack releases](https://github.com/raulcorreia7/bof3-mods/releases) · [Changelog](CHANGELOG.md)
 
@@ -33,6 +33,8 @@ Classic and Enhanced in `--vanilla` mode leave the packs inactive.
 | [Auto Battle](auto-battle/README.md)   | Auto at eligible random-battle command menus                              |
 | [Second Wind](second-wind/README.md)   | Party recovery after victory                                              |
 | [Bounty](bounty/README.md)             | Extra EXP and Zenny at victory                                            |
+| [Shared Training](shared-training/README.md) | Offset the EXP split for surviving allies |
+| [Field Triage](field-triage/README.md) | Recover after a casualty or a long fight with widespread injuries        |
 | [Wildcard](wildcard/README.md)         | Roll for a reward or setback based on how you fight                       |
 
 ### Try a single run
@@ -103,7 +105,7 @@ python3 -m unittest -v test_catalog
 ```
 
 `build.py` runs the profile and theme generators, compares their output with the checked-in TOML,
-and writes the 18 archives in a stable order with fixed ZIP timestamps. `test_packs.py` type-checks
+and writes the 20 archives in a stable order with fixed ZIP timestamps. `test_packs.py` type-checks
 pack scripts, tests and legacy victory callbacks with strict Luau. It also checks the runtime hooks
 against a frozen v1 context, exercises behavior and inspects the archive entries. The workflow
 builds twice and compares the resulting bytes.

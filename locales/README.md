@@ -23,7 +23,7 @@ Enhanced's existing glyph fallback.
 1. Run `python3 test_locales.py` from the pack source repository root. It checks key coverage,
    Unicode, size limits and configuration tokens.
 
-The RC2 English reference contains 305 keys from the Enhanced settings registry and overlay call
-sites. Those keys include submenu labels and help, reset prompts, and navigation hints. When the
+The RC2 English reference contains 325 keys from the Enhanced settings registry and overlay call
+sites. Those keys include game fixes, random rolls, controller vibration, and radial hints. When the
 hooks change, compare the exported English values as well as the key set, then update each
 translation. Dynamic device names still come from the host.

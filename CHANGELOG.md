@@ -4,8 +4,10 @@
 
 - Enhanced desktop can browse the public catalog in **Game → Mod Store**. Confirm installs there and
   enable downloaded packs separately in **Game → Mods**.
-- Added English Reference and European Portuguese overlay packs, bringing the release to 18
-  individual PK4s. Language selection works alongside a theme, display profile and gameplay scripts.
+- Added English Reference and European Portuguese overlay packs with 325 settings and prompt
+  strings, including Game Fixes, Random Rolls, controller vibration, and radial hints.
+- Added Shared Training, which offsets part of the group EXP split, and Field Triage, which
+  restores HP and AP after difficult victories. The release includes 20 individual PK4s.
 - Manual save states record enabled pack fingerprints and the seed in a sibling `.mods` file.
   Enhanced warns when they differ from the current run.
 - Pack checks now require strict Luau analysis against the frozen v1 hook context, including

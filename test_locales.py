@@ -29,7 +29,7 @@ def catalog(locale: str) -> dict[str, str]:
 class LocalePacks(unittest.TestCase):
     def test_complete_supported_v1_keys(self):
         reference = catalog("en")
-        self.assertEqual(len(reference), 305)
+        self.assertEqual(len(reference), 325)
         for locale in LOCALES.values():
             translated = catalog(locale)
             self.assertEqual(set(translated), set(reference))
