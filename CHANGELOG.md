@@ -6,6 +6,7 @@
   enable downloaded packs separately in **Game → Mods**.
 - Enhanced now ships with 13 regional menu catalogs. Each covers 337 keys. Choose **Game → Language**
   or follow the system setting. Six archives include extra bitmap glyphs and font licenses.
+- Polish and Russian use narrower bitmap cells so longer labels fit the Game menu.
 - The European and Brazilian Portuguese catalogs use distinct controller and menu terminology.
 - Added Shared Training, which offsets part of the group EXP split, and Field Triage, which
   restores HP and AP after difficult victories. The release includes 18 optional packs and 13 language PK4s.
