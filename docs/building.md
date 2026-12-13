@@ -40,6 +40,6 @@ pack sources and engine integration tests stay in their development repositories
 
 ## Check a gameplay replay
 
-`check_route.py` checks an Enhanced observation directory from the private integration suite's Dauna
+`check_route.py` checks an Enhanced observation directory from the Enhanced integration suite's Dauna
 exterior route. Run it with `nightfall` or `multi` and the path to the observations. The
 report and log let the check verify scene order and plugin effects. Use seed 42 for this route.

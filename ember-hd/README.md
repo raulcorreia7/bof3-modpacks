@@ -44,3 +44,8 @@ luau scripts/main.luau -a prism > my-prism.toml
 ```
 
 The effects process artwork from your own disc at runtime.
+
+## License
+
+MIT, copyright (c) 2026 Raúl Correia and BOF3 contributors; the full text is `LICENSE` in the
+bof3-modpacks source.

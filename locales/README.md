@@ -38,3 +38,9 @@ comes from your disc. Diagnostic messages, some actions and user-created mod tex
    `FONT_LOCALES` in `../build.py`.
 4. Run `python3 test_locales.py` for keys, configuration tokens, glyph coverage and archive checks.
    Review the result with a speaker of the target variety before marking the locale final.
+
+## License
+
+MIT, copyright (c) 2026 Raúl Correia and BOF3 contributors; the full text is `LICENSE` in the
+bof3-modpacks source. Languages with extra glyphs carry their font license in
+`assets/FONT-LICENSE.txt`.

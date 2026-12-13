@@ -48,3 +48,8 @@ luau scripts/main.luau -a orchid > my-theme.toml
 ```
 
 The generator also accepts a 256-digit emblem as a second argument for an inline theme.
+
+## License
+
+MIT, copyright (c) 2026 Raúl Correia and BOF3 contributors; the full text is `LICENSE` in the
+bof3-modpacks source.

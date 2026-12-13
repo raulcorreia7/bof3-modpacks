@@ -1,9 +1,12 @@
 # Breath of Fire III Enhanced mods
 
 Source for the optional packs of *Breath of Fire III* Enhanced: display profiles, overlay themes,
-menu languages and gameplay scripts. Players get the finished packs from the public releases;
+menu languages and gameplay scripts. Players get the finished packs from the releases;
 modders and developers build them here. Enhanced ships 13 menu languages and six overlay themes
 as bundled archives, plus 8 optional packs.
+
+**No game data is included.** Bring your own USA disc. This is a fan project, not affiliated with
+or endorsed by Capcom. *Breath of Fire* is a Capcom trademark.
 
 [Enhanced desktop releases](https://github.com/raulcorreia7/bof3-downloads/releases) ·
 [Mod pack releases](https://github.com/raulcorreia7/bof3-mods/releases) · [Changelog](CHANGELOG.md)
@@ -67,4 +70,5 @@ Players need Enhanced desktop and their USA disc. Building needs Python 3.11 or 
 
 ## License
 
-This repository is private. Language packs with extra glyphs carry their font licenses.
+MIT; see [LICENSE](LICENSE). Language packs with extra glyphs carry their font licenses
+(SIL Open Font License) in `assets/FONT-LICENSE.txt`.

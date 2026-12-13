@@ -53,3 +53,8 @@ From the `bounty` source directory, run with Luau 0.750.
 luau-analyze --mode=strict scripts/plugin.luau test_plugin.luau
 luau test_plugin.luau
 ```
+
+## License
+
+MIT, copyright (c) 2026 Raúl Correia and BOF3 contributors; the full text is `LICENSE` in the
+bof3-modpacks source.

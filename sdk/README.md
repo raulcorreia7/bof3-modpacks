@@ -25,3 +25,8 @@ mv round-scout.zip bof3-round-scout.pk4
 Copy the PK4 into `mods/` beside Enhanced, restart and enable **Round Scout** under **Game → Mods**.
 Only the plugin runs in the game. Keep the type definitions and test outside your PK4. Unlike the
 Luau CLI, the in-game VM has no module loader. Each call gets a fresh VM and read-only state.
+
+## License
+
+MIT, copyright (c) 2026 Raúl Correia and BOF3 contributors; the full text is `LICENSE` in the
+bof3-modpacks source.
