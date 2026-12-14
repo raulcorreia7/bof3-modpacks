@@ -97,6 +97,8 @@ version = 1
 "setting.cheats.drop_rate_multiplier.label" = "아이템 드롭률 배율"
 "setting.cheats.exp_multiplier.help" = "전투에서 얻는 경험치에 배율을 적용합니다."
 "setting.cheats.exp_multiplier.label" = "경험치 배율"
+"setting.cheats.level_lock.help" = "선택한 동료의 경험치를 멈춥니다 (0 = 없음, 255 = 모두)."
+"setting.cheats.level_lock.label" = "경험치 고정"
 "setting.cheats.no_random_encounters.help" = "필드와 월드맵에서 무작위 전투가 발생하지 않게 합니다."
 "setting.cheats.no_random_encounters.label" = "무작위 전투 끄기"
 "setting.cheats.zenny_multiplier.help" = "전투에서 얻는 제니에 배율을 적용합니다."

@@ -97,6 +97,8 @@ version = 1
 "setting.cheats.drop_rate_multiplier.label" = "Prob. de obter itens"
 "setting.cheats.exp_multiplier.help" = "Multiplica a EXP que ganhas em combate."
 "setting.cheats.exp_multiplier.label" = "Multiplicador de EXP"
+"setting.cheats.level_lock.help" = "Impede o ganho de EXP das personagens escolhidas (0 = nenhuma, 255 = todas)."
+"setting.cheats.level_lock.label" = "Bloquear nível"
 "setting.cheats.no_random_encounters.help" = "Desativa os encontros aleatórios nas áreas e no mapa do mundo."
 "setting.cheats.no_random_encounters.label" = "Sem encontros aleatórios"
 "setting.cheats.zenny_multiplier.help" = "Multiplica os Zenny que ganhas em combate."

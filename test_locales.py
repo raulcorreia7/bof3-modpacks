@@ -77,7 +77,7 @@ class LocalePacks(unittest.TestCase):
 
     def test_complete_supported_v1_keys(self):
         reference = catalog("en")
-        self.assertEqual(len(reference), 395)
+        self.assertEqual(len(reference), 397)
         self.assertIn("action.language.label", reference)
         self.assertIn("action.language.help", reference)
         for locale in LOCALES.values():

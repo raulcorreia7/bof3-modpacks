@@ -97,6 +97,8 @@ version = 1
 "setting.cheats.drop_rate_multiplier.label" = "Mnożnik szansy na łup"
 "setting.cheats.exp_multiplier.help" = "Mnożnik punktów doświadczenia zdobywanych w walce"
 "setting.cheats.exp_multiplier.label" = "Mnożnik EXP"
+"setting.cheats.level_lock.help" = "Zatrzymaj zdobywanie EXP dla wybranych postaci (0 = brak, 255 = wszystkie)."
+"setting.cheats.level_lock.label" = "Blokada poziomu"
 "setting.cheats.no_random_encounters.help" = "Wyłącz losowe walki w lokacjach i na mapie świata"
 "setting.cheats.no_random_encounters.label" = "Bez losowych walk"
 "setting.cheats.zenny_multiplier.help" = "Mnożnik Zenny otrzymywanych za walkę"

@@ -97,6 +97,8 @@ version = 1
 "setting.cheats.drop_rate_multiplier.label" = "Moltiplicatore probabilità oggetti"
 "setting.cheats.exp_multiplier.help" = "Moltiplica i punti esperienza ottenuti in battaglia"
 "setting.cheats.exp_multiplier.label" = "Moltiplicatore ESP"
+"setting.cheats.level_lock.help" = "Ferma il guadagno di EXP per i personaggi scelti (0 = nessuno, 255 = tutti)."
+"setting.cheats.level_lock.label" = "Blocco livello"
 "setting.cheats.no_random_encounters.help" = "Disattiva gli scontri casuali nelle aree e sulla mappa del mondo"
 "setting.cheats.no_random_encounters.label" = "Niente scontri casuali"
 "setting.cheats.zenny_multiplier.help" = "Moltiplica gli zenny ottenuti in battaglia"

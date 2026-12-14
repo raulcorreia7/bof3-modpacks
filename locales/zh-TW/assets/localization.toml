@@ -97,6 +97,8 @@ version = 1
 "setting.cheats.drop_rate_multiplier.label" = "道具掉落率倍率"
 "setting.cheats.exp_multiplier.help" = "調整戰鬥結束後獲得的經驗值倍率。"
 "setting.cheats.exp_multiplier.label" = "經驗值倍率"
+"setting.cheats.level_lock.help" = "關閉所選角色獲得經驗值 (0 = 無, 255 = 全部)。"
+"setting.cheats.level_lock.label" = "經驗值固定"
 "setting.cheats.no_random_encounters.help" = "在一般場景與世界地圖上停用隨機遇敵。"
 "setting.cheats.no_random_encounters.label" = "關閉隨機遇敵"
 "setting.cheats.zenny_multiplier.help" = "調整戰鬥結束後獲得的金錢（Zenny）倍率。"

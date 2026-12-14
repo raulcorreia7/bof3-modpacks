@@ -97,6 +97,8 @@ version = 1
 "setting.cheats.drop_rate_multiplier.label" = "Item Drop Rate"
 "setting.cheats.exp_multiplier.help" = "Battle experience point multiplier (0x disables, uncapped). Press Confirm to type any value."
 "setting.cheats.exp_multiplier.label" = "EXP Rate"
+"setting.cheats.level_lock.help" = "Freeze EXP gains for selected party members (0 = none, 255 = all)."
+"setting.cheats.level_lock.label" = "Level Lock"
 "setting.cheats.no_random_encounters.help" = "Disable random battles on the field and world map"
 "setting.cheats.no_random_encounters.label" = "No Random Encounters"
 "setting.cheats.zenny_multiplier.help" = "Battle zenny reward multiplier (0x disables, uncapped). Press Confirm to type any value."

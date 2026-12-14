@@ -97,6 +97,8 @@ version = 1
 "setting.cheats.drop_rate_multiplier.label" = "Шанс выпадения предметов"
 "setting.cheats.exp_multiplier.help" = "Множитель опыта, получаемого за бой"
 "setting.cheats.exp_multiplier.label" = "Множитель опыта"
+"setting.cheats.level_lock.help" = "Остановить получение EXP для выбранных персонажей (0 = нет, 255 = все)."
+"setting.cheats.level_lock.label" = "Блокировка уровня"
 "setting.cheats.no_random_encounters.help" = "Убирает случайные бои в локациях и на карте мира."
 "setting.cheats.no_random_encounters.label" = "Без случайных боёв"
 "setting.cheats.zenny_multiplier.help" = "Множитель зенни, получаемых за бой"

@@ -97,6 +97,8 @@ version = 1
 "setting.cheats.drop_rate_multiplier.label" = "ドロップ率倍率"
 "setting.cheats.exp_multiplier.help" = "戦闘で獲得する経験値の倍率です。"
 "setting.cheats.exp_multiplier.label" = "獲得経験値倍率"
+"setting.cheats.level_lock.help" = "選択したキャラの経験値獲得を停止する (0 = なし, 255 = すべて)。"
+"setting.cheats.level_lock.label" = "経験値固定"
 "setting.cheats.no_random_encounters.help" = "フィールドやワールドマップでランダム戦闘が発生しなくなります。"
 "setting.cheats.no_random_encounters.label" = "ランダムエンカウントなし"
 "setting.cheats.zenny_multiplier.help" = "戦闘で獲得するゼニーの倍率です。"

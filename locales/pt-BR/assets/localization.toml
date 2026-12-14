@@ -97,6 +97,8 @@ version = 1
 "setting.cheats.drop_rate_multiplier.label" = "Multiplicador de chance de itens"
 "setting.cheats.exp_multiplier.help" = "Multiplica a experiência recebida em batalha."
 "setting.cheats.exp_multiplier.label" = "Multiplicador de EXP"
+"setting.cheats.level_lock.help" = "Congela o ganho de EXP dos personagens escolhidos (0 = nenhum, 255 = todos)."
+"setting.cheats.level_lock.label" = "Travar nível"
 "setting.cheats.no_random_encounters.help" = "Desativa as batalhas aleatórias no cenário e no mapa-múndi."
 "setting.cheats.no_random_encounters.label" = "Sem encontros aleatórios"
 "setting.cheats.zenny_multiplier.help" = "Multiplica os zennies recebidos em batalha."

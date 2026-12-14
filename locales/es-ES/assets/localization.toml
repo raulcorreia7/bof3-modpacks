@@ -97,6 +97,8 @@ version = 1
 "setting.cheats.drop_rate_multiplier.label" = "Probabilidad de botín"
 "setting.cheats.exp_multiplier.help" = "Multiplica los puntos de experiencia obtenidos en combate."
 "setting.cheats.exp_multiplier.label" = "Multiplicador de EXP"
+"setting.cheats.level_lock.help" = "Detener la ganancia de EXP para los personajes elegidos (0 = ninguno, 255 = todos)."
+"setting.cheats.level_lock.label" = "Bloquear nivel"
 "setting.cheats.no_random_encounters.help" = "Desactiva los combates aleatorios en las zonas y en el mapa del mundo."
 "setting.cheats.no_random_encounters.label" = "Sin encuentros aleatorios"
 "setting.cheats.zenny_multiplier.help" = "Multiplica los zenny obtenidos en combate."

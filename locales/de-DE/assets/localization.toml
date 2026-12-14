@@ -97,6 +97,8 @@ version = 1
 "setting.cheats.drop_rate_multiplier.label" = "Beutechance-Multiplikator"
 "setting.cheats.exp_multiplier.help" = "Multiplikator für Erfahrungspunkte aus Kämpfen"
 "setting.cheats.exp_multiplier.label" = "EP-Multiplikator"
+"setting.cheats.level_lock.help" = "EXP-Gewinn für gewählte Gruppenmitglieder anhalten (0 = keine, 255 = alle)."
+"setting.cheats.level_lock.label" = "Level-Sperre"
 "setting.cheats.no_random_encounters.help" = "Schaltet Zufallskämpfe in Gebieten und auf der Weltkarte aus"
 "setting.cheats.no_random_encounters.label" = "Keine Zufallskämpfe"
 "setting.cheats.zenny_multiplier.help" = "Multiplikator für Zenny aus Kämpfen"
