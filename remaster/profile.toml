@@ -1,0 +1,17 @@
+[video]
+internal_res = 2
+aa_mode = "off"
+post_aa = "off"
+texture_scale = "2x"
+texture_scale_algo = "adaptive"
+texture_policy = "all"
+tex_3d_filter = "nearest"
+present_shader = "sharp_bilinear"
+display_effect = "off"
+precise_geometry = true
+color_24bit = true
+dither = "deband"
+chroma_smooth = true
+
+[audio]
+character = "clear"

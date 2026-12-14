@@ -1,0 +1,13 @@
+[video]
+internal_res = 1
+aa_mode = "off"
+post_aa = "off"
+texture_scale = "off"
+tex_3d_filter = "nearest"
+present_shader = "sharp_bilinear"
+display_effect = "off"
+color_24bit = true
+dither = "off"
+
+[audio]
+character = "clear"

@@ -1,0 +1,5 @@
+api_version = 1
+id = "remaster"
+name = "Remaster"
+description = "Crisp pixel art, 24-bit color and clearer treble."
+profile = "profile.toml"
