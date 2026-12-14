@@ -1,0 +1,7 @@
+api_version = 1
+api = 1
+id = "shared-training"
+name = "Shared Training"
+version = "1.0.0"
+author = "BOF3"
+description = "Give every surviving party member a solo winner's share of battle EXP."

@@ -1,0 +1,8 @@
+api_version = 1
+api = 1
+id = "teepo"
+name = "Teepo Scout"
+version = "1.0.0"
+author = "BOF3"
+description = "Field tips on entering landmarks and post-battle advice from Teepo."
+capabilities = ["inventory.write"]

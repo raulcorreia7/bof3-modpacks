@@ -1,0 +1,39 @@
+name: Mod packs
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: >-
+      github.repository_id == 1494384225 &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    runs-on: bof3-private-linux-x64
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify reproducible packs
+        run: |
+          packs="$RUNNER_TEMP/bof3-packs"
+          repeat="$RUNNER_TEMP/bof3-packs-repeat"
+          python3 build.py "$packs" --remaster
+          python3 build.py "$repeat" --remaster
+          diff -r "$packs" "$repeat"
+          python3 test_packs.py "$packs"
+          python3 test_locales.py
+          python3 test_remaster.py
+          cd "$packs"
+          sha256sum -- *.pk4 remaster.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: modpacks
+          path: ${{ runner.temp }}/bof3-packs/*
+          if-no-files-found: error

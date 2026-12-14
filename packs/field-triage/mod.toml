@@ -1,0 +1,8 @@
+api_version = 1
+api = 1
+id = "field-triage"
+name = "Field Triage"
+version = "1.0.0"
+author = "BOF3"
+description = "Recover HP and AP after hard fights, or receive a healing item when half the party is wounded."
+capabilities = ["party.write", "inventory.write"]

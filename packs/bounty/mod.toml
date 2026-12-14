@@ -1,0 +1,8 @@
+api_version = 1
+api = 1
+id = "bounty"
+name = "Bounty"
+version = "1.0.0"
+author = "BOF3"
+description = "Seeded battle contracts that pay bonus EXP, Zenny and consumables."
+capabilities = ["inventory.write"]
