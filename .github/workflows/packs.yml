@@ -28,6 +28,7 @@ jobs:
           python3 build.py "$repeat" --remaster
           diff -r "$packs" "$repeat"
           python3 test_packs.py "$packs"
+          python3 tools/check_luau.py --allow-missing-tools
           python3 test_locales.py
           python3 test_remaster.py
           cd "$packs"

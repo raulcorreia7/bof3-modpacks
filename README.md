@@ -14,7 +14,7 @@ or endorsed by Capcom. *Breath of Fire* is a Capcom trademark.
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | [Overlay themes](themes/README.md)       | Six palettes: Black Lantern, Lagoon, Solstice, Orchid, Christmas, 30th Anniversary               |
 | [Overlay languages](locales/README.md)   | 13 catalogs in Gameplay → Language, with regional fonts where needed                             |
-| Mod API v1 script packs (`packs/`)       | Eight Luau v1 packs: Battle Chain, Elite Affixes, Field Triage, Master Guard, Second Wind, Seeded Remix, Shared Training, Tactical Hard Mode |
+| Mod API v1 script packs (`packs/`)       | Nine Luau v1 packs: Battle Chain, Elite Affixes, Field Triage, Haptic Feedback, Master Guard, Second Wind, Seeded Remix, Shared Training, Tactical Hard Mode |
 
 [Play with the optional Remaster](docs/remaster.md) for 2× graphics,
 clearer text and playback filters. Build the kit with `python3 build.py dist --remaster`.

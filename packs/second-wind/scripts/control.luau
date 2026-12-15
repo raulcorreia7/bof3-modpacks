@@ -1,23 +1,43 @@
-local ANTIDOTE = 10
-local PANACEA = 13
+--!strict
+-- Second Wind: restores HP/AP after victory and occasionally awards an
+-- Antidote or Panacea after quick, clean multi-enemy wins.
 
-mods.on("battle.end", function(result)
-    if result ~= 1 then
-        return
+type RemedyItems = {
+    category: number,
+    antidote: number,
+    panacea: number,
+}
+
+local ITEMS: RemedyItems = {
+    category = 0,
+    antidote = 10,
+    panacea = 13,
+}
+
+local VICTORY_RESULT: number = 1
+local MIN_BATTLES: number = 10
+local MIN_ENEMIES: number = 2
+
+mods.on("battle.end", function(result: number): boolean?
+    if result ~= VICTORY_RESULT then
+        return nil
     end
-    local win = game.victory()
+    local win: VictoryFacts = game.victory()
     party.restore(100, 100)
-    local request = "Party recovery"
-    local clean = win.fallen == 0 and win.wounded == 0
-    local quick = win.turns == 1 or win.turns == 2
-    if win.battle_count >= 10 and clean and quick and win.enemy_count >= 2 then
-        local chances = math.floor(2 ^ math.min(3, math.floor(win.battle_count / 10) - 1))
-        local roll = mods.rng(0, 47)
+    local request: string = "Party recovery"
+    local clean: boolean = win.fallen == 0 and win.wounded == 0
+    local quick: boolean = win.turns == 1 or win.turns == 2
+    if win.battle_count >= MIN_BATTLES and clean and quick and win.enemy_count >= MIN_ENEMIES then
+        local tier: number = math.min(3, math.floor(win.battle_count / 10) - 1)
+        local chances: number = math.floor(2 ^ tier)
+        local roll: number = mods.rng(0, 47)
         if roll < chances then
-            local panacea = roll < math.floor(chances / 4)
-            inventory.grant(0, if panacea then PANACEA else ANTIDOTE, 1)
-            request ..= if panacea then " and Panacea" else " and Antidote"
+            local grant_panacea: boolean = roll < math.floor(chances / 4)
+            local item_id: number = if grant_panacea then ITEMS.panacea else ITEMS.antidote
+            inventory.grant(ITEMS.category, item_id, 1)
+            request ..= if grant_panacea then " and Panacea" else " and Antidote"
         end
     end
-    game.message("Second Wind | " .. request .. ".")
+    game.message(`Second Wind | {request}.`)
+    return nil
 end)

@@ -68,6 +68,7 @@ SCRIPT_PACKS = (
     "battle-chain",
     "elite-affixes",
     "field-triage",
+    "haptic-feedback",
     "master-guard",
     "second-wind",
     "seeded-remix",
@@ -216,7 +217,7 @@ def build_remaster(output: Path) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("output", type=Path, nargs="?", default=ROOT / "dist")
     parser.add_argument(
         "--remaster", action="store_true", help="Also build remaster.zip"
     )

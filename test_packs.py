@@ -1,6 +1,7 @@
 """Check the archive layout, bundle manifests and themes in the release packs."""
 
 import re
+import subprocess
 import sys
 import tomllib
 import zipfile
@@ -163,6 +164,8 @@ VERIFIED_EVENTS = {
     "battle.round_end",
     "battle.turn_start",
     "battle.turn_end",
+    "battle.ability_use",
+    "battle.form_change",
     "battle.enemy_spawn",
     "battle.enemies_ready",
     "battle.enemy_defeated",
@@ -171,6 +174,8 @@ VERIFIED_EVENTS = {
     "field.area_enter",
     "field.area_leave",
     "field.world_map_enter",
+    "field.chest_open",
+    "minigame.fishing_catch",
     "game.new_game",
     "game.loaded",
     "game.saved",
@@ -301,3 +306,10 @@ for key in SCRIPT_PACKS:
             assert flt in VERIFIED_FILTERS, f"{key}: unverified filter {flt}"
         for cap in re.findall(r'mods\.cap\(\s*"([^"]+)"', script):
             assert cap in VERIFIED_CAPS, f"{key}: unverified cap {cap}"
+
+luau_check = subprocess.run(
+    [sys.executable, str(ROOT / "tools" / "check_luau.py"), "--allow-missing-tools"],
+    cwd=ROOT,
+    check=False,
+)
+assert luau_check.returncode == 0, "tools/check_luau.py failed"
