@@ -1,0 +1,46 @@
+api_version = 1
+api = 1
+id = "master-guard"
+name = "Master Guard"
+version = "1.0.0"
+author = "BOF3"
+description = "Protect Master level-up stat gains, speed Master lessons, learn all ready skills at once, and improve Examine odds."
+
+[[settings]]
+key = "floor_growth"
+label = "Protect Master Growth"
+help = "Prevent negative Master modifiers from dropping a level-up stat gain below +1."
+type = "toggle"
+default = true
+
+[[settings]]
+key = "lesson_pace"
+label = "Master Lesson Pace"
+help = "Reduce the levels required before a Master teaches their next skill."
+type = "choice"
+options = ["normal", "faster", "brisk"]
+labels = ["Vanilla", "Faster (-1 Lv)", "Brisk (Half)"]
+default = "faster"
+
+[[settings]]
+key = "teach_all"
+label = "Learn All Ready Skills"
+help = "Masters teach every unlocked skill in a single conversation."
+type = "toggle"
+default = true
+
+[[settings]]
+key = "examine_boost"
+label = "Examine Learn Odds"
+help = "Improve the chance to learn enemy skills with Examine in battle."
+type = "choice"
+options = ["off", "2x", "4x"]
+labels = ["Vanilla", "2x Odds", "4x Odds"]
+default = "2x"
+
+[[settings]]
+key = "notify"
+label = "Skill Learned Toast"
+help = "Show an overlay toast when a character learns a new skill."
+type = "toggle"
+default = true

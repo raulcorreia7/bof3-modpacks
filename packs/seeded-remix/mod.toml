@@ -1,0 +1,37 @@
+api_version = 1
+api = 1
+id = "seeded-remix"
+name = "Seeded Remix"
+version = "1.0.0"
+author = "BOF3"
+description = "Seeded area omens, deterministic shop price swings, and expanded 200-item stacks for fresh replay runs."
+
+[[settings]]
+key = "area_omens"
+label = "Seeded Area Omens"
+help = "Assign each area a deterministic blessing or battle twist from the run seed."
+type = "toggle"
+default = true
+
+[[settings]]
+key = "shop_remix"
+label = "Seeded Shop Economy"
+help = "Deterministically remix buy and sell prices per item for each run seed."
+type = "toggle"
+default = true
+
+[[settings]]
+key = "intensity"
+label = "Remix Intensity"
+help = "Choose Balanced for subtle twists or Wild for bolder omens and price swings."
+type = "choice"
+options = ["mild", "wild"]
+labels = ["Balanced", "Wild"]
+default = "mild"
+
+[[settings]]
+key = "announce_omens"
+label = "Announce Area Omens"
+help = "Show an overlay toast when entering an area with a new omen."
+type = "toggle"
+default = true

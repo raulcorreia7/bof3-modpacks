@@ -139,6 +139,8 @@ ALLOWED_CAPABILITIES = {
     "wallet.write",
     "inventory.write",
     "text.read",
+    "text.write",
+    "data.write",
 }
 ALLOWED_SCRIPT_KEYS = {
     "api_version",
@@ -153,6 +155,122 @@ ALLOWED_SCRIPT_KEYS = {
     "internals",
     "settings",
 }
+VERIFIED_EVENTS = {
+    "battle.before",
+    "battle.start",
+    "battle.round_start",
+    "battle.round_end",
+    "battle.turn_start",
+    "battle.turn_end",
+    "battle.enemy_spawn",
+    "battle.enemies_ready",
+    "battle.enemy_defeated",
+    "battle.end",
+    "field.step",
+    "field.area_enter",
+    "field.area_leave",
+    "field.world_map_enter",
+    "game.new_game",
+    "game.loaded",
+    "game.saved",
+    "party.skill_learned",
+    "party.rest",
+    "frame",
+    "input",
+    "shop.open",
+    "settings.change",
+    "menu.action",
+}
+VERIFIED_FILTERS = {
+    "reward.exp",
+    "reward.zenny",
+    "reward.item_count",
+    "battle.damage",
+    "battle.drop_chance",
+    "battle.steal_chance",
+    "battle.learn_chance",
+    "battle.escape_chance",
+    "battle.hit_chance",
+    "battle.crit_chance",
+    "battle.dragon_ap_cost",
+    "battle.preemptive_turn",
+    "battle.status_recovery",
+    "party.ap_cost",
+    "party.level_up",
+    "party.master_levels",
+    "party.master_teach_again",
+    "party.equipment_regen",
+    "field.encounter",
+    "field.walk_speed",
+    "field.desert_water",
+    "field.floor_damage",
+    "shop.price_buy",
+    "shop.price_sell",
+    "minigame.fishing_lure_keep",
+    "minigame.fishing_tension",
+    "menu.can_camp",
+}
+VERIFIED_CAPS = {
+    "hp",
+    "ap",
+    "stat",
+    "damage",
+    "stack",
+    "zenny",
+    "exp",
+    "level",
+    "enemy_level",
+}
+
+
+def check_settings(settings: list[dict]) -> None:
+    seen_keys: set[str] = set()
+    common_optional = {"help", "parent", "visible_when", "enabled_when"}
+    for row in settings:
+        assert isinstance(row, dict)
+        key = row["key"]
+        assert isinstance(key, str) and re.fullmatch(r"[a-z0-9_]{1,64}", key)
+        assert key not in seen_keys
+        seen_keys.add(key)
+        assert isinstance(row["label"], str) and 0 < len(row["label"].encode()) <= 256
+        if "help" in row:
+            assert isinstance(row["help"], str) and 0 < len(row["help"].encode()) <= 1024
+        kind = row["type"]
+        extra = set(row) - {"key", "label", "type"} - common_optional
+        if kind in ("toggle", "bool"):
+            assert extra == {"default"} and type(row["default"]) is bool
+        elif kind in ("slider", "int"):
+            assert {"default", "min", "max"} <= extra <= {
+                "default",
+                "min",
+                "max",
+                "step",
+                "unit",
+            }
+            assert type(row["default"]) is int
+            assert type(row["min"]) is int and type(row["max"]) is int
+            assert row["min"] <= row["default"] <= row["max"]
+            step = row.get("step", 1)
+            assert type(step) is int and step >= 1
+            if "unit" in row:
+                assert isinstance(row["unit"], str) and 0 < len(row["unit"].encode()) <= 64
+        elif kind in ("choice", "enum"):
+            opt_key = "options" if "options" in extra else "choices"
+            assert {opt_key, "default"} <= extra <= {opt_key, "default", "labels"}
+            options = row[opt_key]
+            assert isinstance(options, list) and options
+            assert all(isinstance(o, str) and o for o in options)
+            assert len(set(options)) == len(options)
+            assert row["default"] in options
+            if "labels" in row:
+                labels = row["labels"]
+                assert isinstance(labels, list) and len(labels) == len(options)
+                assert all(isinstance(lbl, str) and lbl for lbl in labels)
+                assert len(set(labels)) == len(labels)
+        else:
+            raise AssertionError(f"Unsupported setting type: {kind}")
+
+
 for key in SCRIPT_PACKS:
     with zipfile.ZipFile(output / f"{key}.pk4") as pack:
         assert pack.testzip() is None
@@ -170,6 +288,15 @@ for key in SCRIPT_PACKS:
         assert 0 < len(manifest["description"].encode()) <= 128
         caps = manifest.get("capabilities", [])
         assert isinstance(caps, list) and set(caps) <= ALLOWED_CAPABILITIES
+        if "settings" in manifest:
+            assert isinstance(manifest["settings"], list)
+            check_settings(manifest["settings"])
         script = pack.read("scripts/control.luau").decode()
         assert "mods.on(" in script or "mods.filter(" in script
         assert "api_version" not in script and "plugin.luau" not in script
+        for event in re.findall(r'mods\.on\(\s*"([^"]+)"', script):
+            assert event in VERIFIED_EVENTS, f"{key}: unverified event {event}"
+        for flt in re.findall(r'mods\.filter\(\s*"([^"]+)"', script):
+            assert flt in VERIFIED_FILTERS, f"{key}: unverified filter {flt}"
+        for cap in re.findall(r'mods\.cap\(\s*"([^"]+)"', script):
+            assert cap in VERIFIED_CAPS, f"{key}: unverified cap {cap}"

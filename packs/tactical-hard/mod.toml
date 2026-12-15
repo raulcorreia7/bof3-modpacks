@@ -1,0 +1,35 @@
+api_version = 1
+api = 1
+id = "tactical-hard"
+name = "Tactical Hard Mode"
+version = "1.0.0"
+author = "BOF3"
+description = "Tougher foes, higher damage caps, sharper enemy strikes, stronger Reprisal counters, and bonus tactical victory loot."
+capabilities = ["battle.write"]
+
+[[settings]]
+key = "tier"
+label = "Challenge Tier"
+help = "Choose Tactical for a sharp strategic challenge or Brutal for veteran runs."
+type = "choice"
+options = ["tactical", "brutal"]
+labels = ["Tactical", "Brutal"]
+default = "tactical"
+
+[[settings]]
+key = "enemy_hp_pct"
+label = "Enemy HP Scaling"
+help = "Scale enemy HP at the start of every battle."
+type = "slider"
+default = 130
+min = 100
+max = 200
+step = 10
+unit = "%"
+
+[[settings]]
+key = "tactical_rewards"
+label = "Tactical Victory Rewards"
+help = "Award bonus Zenny, drop odds, and flawless-win EXP for conquering harder battles."
+type = "toggle"
+default = true

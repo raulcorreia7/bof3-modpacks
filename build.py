@@ -66,8 +66,11 @@ PACKS = {
 }
 SCRIPT_PACKS = (
     "field-triage",
+    "master-guard",
     "second-wind",
+    "seeded-remix",
     "shared-training",
+    "tactical-hard",
 )
 
 DESCRIPTIONS = {
