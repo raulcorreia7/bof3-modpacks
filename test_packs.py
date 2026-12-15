@@ -64,6 +64,7 @@ def check_theme(data: bytes) -> None:
 
 
 check_archive_layout()
+assert {p.name for p in (ROOT / "packs").iterdir() if p.is_dir()} == set(SCRIPT_PACKS)
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist"
 expected_pk4s = {filename for _, filename in PACKS.values()} | {
     f"{key}.pk4" for key in SCRIPT_PACKS

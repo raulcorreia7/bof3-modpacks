@@ -1,0 +1,26 @@
+api_version = 1
+api = 1
+id = "elite-affixes"
+name = "Elite Affixes"
+version = "1.0.0"
+author = "BOF3"
+description = "12% of non-boss random battles promote one foe into a readable 1-affix Elite with EX-safe stats and bonus loot."
+capabilities = ["battle.write"]
+
+[[settings]]
+key = "chance"
+label = "Elite Spawn Chance"
+help = "Percent chance for a non-boss random encounter to promote one enemy into a 1-affix Elite."
+type = "slider"
+default = 12
+min = 5
+max = 35
+step = 1
+unit = "%"
+
+[[settings]]
+key = "notify"
+label = "Elite Spawn Notice"
+help = "Show a subtle overlay toast naming the promoted Elite and its tactical trait."
+type = "toggle"
+default = true

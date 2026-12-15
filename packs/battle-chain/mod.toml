@@ -1,0 +1,14 @@
+api_version = 1
+api = 1
+id = "battle-chain"
+name = "Battle Chain"
+version = "1.0.0"
+author = "BOF3"
+description = "Build a 1.0x-1.5x battle win chain (resets on flee/defeat/rest) with PRD pity ramps for drops, steals, and Examine."
+
+[[settings]]
+key = "notify"
+label = "Chain Milestone Notices"
+help = "Show an overlay toast when your victory chain hits milestones or resets on rest."
+type = "toggle"
+default = true

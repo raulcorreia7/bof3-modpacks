@@ -65,6 +65,8 @@ PACKS = {
     "themes": ("Overlay themes", THEME_BUNDLE_FILE),
 }
 SCRIPT_PACKS = (
+    "battle-chain",
+    "elite-affixes",
     "field-triage",
     "master-guard",
     "second-wind",
