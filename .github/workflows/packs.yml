@@ -13,7 +13,7 @@ jobs:
       github.actor == github.repository_owner &&
       github.triggering_actor == github.repository_owner &&
       (github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')))
     runs-on: bof3-private-linux-x64
     timeout-minutes: 5
     steps:
