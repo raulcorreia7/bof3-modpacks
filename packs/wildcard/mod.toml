@@ -1,8 +1,0 @@
-api_version = 1
-api = 1
-id = "wildcard"
-name = "Wildcard"
-version = "1.0.0"
-author = "BOF3"
-description = "Roll a seeded area die and gamble battle EXP and Zenny on hitting seven."
-capabilities = ["inventory.write"]

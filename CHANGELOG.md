@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.2.1 · 2026-12-15
+
+### Packs
+
+- Removed the `bounty`, `nightfall`, `teepo`, and `wildcard` script packs. The official release
+  catalog now ships five validated `.pk4` packs: `field-triage.pk4`, `second-wind.pk4`,
+  `shared-training.pk4`, `themes.pk4`, and `languages.pk4`.
+- Migrated `.github/workflows/packs.yml` to run reproducible builds and validation online on
+  `ubuntu-latest`.
+
+## 0.2.0 · 2026-12-15
+
 ### Packs
 
 - Languages now ship as one `languages.pk4` and themes as one `themes.pk4`, replacing the 13

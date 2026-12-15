@@ -65,13 +65,9 @@ PACKS = {
     "themes": ("Overlay themes", THEME_BUNDLE_FILE),
 }
 SCRIPT_PACKS = (
-    "bounty",
     "field-triage",
-    "nightfall",
     "second-wind",
     "shared-training",
-    "teepo",
-    "wildcard",
 )
 
 DESCRIPTIONS = {
