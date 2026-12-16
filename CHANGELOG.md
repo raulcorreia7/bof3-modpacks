@@ -1,8 +1,8 @@
 # Mod pack changelog
 
-## Unreleased
+## [Unreleased]
 
-## 0.2.1 · 2026-12-15
+## [0.2.1] - 2026-12-15
 
 ### Packs
 
@@ -12,7 +12,7 @@
 - Migrated `.github/workflows/packs.yml` to run reproducible builds and validation online on
   `ubuntu-latest`.
 
-## 0.2.0 · 2026-12-15
+## [0.2.0] - 2026-12-15
 
 ### Packs
 
@@ -47,7 +47,7 @@
   adding `languages.pk4` and `themes.pk4`. Enhanced skips every copy of a duplicated ID, so
   leaving both hides that language or theme.
 
-## 0.1.0 · 2026-12-13
+## [0.1.0] - 2026-12-13
 
 - The 32 archives include 19 optional packs and 13 menu languages. Enhanced 0.1.0
   already includes the language set. Choose **Game → Language** to switch offline.
@@ -55,7 +55,7 @@
   current menu labels. Dialogue still comes from the original disc.
 - All runtime scripts pass strict Luau analysis and reproducible pack builds.
 
-## 0.1.0-rc.3 · 2026-12-13
+## [0.1.0-rc.3] - 2026-12-13
 
 - Enhanced RC3 includes all 19 optional packs and 13 menu languages. Choose mods in **Game → Mods**.
   Use RC3 for this set of scripts.
@@ -73,7 +73,7 @@
 - Rewind Memory and its help text bring each catalog to 339 keys.
 - The 13 menu catalogs now explain the visible effect of graphics settings in plain language.
 
-## 0.1.0-rc.2 · 2026-12-13
+## [0.1.0-rc.2] - 2026-12-13
 
 - Enhanced desktop can browse the public catalog in **Game → Mod Store**. Confirm installs there and
   enable downloaded packs separately in **Game → Mods**.
@@ -89,7 +89,7 @@
   generated legacy victory callbacks. Seasonal emblem source files live under `assets/`.
 - The catalog generator records the exact size and SHA-256 digest of each release archive.
 
-## 0.1.0-rc.1 · 2026-12-13
+## [0.1.0-rc.1] - 2026-12-13
 
 - Six portable scripts can run together. Nightfall adds six vows, shrines, escalating challenges and
   seeded events. Teepo Scout, Bounty, Wildcard, Auto Battle and Second Wind work independently.
@@ -100,7 +100,7 @@
 - Enhanced desktop RC1 supports live selection. Older direct plugin launches still work for
   compatible hooks. Use a separate save folder for a modded run.
 
-## 0.1.0-preview.2 · 2026-12-12
+## [0.1.0-preview.2] - 2026-12-12
 
 - Enhanced preview 4 can mount the packs directly. Select a display profile with `--config` and a
   trusted Luau v1 runtime script with `--plugin`.
@@ -111,7 +111,7 @@
   colors. HD, Light and Comfort remain available.
 - Older Expedition and scout profiles require a separate native development build.
 
-## 0.1.0-preview.1 · 2026-12-12
+## [0.1.0-preview.1] - 2026-12-12
 
 - Ember HD ships three profiles with optional widescreen, glow, texture scaling and comfort
   settings.
