@@ -1,3 +1,5 @@
+schema_version = 2
+
 [display.resolution]
 internal_res = 1
 aspect = "display"
