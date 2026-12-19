@@ -87,11 +87,14 @@ class RemasterTest(unittest.TestCase):
         for name, scale, texture in (("profile", 2, "2x"), ("light", 1, "off")):
             recipe = ROOT / "remaster" / f"{name}.toml"
             config = tomllib.loads(recipe.read_text(encoding="utf-8"))
-            video = config["video"]
-            self.assertEqual(video["internal_res"], scale)
-            self.assertEqual(video["texture_scale"], texture)
-            self.assertEqual(video["aa_mode"], "off")
-            self.assertEqual(config["audio"], {"character": "clear"})
+            resolution = config["display"]["resolution"]
+            rendering = config["display"]["rendering"]
+            self.assertEqual(resolution["internal_res"], scale)
+            self.assertEqual(resolution["aspect"], "display")
+            self.assertEqual(resolution["widescreen"], "auto")
+            self.assertEqual(rendering["texture_scale"], texture)
+            self.assertEqual(rendering["aa"], "off")
+            self.assertEqual(config["audio"], {"output": {"character": "clear"}})
 
     def test_bad_source_writes_nothing(self):
         with tempfile.TemporaryDirectory() as folder:

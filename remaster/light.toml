@@ -1,13 +1,22 @@
-[video]
+[display.resolution]
 internal_res = 1
-aa_mode = "off"
-post_aa = "off"
+aspect = "display"
+widescreen = "auto"
+
+[display.rendering]
+aa = "off"
+texture_filter = "nearest"
 texture_scale = "off"
-tex_3d_filter = "nearest"
-present_shader = "sharp_bilinear"
+precise_geometry = true
+
+[display.filters]
+post_aa = "off"
+output_filter = "sharp_bilinear"
 display_effect = "off"
+
+[display.color]
 color_24bit = true
 dither = "off"
 
-[audio]
+[audio.output]
 character = "clear"
