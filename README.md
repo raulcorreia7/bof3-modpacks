@@ -32,6 +32,22 @@ python3 test_remaster.py
 
 [Build and verify the packs](docs/building.md) explains each check.
 
+## 4x texture packs
+
+`texture_pack.py` prepares and packs selectable Enhanced texture mods. Capture the original
+textures with `bof3-enhanced --dump-textures DIR --set video.texture_scale=4x --set
+video.texture_policy=all`, then:
+
+```sh
+python3 texture_pack.py prepare CAPTURES INPUTS
+# Upscale inputs to 4x PNGs (e.g. ComfyUI ImageScaleBy, upscale_method=bicubic, scale_by=4.0).
+python3 texture_pack.py build CAPTURES UPSCALED out/ui-fonts-upscale.pk4 \
+  --selection INPUTS/selection.json
+```
+
+The built pack declares `textures = true` and a profile that enables 4x texture scaling with
+bicubic output, so it can be copied to the game's `mods/` folder and toggled under Gameplay → Mods.
+
 ## License
 
 MIT; see [LICENSE](LICENSE). Language packs with extra glyphs carry their font licenses
