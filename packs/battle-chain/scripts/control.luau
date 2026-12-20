@@ -110,10 +110,13 @@ end)
 
 mods.on("battle.end", function(result: number): boolean?
     if result == VICTORY_RESULT then
-        local chain: number = math.min(CONFIG.max_chain, read_counter("chain") + 1)
+        local previous: number = read_counter("chain")
+        local chain: number = math.min(CONFIG.max_chain, previous + 1)
         mods.storage.chain = chain
         if
-            read_bool("notify", true) and (chain == 1 or chain == 3 or chain == CONFIG.max_chain)
+            chain > previous
+            and read_bool("notify", true)
+            and (chain == 1 or chain == 3 or chain == CONFIG.max_chain)
         then
             game.message(`Battle Chain | Streak {chain} (1.{chain}x).`)
         end
