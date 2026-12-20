@@ -14,6 +14,8 @@ or endorsed by Capcom. *Breath of Fire* is a Capcom trademark.
 [Mod Packs releases](https://github.com/raulcorreia7/bof3-mods/releases) ·
 [Changelog](CHANGELOG.md)
 
+[HD Studio](docs/studio.md) covers the editor, five 4× editions, optional gameplay mods and the verification pipeline.
+
 ## Packs
 
 | Source                                    | What it holds                                                                                                                                                |
@@ -21,7 +23,7 @@ or endorsed by Capcom. *Breath of Fire* is a Capcom trademark.
 | [Overlay languages](locales/README.md)    | 13 catalogs in Gameplay → Language, with regional fonts where needed                                                                                         |
 | Mod API v1 script packs (`packs/`)        | Nine Luau v1 packs: Battle Chain, Elite Affixes, Field Triage, Haptic Feedback, Master Guard, Second Wind, Seeded Remix, Shared Training, Tactical Hard Mode |
 | Remaster kit (`remaster/`, `remaster.py`) | `remaster.zip` with the Remaster profile, light profile and offline generator for a private font page                                                        |
-| [Faithful 4×](docs/faithful.md)           | 122 independently selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports                                  |
+| [Faithful base 4×](docs/faithful.md)      | 122 independently selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports                                  |
 | Texture pack builder (`texture_pack.py`)  | Tooling to turn custom `--dump-textures` captures and upscaled PNGs into selectable texture `.pk4` packs                                                    |
 
 The language catalogs cover the older 397-string menu catalog; new 0.6 settings may fall back to
