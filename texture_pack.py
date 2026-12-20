@@ -20,17 +20,26 @@ from pack_writer import write_pack
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 MAX_PACK_BYTES = 64 * 1024 * 1024
 
-PROFILE = """[video]
+PROFILE = """schema_version = 2
+
+[display.resolution]
 internal_res = 2
-aa_mode = "off"
-post_aa = "off"
+aspect = "display"
+widescreen = "auto"
+
+[display.rendering]
+aa = "off"
+texture_filter = "nearest"
 texture_scale = "4x"
-texture_scale_algo = "adaptive"
 texture_policy = "all"
-tex_3d_filter = "nearest"
-present_shader = "bicubic"
-display_effect = "off"
 precise_geometry = true
+
+[display.filters]
+post_aa = "off"
+output_filter = "bicubic"
+display_effect = "off"
+
+[display.color]
 color_24bit = true
 dither = "deband"
 chroma_smooth = true

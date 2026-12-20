@@ -7,12 +7,14 @@ python3 build.py dist
 python3 test_packs.py dist
 python3 test_locales.py
 python3 test_remaster.py
+python3 test_texture_pack.py
 ```
 
-`build.py` writes `languages.pk4` and `themes.pk4` in a stable order with fixed ZIP timestamps.
-`test_packs.py` inspects the manifests, archive entries and theme palettes. `test_locales.py` checks
-catalog keys, configuration tokens and glyph coverage. The workflow builds twice and compares the
-resulting bytes.
+`build.py` writes `languages.pk4`, `themes.pk4` and the nine script packs in a stable order with
+fixed ZIP timestamps. `test_packs.py` inspects the manifests, archive entries and theme palettes.
+`test_locales.py` checks catalog keys, configuration tokens and glyph coverage.
+`test_texture_pack.py` checks 4× capture preparation, the canonical `schema_version = 2` texture
+profile and selectable pack building. The workflow builds twice and compares the resulting bytes.
 
 Use `python3 build.py dist --remaster` to also create the standalone `remaster.zip`. The archive
 contains the generic profile and offline generator. Run `test_remaster.py` with `BOF3_TREE` set to
