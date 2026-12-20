@@ -1,9 +1,9 @@
 # Overlay languages
 
 Choose **Gameplay → Language** in the Enhanced menu. Auto follows the system language and region.
-All 13 catalogs ship in the single `languages.pk4` bundle next to the executable. No download is
-needed, and languages are not toggleable mods. A `localization.toml` beside your settings file
-overrides the selected language entry by entry.
+Install the optional bundle of 13 catalogs as `languages/languages.pk4` beside the Enhanced
+executable. Use the language selector to switch catalogs. A `localization.toml` beside your
+settings file overrides the selected language entry by entry.
 
 | Language | Bundle entry | Catalog |
 | --- | --- | --- |

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breath of Fire III · Enhanced studio</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{background:#101618;color:#ecede4;font:16px/1.5 system-ui;margin:auto;max-width:1800px;padding:3vw}header,nav,section,footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}h1{font:600 clamp(24px,3vw,42px) Georgia;margin:0 auto 0 0}a{color:#9fe2cb}small,figcaption{font-size:13px;color:#edc987;letter-spacing:.08em;text-transform:uppercase}input,button,select{background:#1b282b;color:inherit;padding:10px;border:1px solid #485658;border-radius:6px;font:inherit;max-width:100%}button{cursor:pointer}button:hover{border-color:#edc987}#item{flex:1;min-width:220px}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}figure{margin:0}figcaption{padding:10px 0}.pane{background:repeating-conic-gradient(#20282a 0 25%,#252f32 0 50%) 0/24px 24px;overflow:auto;max-height:70vh}canvas{display:block;width:100%;image-rendering:pixelated}p{color:#becac9;overflow-wrap:anywhere}footer{margin-top:20px}#links{display:flex;gap:12px;flex-wrap:wrap}body.zoom main{grid-template-columns:1fr}body.zoom canvas{width:200%}@media(max-width:750px){main{grid-template-columns:1fr}}
+</style>
+<small>Enhanced &nbsp; / &nbsp; Local asset studio</small>
+<header><h1>Breath of Fire III</h1><a href="editor.html">Edit</a><a href="audio/index.html">Audio</a><a href="demo.html">Demo</a><a href="workflows/index.html">Workflow lab</a><a href="catalog/index.html">Asset catalog</a><a href="editions/faithful/packs/catalog.json">Pack index</a><a href="work/t2-prepared/prepared.json">Interchange</a></header>
+<nav><select id="mode" aria-label="Collection"><option>Scenes</option><option>Fields</option><option>Lighting</option><option>Textures</option><option>Sprites</option><option>Maps & encounters</option></select>
+<input id="search" placeholder="Search name, area or key" aria-label="Search"><span id="count"></span></nav>
+<section><button id="prev">←</button><select id="item" aria-label="Asset"></select><button id="next">→</button><select hidden id="variant" aria-label="Texture comparison"></select><button id="zoom">Zoom</button></section>
+<section id="animation" hidden><button id="play">Play</button><input id="frame" type="range" min="0" value="0" aria-label="Frame"><output id="step"></output></section>
+<main><figure><figcaption id="before"></figcaption><div class="pane"><canvas></canvas></div></figure><figure><figcaption id="after"></figcaption><div class="pane"><canvas></canvas></div></figure></main>
+<p id="info"></p><div id="links"></div>
+<footer><small>Scene control · Same resolution and input</small></footer>
+<script src="gallery.js"></script><script src="viewer.js"></script></html>
