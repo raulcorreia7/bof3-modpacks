@@ -1,4 +1,4 @@
-"""Check the archive layout, bundle manifests and themes in the release packs."""
+"""Check the archive layout and bundle manifests in the release packs."""
 
 import re
 import subprocess
@@ -16,8 +16,6 @@ from build import (
     PACKS,
     ROOT,
     SCRIPT_PACKS,
-    THEME_BUNDLE_DIR,
-    THEMES,
     validate_entry,
     validate_script_entry,
 )
@@ -38,32 +36,6 @@ def check_archive_layout() -> None:
         raise AssertionError(f"Accepted an invalid archive path: {path}")
 
 
-def check_theme(data: bytes) -> None:
-    config = tomllib.loads(data.decode())
-    assert set(config) == {"ui"}
-    theme = config["ui"]
-    colors = {
-        "backdrop",
-        "rail",
-        "card",
-        "card_active",
-        "border",
-        "accent",
-        "text_primary",
-        "text_secondary",
-        "text_muted",
-        "danger",
-    }
-    expected = {"style", *colors, "emblem"}
-    emblem = theme["emblem"]
-    assert re.fullmatch(r"[0-3]{256}", emblem)
-    assert set(emblem) == {"0", "1", "2", "3"}
-    assert set(theme) == expected and theme["style"] == "modern"
-    for role in colors:
-        color = theme[role]
-        assert type(color) is int and 0 <= color <= 0xFFFFFF
-
-
 check_archive_layout()
 assert {p.name for p in (ROOT / "packs").iterdir() if p.is_dir()} == set(SCRIPT_PACKS)
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist"
@@ -72,7 +44,7 @@ expected_pk4s = {filename for _, filename in PACKS.values()} | {
 }
 assert {path.name for path in output.glob("*.pk4")} == expected_pk4s
 for key, (name, filename) in PACKS.items():
-    root = ROOT / ("locales" if key == "languages" else "themes")
+    root = ROOT / "locales"
     with zipfile.ZipFile(output / filename) as pack:
         assert pack.testzip() is None
         for path in pack.namelist():
@@ -84,54 +56,30 @@ for key, (name, filename) in PACKS.items():
             "name": name,
             "description": DESCRIPTIONS[key],
         }
-        if key == "languages":
-            expected_manifest["languages"] = [
-                {
-                    "id": locale_key,
-                    "name": LOCALE_NAMES[locale_key],
-                    **({"font": True} if LOCALES[locale_key] in FONT_LOCALES else {}),
-                }
-                for locale_key in sorted(LOCALES)
-            ]
-        else:
-            expected_manifest["themes"] = [
-                {"id": theme_id, "name": THEMES[theme_id], "emblem": True}
-                for theme_id in sorted(THEMES)
-            ]
+        expected_manifest["languages"] = [
+            {
+                "id": locale_key,
+                "name": LOCALE_NAMES[locale_key],
+                **({"font": True} if LOCALES[locale_key] in FONT_LOCALES else {}),
+            }
+            for locale_key in sorted(LOCALES)
+        ]
         assert manifest == expected_manifest
         assert 0 < len(manifest["description"].encode()) <= 128
         assert type(manifest["api_version"]) is int
 
         expected = {"mod.toml", "README.md"}
-        if key == "languages":
-            # Entry set only; source bytes and glyphs are checked in test_locales.py.
-            for locale in LOCALES.values():
-                code = locale.lower()
-                expected.add(f"{BUNDLE_DIR}/{code}.toml")
-                if locale in FONT_LOCALES:
-                    expected.update(
-                        (
-                            f"{BUNDLE_DIR}/{code}.hex",
-                            f"{BUNDLE_DIR}/{code}-font-license.txt",
-                        )
-                    )
-        else:
-            for theme_id in sorted(THEMES):
+        # Entry set only; source bytes and glyphs are checked in test_locales.py.
+        for locale in LOCALES.values():
+            code = locale.lower()
+            expected.add(f"{BUNDLE_DIR}/{code}.toml")
+            if locale in FONT_LOCALES:
                 expected.update(
                     (
-                        f"{THEME_BUNDLE_DIR}/{theme_id}.toml",
-                        f"{THEME_BUNDLE_DIR}/{theme_id}.txt",
+                        f"{BUNDLE_DIR}/{code}.hex",
+                        f"{BUNDLE_DIR}/{code}-font-license.txt",
                     )
                 )
-                data = pack.read(f"{THEME_BUNDLE_DIR}/{theme_id}.toml")
-                assert data == (root / f"{theme_id}.toml").read_bytes()
-                pixels = pack.read(f"{THEME_BUNDLE_DIR}/{theme_id}.txt")
-                asset = root / "assets" / "ui" / f"{theme_id}.txt"
-                assert (
-                    pixels
-                    == asset.read_text(encoding="ascii").removesuffix("\n").encode()
-                )
-                check_theme(data + b'emblem = "' + pixels + b'"\n')
         assert pack.namelist() == sorted(expected)
         assert pack.read("README.md") == (root / "README.md").read_bytes()
 
