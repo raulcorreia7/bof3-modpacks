@@ -122,9 +122,9 @@ def existing_keys(directory):
     return keys
 
 
-def catalog(output):
+def catalog(output, prefix="faithful"):
     records = []
-    for path in sorted(output.glob("faithful-*.pk4")):
+    for path in sorted(output.glob(f"{prefix}-*.pk4")):
         with zipfile.ZipFile(path) as archive:
             textures = [
                 Path(name).stem
