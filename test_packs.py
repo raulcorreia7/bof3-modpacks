@@ -240,26 +240,34 @@ def check_settings(settings: list[dict]) -> None:
         seen_keys.add(key)
         assert isinstance(row["label"], str) and 0 < len(row["label"].encode()) <= 256
         if "help" in row:
-            assert isinstance(row["help"], str) and 0 < len(row["help"].encode()) <= 1024
+            assert (
+                isinstance(row["help"], str) and 0 < len(row["help"].encode()) <= 1024
+            )
         kind = row["type"]
         extra = set(row) - {"key", "label", "type"} - common_optional
         if kind in ("toggle", "bool"):
             assert extra == {"default"} and type(row["default"]) is bool
         elif kind in ("slider", "int"):
-            assert {"default", "min", "max"} <= extra <= {
-                "default",
-                "min",
-                "max",
-                "step",
-                "unit",
-            }
+            assert (
+                {"default", "min", "max"}
+                <= extra
+                <= {
+                    "default",
+                    "min",
+                    "max",
+                    "step",
+                    "unit",
+                }
+            )
             assert type(row["default"]) is int
             assert type(row["min"]) is int and type(row["max"]) is int
             assert row["min"] <= row["default"] <= row["max"]
             step = row.get("step", 1)
             assert type(step) is int and step >= 1
             if "unit" in row:
-                assert isinstance(row["unit"], str) and 0 < len(row["unit"].encode()) <= 64
+                assert (
+                    isinstance(row["unit"], str) and 0 < len(row["unit"].encode()) <= 64
+                )
         elif kind in ("choice", "enum"):
             opt_key = "options" if "options" in extra else "choices"
             assert {opt_key, "default"} <= extra <= {opt_key, "default", "labels"}
