@@ -183,14 +183,23 @@ mods.on("field.chest_open", function(_flag: number): boolean?
     return nil
 end)
 
+mods.on("battle.end", function(): boolean?
+    pulse.dub_due_tick = 0
+    pulse.next_heartbeat_tick = 0
+    return nil
+end)
+
 mods.on("frame", function(tick: number): boolean?
     pulse.tick = tick
     if not read_bool("heartbeat", true) then
+        pulse.dub_due_tick = 0
         return nil
     end
     if pulse.dub_due_tick > 0 and tick >= pulse.dub_due_tick then
         pulse.dub_due_tick = 0
-        play(CUES.heartbeat_dub)
+        if party_is_critical() then
+            play(CUES.heartbeat_dub)
+        end
         return nil
     end
     if tick % HEARTBEAT_POLL_STRIDE == 0 and tick >= pulse.next_heartbeat_tick then
