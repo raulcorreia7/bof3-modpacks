@@ -21,13 +21,14 @@ clearer text and playback filters. Build the kit with `python3 build.py dist --r
 
 ## Build
 
-Python 3.11 or newer builds both bundles and runs the checks:
+Python 3.11 or newer builds the bundles and script packs and runs the checks:
 
 ```sh
 python3 build.py dist
 python3 test_packs.py dist
 python3 test_locales.py
 python3 test_remaster.py
+python3 test_texture_pack.py
 ```
 
 [Build and verify the packs](docs/building.md) explains each check.
@@ -36,7 +37,7 @@ python3 test_remaster.py
 
 `texture_pack.py` prepares and packs selectable Enhanced texture mods. Capture the original
 textures with `bof3-enhanced --dump-textures DIR --set video.texture_scale=4x --set
-video.texture_policy=all`, then:
+video.texture_policy=all` (those `video.*` names are Enhanced's CLI setting IDs), then:
 
 ```sh
 python3 texture_pack.py prepare CAPTURES INPUTS
@@ -45,8 +46,10 @@ python3 texture_pack.py build CAPTURES UPSCALED out/ui-fonts-upscale.pk4 \
   --selection INPUTS/selection.json
 ```
 
-The built pack declares `textures = true` and a profile that enables 4x texture scaling with
-bicubic output, so it can be copied to the game's `mods/` folder and toggled under Gameplay → Mods.
+The built pack declares `textures = true` and writes a `profile.toml` in the canonical
+`schema_version = 2` nested format: 4x texture scaling for all textures, nearest texture
+filtering, bicubic output, precise geometry, debanding, 24-bit color and chroma smoothing. Copy
+it to the game's `mods/` folder and toggle it under Gameplay → Mods.
 
 ## License
 

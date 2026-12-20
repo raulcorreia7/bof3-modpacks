@@ -2,6 +2,36 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+### Packs
+
+- Added the `battle-chain` script pack: consecutive victories build a 1.0x–1.5x reward chain with
+  pity ramps for drops, steals and Examine.
+- Added `elite-affixes`: a configurable chance to promote one non-boss random encounter foe into a
+  readable single-affix Elite with EX-safe stats and bonus loot.
+- Added `haptic-feedback`: distinct controller rumble cues for physical hits, crits, spells, dragon
+  shifts, bosses, fishing, chests and low HP.
+- Added `master-guard`: protects Master level-up stat gains, speeds up lessons, teaches all ready
+  skills at once and improves Examine odds.
+- Added `seeded-remix`: seeded area omens, deterministic per-seed shop price swings and 200-item
+  stacks.
+- Added `tactical-hard`: tougher foes, higher damage caps, sharper enemy strikes, stronger
+  Reprisal counters and bonus tactical victory loot.
+- All nine script packs now use strict named-type Luau (`--!strict`) validated against the Mod API
+  v1 types. Archives deflate text and scripts while storing pre-compressed media, reducing pack
+  sizes.
+- Added the 4× texture pack builder `texture_pack.py`: `prepare` turns `--dump-textures` captures
+  into padded 1× RGB PNGs and a selection manifest; `build` packs upscaled 4× PNGs into a
+  selectable texture mod with a `schema_version = 2` profile (4× texture scaling for all textures,
+  nearest texture filtering, bicubic output, precise geometry, debanding, 24-bit color and chroma
+  smoothing). See `README.md`.
+- `remaster.zip` profiles now use the canonical `schema_version = 2` nested `[display.*]` and
+  `[audio.output]` sections. The 2× Remaster profile uses 2× texture scaling for all textures,
+  nearest filtering, sharp bilinear output, debanding, chroma smoothing, 24-bit color, precise
+  geometry and Clear sound character; `--light` keeps the 1× profile with texture scaling and
+  debanding off. See `docs/remaster.md`.
+
 ## [0.2.1] - 2026-12-15
 
 ### Packs

@@ -55,8 +55,34 @@ class TexturePackTest(unittest.TestCase):
                 self.assertEqual(manifest["id"], "test-textures")
                 self.assertIs(manifest["textures"], True)
                 profile = tomllib.loads(archive.read("profile.toml").decode())
-                self.assertEqual(profile["video"]["texture_scale"], "4x")
-                self.assertEqual(profile["video"]["present_shader"], "bicubic")
+                self.assertEqual(profile["schema_version"], 2)
+                self.assertNotIn("video", profile)
+                self.assertEqual(
+                    profile["display"]["resolution"],
+                    {"internal_res": 2, "aspect": "display", "widescreen": "auto"},
+                )
+                self.assertEqual(
+                    profile["display"]["rendering"],
+                    {
+                        "aa": "off",
+                        "texture_filter": "nearest",
+                        "texture_scale": "4x",
+                        "texture_policy": "all",
+                        "precise_geometry": True,
+                    },
+                )
+                self.assertEqual(
+                    profile["display"]["filters"],
+                    {
+                        "post_aa": "off",
+                        "output_filter": "bicubic",
+                        "display_effect": "off",
+                    },
+                )
+                self.assertEqual(
+                    profile["display"]["color"],
+                    {"color_24bit": True, "dither": "deband", "chroma_smooth": True},
+                )
                 textures = tomllib.loads(archive.read("textures.toml").decode())
                 self.assertEqual(textures["textures"][0]["page_x"], 960)
 
