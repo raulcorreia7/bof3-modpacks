@@ -8,10 +8,11 @@ python3 test_packs.py dist
 python3 test_locales.py
 python3 test_remaster.py
 python3 test_texture_pack.py
+python3 -m unittest test_faithful
 ```
 
-`build.py` writes `languages.pk4`, `themes.pk4` and the nine script packs in a stable order with
-fixed ZIP timestamps. `test_packs.py` inspects the manifests, archive entries and theme palettes.
+`build.py` writes `languages.pk4` and the nine script packs in a stable order with
+fixed ZIP timestamps. `test_packs.py` inspects the manifests and archive entries.
 `test_locales.py` checks catalog keys, configuration tokens and glyph coverage.
 `test_texture_pack.py` checks 4× capture preparation, the canonical `schema_version = 2` texture
 profile and selectable pack building. The workflow builds twice and compares the resulting bytes.

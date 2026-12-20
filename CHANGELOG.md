@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Packs
+
+- Added the Faithful 4× toolchain: capture replay, ComfyUI upscaling, 122 independently selectable
+  texture packs plus an optional 4× display preset, editable GLB exports for all 200 USA maps,
+  and an offline pack browser and comparison pages. See `docs/faithful.md`.
+- Removed the six overlay theme packs and `themes.pk4` from the pack build. Enhanced keeps support
+  for existing theme archives.
+- `build.py` now builds `languages.pk4`, the nine script packs, and the optional `remaster.zip`
+  without theme entries.
+
 ## [0.3.0] - 2026-12-20
 
 ### Packs

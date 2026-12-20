@@ -1,4 +1,4 @@
-"""Build the Enhanced language and theme bundles and optional remaster kit."""
+"""Build the Enhanced language bundle and optional remaster kit."""
 
 import argparse
 from io import BytesIO
@@ -8,16 +8,6 @@ from pack_writer import write_pack
 from remaster import profile_entries
 
 ROOT = Path(__file__).resolve().parent
-THEME_BUNDLE_DIR = "assets/themes"
-THEME_BUNDLE_FILE = "themes.pk4"
-THEMES = {
-    "lagoon": "Lagoon",
-    "solstice": "Solstice",
-    "orchid": "Orchid",
-    "christmas": "Christmas",
-    "30th-anniversary": "30th Anniversary",
-    "black-lantern": "Black Lantern",
-}
 LOCALIZATION = "assets/localization.toml"
 LOCALIZATION_FONT = "assets/localization.hex"
 LOCALIZATION_FONT_LICENSE = "assets/FONT-LICENSE.txt"
@@ -42,9 +32,7 @@ FONT_LOCALES = {"ja-JP", "zh-CN", "zh-TW", "ko-KR", "ru-RU", "pl-PL"}
 
 # Language names use Latin script so they can be read before the pack's font is active.
 # The 13 catalogs ship as one "languages" bundle; entry IDs stay locale-*
-# so saved language choices and system-locale matching are unchanged. The six
-# overlay themes ship as one "themes" bundle the same way; entry IDs stay the
-# former pack IDs, so saved theme choices are unchanged.
+# so saved language choices and system-locale matching are unchanged.
 LOCALE_NAMES = {
     "locale-en": "English Reference",
     "locale-pt-pt": "PT Portugal",
@@ -62,7 +50,6 @@ LOCALE_NAMES = {
 }
 PACKS = {
     "languages": ("Languages", BUNDLE_FILE),
-    "themes": ("Overlay themes", THEME_BUNDLE_FILE),
 }
 SCRIPT_PACKS = (
     "battle-chain",
@@ -78,16 +65,7 @@ SCRIPT_PACKS = (
 
 DESCRIPTIONS = {
     "languages": "Menu languages: English, Portuguese, German, French, Italian, Spanish, Russian, Polish, Japanese, Chinese and Korean.",
-    "themes": "Overlay themes: Lagoon, Solstice, Orchid, Christmas, 30th Anniversary and Black Lantern.",
 }
-
-
-def read_emblem(root: Path, key: str) -> bytes:
-    asset = root / "assets" / "ui" / f"{key}.txt"
-    pixels = asset.read_text(encoding="ascii").removesuffix("\n")
-    if len(pixels) != 256 or set(pixels).difference("0123"):
-        raise ValueError(f"{asset} must contain 256 pixels with indices 0 to 3")
-    return pixels.encode("ascii")
 
 
 def validate_entry(path: str) -> None:
@@ -110,49 +88,33 @@ def validate_entry(path: str) -> None:
 
 def build(output: Path, key: str) -> None:
     name, filename = PACKS[key]
-    root = ROOT / ("locales" if key == "languages" else "themes")
+    root = ROOT / "locales"
     manifest = f'api_version = 1\nid = "{key}"\nname = "{name}"\n'
     # Description must precede the array, or TOML puts it in the last entry.
     manifest += f'description = "{DESCRIPTIONS[key]}"\n'
     # Entries sort by entry ID, matching the order the separate packs
     # were discovered in (by filename) before they were bundled.
-    if key == "languages":
-        for locale_key in sorted(LOCALES):
-            manifest += "\n[[languages]]"
-            manifest += f'\nid = "{locale_key}"'
-            manifest += f'\nname = "{LOCALE_NAMES[locale_key]}"'
-            if LOCALES[locale_key] in FONT_LOCALES:
-                manifest += "\nfont = true"
-    else:
-        for theme_id in sorted(THEMES):
-            manifest += "\n[[themes]]"
-            manifest += f'\nid = "{theme_id}"'
-            manifest += f'\nname = "{THEMES[theme_id]}"'
-            manifest += "\nemblem = true"
+    for locale_key in sorted(LOCALES):
+        manifest += "\n[[languages]]"
+        manifest += f'\nid = "{locale_key}"'
+        manifest += f'\nname = "{LOCALE_NAMES[locale_key]}"'
+        if LOCALES[locale_key] in FONT_LOCALES:
+            manifest += "\nfont = true"
     manifest += "\n"
     entries = {
         "mod.toml": manifest.encode(),
         "README.md": (root / "README.md").read_bytes(),
     }
 
-    if key == "languages":
-        for locale_key in sorted(LOCALES):
-            source = root / LOCALES[locale_key]
-            code = LOCALES[locale_key].lower()
-            entries[f"{BUNDLE_DIR}/{code}.toml"] = (source / LOCALIZATION).read_bytes()
-            if LOCALES[locale_key] in FONT_LOCALES:
-                font = f"{BUNDLE_DIR}/{code}.hex"
-                entries[font] = (source / LOCALIZATION_FONT).read_bytes()
-                license_path = f"{BUNDLE_DIR}/{code}-font-license.txt"
-                entries[license_path] = (
-                    source / LOCALIZATION_FONT_LICENSE
-                ).read_bytes()
-    else:
-        for theme_id in sorted(THEMES):
-            entries[f"{THEME_BUNDLE_DIR}/{theme_id}.toml"] = (
-                root / f"{theme_id}.toml"
-            ).read_bytes()
-            entries[f"{THEME_BUNDLE_DIR}/{theme_id}.txt"] = read_emblem(root, theme_id)
+    for locale_key in sorted(LOCALES):
+        source = root / LOCALES[locale_key]
+        code = LOCALES[locale_key].lower()
+        entries[f"{BUNDLE_DIR}/{code}.toml"] = (source / LOCALIZATION).read_bytes()
+        if LOCALES[locale_key] in FONT_LOCALES:
+            font = f"{BUNDLE_DIR}/{code}.hex"
+            entries[font] = (source / LOCALIZATION_FONT).read_bytes()
+            license_path = f"{BUNDLE_DIR}/{code}-font-license.txt"
+            entries[license_path] = (source / LOCALIZATION_FONT_LICENSE).read_bytes()
 
     for path in entries:
         validate_entry(path)
