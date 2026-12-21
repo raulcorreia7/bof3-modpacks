@@ -327,22 +327,41 @@ impl Field {
         } else {
             code_label(area.bundle.codes[cell])
         };
-        let mut tools = toolbar()
-            .gap(5.)
-            .child(button("field.fit", "Fit", false, |s| s.field.camera.fit()))
-            .child(
-                button("field.minus", "−", false, |s| {
-                    s.field.zoom(s.field.camera.viewport * 0.5, 0.8)
-                })
-                .label("Zoom out"),
-            )
-            .child(txt(format!("{:.0}%", self.tile_scale(area)), 12., TEXT).w(46.))
-            .child(
-                button("field.plus", "+", false, |s| {
-                    s.field.zoom(s.field.camera.viewport * 0.5, 1.25)
-                })
-                .label("Zoom in"),
-            );
+        let mut tools = toolbar().gap(5.);
+        if self.scene_active() {
+            tools = tools
+                .child(button("field.scene.top", "Top", false, |s| {
+                    s.field.scene_top()
+                }))
+                .child(button("field.scene.iso", "Iso", false, |s| {
+                    s.field.scene_iso()
+                }))
+                .child(button("field.scene.fit", "Fit", false, |s| {
+                    s.field.scene_fit()
+                }));
+        } else {
+            tools = tools
+                .child(button("field.fit", "Fit", false, |s| s.field.camera.fit()))
+                .child(
+                    button("field.minus", "−", false, |s| {
+                        s.field.zoom(s.field.camera.viewport * 0.5, 0.8)
+                    })
+                    .label("Zoom out"),
+                )
+                .child(txt(format!("{:.0}%", self.tile_scale(area)), 12., TEXT).w(46.))
+                .child(
+                    button("field.plus", "+", false, |s| {
+                        s.field.zoom(s.field.camera.viewport * 0.5, 1.25)
+                    })
+                    .label("Zoom in"),
+                );
+        }
+        tools = tools.child(
+            button("field.scene.toggle", "3D", self.scene_active(), |s| {
+                s.field.toggle_scene()
+            })
+            .label("Experimental 3D map and field entities"),
+        );
         if let Some(brush) = self.brush {
             tools = tools.child(button(
                 "field.stop",
@@ -395,6 +414,10 @@ impl Field {
                 (
                     "Preview a sprite",
                     "In Actors or Scenes, click a sprite. Compare the same step or elapsed time. Pause to edit. PNG + timing exports an indexed sheet and timing JSON. Import edited JSON on the same paused clip.",
+                ),
+                (
+                    "3D view",
+                    "Toggle 3D to orbit the current area's terrain with actors, exits, zones, battle values and cell codes. Drag to orbit, right-drag to pan, scroll to zoom. Click an actor or cell to select it; drag a selected actor in Actors to move it.",
                 ),
                 (
                     "Export and reopen",
@@ -500,7 +523,11 @@ impl Field {
                     } else {
                         self.layer_bar()
                     })
-                    .child(self.canvas(area))
+                    .child(if self.scene_active() {
+                        self.scene_canvas()
+                    } else {
+                        self.canvas(area)
+                    })
                     .child(self.tools(area))
             })
         };
