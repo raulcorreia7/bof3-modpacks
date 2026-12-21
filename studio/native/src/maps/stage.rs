@@ -11,7 +11,13 @@ impl Maps {
         } else {
             &self.selected
         };
-        let mut stage = ui::panel()
+        // The web raster already fills this rectangle, including the sky.
+        let backdrop = if WEB && pane.pixels.is_some() {
+            col().clip_soft(0.)
+        } else {
+            ui::panel().clip_rounded(8.)
+        };
+        let mut stage = backdrop
             .key(if reference {
                 "maps.legacy"
             } else {
@@ -20,7 +26,6 @@ impl Maps {
             .grow(1.)
             .min_h(0.)
             .w_full()
-            .clip_rounded(8.)
             .cursor(if self.picking {
                 rune::Cursor::Crosshair
             } else {
