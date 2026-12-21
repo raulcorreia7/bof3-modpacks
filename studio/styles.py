@@ -1,20 +1,26 @@
-"""Edition identifiers and optional channel curves for world art."""
+"""Edition identifiers and descriptions shared by the launchers and editors."""
 
-EDITIONS = ("faithful", "revamp", "amber", "jade", "dusk")
-# Per-channel maximum lift in midtones. Keep black and white points fixed.
-TINTS = {"amber": (13, 4, -10), "jade": (-10, 9, 3), "dusk": (4, -7, 16)}
+import json
+from pathlib import Path
+
+EDITION_INFO = {
+    row["id"]: row
+    for row in json.loads(
+        Path(__file__).with_name("editions.json").read_text(encoding="utf-8")
+    )
+}
+EDITIONS = tuple(EDITION_INFO)
 
 
 def edition_root(root, edition):
     return root / "editions" / edition
 
 
-def grade(image, edition):
-    if edition not in TINTS:
-        return image
-    table = [
-        round(x + lift * 4 * x * (255 - x) / 255**2)
-        for lift in TINTS[edition]
-        for x in range(256)
+def pack_path(root, edition, group, part=1):
+    return edition_root(root, edition) / "packs" / f"{edition}-{group}-{part:02}.pk4"
+
+
+def installed(root):
+    return [
+        e for e in EDITIONS if (edition_root(root, e) / "packs/catalog.json").is_file()
     ]
-    return image.point(table)

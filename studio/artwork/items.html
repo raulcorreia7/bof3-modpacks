@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Experimental illustrations · Inventory</title>
+  <style>
+    *{box-sizing:border-box}
+    body{background:#11161b;color:#ecf2f4;font:15px/1.5 system-ui;margin:3vw}
+    h1{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:4px 0}
+    p{color:#afbec9}
+    a{color:#9de5c4;text-decoration:none}
+    a:hover{text-decoration:underline}
+    header,nav,.preview{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    nav{background:#11161b;position:sticky;top:0;padding:12px 0}
+    input,select{background:#1f2930;color:inherit;padding:9px;font:inherit;border:1px solid #39474e;border-radius:6px;max-width:100%}
+    main{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+    article{background:#192127;border-radius:10px;padding:14px}
+    small{display:block;color:#eaca96;margin:2px 0 8px}
+    .preview{background:repeating-conic-gradient(#2c373e 0 25%,#263138 0 50%) 0 0/24px 24px;border-radius:6px;min-height:84px;justify-content:center;margin-bottom:10px}
+    img{image-rendering:pixelated}
+    article a{font-size:13px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Experimental illustrations</h1>
+    <a href="illustrated-items.pk4" download>Experimental PK4 ↓</a>
+    <a href="contact.png">Contact sheet</a>
+    <a href="index.json">Index</a>
+  </header>
+  <p>This optional pack gives individual items new artwork. Open the full Studio item gallery to compare the original symbols with Faithful.</p>
+  <p>Each game cutout appears at 64, 32, 16 and 8 pixels. Open it for the editable 32 × 32 RGBA PNG. Name an override by category and ID, such as <code>0/56.png</code>.</p>
+  <nav>
+    <input id="query" type="search" placeholder="Search name or ID" aria-label="Search">
+    <select id="group" aria-label="Category"><option value="">All categories</option><!--categories--></select>
+    <output></output>
+  </nav>
+  <main><!--cards--></main>
+  <script>
+    const query=document.getElementById("query"), group=document.getElementById("group");
+    function filter(){
+      const term=query.value.toLowerCase().trim();
+      let count=0;
+      for(const card of document.querySelectorAll("article")){
+        card.hidden=(group.value && card.dataset.category!==group.value) || !card.textContent.toLowerCase().includes(term);
+        if(!card.hidden) count++;
+      }
+      document.querySelector("output").textContent=count+" items";
+    }
+    query.oninput=group.onchange=filter;
+    filter();
+  </script>
+</body>
+</html>

@@ -1,13 +1,17 @@
 """Audition conservative EQ against level-matched original excerpts, offline."""
 
 import argparse
-import html
 import json
+import re
 import subprocess
 import wave
 from pathlib import Path
 
 import numpy as np
+
+from .app import publish_site
+from .project import indexes
+from .sources import load_prepared
 
 CURVES = {
     "original": "anull",
@@ -78,13 +82,151 @@ def audition(row, folder):
     }
 
 
+GROUPS = {"music": "Music", "movie": "Movie", "cdda": "CD audio"}
+WAV = re.compile(
+    r"(?:(?:xa-cues/(?:BMAG_XA|SCE_XA)|music/BGM|movie|cdda)/[a-z0-9_-]+"
+    r"|banks/[a-z0-9_]+/samples/vag[0-9]{3})\.wav"
+)
+
+
+def markers(prepared, *, optional=False):
+    """Native frame ranges, with an exclusive end. Preview-only copies may omit sidecars."""
+    loops = {}
+    for bank in prepared.get("banks", []):
+        if optional and not Path(bank.get("sidecar") or "").is_file():
+            continue
+        for slot in json.loads(Path(bank["sidecar"]).read_text())["samples"]:
+            if slot["loop_start"] is not None and slot["loop_end"] is not None:
+                key = f"{bank['id']}#{slot['index']}"
+                loops[key] = (slot["loop_start"], slot["loop_end"])
+    for row in prepared["audio"]:
+        if row["group"] != "music":
+            continue
+        if optional and not Path(row.get("sidecar") or "").is_file():
+            continue
+        tags = json.loads(Path(row["sidecar"]).read_text()).get("loop_samples")
+        if tags:
+            start = tags["LOOPSTART"]
+            loops[row["id"]] = (start, start + tags["LOOPLENGTH"])
+    return loops
+
+
+def public_tracks(prepared, audio, report):
+    """Export only public recording metadata, never preparation paths or sidecars."""
+    names = {}
+    catalog = audio / "catalog.json"
+    if catalog.exists():
+        cues = json.loads(catalog.read_text())
+        for cue in cues["music"] + cues["xa_cues"]:
+            names["audio:" + cue["id"]] = cue["title"] or cue["name"]
+    matched = {
+        row["id"]: key
+        for key, row in report.items()
+        if key in {"movie", "music", "magic00", "s_xa00", "voice"}
+    }
+
+    def track(key, path, title, group):
+        wav = path.relative_to(audio).as_posix()
+        if not WAV.fullmatch(wav) or path.resolve(strict=True) != path:
+            raise ValueError(f"Unexpected audio file {wav}")
+        if (
+            not re.fullmatch(r"[a-zA-Z0-9:#@_-]+", key)
+            or "/" in title.replace(" / ", "")
+            or "\\" in title
+        ):
+            raise ValueError(f"Invalid track metadata for {wav}")
+        with wave.open(str(path)) as clip:
+            return {
+                "id": key,
+                "wav": wav,
+                "title": title,
+                "group": group,
+                "rate": clip.getframerate(),
+                "channels": clip.getnchannels(),
+                "frames": clip.getnframes(),
+                "match": matched.get(key),
+            }
+
+    for row in prepared["audio"]:
+        key, path = row["id"], Path(row["path"])
+        group = GROUPS.get(row["group"])
+        if not group:
+            group = "Scene cues" if "S_XA00" in row["source"] else "Voices"
+        yield track(key, path, names.get(key) or path.stem.replace("_", " "), group)
+
+    for bank in prepared.get("banks", []):
+        folder = Path(bank["path"]).parent / "samples"
+        # Empty VAB slots mean the last slot can exceed the sample count.
+        for path in sorted(folder.glob("vag[0-9][0-9][0-9].wav")):
+            slot = path.stem[3:]
+            title = f"{Path(bank['source']).stem} · Sample {slot}"
+            yield track(f"{bank['id']}#{int(slot)}", path, title, "Bank samples")
+
+
+def web(root, prepared, report):
+    dest = root / "audio"
+    tracks = list(public_tracks(prepared, root / "work/t2-prepared/audio", report))
+    loops = markers(prepared, optional=True)
+    for track in tracks:
+        if loop := loops.get(track["id"]):
+            if not 0 <= loop[0] < loop[1] <= track["frames"]:
+                raise ValueError(f"Invalid source loop for {track['id']}")
+            track["loop"] = list(loop)
+    masters = dest / "masters"
+    index = masters / "index.json"
+    if index.exists():
+        entries = json.loads(index.read_text())["tracks"]
+        for track in tracks:
+            row = entries.get(track["id"])
+            if not row:
+                continue
+            key = Path(row["engine"]).stem
+            if not re.fullmatch(r"[a-f0-9]{64}", key):
+                raise ValueError("Invalid audio master ID")
+            engine = masters / "engine" / f"{key}.wav"
+            flac = masters / "master" / f"{key}.flac"
+            if not engine.is_file() or not flac.is_file():
+                raise ValueError(f"Incomplete audio master {key}")
+            if row["loop"] != track.get("loop", row["loop"]) or any(
+                row[k] != track[k] for k in ("rate", "channels", "frames")
+            ):
+                raise ValueError(f"Stale audio master {key}")
+            track.update(
+                master=key,
+                loop=row["loop"],
+                rms=row["rms"],
+                sourceRms=row["source_rms"],
+                masterPeak=row["master_peak"],
+                difference=row["difference_rms"],
+            )
+    indexes.write(dest / "tracks.json", tracks)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    root = parser.parse_args().root
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--index-only",
+        action="store_true",
+        help="Update the Studio audio index without processing WAVs",
+    )
+    mode.add_argument(
+        "--web-only",
+        action="store_true",
+        help="Refresh browser and catalog without processing WAVs",
+    )
+    args = parser.parse_args()
+    root = args.root.resolve()
     dest = root / "audio"
     dest.mkdir(exist_ok=True)
-    prepared = json.loads((root / "work/t2-prepared/prepared.json").read_text())
+    prepared = load_prepared(root / "work/t2-prepared", "audio", "banks")
+    if args.index_only or args.web_only:
+        metrics = dest / "metrics.json"
+        web(root, prepared, json.loads(metrics.read_text()) if metrics.exists() else {})
+        if args.web_only:
+            publish_site(root)
+        return
     groups = {}
     for row in prepared["audio"]:
         key = Path(row["source"]).stem.lower() if row["group"] == "xa" else row["group"]
@@ -99,20 +241,7 @@ def main():
                 report[key] = result
                 break
     (dest / "metrics.json").write_text(json.dumps(report, indent=2))
-    page = """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>Enhanced · Audio</title><style>body{background:#101618;color:#ecede4;font:16px/1.6 system-ui;margin:4vw}a{color:#9fe2cb}h1,h2{color:#edc987;font-family:Georgia}section{display:flex;gap:14px;flex-wrap:wrap}audio{display:block;max-width:100%}p{max-width:80ch}</style>
-<a href="../index.html">Enhanced studio</a><h1>Audio comparison</h1>
-<p>Up to 12 seconds from each audible source family. Silent openings are skipped. The clips play at the original rate and channel count.
-Presence adds 1.5 dB at 2.8 kHz. Warmth adds 1.5 dB at 180 Hz. Each variant matches the reference RMS with common headroom for peaks. Perceived loudness may still differ.
-These WAV excerpts are for listening only. Source files remain unchanged.</p>
-<a href="metrics.json">Track measurements</a>"""
-    for key, row in report.items():
-        page += f"<h2>{html.escape(row['id'])}</h2>{row['rate']} Hz · {row['frames']} frames<section>"
-        for name, track in row["tracks"].items():
-            page += f'<div>{name.title()} · {track["rms_dbfs"]:.2f} dBFS RMS<audio controls preload="none" src="{key}/{name}.wav"></audio></div>'
-        page += "</section>"
-    page += '<script>document.addEventListener("play",event=>{for(const t of document.querySelectorAll("audio"))if(t!==event.target)t.pause()},true)</script>'
-    (dest / "index.html").write_text(page)
+    web(root, prepared, report)
 
 
 if __name__ == "__main__":

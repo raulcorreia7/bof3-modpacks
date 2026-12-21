@@ -3,8 +3,10 @@
 import argparse
 import csv
 import json
-import shutil
 from pathlib import Path
+
+from . import previews
+from .sources import prepared_path
 
 FIELDS = [
     "stage",
@@ -77,22 +79,12 @@ def prepared(directory):
             info = (kind, record["id"], record.get("source", ""))
             for key in ("path", "json", "sidecar", "layout", "ramp"):
                 if record.get(key):
-                    path = Path(record[key])
-                    # The preparation manifest may refer to a previous workspace.
-                    if directory.name in path.parts:
-                        local = directory.joinpath(
-                            *path.parts[path.parts.index(directory.name) + 1 :]
-                        )
-                        files[local] = info
-                        if kind == "banks":
-                            folders[local.parent] = info
-            if "frames_dir" in record:
-                folders[
-                    directory
-                    / "sprites"
-                    / record["bank"]
-                    / Path(record["frames_dir"]).name
-                ] = info
+                    local = prepared_path(directory, record[key])
+                    files[local] = info
+                    if kind == "banks":
+                        folders[local.parent] = info
+            if record.get("frames_dir"):
+                folders[prepared_path(directory, record["frames_dir"])] = info
     for path in sorted(directory.rglob("*")):
         if path.is_file():
             group = path.relative_to(directory).parts[0]
@@ -157,10 +149,7 @@ def main():
         writer = csv.writer(stream)
         writer.writerow(FIELDS)
         writer.writerows(rows)
-    (out / "files.js").write_text(
-        "const files=" + json.dumps(rows, separators=(",", ":")) + ";"
-    )
-    shutil.copyfile(Path(__file__).parent / "web/catalog.html", out / "index.html")
+    previews.build(root, include_headers=False)
     print(len(rows), "records,", sum(bool(row[7]) for row in rows), "files")
 
 
