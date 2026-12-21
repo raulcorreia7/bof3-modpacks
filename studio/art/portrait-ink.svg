@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="640" height="576" viewBox="0 0 640 576" stroke-linecap="round" stroke-linejoin="round">
+  <!-- One menu cell per character in character ID order. Keep the 160 × 192 frames fixed.
+       These are translucent finishing layers over the 4× color reconstruction. -->
+  <defs>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop stop-color="#161330" stop-opacity=".85"/>
+      <stop offset=".6" stop-color="#191840" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#211744" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".8" y2="1">
+      <stop stop-color="#9dcee8"/>
+      <stop offset=".46" stop-color="#d8f6ea"/>
+      <stop offset="1" stop-color="#7ca9d5"/>
+    </linearGradient>
+    <g id="eye">
+      <ellipse cx="0" cy="0" rx="8" ry="9" fill="url(#depth)"/>
+      <ellipse cx="0" cy="-.5" rx="3.7" ry="5.8" fill="#141538" opacity=".58"/>
+      <path d="M-6 4Q-1 8 6 3Q1 12-6 4" fill="#8deafa" opacity=".49"/>
+      <ellipse cx="-3.3" cy="-3.5" rx="2.1" ry="1.7" fill="#fffdf3" opacity=".88"/>
+      <circle cx="3.8" cy="3.1" r=".95" fill="#e2fbff" opacity=".84"/>
+    </g>
+    <g id="ruby">
+      <ellipse rx="7" ry="8" fill="url(#depth)"/>
+      <ellipse cy="-1" rx="3.4" ry="5.4" fill="#300e32" opacity=".65"/>
+      <path d="M-6 3Q-1 7 6 2Q1 11-6 3" fill="#ffad8b" opacity=".58"/>
+      <ellipse cx="-3.5" cy="-3.5" rx="2" ry="1.6" fill="#fff7df" opacity=".85"/>
+    </g>
+  </defs>
+
+  <g id="young-ryu">
+    <use xlink:href="#eye" transform="translate(29.3 98.6) scale(.61 .85)" opacity=".56"/>
+    <use xlink:href="#eye" transform="translate(87.8 98) scale(.94 .87)" opacity=".56"/>
+    <path d="M22 96Q22 85 34 88Q39 89 42 100Q35 86 25 91Z M77 100Q87 80 99 90L104 97Q93 78 77 103Z" fill="#261931" opacity=".8"/>
+    <path d="M43 136Q64 141 83 137Q73 142 47 139Z" fill="#652234" opacity=".52"/>
+    <path fill="#9afff1" opacity=".3" d="M51 34L19 63Q27 52 51 34M82 34L67 65L70 54Z"/>
+  </g>
+
+  <g id="young-nina" transform="translate(160)">
+    <use xlink:href="#eye" transform="translate(119 110.6) scale(1.05 .89)" opacity=".58"/>
+    <path fill="#2c1429" d="M32 111Q52 111 64 118Q38 114 32 111M98 114Q114 91 127 104L131 109Q121 95 98 114" opacity=".8"/>
+    <path fill="#fff5c3" d="M36 50Q47 67 69 84Q49 73 36 50" opacity=".58"/>
+  </g>
+
+  <g id="garr" transform="translate(320)">
+    <path d="M72 81Q87 75 106 64Q94 76 90 82Z" fill="url(#depth)"/>
+    <path d="M88 74L90 80L92 72Z" fill="#201332"/>
+    <path d="M79 80L86 76L84 80Z M103 92L136 99L122 98Z" fill="#9cecff" opacity=".68"/>
+    <path d="M59 83Q77 82 106 64L92 70Q74 81 59 83M66 109L114 110L70 112Z" fill="#3c2131" opacity=".86"/>
+    <path d="M10 99L33 84L27 90Z M55 56Q40 67 36 78L41 70Z" fill="#fff19a" opacity=".55"/>
+  </g>
+
+  <g id="teepo" transform="translate(480)">
+    <use xlink:href="#ruby" transform="translate(51.7 108) rotate(23) scale(1.3 .91)" opacity=".75"/>
+    <use xlink:href="#ruby" transform="translate(117.6 109.7) rotate(-23) scale(1 .68)" opacity=".75"/>
+    <path d="M41 102Q44 94 58 102L73 111Q52 100 48 101Z M102 112L128 100Q122 100 102 112" fill="#2c1029" opacity=".86"/>
+    <path d="M86 139Q96 138 102 134Q97 139 86 139" fill="#782f45"/>
+  </g>
+
+  <g id="rei" transform="translate(0 192)">
+    <use xlink:href="#eye" transform="translate(116 93) rotate(12) scale(1.05 .82)" opacity=".75"/>
+    <path d="M91 82L134 91L107 87Z M98 91Q106 107 123 99Q109 110 98 91" fill="#300f35" opacity=".83"/>
+    <path d="M106 88Q109 95 111 96L111 91Z" fill="#d0edff" opacity=".74"/>
+  </g>
+
+  <g id="momo" transform="translate(160 192)">
+    <use xlink:href="#ruby" transform="translate(77.8 106) scale(1.32 1.18)" opacity=".75"/>
+    <use xlink:href="#ruby" transform="translate(136 112) scale(.95 1.17)" opacity=".75"/>
+    <path d="M60 111Q60 89 96 101Q63 86 60 111M128 110Q133 98 145 103Q130 97 128 110" fill="#511337"/>
+    <path d="M89 119Q94 114 101 118Q106 122 101 129Q94 137 87 132Q82 127 89 119Z" fill="url(#glass)" stroke="#791236" stroke-width="1.8"/>
+    <path d="M103 125Q112 119 126 123" fill="none" stroke="#791236" stroke-width="1.3"/>
+    <path d="M128 118C139 120 135 137 123 135L125 130L127 123Z" fill="url(#glass)" stroke="#86123f" stroke-width="1.6"/>
+    <path d="M90 128L97 118L100 120L92 131Z M129 127L132 121L133 124L129 130Z" fill="#ffffec" opacity=".87"/>
+    <path d="M97 148Q109 150 115 146Q109 153 97 148" fill="#fff3d4" opacity=".85"/>
+  </g>
+
+  <g id="peco" transform="translate(320 192)">
+    <path d="M25 95Q25 103 29 107Q33 102 32 94Z M76 84Q74 89 78 96Q83 90 83 82Z" fill="#ff982e" opacity=".78"/>
+    <path d="M26 96L28 103L30 95Z M77 85L78 91L81 84Z" fill="#fff5a2" opacity=".77"/>
+    <path d="M16 95Q32 95 47 80Q34 95 16 97M54 79Q76 92 126 62Q78 88 54 79" fill="#49101c" opacity=".6"/>
+  </g>
+
+  <g id="adult-ryu" transform="translate(480 192)">
+    <use xlink:href="#eye" transform="translate(42.4 102.3) rotate(-15) scale(1 .9)" opacity=".65"/>
+    <use xlink:href="#eye" transform="translate(108.8 94.7) scale(1.04 1)" opacity=".65"/>
+    <path d="M28 103Q26 90 41 93Q48 95 53 102Q33 86 28 103M90 98Q91 83 108 84Q118 86 119 94Q113 82 102 86Q95 88 90 98" fill="#221536" opacity=".8"/>
+    <path d="M56 140Q59 142 64 139C74 135 90 140 102 137C90 141 72 137 65 141Q60 144 56 140" fill="#79243a" opacity=".69"/>
+  </g>
+
+  <g id="adult-nina" transform="translate(0 384)">
+    <use xlink:href="#eye" transform="translate(36.8 104.5) rotate(18) scale(1.19 .78)" opacity=".75"/>
+    <use xlink:href="#eye" transform="translate(98.4 100.8) rotate(-12) scale(1.2 .78)" opacity=".75"/>
+    <path d="M22 95Q41 95 52 108Q39 97 22 98M84 103Q104 90 115 94Q105 89 84 103" fill="#491329" opacity=".94"/>
+    <path d="M34 59Q57 69 79 74L51 68Z" fill="#fff9ac" opacity=".48"/>
+  </g>
+
+  <!-- ID 9 reuses young Ryu. -->
+  <g id="whelp" transform="translate(320 384)">
+    <path d="M80 98Q89 88 100 101Q89 97 80 104M87 124Q98 114 99 106L102 112Q100 119 87 124" fill="#38dd54" opacity=".55"/>
+    <ellipse cx="93" cy="108" rx="8.3" ry="12.6" fill="url(#depth)"/>
+    <path d="M94 97Q89 107 94 116Q98 107 94 97" fill="#130e3d" opacity=".92"/>
+    <path d="M80 114Q90 119 99 113Q90 126 80 114M83 96Q95 85 104 104Q92 90 83 96" fill="#7ef6ff" opacity=".74"/>
+    <ellipse cx="84" cy="105" rx="3.3" ry="5.8" transform="rotate(35 84 105)" fill="#fffed6"/>
+    <circle cx="98" cy="111" r="1.5" fill="#dffffe"/>
+  </g>
+
+  <g id="bandaged-rei" transform="translate(480 384)">
+    <use xlink:href="#eye" transform="translate(104 95.4) rotate(-8) scale(.76 .53)" opacity=".75"/>
+    <path d="M78 83L116 91L86 87Z M82 92Q92 108 114 96Q94 110 82 92" fill="#261530" opacity=".87"/>
+    <path d="M66 69L120 89L104 81Z" fill="#f3edde" opacity=".48"/>
+  </g>
+</svg>

@@ -1,0 +1,104 @@
+[
+  {
+    "id": "faithful",
+    "label": "Faithful",
+    "description": "Bicubic interface artwork and a restrained blend of original world detail."
+  },
+  {
+    "id": "revamp",
+    "revision": 4,
+    "label": "Revamp",
+    "description": "Original colors with smoother edges, hand-fitted lettering and sharper highlights on battle and inventory icons."
+  },
+  {
+    "id": "remaster",
+    "label": "Remaster",
+    "description": "Rebuild pixel contours in two passes using the original palette."
+  },
+  {
+    "id": "hd",
+    "label": "HD",
+    "description": "Smooth fine detail with Lanczos interpolation and local limits on halos."
+  },
+  {
+    "id": "rework",
+    "revision": 2,
+    "label": "Rework",
+    "description": "Selective neural detail for sprites and surfaces, with restored portrait ink and protected lettering."
+  },
+  {
+    "id": "bicubic",
+    "label": "Bicubic",
+    "description": "ComfyUI 4× bicubic texture scaling and premultiplied bicubic sprite frames."
+  },
+  {
+    "id": "lanczos",
+    "label": "Lanczos",
+    "description": "Three-lobe Lanczos reconstruction with sharper edges and unbounded local contrast."
+  },
+  {
+    "id": "contours",
+    "label": "Contours",
+    "description": "Triangulate diagonal edges by local color continuity."
+  },
+  {
+    "id": "fusion",
+    "label": "Fusion",
+    "description": "Combine a smooth color field with two scales of luminance detail."
+  },
+  {
+    "id": "ink",
+    "label": "Ink",
+    "description": "Anchor contours to the original palette at strong edges."
+  },
+  {
+    "id": "silk",
+    "label": "Silk",
+    "description": "Soften dither and noise while keeping high-contrast shapes."
+  },
+  {
+    "id": "clarity",
+    "label": "Clarity",
+    "description": "Recover fine contours with two bounded inverse blur steps."
+  },
+  {
+    "id": "anime",
+    "label": "Anime",
+    "description": "Real-ESRGAN 4× anime 6B for illustration and animation."
+  },
+  {
+    "id": "esrgan",
+    "label": "ESRGAN",
+    "description": "Real-ESRGAN x4plus for dense surfaces and small details."
+  },
+  {
+    "id": "illustration",
+    "label": "Illustration",
+    "description": "IllustrationJaNai DAT2 4× for painted shapes and clean lines."
+  },
+  {
+    "id": "ultrasharp",
+    "label": "UltraSharp",
+    "description": "UltraSharp V2 4× detail recovery."
+  },
+  {
+    "id": "ultralite",
+    "label": "UltraLite",
+    "description": "UltraSharp V2 Lite 4× with a compact reconstruction network."
+  },
+  {
+    "id": "anidat",
+    "label": "AniDAT",
+    "description": "AniSD DC DAT2 2× and a final bicubic pass."
+  },
+  {
+    "id": "aniplk",
+    "label": "AniPLK",
+    "description": "AniSD RealPLKSR 2× and a final bicubic pass."
+  },
+  {
+    "id": "span",
+    "label": "SPAN",
+    "description": "ModernSpanimation V1 2× followed by bicubic expansion."
+  }
+]

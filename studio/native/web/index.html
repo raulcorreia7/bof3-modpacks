@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#141417">
+  <title>BOF3 Studio</title>
+  <link rel="icon" href="/app/studio.svg" type="image/svg+xml">
+  <link rel="preload" href="/app/studio_bg.wasm" as="fetch" crossorigin>
+  <style>
+    * {box-sizing:border-box}
+    body {margin:0;background:#141417;color:#f0eff5;font:15px/1.5 system-ui,sans-serif}
+    main {position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px}
+    h1 {font-size:23px;margin:12px 0 0;letter-spacing:-.4px}
+    img {margin:auto}
+    p {color:#b0afbc;margin:8px 0 20px;max-width:38ch;overflow-wrap:anywhere}
+    progress {accent-color:#bcb3ff;width:100%;height:6px}
+    a {color:#c9c1ff}
+    aside {position:fixed;z-index:2147483647;bottom:6px;right:10px;border:1px solid #514b65;background:#23212e;color:#e2deff;padding:3px 10px;border-radius:6px;font-size:12px;pointer-events:none}
+    canvas:focus {outline:0}
+  </style>
+</head>
+<body data-revision="">
+  <aside role="status" id="build" hidden></aside>
+  <main>
+    <img alt="" src="/app/studio.svg" width="56" height="56">
+    <h1>BOF3 Studio</h1>
+    <p role="status">Opening the asset library…</p>
+    <progress aria-label="Opening Studio"></progress>
+    <a hidden href="">Try again</a>
+    <noscript>Enable JavaScript and WebAssembly to open Studio.</noscript>
+  </main>
+  <script type="module">
+    try {
+      // Rune can present CPU frames directly on very dense displays.
+      const display = new URLSearchParams(location.search).get("display")
+      if (display === "2d" || (display !== "gl" && devicePixelRatio >= 1.5)) {
+        globalThis.RUNE_CPU_GL = false
+      }
+      const studio = await import("/app/studio.js")
+      await studio.default()
+      await studio.start()
+      document.querySelector("main").remove()
+    } catch (error) {
+      document.querySelector("progress").remove()
+      document.querySelector("p").textContent = String(error)
+      document.querySelector("a").hidden = false
+    }
+  </script>
+</body>
+</html>

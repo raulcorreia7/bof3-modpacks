@@ -1,0 +1,251 @@
+[
+  {
+    "tab": "Home",
+    "id": "home",
+    "group": "Workspace",
+    "title": "Overview",
+    "help": "Open a project, import game files or run a stage",
+    "shortcut": "b",
+    "icon": "M3 11l9-8 9 8v10H3z M9 21v-7h6v7",
+    "aliases": []
+  },
+  {
+    "tab": "Showcase",
+    "id": "demo",
+    "group": "Workspace",
+    "title": "Showcase",
+    "help": "Explore the remaster and its tools",
+    "shortcut": "g",
+    "icon": "M3 5h18v13H3z M9 21h6 M12 18v3 M10 9l5 2.5-5 2.5z",
+    "aliases": [
+      "showcase"
+    ]
+  },
+  {
+    "tab": "Library",
+    "id": "library",
+    "group": "Workspace",
+    "title": "Library",
+    "help": "Browse sources and prepared files",
+    "shortcut": "7",
+    "icon": "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+    "aliases": [
+      "catalog"
+    ]
+  },
+  {
+    "tab": "Duplicates",
+    "id": "duplicates",
+    "group": "Workspace",
+    "title": "Duplicates",
+    "help": "Inspect repeats, color variants and aliases",
+    "shortcut": "h",
+    "icon": "M9 9h12v12H9z M15 6V3H3v12h3 M12 14h6m-6 3h6",
+    "aliases": []
+  },
+  {
+    "tab": "Compare",
+    "id": "compare",
+    "group": "Workspace",
+    "title": "Compare",
+    "help": "Inspect pins and export selected assets",
+    "shortcut": "r",
+    "icon": "M4 4h16v16H4z M12 2v20 M9 10l-2 2 2 2 M15 10l2 2-2 2",
+    "aliases": []
+  },
+  {
+    "tab": "Sources",
+    "id": "sources",
+    "group": "Workspace",
+    "title": "Game files",
+    "help": "Read archives, edit entries and export packs",
+    "shortcut": "o",
+    "icon": "M4 3h16v6H4z M4 10h16v5H4z M4 16h16v5H4z M7 6h2 M7 12.5h2 M7 18.5h2",
+    "aliases": []
+  },
+  {
+    "tab": "Projects",
+    "id": "projects",
+    "group": "Workspace",
+    "title": "Projects",
+    "help": "Import assets, manage revisions and export",
+    "shortcut": "p",
+    "icon": "M3 19V5h7l2 3h9v11z M4 11h16",
+    "aliases": []
+  },
+  {
+    "tab": "Textures",
+    "id": "textures",
+    "group": "Artwork",
+    "title": "Textures",
+    "help": "Paint color, coverage and glow",
+    "shortcut": "1",
+    "icon": "M3 19V5h18v14z M4 17l6-6 4 4 2-2 4 4 M16 8h1v1h-1z",
+    "aliases": [
+      "editor"
+    ]
+  },
+  {
+    "tab": "Palettes",
+    "id": "palettes",
+    "group": "Artwork",
+    "title": "Palettes",
+    "help": "Inspect and edit indexed colors",
+    "shortcut": "0",
+    "icon": "M3 4h6v16H3z M9 10l5-5 4 4-9 10 M9 20h12v-6h-5 M6 16v1",
+    "aliases": []
+  },
+  {
+    "tab": "Workflows",
+    "id": "workflows",
+    "group": "Artwork",
+    "title": "Workflows",
+    "help": "Process artwork and compare upscalers",
+    "shortcut": "8",
+    "icon": "M3 6h5m5 0h8M3 12h10m5 0h3M3 18h3m5 0h10 M8 4h5v4H8z M13 10h5v4h-5z M6 16h5v4H6z",
+    "aliases": []
+  },
+  {
+    "tab": "Sprites",
+    "id": "sprites",
+    "group": "World",
+    "title": "Sprites",
+    "help": "Characters, enemies and animation",
+    "shortcut": "3",
+    "icon": "M4 4h16v16H4z M4 9h16 M4 15h16 M9 4v5 M15 4v5 M9 15v5 M15 15v5",
+    "aliases": [
+      "characters"
+    ]
+  },
+  {
+    "tab": "Effects",
+    "id": "effects",
+    "group": "World",
+    "title": "Effects",
+    "help": "Play spells and inspect battle items",
+    "shortcut": "4",
+    "icon": "M11 3l2.5 6.5L20 12l-6.5 2.5L11 21l-2.5-6.5L2 12l6.5-2.5z M19 2v5 M16.5 4.5h5",
+    "aliases": [
+      "items",
+      "spells"
+    ]
+  },
+  {
+    "tab": "Composer",
+    "id": "composer",
+    "group": "World",
+    "title": "Composer",
+    "help": "Layer motion, effects and audio",
+    "shortcut": "j",
+    "icon": "M4 5h16v4H4z M8 12h12v3H8z M4 18h14v2H4z M12 2v20",
+    "aliases": []
+  },
+  {
+    "tab": "Maps",
+    "id": "maps",
+    "group": "World",
+    "title": "Maps",
+    "help": "Orbit geometry and inspect materials",
+    "shortcut": "5",
+    "icon": "M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10",
+    "aliases": [
+      "models"
+    ]
+  },
+  {
+    "tab": "Field",
+    "id": "field",
+    "group": "World",
+    "title": "Field editor",
+    "help": "Paint terrain, edit triggers and place actors",
+    "shortcut": "f",
+    "icon": "M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16",
+    "aliases": []
+  },
+  {
+    "tab": "Scenes",
+    "id": "scenes",
+    "group": "World",
+    "title": "Scenes",
+    "help": "Compare captures and renderer settings",
+    "shortcut": "2",
+    "icon": "M3 5h18v14H3z M12 3v18 M7 10l-2 2 2 2 M17 10l2 2-2 2",
+    "aliases": [
+      "settings",
+      "toggles"
+    ]
+  },
+  {
+    "tab": "Audio",
+    "id": "audio",
+    "group": "Sound & film",
+    "title": "Audio",
+    "help": "Audition tracks, banks and samples",
+    "shortcut": "6",
+    "icon": "M3 10v4 M7 6v12 M12 3v18 M17 8v8 M21 10v4",
+    "aliases": []
+  },
+  {
+    "tab": "Music",
+    "id": "music",
+    "group": "Sound & film",
+    "title": "Music",
+    "help": "Edit MIDI and rehearse instrument banks",
+    "shortcut": "u",
+    "icon": "M9 17V6l11-3v11 M9 9l11-3 M9 17a3 3 0 1 1-3-3h3z M20 14a3 3 0 1 1-3-3h3z",
+    "aliases": []
+  },
+  {
+    "tab": "Listening",
+    "id": "listening",
+    "group": "Sound & film",
+    "title": "Listening room",
+    "help": "Compare audio treatments at matched levels",
+    "shortcut": "i",
+    "icon": "M3 15v-3a9 9 0 0 1 18 0v3 M3 13h5v7H3z M16 13h5v7h-5z",
+    "aliases": []
+  },
+  {
+    "tab": "Movies",
+    "id": "movies",
+    "group": "Sound & film",
+    "title": "Movies",
+    "help": "Compare original and remastered video",
+    "shortcut": "m",
+    "icon": "M3 5h18v14H3z M10 9l5 3-5 3z",
+    "aliases": []
+  },
+  {
+    "tab": "Data",
+    "id": "data",
+    "group": "Game",
+    "title": "Game data",
+    "help": "Edit tables and build Enhanced packs",
+    "shortcut": "d",
+    "icon": "M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11",
+    "aliases": []
+  },
+  {
+    "tab": "Dialogue",
+    "id": "dialogue",
+    "group": "Game",
+    "title": "Dialogue",
+    "help": "Edit messages and validate translations",
+    "shortcut": "l",
+    "icon": "M3 4h18v13H9l-6 4z M7 9h10 M7 13h7",
+    "aliases": []
+  },
+  {
+    "tab": "Play",
+    "id": "play",
+    "group": "Game",
+    "title": "Mix & play",
+    "help": "Choose asset sets, editions and add-ons",
+    "shortcut": "9",
+    "icon": "M6 4l14 8-14 8z",
+    "aliases": [
+      "mix",
+      "packs"
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Play BOF3 Enhanced
+Comment=Play with Revamp artwork, Rework portraits and balanced lighting
+Exec=python3 -c "from pathlib import Path; import os, sys; os.execl(Path(sys.argv[1]).with_name('run-play'), 'run-play')" %k
+Icon=applications-games
+Terminal=false
+Categories=Game;RolePlaying;

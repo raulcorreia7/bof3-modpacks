@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="256" height="64" viewBox="0 0 256 64" stroke-linecap="round" stroke-linejoin="round">
+  <title>Vital items</title>
+  <desc>Inventory order, eight columns of 32 units. Slot zero is omitted.</desc>
+  <defs>
+    <linearGradient id="vellum" x1=".1" y1=".1" x2=".75" y2="1">
+      <stop stop-color="#fffdd9"/><stop offset=".46" stop-color="#ffe9a8"/>
+      <stop offset=".84" stop-color="#eab46c"/><stop offset="1" stop-color="#ad6b3b"/>
+    </linearGradient>
+    <linearGradient id="brass" x1=".12" x2=".76" y2="1">
+      <stop stop-color="#fffac4"/><stop offset=".32" stop-color="#ffdc54"/>
+      <stop offset=".58" stop-color="#ce6a17"/><stop offset=".73" stop-color="#ffbf35"/>
+      <stop offset="1" stop-color="#9d4719"/>
+    </linearGradient>
+    <linearGradient id="copper" x1=".12" x2=".49" y2="1">
+      <stop stop-color="#ffba51"/><stop offset=".48" stop-color="#cf6330"/>
+      <stop offset="1" stop-color="#77283a"/>
+    </linearGradient>
+    <linearGradient id="silver" x1=".28" x2=".76" y2="1">
+      <stop stop-color="#f8ffff"/><stop offset=".45" stop-color="#d2e7fb"/>
+      <stop offset=".7" stop-color="#99adce"/><stop offset="1" stop-color="#636396"/>
+    </linearGradient>
+    <linearGradient id="indigo" x1=".1" x2=".6" y2=".97">
+      <stop stop-color="#8f9bf9"/><stop offset=".44" stop-color="#4f5cbb"/>
+      <stop offset="1" stop-color="#282760"/>
+    </linearGradient>
+    <linearGradient id="ruby" x1=".12" x2=".62" y2=".96">
+      <stop stop-color="#ff9877"/><stop offset=".43" stop-color="#f74038"/>
+      <stop offset="1" stop-color="#920e39"/>
+    </linearGradient>
+    <linearGradient id="lagoon" x1=".1" x2=".7" y2="1">
+      <stop stop-color="#aaffde"/><stop offset=".39" stop-color="#2ed6c4"/>
+      <stop offset=".72" stop-color="#078093"/><stop offset="1" stop-color="#294073"/>
+    </linearGradient>
+    <radialGradient id="shell" cx=".35" cy=".29" r=".72">
+      <stop stop-color="#fffef0"/><stop offset=".45" stop-color="#fff2b0"/>
+      <stop offset=".77" stop-color="#e7ac68"/><stop offset="1" stop-color="#99534c"/>
+    </radialGradient>
+    <g id="book" stroke="#231b32" stroke-width="2.35">
+      <path d="M6 6Q6 3.5 9 3.5H26V28H8Q6 28 6 25Z" fill="#76412a"/>
+      <path d="M8 28Q5 27 7 22L25 20V27Z" fill="url(#vellum)" stroke-width="1.5"/>
+      <path d="M6 25V6Q6 3.5 9 3.5H26V23H9Q7 23 6 25Z" fill="currentColor"/>
+      <path d="M10 5V22" stroke="#231b32" stroke-width="1.4"/>
+      <path d="M8 7V17M12 5H23" stroke="#fff0b0" stroke-width="1.3"/>
+      <path d="M18 7L20 11L24 13L20 15L18 20L16 15L12 13L16 11Z" fill="url(#brass)" stroke="#632d29" stroke-width="1"/>
+      <path d="M18 8V13H13L16 11Z" fill="#fffadc" stroke="none"/>
+      <path d="M9 25L19 24.5" stroke="#fffed6" stroke-width="1.5"/>
+    </g>
+    <g id="card">
+      <path d="M3 8Q3 6 5 6H24L29 11V24Q29 26 27 26H5Q3 26 3 24Z" fill="url(#silver)" stroke="#231b32" stroke-width="2.35"/>
+      <path d="M4.5 8H23L27.5 12V21H4.5Z" fill="currentColor"/>
+      <path d="M5 8H22M5 10V14" fill="none" stroke="#fffdd9" stroke-width="1.4"/>
+      <path d="M5 21H27M6 23.5H14M18 23.5H20M24 23.5H26" fill="none" stroke="#30274c" stroke-width="1.8"/>
+      <rect x="7" y="12" width="6" height="6" rx="1" fill="url(#brass)" stroke="#473048" stroke-width="1.3"/>
+      <path d="M10 12V18M7 15H13" stroke="#9c521e" stroke-width=".85"/>
+    </g>
+  </defs>
+  <g stroke="#231b32" stroke-width="2.35">
+    <g id="item-1" transform="translate(1.6 1.6) scale(.9) rotate(-17 16 16)">
+      <title>Flier</title>
+      <path d="M3 7H29V13C25 13 25 19 29 19V25H3V19C7 19 7 13 3 13Z" fill="url(#vellum)"/>
+      <path d="M4.5 8.5H27V11H4.5Z" fill="#ed4933" stroke="none"/>
+      <path d="M5 22H27" stroke="#b65631" stroke-width="2"/>
+      <path d="M9 12V19M23 12V19" stroke="#b65631" stroke-width="1.4" stroke-dasharray="1 2.5"/>
+      <circle cx="16" cy="16" r="6.8" fill="url(#ruby)" stroke="#832537" stroke-width="1.2"/>
+      <path d="M16 10.5L17.6 14.3L22 14.6L18.6 17.2L20 21L16 18.8L12 21L13.4 17.2L10 14.6L14.4 14.3Z" fill="#ffef82" stroke="none"/>
+      <path d="M5 8.6H12" stroke="#fffdec" stroke-width="1.2"/>
+    </g>
+    <g id="item-2" transform="translate(32)">
+      <title>Wallet</title>
+      <path d="M3 10Q3 6 7 6L23 3V10Z" fill="url(#copper)"/>
+      <path d="M7 9L22 5L26 6V12Z" fill="#81dca2" stroke-width="1.5"/>
+      <path d="M27 10V25Q27 28 24 28H7Q3 28 3 24V10Q3 8 6 8H24Q27 8 27 10Z" fill="url(#copper)"/>
+      <path d="M5 12V23Q5 25 8 25H23" stroke="#ffd573" stroke-width="1.4" stroke-dasharray="2 3" fill="none"/>
+      <path d="M4 13Q10 19 20 17L26 13V10H4Z" fill="#833037" stroke="none"/>
+      <path d="M5 10H23" stroke="#ffdf91" stroke-width="1.5"/>
+      <path d="M29 13H21C14 13 14 22 21 22H29Z" fill="url(#copper)" stroke-width="1.8"/>
+      <circle cx="21.5" cy="17.5" r="3.3" fill="url(#brass)" stroke="#6e342e" stroke-width="1.3"/>
+      <circle cx="20.5" cy="16.5" r="1.3" fill="#fffeda" stroke="none"/>
+    </g>
+    <g id="item-3" transform="translate(64) rotate(14 16 16)">
+      <title>Egg</title>
+      <path d="M16 2C10 2 5 13 5 19C5 33 27 33 27 19C27 12 22 2 16 2Z" fill="url(#shell)"/>
+      <path d="M10 11Q12 6 15 5" fill="none" stroke="#fffffa" stroke-width="2.9"/>
+      <g fill="#bf6434" stroke="none">
+        <ellipse cx="9.5" cy="20" rx="2.5" ry="3.6"/>
+        <ellipse cx="19" cy="12" rx="2.6" ry="2.1"/>
+        <ellipse cx="19.5" cy="22.5" rx="3.9" ry="3.2"/>
+        <circle cx="14" cy="15.5" r="1.1"/>
+      </g>
+      <path d="M8 24Q12 30 20 27" stroke="#ffd57f" stroke-width="1.4" fill="none"/>
+    </g>
+    <g id="item-4" transform="translate(96) rotate(10 16 16)">
+      <title>Passport</title>
+      <use xlink:href="#book" color="#415eb2"/>
+      <path d="M11 25V30L14 28L17 30V25Z" fill="#fc4539" stroke-width="1.3"/>
+      <path d="M13 21H23" stroke="#ffda60" stroke-width="1.4"/>
+    </g>
+    <g id="item-5" transform="translate(129.3 1.3) scale(.92) rotate(-8 16 16)">
+      <title>Guild Letter</title>
+      <rect x="3" y="7" width="26" height="19" rx="1.5" fill="url(#vellum)"/>
+      <path d="M4 24L16 14L28 24" fill="#ffeba7" stroke="#a96235" stroke-width="1.5"/>
+      <path d="M4 9L16 20L28 9" fill="#fffad5" stroke="#8d482e" stroke-width="1.8"/>
+      <path d="M13 18L11 25L15 23L18 26L19 18" fill="#c02133" stroke="#711d31" stroke-width="1"/>
+      <circle cx="16" cy="17" r="5.6" fill="url(#ruby)" stroke="#812538" stroke-width="1.5"/>
+      <path d="M16 13L17 16L20 17L17 18L16 21L15 18L12 17L15 16Z" fill="#ffdf64" stroke="none"/>
+    </g>
+    <g id="item-6" transform="translate(160.5 .5) scale(.97) rotate(7 16 16)">
+      <title>ID Card</title>
+      <rect x="3" y="6" width="26" height="21" rx="3" fill="url(#silver)"/>
+      <path d="M4.5 11V9Q4.5 7.5 6 7.5H26Q27.5 7.5 27.5 9V11Z" fill="#148c91" stroke="none"/>
+      <path d="M13 8H19" stroke="#262749" stroke-width="2.4"/>
+      <path d="M14 7H18" stroke="#fffeda" stroke-width="1.2"/>
+      <rect x="5.6" y="13" width="10.5" height="11" rx="1" fill="#fff9dd" stroke="#635577" stroke-width="1"/>
+      <circle cx="11" cy="17" r="3" fill="#215581" stroke="none"/>
+      <path d="M6 24Q7 19 11 19Q15 19 16 24" fill="#215581" stroke="none"/>
+      <path d="M19 14H25M19 18H24M19 22H22" stroke="#414672" stroke-width="2"/>
+    </g>
+    <g id="item-7" transform="translate(192)">
+      <title>Guild Badge</title>
+      <path d="M16 3Q20 8 28 7L26 19Q25 23 16 29Q7 23 6 19L4 7Q12 8 16 3Z" fill="url(#brass)"/>
+      <path d="M16 8Q20 11 24 11L22 19L16 25L10 19L8 11Q12 11 16 8Z" fill="url(#lagoon)" stroke="#823c25" stroke-width="1.2"/>
+      <path d="M16 8L19 13L27 12L22 17L18 17L16 24L14 17L10 17L5 12L13 13Z" fill="url(#brass)" stroke="#7d3219" stroke-width="1.2"/>
+      <path d="M16 10L19 15L16 19L13 15Z" fill="url(#ruby)" stroke="#fff27f" stroke-width="1.3"/>
+      <path d="M6 9Q11 9 16 5" stroke="#fffed9" fill="none" stroke-width="1.6"/>
+    </g>
+    <g id="item-8" transform="translate(224)">
+      <title>System Disk</title>
+      <path d="M4 3H23L29 9V29H4Z" fill="url(#indigo)"/>
+      <path d="M9 4V13H23V4Z" fill="url(#silver)" stroke-width="1.5"/>
+      <path d="M18 5H21V11H18Z" fill="#282047" stroke="none"/>
+      <path d="M8 28V18Q8 16 10 16H23Q25 16 25 18V28Z" fill="url(#silver)" stroke-width="1.6"/>
+      <path d="M9 18H24V21H9Z" fill="#fa6656" stroke="none"/>
+      <path d="M12 24H20" stroke="#575782" stroke-width="1.8"/>
+      <path d="M6 5V11" stroke="#cbd2ff" stroke-width="1.6"/>
+    </g>
+    <g id="item-9" transform="translate(0 32) rotate(9 16 16)">
+      <title>Memo</title>
+      <path d="M5 6H27V20L19 29H5Z" fill="url(#vellum)"/>
+      <path d="M7 8V24" stroke="#fffcda" stroke-width="1.7"/>
+      <path d="M10 13H21M10 17H23M10 21H15" stroke="#94523e" stroke-width="1.9"/>
+      <path d="M18 28L19 20H26Z" fill="#fffbd0" stroke="#793b2d" stroke-width="1.4"/>
+      <path d="M18 7L16 12" stroke="#423059" stroke-width="2.8"/>
+      <circle cx="18" cy="6" r="4.3" fill="url(#ruby)" stroke-width="1.7"/>
+      <circle cx="17" cy="5" r="1.4" fill="#fff4cc" stroke="none"/>
+    </g>
+    <g id="item-10" transform="translate(33.3 33.3) scale(.92)">
+      <title>Sea Charts</title>
+      <path d="M2 8L12 4L20 8L29 4L30 24L20 28L12 24L2 28Z" fill="url(#vellum)"/>
+      <path d="M3 16L7 13L11 16L13 20L20 21L23 18L25 13L28 12L29 23L20 27L12 23L3 26Z" fill="url(#lagoon)" stroke="none"/>
+      <path d="M12 5V23L20 27V9Z" fill="#6d4647" stroke="none" opacity=".3"/>
+      <path d="M5 20L9 18L15 21M20 24L24 22" fill="none" stroke="#effffb" stroke-width="1.6"/>
+      <path d="M18 8L20 13L25 14L20 16L18 21L16 16L11 14L16 13Z" fill="#ef4029" stroke="#713533" stroke-width="1.3"/>
+      <path d="M18 10V14H14L16 13Z" fill="#fffddd" stroke="none"/>
+    </g>
+    <g id="item-11" transform="translate(65.4 33.8) scale(.9)">
+      <title>Key</title>
+      <path fill-rule="evenodd" d="M16 13A8 8 0 1 1 20 17L16 21L19 24L16 27L13 24L11 26L13 28L10 30L3 24Z M20 7A3.5 3.5 0 1 0 25 12A3.5 3.5 0 1 0 20 7Z" fill="url(#brass)"/>
+      <path d="M6 24L17 13M16 10Q16 5 21 4" stroke="#fffacb" fill="none" stroke-width="1.7"/>
+      <path d="M13 14L19 20" stroke="#713636" stroke-width="3.6"/>
+      <path d="M13 13L19 19" stroke="#ffcd52" stroke-width="2.1"/>
+    </g>
+    <g id="item-12" transform="translate(96.8 32.8) scale(.95) rotate(-8 16 16)">
+      <title>Card Key A</title>
+      <use xlink:href="#card" color="#e23e38"/>
+      <path d="M16.5 18.5L20 10.5H21L24.5 18.5M18 16.5H23" stroke="#fff9db" stroke-width="2.4" fill="none"/>
+    </g>
+    <g id="item-13" transform="translate(128.8 32.8) scale(.95) rotate(8 16 16)">
+      <title>Card Key B</title>
+      <use xlink:href="#card" color="#285fbe"/>
+      <path d="M17 10.5V18.5H21Q26 18.5 24 15.5Q23.5 14.5 21 14.5H18L21 14.5C25 14.5 25 10.5 21 10.5Z" fill="none" stroke="#e0fffb" stroke-width="2.2"/>
+    </g>
+    <g id="item-14" transform="translate(160.8 32.8) scale(.95) rotate(-11 16 16)">
+      <title>Old Passport</title>
+      <use xlink:href="#book" color="#914238"/>
+      <path d="M6 18L26 9V15L6 24Z" fill="url(#vellum)" stroke="#4d282f" stroke-width="1.6"/>
+      <path d="M20 4H26V10Z" fill="#dd9c57" stroke-width="1.3"/>
+      <path d="M10 19L16 16" stroke="#fff8b6" stroke-width="1.7"/>
+      <path d="M8 27L17 25L20 27L24 25" stroke="#aa6130" stroke-width="1.4" fill="none"/>
+    </g>
+    <g id="item-15" transform="translate(192 32)">
+      <title>Fountain Pen</title>
+      <path d="M3 29L6 16L11 12L20 21L16 26Z" fill="url(#brass)"/>
+      <path d="M4 28L11 21" stroke="#642c2c" stroke-width="1.4"/>
+      <path d="M6 23L7 17L11 15L13 17Z" fill="#fff8b9" stroke="none"/>
+      <circle cx="11" cy="21" r="1.8" fill="#633132" stroke="none"/>
+      <path d="M10 13L21 3C25 0 32 7 29 11L19 22Z" fill="url(#indigo)"/>
+      <path d="M13 10L22 19L19 22L10 13Z" fill="url(#brass)" stroke-width="1.6"/>
+      <path d="M16 10L22 5Q24 4 25 5" stroke="#f1faff" fill="none" stroke-width="2.3"/>
+      <path d="M22 14L28 8" stroke="#e99027" stroke-width="2"/>
+      <path d="M22 13L27 8" stroke="#ffea8f" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,107 @@
+{
+  "actorPacks": ["heroes", "forms", "enemies"],
+  "stages": [
+    {
+      "id": "extract",
+      "label": "Extract and convert game data",
+      "description": "Extract a USA disc and convert it to editable files"
+    },
+    {
+      "id": "catalog",
+      "label": "Index the converted files",
+      "description": "Index the converted files, animation sheets and music"
+    },
+    {
+      "id": "textures",
+      "label": "Build texture editions",
+      "description": "Build Faithful or use a local release, then render the selected editions"
+    },
+    {
+      "id": "actors",
+      "label": "Add sprite animations",
+      "description": "Discover missing actor cells, render and verify them across installed editions"
+    },
+    {
+      "id": "artwork",
+      "label": "Render editable artwork",
+      "description": "Generate editable glyphs, icons, portrait finishes and emission masks"
+    },
+    {
+      "id": "apply",
+      "label": "Install reviewed artwork",
+      "description": "Install reviewed artwork into the local project"
+    },
+    {
+      "id": "audio",
+      "label": "Master audio and build packs",
+      "description": "Master WAV and FLAC, then build XA and instrument packs"
+    },
+    {
+      "id": "listening",
+      "label": "Build listening trials",
+      "description": "Compare twelve short sound and music excerpts with level-matched treatments"
+    },
+    {
+      "id": "movies",
+      "label": "Restore the opening movie",
+      "description": "Restore the 231-frame opening in two styles and build Enhanced movie packs"
+    },
+    {
+      "id": "workflows",
+      "label": "Compare local ComfyUI workflows",
+      "description": "Run local ComfyUI upscalers on eight samples and export editable graphs"
+    },
+    {
+      "id": "spells",
+      "label": "Capture spells",
+      "description": "Prove casts, collect render inputs and record synchronized comparisons"
+    },
+    {
+      "id": "draw_stream",
+      "label": "Prepare live spell playback",
+      "description": "Replay all direct casts as editable battle layers with FLAC audio"
+    },
+    {
+      "id": "compare",
+      "label": "Capture gameplay comparisons",
+      "description": "Record matched fields, story, widescreen and display settings"
+    },
+    {
+      "id": "refresh",
+      "label": "Refresh catalog and bindings",
+      "description": "Update palettes, PBR and relief maps, duplicate reports, bindings and available captures"
+    },
+    {
+      "id": "verify",
+      "label": "Verify packed pixels",
+      "description": "Decode every installed render and check animation timings"
+    },
+    {
+      "id": "extra",
+      "label": "Build optional area packs",
+      "description": "Build the optional neighboring field draws as a separate project"
+    },
+    {
+      "id": "disc",
+      "label": "Check disc files",
+      "description": "Check the imported disc against its original digest or index an extracted copy"
+    },
+    {
+      "id": "supplement",
+      "label": "Extend an older base",
+      "description": "Add the US release captures to an unextended Faithful base"
+    },
+    {
+      "id": "status",
+      "label": "Inspect project coverage",
+      "description": "Show catalog counts and gaps without changing the project"
+    }
+  ],
+  "assets": {
+    "lettering": "Lettering and fonts",
+    "icons": "Menu and battle icons",
+    "portraits": "Portraits",
+    "lighting": "Lights and emission masks",
+    "spells": "Spell textures"
+  }
+}

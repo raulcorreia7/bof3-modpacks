@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="736" height="32" viewBox="0 0 736 32" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="steel" x2="0.5" y2="1">
+      <stop stop-color="#d6d6d6"/><stop offset=".46" stop-color="#949494"/>
+      <stop offset=".72" stop-color="#6b6b6b"/><stop offset="1" stop-color="#424242"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".35" y2="1">
+      <stop stop-color="#dee700"/><stop offset=".42" stop-color="#ce8c00"/>
+      <stop offset="1" stop-color="#734200"/>
+    </linearGradient>
+    <linearGradient id="ember" x2="0" y2="1">
+      <stop stop-color="#ad6300"/><stop offset=".72" stop-color="#ce8c00"/>
+      <stop offset="1" stop-color="#ad6300"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2=".85" y2=".6">
+      <stop stop-color="#21ce5a"/><stop offset="1" stop-color="#107b29"/>
+    </linearGradient>
+    <radialGradient id="bead" cx=".28" cy=".2" r=".78">
+      <stop stop-color="#d6d6d6"/><stop offset=".48" stop-color="#949494"/>
+      <stop offset="1" stop-color="#5a5a5a"/>
+    </radialGradient>
+    <radialGradient id="aether" cx=".4" cy=".28" r=".74">
+      <stop stop-color="#d6d6d6"/><stop offset=".43" stop-color="#4a4af7"/>
+      <stop offset=".76" stop-color="#4208ff"/><stop offset="1" stop-color="#18009c"/>
+    </radialGradient>
+    <radialGradient id="ruby" cx=".32" cy=".28" r=".75">
+      <stop stop-color="#ff4abd"/><stop offset=".68" stop-color="#a5294a"/>
+      <stop offset="1" stop-color="#6b0000"/>
+    </radialGradient>
+  </defs>
+
+  <g id="row-0">
+    <path fill="url(#ember)" stroke="#734200" stroke-width="2.6" d="M11 1.5Q19 3 21 13Q25 11 26 6Q33 16 29 25Q26 31 16 31Q1 31 1.5 14Q6 17 7 11Q12 10 11 1.5Z"/>
+    <path fill="#734200" d="M11 3L13 16Q8 14 9 10ZM24 16Q25 11 28 9L29 14Z"/>
+    <path fill="#dee700" d="M9 25Q8 21 12 20L14 12L19 19Q23 19 25 15Q26 25 19 28Q13 30 9 25Z"/>
+  </g>
+  <g id="row-1" transform="translate(32)">
+    <path fill="#181818" d="M0 19L19 1L32 0L30 15L12 32L0 32Z"/>
+    <path fill="#4208ff" stroke="#18009c" stroke-width="1.8" d="M1 18L18 1L31 1L29 12L12 30L2 30Z"/>
+    <path fill="#4a4af7" d="M1 18L18 1L31 1L21 12L28 12L18 17L10 15L13 20L4 27Z"/>
+    <path fill="#21ce5a" d="M16 3L28 1L24 5L20 5L22 12L17 10Z"/>
+    <path fill="#18009c" d="M1 20L8 16L4 29ZM10 15L16 19L10 30Z"/>
+  </g>
+  <g id="row-2" transform="translate(64)">
+    <path fill="#dee700" stroke="#ad6300" stroke-width="1.7" d="M31 1L20 12L27 17L4 31L16 16H12L24 2Z"/>
+    <path fill="#ce8c00" d="M5 31L20 19L18 23ZM18 12L25 16L21 19L21 16ZM23 3L30 1L27 5Z"/>
+  </g>
+  <g id="row-3" transform="translate(96)">
+    <path fill="url(#leaf)" stroke="#084200" stroke-width="2.6" d="M1 29Q15 29 14 15Q9 7 30 1Q30 8 21 11Q32 17 23 26L18 25L14 28Q7 32 1 29Z"/>
+    <path fill="#084200" d="M14 18Q16 10 26 6L20 13L26 15L22 16L22 25L18 26L20 19Z"/>
+    <path fill="none" stroke="#21ce5a" stroke-width="2.8" d="M7 27Q17 28 19 17"/>
+  </g>
+  <g id="row-4" transform="translate(128)">
+    <path fill="#4a3121" stroke="#212121" stroke-width="2.6" d="M1.5 18L12 3L17 1.5L30 14L28 22L22 29L10 30L5 25Z"/>
+    <path fill="#6b4a31" d="M2 19L13 4L20 9L14 13L11 19Z"/>
+    <path fill="#212121" d="M3 21L18 17L21 11L24 16L29 15L22 28L15 29L17 24L9 22Z"/>
+    <path fill="#4a3121" d="M8 24L14 23L13 28H8Z"/>
+  </g>
+  <g id="row-5" transform="translate(160)">
+    <path fill="#949494" stroke="#5a5a5a" stroke-width="1.5" d="M18 1L21 11L31 14L21 17L18 27L15 17L5 14L15 11Z"/>
+    <path fill="#d6d6d6" d="M18 4L20 12L27 14L20 16L18 23L16 16L9 14L16 12Z"/>
+  </g>
+  <g id="row-6" transform="translate(192)">
+    <circle cx="14" cy="18" r="8.5" fill="url(#bead)" stroke="#212121" stroke-width="3"/>
+    <ellipse cx="11" cy="14.8" rx="2.5" ry="2" fill="#d6d6d6"/>
+    <path d="M9 21Q14 24 19 19" fill="none" stroke="#5a5a5a" stroke-width="1.5"/>
+  </g>
+  <g id="row-7" transform="translate(224)">
+    <path fill="#a5294a" stroke="#212121" stroke-width="3" d="M10 2H22V10H30V22H22V30H10V22H2V10H10Z"/>
+    <path fill="#ff4abd" d="M12 5H16V16H5V12H12Z"/>
+  </g>
+  <g id="row-8" transform="translate(256)">
+    <path fill="#5a5a5a" stroke="#212121" stroke-width="3" d="M2 2L13 4L23 15L16 23L5 14Z"/>
+    <path fill="#d6d6d6" d="M4 4L12 6L21 16L18 19Z"/>
+    <path fill="#949494" d="M5 6L18 19L15 21L8 13Z"/>
+    <path fill="url(#gold)" stroke="#212121" stroke-width="2.5" d="M22 18L30 26L27 30L18 22L14 27L11 24L25 10L28 13Z"/>
+    <path d="M16 20L25 12" stroke="#dee700" stroke-width="2"/>
+    <circle cx="20" cy="19" r="2" fill="#dee700"/>
+  </g>
+  <g id="row-9" transform="translate(288)">
+    <path fill="url(#steel)" stroke="#212121" stroke-width="3" d="M2 27V16Q2 2 16 2Q30 2 30 16V27L25 30H7Z"/>
+    <path fill="#212121" d="M8 16Q16 13 24 16L26 29H6Z"/>
+    <path d="M4 17Q16 11 28 17" stroke="#949494" stroke-width="3" fill="none"/>
+    <path d="M9 11Q10 5 15 5" stroke="#d6d6d6" stroke-width="3" fill="none"/>
+    <path fill="#5a5a5a" d="M11 14H21L19 19H13Z"/>
+  </g>
+  <g id="row-10" transform="translate(320)">
+    <path fill="url(#steel)" stroke="#212121" stroke-width="3" d="M2 5Q14 -1 26 5V17Q25 24 14 30Q3 24 2 17Z"/>
+    <path fill="#212121" d="M14 5L23 7V17Q22 22 14 27Z"/>
+    <path d="M5 15H23M14 5V24" stroke="#5a5a5a" stroke-width="3"/>
+    <path d="M5 8L13 5L13 13H6" fill="none" stroke="#d6d6d6" stroke-width="1.8"/>
+    <circle cx="13" cy="14" r="2.5" fill="#949494"/>
+  </g>
+  <g id="row-11" transform="translate(352)">
+    <path fill="url(#steel)" stroke="#212121" stroke-width="3" d="M2 13Q2 3 8 2L12 6H20L24 2Q30 3 30 13H26L22 29H10L6 13Z"/>
+    <path fill="#212121" d="M8 14L11 19L16 21L21 19L25 14L22 27H10ZM9 4L16 9L23 4Z"/>
+    <path fill="#5a5a5a" d="M12 24H20V27H12Z"/>
+    <path fill="#d6d6d6" d="M12 10L16 13L13 17ZM2 9H7V12H2Z"/>
+    <path d="M9 6L8 13M23 6L24 13" stroke="#5a5a5a" stroke-width="2"/>
+  </g>
+  <g id="row-12" transform="translate(384)">
+    <circle cx="18" cy="18" r="11" fill="none" stroke="#212121" stroke-width="7"/>
+    <circle cx="18" cy="18" r="11" fill="none" stroke="url(#gold)" stroke-width="4"/>
+    <path d="M8 23Q10 27 15 28" stroke="#ce8c00" stroke-width="3" fill="none"/>
+    <path fill="url(#ruby)" stroke="#6b0000" stroke-width="2.6" d="M1.5 5L6 1.5H12L15 6L12 14H5L1.5 11Z"/>
+    <path fill="#ff4abd" d="M3 6L7 3L11 5L10 11H4Z"/>
+    <circle cx="6" cy="6" r="2" fill="#d6d6d6"/>
+  </g>
+  <g id="row-13" transform="translate(416)">
+    <path fill="#212121" stroke="#5a5a5a" stroke-width="3" d="M10 3H18V16L26 26Q28 30 23 30H5Q0 30 2 26L10 16Z"/>
+    <path fill="#6b0000" d="M12 16Q15 18 17 17L24 28H4Z"/>
+    <path d="M7 2H21M6 27L10 21M10 30H18" stroke="#949494" stroke-width="2.7"/>
+  </g>
+  <g id="row-14" transform="translate(448)">
+    <path fill="url(#steel)" stroke="#212121" stroke-width="3" d="M6 22Q1.5 20 1.5 13Q2 2 15 2Q30 2 30 14Q30 21 23 22L21 30H8Z"/>
+    <path fill="#212121" d="M4 12L12 13Q11 20 6 19Q3 18 4 12ZM17 13L27 12Q29 19 23 19Q17 19 17 13ZM15 17L18 23H12Z"/>
+    <path d="M8 8Q10 5 15 5" fill="none" stroke="#d6d6d6" stroke-width="3"/>
+    <path d="M12 29V26M17 29V26" stroke="#212121" stroke-width="2.5"/>
+  </g>
+  <g id="row-15" transform="translate(480)">
+    <path fill="url(#aether)" stroke="#18009c" stroke-width="2.4" d="M2 21Q11 32 19 21Q6 21 5 11Q4 2 15 1.5Q29 1 30 13Q30 22 19 29Q9 34 2 21Z"/>
+    <path fill="#21ce5a" d="M10 7L18 5L25 13L22 20L16 15L10 11Z"/>
+    <ellipse cx="14" cy="8" rx="4" ry="4.5" fill="#d6d6d6"/>
+    <path d="M8 26Q14 29 20 24" fill="none" stroke="#4208ff" stroke-width="2.5"/>
+  </g>
+  <g id="row-16" transform="translate(512)" fill="none">
+    <path d="M10 30Q10 26 16 26Q27 25 26 12Q26 2 15 2Q4 2 6 12Q7 19 13 18Q21 17 17 11Q15 9 13 11" stroke="#5a5a5a" stroke-width="5"/>
+    <path d="M10 30Q10 25 16 25Q27 24 26 12Q26 2 15 2Q4 2 6 12Q7 19 13 18Q20 17 17 11Q15 9 13 11" stroke="#949494" stroke-width="3.3"/>
+  </g>
+  <g id="row-17" transform="translate(544)">
+    <path fill="url(#gold)" stroke="#6b4a31" stroke-width="2.7" d="M14 1.5L19 10L30 13L21 20L25 30L14 25L2 30L7 19L1.5 10L10 10Z"/>
+    <path fill="#dee700" d="M14 7L16 15L10 20L9 16L3 13H12Z"/>
+    <path fill="#ce8c00" d="M16 15L26 13L19 18L21 25L14 21L8 25L10 20Z"/>
+  </g>
+  <g id="row-18" transform="translate(576)">
+    <path fill="#949494" stroke="#212121" stroke-width="3.5" d="M2 29V26L14 10L29 26V29Z"/>
+    <path fill="#d6d6d6" d="M2 26L14 13L17 16L7 26Z"/>
+  </g>
+  <g id="row-19" transform="translate(608)">
+    <path fill="#949494" stroke="#212121" stroke-width="3.5" d="M2 6H30V9L14 26L2 11Z"/>
+    <path fill="#d6d6d6" d="M1 8H28L26 12H3Z"/>
+  </g>
+  <g id="row-20" transform="translate(640)">
+    <path d="M14 10V27M2 15Q2 29 14 29Q26 29 26 15" fill="none" stroke="#212121" stroke-width="6"/>
+    <path d="M14 11V28M2 20Q2 28 14 28Q26 28 26 20" fill="none" stroke="#949494" stroke-width="3.8"/>
+    <circle cx="14" cy="6" r="4.1" fill="#212121" stroke="url(#steel)" stroke-width="3.8"/>
+    <path d="M11 4Q13 1 17 3M3 23L5 26M23 26L25 23" fill="none" stroke="#d6d6d6" stroke-width="2.7"/>
+  </g>
+  <g id="row-21" transform="translate(672)">
+    <path fill="none" stroke="#212121" stroke-width="7" d="M6 29V4Q23 4 29 29"/>
+    <path d="M6 9V31" stroke="#5a5a5a" stroke-width="4"/>
+    <path fill="none" stroke="#ad6300" stroke-width="4.2" d="M2 2Q22 2 30 30"/>
+    <path d="M17 8L21 12M26 20L28 24" stroke="#ce8c00" stroke-width="4"/>
+    <path d="M24 16L25 18M30 27V30" stroke="#dee700" stroke-width="3.7"/>
+    <path d="M1 2H4" stroke="#949494" stroke-width="3.5"/>
+  </g>
+  <g id="row-22" transform="translate(704)">
+    <path fill="url(#steel)" stroke="#212121" stroke-width="3" d="M1.5 18Q4 6 11 6L15 2L20 6L25 11L30 6V25L24 21L19 28L8 30Q2 27 1.5 18Z"/>
+    <path fill="#d6d6d6" d="M4 15Q11 5 18 9Q22 14 26 13L30 9V18L24 17L18 23H11L9 17Z"/>
+    <path d="M11 12Q17 15 13 21" fill="none" stroke="#949494" stroke-width="2"/>
+    <circle cx="10" cy="17" r="2.4" fill="#212121"/>
+  </g>
+</svg>

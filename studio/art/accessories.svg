@@ -1,0 +1,479 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="256" height="224" viewBox="0 0 256 224" stroke-linejoin="round" stroke-linecap="round">
+  <title>Accessories and fishing tackle · category 4 · slots 1 through 51</title>
+  <defs>
+    <linearGradient id="gold" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#fff5a8"/><stop offset=".23" stop-color="#ffcf39"/>
+      <stop offset=".57" stop-color="#e28c0e"/><stop offset=".8" stop-color="#ad5118"/><stop offset="1" stop-color="#723026"/>
+    </linearGradient>
+    <linearGradient id="silver" x1=".25" x2=".65" y2="1">
+      <stop stop-color="#fcfaf1"/><stop offset=".37" stop-color="#c5e0ec"/>
+      <stop offset=".58" stop-color="#8ca1c6"/><stop offset="1" stop-color="#4d4a75"/>
+    </linearGradient>
+    <linearGradient id="hide" x2=".3" y2="1">
+      <stop stop-color="#f8a453"/><stop offset=".24" stop-color="#c45525"/>
+      <stop offset=".68" stop-color="#893127"/><stop offset="1" stop-color="#501c2b"/>
+    </linearGradient>
+    <linearGradient id="sea" x1=".15" x2=".72" y2="1">
+      <stop stop-color="#96fff2"/><stop offset=".35" stop-color="#23d8ed"/>
+      <stop offset=".72" stop-color="#176aca"/><stop offset="1" stop-color="#2e326f"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2=".3" y2="1">
+      <stop stop-color="#eafa63"/><stop offset=".32" stop-color="#92d930"/>
+      <stop offset=".72" stop-color="#289c55"/><stop offset="1" stop-color="#0a534d"/>
+    </linearGradient>
+    <linearGradient id="wine" x1=".2" x2=".74" y2="1">
+      <stop stop-color="#ffcc89"/><stop offset=".28" stop-color="#ff6565"/>
+      <stop offset=".55" stop-color="#e62c53"/><stop offset="1" stop-color="#771637"/>
+    </linearGradient>
+    <linearGradient id="iris" x1=".1" x2=".65" y2="1">
+      <stop stop-color="#fecbfc"/><stop offset=".33" stop-color="#c479ef"/>
+      <stop offset=".66" stop-color="#7943c9"/><stop offset="1" stop-color="#432461"/>
+    </linearGradient>
+    <radialGradient id="opal" cx=".35" cy=".29" r=".7">
+      <stop stop-color="#e3ffff"/><stop offset=".24" stop-color="#55f2f7"/>
+      <stop offset=".72" stop-color="#1561d8"/><stop offset="1" stop-color="#462580"/>
+    </radialGradient>
+    <radialGradient id="ruby" cx=".32" cy=".27" r=".7">
+      <stop stop-color="#ffd4cd"/><stop offset=".23" stop-color="#ff6589"/>
+      <stop offset=".66" stop-color="#d20a4e"/><stop offset="1" stop-color="#81082c"/>
+    </radialGradient>
+    <g id="band">
+      <path d="M10 12C18 6 28 10 29 18S24 31 16 29C8 28 5 20 10 12Z
+               M14 16C11 20 14 25 19 24C24 24 26 19 22 16Q18 13 14 16" fill-rule="evenodd"
+            stroke="#2b1928" stroke-width="2.1"/>
+      <path d="M22 11Q28 13 27 19M11 22L14 26" stroke="#fff4af" stroke-width="2.4" fill="none"/>
+      <path d="M20 27Q25 26 27 22" stroke="#f59a38" stroke-width="1.5" fill="none"/>
+    </g>
+    <g id="belt">
+      <path fill="url(#hide)" stroke="#281723" stroke-width="2.4"
+            d="M2 9Q13 1 27 7L30 19Q20 29 4 25Z"/>
+      <path fill="#381e26" d="M5 10Q14 5 26 9Q16 15 5 10"/>
+      <path fill="none" stroke="#ffb356" stroke-width="2" d="M4 13L9 14M24 13L28 11M5 22L9 22M25 19L28 17"/>
+    </g>
+    <g id="boot">
+      <path d="M14 4L28 6L23 19L25 25L21 29L15 27L6 29Q0 28 3 22Q5 19 11 18L16 11Z" stroke="#291827" stroke-width="2.4"/>
+      <path fill="#452239" d="M3 25L13 24L21 22L24 25L21 28L15 26L6 28Z"/>
+      <path d="M5 23Q8 20 11 21M19 11L16 17" fill="none" stroke="#ffe2a3" stroke-width="2.2"/>
+      <path fill="url(#gold)" stroke="#52202a" stroke-width="1.6" d="M13 3L29 5L27 11L14 9ZM13 16L22 19L21 22L11 19Z"/>
+    </g>
+    <g id="cord" stroke="#2b1928" fill="none">
+      <path d="M6 4Q16 1 26 4L16 22Z" stroke-width="5"/>
+      <path d="M6 4Q16 1 26 4L16 22Z" stroke="url(#gold)" stroke-width="2.4"/>
+    </g>
+    <g id="bell">
+      <path fill="url(#gold)" stroke="#321928" stroke-width="2.2"
+            d="M7 21Q11 18 10 14C10 6 22 6 22 14Q21 18 25 21L25 25H7Z"/>
+      <path stroke="#fff48d" stroke-width="2.5" fill="none" d="M13 17L14 13M9 22H19"/>
+      <path fill="#fc9429" stroke="#412027" stroke-width="2" d="M12 25H20Q16 33 12 25Z"/>
+    </g>
+    <path id="spark" fill="#ffffe9" d="M0 -5L1.5 -1.5L5 0L1.5 1.5L0 5L-1.5 1.5L-5 0L-1.5 -1.5Z"/>
+  </defs>
+
+  <!-- Equipment. The hoop tilts toward the same upper-left light as the stock accessory symbol. -->
+  <g id="item-1">
+    <title>Titan Belt</title>
+    <use xlink:href="#belt"/>
+    <path fill="url(#gold)" stroke="#2b1928" stroke-width="2.2"
+          d="M8 11L25 9L25 23L17 29L8 24Z"/>
+    <path fill="#5b302c" d="M11 14L22 13L22 17L19 17L18 24H15L14 18H11Z"/>
+    <path stroke="#fff7c0" stroke-width="2" d="M10 17V13L17 12" fill="none"/>
+  </g>
+  <g id="item-2" transform="translate(32 0)">
+    <title>High Boots</title>
+    <use xlink:href="#boot" fill="url(#hide)"/>
+    <path fill="#ffe195" d="M17 11L24 12L23 14L16 13ZM16 14L22 15L21 17L15 16Z"/>
+  </g>
+  <g id="item-3" transform="translate(64 0)">
+    <title>Speed Boots</title>
+    <use xlink:href="#boot" fill="url(#sea)"/>
+    <path fill="url(#silver)" stroke="#281d38" stroke-width="2"
+          d="M16 19Q14 11 30 3L28 11L25 13L28 14L23 18Z"/>
+    <path fill="#fff" d="M18 16L27 7L24 12Z"/>
+  </g>
+  <g id="item-4" transform="translate(96 0)">
+    <title>Wisdom Ring</title>
+    <use xlink:href="#band" fill="url(#gold)"/>
+    <path fill="url(#gold)" stroke="#281725" stroke-width="2" d="M2 10L11 2L22 8L12 20L3 16Z"/>
+    <circle cx="11" cy="10" r="5.6" stroke="#592847" stroke-width="1.5" fill="url(#opal)"/>
+    <circle cx="9.5" cy="8" r="2" fill="#fff"/>
+  </g>
+  <g id="item-5" transform="translate(128 0)">
+    <title>Lion’s Belt</title>
+    <use xlink:href="#belt"/>
+    <path fill="url(#gold)" stroke="#391725" stroke-width="2"
+          d="M5 8L11 8L16 4L21 8L27 7L24 14L26 19L16 29L6 20L8 14Z"/>
+    <path fill="#ffe688" d="M10 10L16 12L22 10L21 18L16 24L11 19Z"/>
+    <path fill="#441523" d="M10 12L15 15L14 17L11 16ZM22 12L17 15L18 17L21 16ZM13 18H19L16 22Z"/>
+  </g>
+  <g id="item-6" transform="translate(160 0)">
+    <title>Dream Ring</title>
+    <use xlink:href="#band" fill="url(#iris)"/>
+    <path fill="url(#gold)" stroke="#301c35" stroke-width="2"
+          d="M14 2C-5 1 0 28 18 18L21 12Q8 17 14 2Z"/>
+    <use xlink:href="#spark" transform="translate(20 6)"/>
+  </g>
+  <g id="item-7" transform="translate(192 0)">
+    <title>Midas Stone</title>
+    <path fill="url(#gold)" stroke="#301827" stroke-width="2.5" d="M3 12L12 3L24 5L30 14L24 25L12 29L3 23Z"/>
+    <path fill="#ffee73" d="M4 12L12 4L22 6L15 12L12 22L6 20Z"/>
+    <path fill="#bd5c13" d="M15 12L23 7L28 14L21 17Z"/>
+    <path fill="#fcb731" d="M14 24L21 18L25 19L22 24Z"/>
+    <use xlink:href="#spark" transform="translate(10 10)"/>
+  </g>
+  <g id="item-8" transform="translate(224 0)">
+    <title>Balance Ring</title>
+    <use xlink:href="#band" fill="url(#gold)"/>
+    <circle cx="11" cy="11" r="9" stroke="#2c1a28" stroke-width="2" fill="url(#silver)"/>
+    <path fill="#342050" d="M11 3A8 8 0 0 1 11 19C5 19 5 11 11 11S17 3 11 3"/>
+    <circle cx="11" cy="7" r="2" fill="#342050"/><circle cx="11" cy="15" r="2" fill="#fff6ba"/>
+  </g>
+  <g id="item-9" transform="translate(0 32)">
+    <title>Bat Amulet</title>
+    <use xlink:href="#cord"/>
+    <path fill="url(#iris)" stroke="#221427" stroke-width="2"
+          d="M2 9L11 11L14 15L18 15L21 11L30 9L27 23L22 20L20 24L16 29L12 24L10 20L5 23Z"/>
+    <path fill="#482562" d="M4 12L13 18L9 18L6 20ZM28 12L19 18L23 18L26 20Z"/>
+    <path fill="url(#ruby)" stroke="#2e1729" stroke-width="1.6" d="M11 16L16 13L21 16L16 25Z"/>
+  </g>
+  <g id="item-10" transform="translate(32 32)">
+    <title>Ring of Ice</title>
+    <use xlink:href="#band" fill="url(#silver)"/>
+    <path fill="url(#sea)" stroke="#211934" stroke-width="2"
+          d="M3 14L3 6L8 9L12 2L15 9L22 6L18 16L10 21Z"/>
+    <path fill="#caffff" d="M9 10L12 5L13 11L10 17ZM4 8L8 11L7 15Z"/>
+    <path fill="#4a68cd" d="M10 18L17 14L19 9L15 12Z"/>
+  </g>
+  <g id="item-11" transform="translate(64 32)">
+    <title>Ring of Fire</title>
+    <use xlink:href="#band" fill="url(#gold)"/>
+    <path fill="url(#wine)" stroke="#431624" stroke-width="2"
+          d="M11 2Q21 7 19 16Q14 25 5 18Q0 13 5 6L8 10Q12 8 11 2Z"/>
+    <path fill="#ff8e04" d="M6 13L10 14L14 6Q22 18 11 19Q6 19 6 13Z"/>
+    <path fill="#ffef63" d="M9 15L13 11Q17 18 11 19Z"/>
+  </g>
+  <g id="item-12" transform="translate(96 32)">
+    <title>Thunder Ring</title>
+    <use xlink:href="#band" fill="url(#iris)"/>
+    <path fill="#ffce1d" stroke="#341932" stroke-width="2.1" d="M11 3H21L14 10H20L5 23L9 14H3Z"/>
+    <path fill="#fff7ac" d="M12 4H17L8 12H6Z"/>
+  </g>
+  <g id="item-13" transform="translate(128 32)">
+    <title>Talisman</title>
+    <use xlink:href="#cord"/>
+    <path fill="url(#wine)" stroke="#361527" stroke-width="2" d="M10 10L22 8L25 25L19 30L12 27Z"/>
+    <path fill="#ffdf79" d="M12 12L20 11L22 22L14 24Z"/>
+    <path fill="#99242a" d="M16 12L20 17L17 22L14 18Z"/>
+    <path stroke="#ffbd36" stroke-width="2" d="M15 25V29M20 25L21 29"/>
+  </g>
+  <g id="item-14" transform="translate(160 32)">
+    <title>Diamond Ring</title>
+    <use xlink:href="#band" fill="url(#silver)"/>
+    <path fill="url(#sea)" stroke="#201837" stroke-width="2" d="M2 9L6 4H17L21 9L11 20Z"/>
+    <path fill="#cedbff" d="M4 9L7 5L16 5L19 9L12 11Z"/>
+    <path fill="#fff" d="M8 9L11 5L14 9L11 17Z"/>
+    <use xlink:href="#spark" transform="translate(20 5) scale(.8)"/>
+  </g>
+  <g id="item-15" transform="translate(192 32)">
+    <title>Life Sandals</title>
+    <path fill="url(#hide)" stroke="#281829" stroke-width="2.4"
+          d="M5 20Q0 12 5 7Q11 3 16 8L17 21Q16 30 9 29ZM19 15Q16 5 21 3Q28 1 30 8L28 21Q23 27 19 22Z"/>
+    <path stroke="#ffba59" fill="none" stroke-width="3" d="M5 12L10 16L14 11M7 21L14 20M20 8L24 12L28 8M21 17L27 17"/>
+    <path fill="#65eb8d" stroke="#23513a" stroke-width="1.5" d="M9 18Q6 11 15 10Q14 16 9 18ZM23 14Q21 8 29 7Q27 14 23 14Z"/>
+  </g>
+  <g id="item-16" transform="translate(224 32)">
+    <title>Light Bangle</title>
+    <path fill="url(#gold)" fill-rule="evenodd" stroke="#341d2b" stroke-width="2.2"
+          d="M2 18C2 4 26 0 29 13C33 26 10 36 3 24Z M9 17Q14 20 23 13Q18 5 9 17Z"/>
+    <path fill="none" stroke="#fff699" stroke-width="2.5" d="M5 17Q5 7 18 6M8 23L13 24"/>
+    <path fill="#74f6ff" stroke="#4b2436" stroke-width="1.6" d="M12 22L17 17L23 19L21 25L16 27Z"/>
+    <use xlink:href="#spark" transform="translate(24 7)"/>
+  </g>
+  <g id="item-17" transform="translate(0 64)">
+    <title>Barrier Ring</title>
+    <use xlink:href="#band" fill="url(#silver)"/>
+    <path fill="url(#silver)" stroke="#251931" stroke-width="2.3" d="M2 5L11 2L20 5L19 15L11 22L4 16Z"/>
+    <path fill="#2879bd" d="M5 7L11 5L17 7L16 14L11 18L6 14Z"/>
+    <path fill="#a5fffc" d="M6 8L11 6V17L7 13Z"/>
+  </g>
+  <g id="item-18" transform="translate(32 64)">
+    <title>Hawk’s Ring</title>
+    <use xlink:href="#band" fill="url(#gold)"/>
+    <path fill="url(#silver)" stroke="#251931" stroke-width="2.2" d="M2 3Q9 7 15 6Q22 6 22 17L14 14L9 20L5 16L8 13L3 11L7 9Z"/>
+    <path fill="#6c3921" d="M13 11Q23 8 22 19Q20 15 13 15Z"/>
+    <path fill="#ffda40" d="M14 11Q20 10 21 15L14 13Z"/>
+    <path fill="#311730" d="M7 8L15 9L12 13Z"/>
+  </g>
+  <g id="item-19" transform="translate(64 64)">
+    <title>Artemis’ Cap</title>
+    <path fill="url(#leaf)" stroke="#241934" stroke-width="2.5" d="M7 18Q6 10 17 7L28 12L25 16L28 21L21 23Q12 30 2 25Z"/>
+    <path fill="url(#silver)" stroke="#331930" stroke-width="2" d="M16 19L19 8L28 2L26 10L21 12L23 14Z"/>
+    <path stroke="#ffcd52" stroke-width="3" d="M8 18L24 20"/>
+    <path fill="#27674c" d="M5 24L10 20L17 22Z"/>
+    <circle cx="16" cy="19" r="3.5" stroke="#632237" stroke-width="1.5" fill="url(#ruby)"/>
+  </g>
+  <g id="item-20" transform="translate(96 64)">
+    <title>Bell Collar</title>
+    <path d="M4 10Q16 1 28 10L27 15Q16 23 5 15Z" stroke="#231b32" stroke-width="5" fill="none"/>
+    <path d="M4 10Q16 1 28 10L27 15Q16 23 5 15Z" stroke="#e64247" stroke-width="2.8" fill="none"/>
+    <use xlink:href="#bell" transform="translate(0 2)"/>
+  </g>
+  <g id="item-21" transform="translate(128 64)">
+    <title>Holy Mantle</title>
+    <path fill="url(#silver)" stroke="#231b32" stroke-width="2.4" d="M10 4L20 3L26 10L25 16L30 26L21 24L16 29L3 25L8 14L6 9Z"/>
+    <path fill="#fffee5" d="M10 12L15 13L10 22L6 23ZM17 14L20 20L15 26Z"/>
+    <path fill="#635395" d="M11 5L19 5L22 11L16 13Z"/>
+    <path stroke="#e2a72f" stroke-width="2.5" fill="none" d="M7 10L16 14L25 10M5 25L16 28L21 23L28 25"/>
+    <circle fill="url(#opal)" cx="16" cy="14" r="3.3" stroke="#493441" stroke-width="1.4"/>
+  </g>
+  <g id="item-22" transform="translate(160 64)">
+    <title>Cupid’s Lyre</title>
+    <path fill="#ffd7a1" d="M10 7H12L14 22H12ZM15 7H17V23H15ZM20 7H22L20 22H18Z"/>
+    <path stroke="#381627" stroke-width="6.8" fill="none" d="M8 5L5 11Q4 22 16 24Q28 22 27 11L24 5M8 8H24M11 27H21"/>
+    <path stroke="url(#gold)" stroke-width="4" fill="none" d="M8 5L5 11Q4 22 16 24Q28 22 27 11L24 5M8 8H24M11 27H21"/>
+    <path fill="url(#ruby)" stroke="#692638" stroke-width="1.4" d="M16 7Q11 2 10 8L16 14L22 8Q21 2 16 7Z"/>
+  </g>
+  <g id="item-23" transform="translate(192 64)">
+    <title>Ivory Charm</title>
+    <use xlink:href="#cord"/>
+    <path fill="url(#silver)" stroke="#231b32" stroke-width="2.4" d="M11 11L22 14Q23 26 6 30Q15 21 11 11Z"/>
+    <path fill="#fff6d5" d="M14 15L18 16L16 23L11 27L14 21Z"/>
+    <path fill="url(#gold)" stroke="#432121" stroke-width="2" d="M11 8L25 12L22 18L9 14Z"/>
+    <circle cx="17" cy="13" r="2.4" fill="#961123"/>
+  </g>
+  <g id="item-24" transform="translate(224 64)">
+    <title>Soul Gem</title>
+    <path fill="url(#iris)" stroke="#231b32" stroke-width="2.6" d="M16 2L26 9L27 22L16 30L5 23L6 10Z"/>
+    <path fill="#532267" d="M16 4L20 13L16 28L12 14Z"/>
+    <path fill="#ffbcff" d="M7 11L15 5L10 14L7 21Z"/>
+    <path fill="url(#opal)" d="M12 16L17 7L21 16L16 24Z"/>
+    <use xlink:href="#spark" transform="translate(15 14) scale(.8)"/>
+  </g>
+  <g id="item-25" transform="translate(0 96)">
+    <title>Shaman'sRing</title>
+    <use xlink:href="#band" fill="url(#hide)"/>
+    <path fill="url(#silver)" stroke="#231b32" stroke-width="2" d="M2 12Q2 3 11 3T20 12L16 16L15 20L8 19L7 16Z"/>
+    <path fill="#35192d" d="M5 9L10 11L9 15L6 14ZM17 9L12 11L13 15L16 14Z"/>
+    <path fill="#ab254e" d="M8 5L14 5L11 10Z"/>
+  </g>
+  <g id="item-26" transform="translate(32 96)">
+    <title>Spirit Ring</title>
+    <use xlink:href="#band" fill="url(#gold)"/>
+    <path fill="url(#leaf)" stroke="#251c30" stroke-width="2.4" d="M3 16Q2 6 17 2L16 8L23 6L20 14L11 20Z"/>
+    <path fill="#f2ffb5" d="M6 15L14 5L11 12L18 10L9 17Z"/>
+    <circle cx="8" cy="16" r="3.8" fill="url(#opal)" stroke="#50325c" stroke-width="1.4"/>
+  </g>
+  <g id="item-27" transform="translate(64 96)">
+    <title>Coupons</title>
+    <path fill="url(#wine)" stroke="#231b32" stroke-width="2.2" d="M6 14L27 7L30 24L10 29Z"/>
+    <path fill="#ffe2a0" stroke="#231b32" stroke-width="2.3" d="M2 9L24 3L26 9Q22 13 28 14L29 18L6 24L5 19Q10 14 4 14Z"/>
+    <path fill="#b44935" d="M12 9L17 9L19 14L16 18L11 17L9 12ZM20 6L22 6L25 17L23 17Z"/>
+    <path fill="#fff385" d="M12 13L15 10L16 15L13 16Z"/>
+  </g>
+  <!-- Rubber baits, plugs, floats and spoons. Treble hooks sit below the body. -->
+  <defs>
+    <g id="hook" fill="none">
+      <path d="M16 15V24M8 21Q10 28 16 26Q22 30 25 21" stroke="#241b31" stroke-width="5.6"/>
+      <path d="M16 15V25M8 21Q10 28 16 26Q22 30 25 21" stroke="#bad6e6" stroke-width="2.7"/>
+    </g>
+    <g id="eye">
+      <circle r="3.6" fill="#fff8d3" stroke="#301d2c" stroke-width="1.3"/>
+      <circle r="2.2" fill="#201725"/>
+      <circle r=".9" cx="-.7" cy="-.7" fill="#fff"/>
+    </g>
+    <g id="minnow">
+      <use xlink:href="#hook"/>
+      <path d="M2 12Q6 3 16 7Q20 10 23 11L29 7L28 18L22 16Q7 24 2 12Z" stroke="#251930" stroke-width="2.4"/>
+      <path fill="#ffefb5" d="M5 14Q12 17 20 14Q11 21 5 14Z"/>
+      <use xlink:href="#eye" x="8" y="11"/>
+    </g>
+    <g id="frog">
+      <use xlink:href="#hook"/>
+      <path d="M5 14L4 8Q5 1 12 4L16 7L20 4Q27 1 28 8L27 14Q33 22 19 23H12Q0 22 5 14Z" stroke="#231b32" stroke-width="2.3"/>
+      <path fill="#ffe8a5" d="M6 16Q16 20 26 16Q24 23 14 22Q7 21 6 16Z"/>
+      <use xlink:href="#eye" x="9" y="9"/><use xlink:href="#eye" x="23" y="9"/>
+    </g>
+  </defs>
+  <g id="item-28" transform="translate(96 96)">
+    <title>Worm</title>
+    <use xlink:href="#hook"/>
+    <path stroke="#261931" stroke-width="9" fill="none" d="M5 19Q5 8 14 12T26 6"/>
+    <path stroke="url(#wine)" stroke-width="5.8" fill="none" d="M5 19Q5 8 14 12T26 6"/>
+    <path stroke="#ffd19e" stroke-width="2.2" d="M8 13L10 15M15 11L14 14M21 11V15"/>
+  </g>
+  <g id="item-29" transform="translate(128 96)">
+    <title>Spirit</title>
+    <use xlink:href="#hook"/>
+    <path fill="url(#iris)" stroke="#231b32" stroke-width="2.2" d="M4 18C17 16 8 2 23 3L20 9L29 8Q21 26 4 18Z"/>
+    <path fill="#9df6ff" d="M8 17L24 11L18 17Z"/>
+    <use xlink:href="#spark" transform="translate(8 8)"/>
+  </g>
+  <g id="item-30" transform="translate(160 96)">
+    <title>Caro</title>
+    <use xlink:href="#hook"/>
+    <path fill="url(#leaf)" stroke="#231b32" stroke-width="2.4" d="M3 7Q19 2 22 12L28 9L29 19L20 16Q5 23 3 7Z"/>
+    <path stroke="#f8ec61" stroke-width="2.2" d="M15 8L12 15M20 11L17 15"/>
+    <use xlink:href="#eye" x="8" y="10"/>
+  </g>
+  <g id="item-31" transform="translate(192 96)">
+    <title>Heavy Caro</title>
+    <use xlink:href="#minnow" fill="url(#sea)"/>
+    <circle cx="17" cy="17" r="6" fill="url(#silver)" stroke="#20182e" stroke-width="2"/>
+    <path stroke="#48374e" stroke-width="2" d="M15 19L19 15"/>
+  </g>
+  <g id="item-32" transform="translate(224 96)">
+    <title>Toad</title>
+    <use xlink:href="#frog" fill="url(#hide)"/>
+    <path fill="#fcc24e" d="M13 13L16 9L19 13L16 16Z"/>
+    <circle cx="8" cy="15" r="1.5" fill="#6a2038"/><circle cx="24" cy="15" r="1.5" fill="#6a2038"/>
+  </g>
+  <g id="item-33" transform="translate(0 128)">
+    <title>Baby Frog</title>
+    <use xlink:href="#frog" transform="translate(2.4 4) scale(.85)" fill="url(#sea)"/>
+    <circle cx="10" cy="17" r="2.1" fill="#ff7584"/><circle cx="22" cy="17" r="2.1" fill="#ff7584"/>
+  </g>
+  <g id="item-34" transform="translate(32 128)">
+    <title>Frog</title>
+    <use xlink:href="#frog" fill="url(#leaf)"/>
+    <path fill="#136640" d="M10 14L16 16L22 14L19 17H13Z"/>
+  </g>
+  <g id="item-35" transform="translate(64 128)">
+    <title>Fat Frog</title>
+    <use xlink:href="#frog" fill="url(#gold)" transform="translate(-1.6 -.2) scale(1.1 1.04)"/>
+    <ellipse cx="16" cy="19" rx="8" ry="4" fill="#fff3ac"/>
+    <path fill="#73212a" d="M11 15L21 15Q16 22 11 15Z"/>
+  </g>
+  <g id="item-36" transform="translate(96 128)">
+    <title>Old Popper</title>
+    <use xlink:href="#hook"/>
+    <path fill="url(#hide)" stroke="#231b32" stroke-width="2.4" d="M3 5L27 12L27 17L4 20Z"/>
+    <path fill="#ffc96b" d="M5 8L24 13L15 14L7 12Z"/>
+    <path stroke="#6b2920" stroke-width="2.3" d="M17 11L15 16"/>
+    <use xlink:href="#eye" x="9" y="12"/>
+  </g>
+  <g id="item-37" transform="translate(128 128)">
+    <title>Popper</title>
+    <use xlink:href="#hook"/>
+    <path fill="url(#silver)" stroke="#231b32" stroke-width="2.3" d="M4 5L27 10L29 16L4 20Q9 13 4 5Z"/>
+    <path fill="url(#wine)" stroke="#422039" stroke-width="1.7" d="M2 5L14 7L13 19L2 21Q7 14 2 5Z"/>
+    <path stroke="#d42e40" stroke-width="3" d="M21 11L19 17"/>
+    <use xlink:href="#eye" x="9" y="11"/>
+  </g>
+  <g id="item-38" transform="translate(160 128)">
+    <title>Top</title>
+    <use xlink:href="#hook"/>
+    <path fill="url(#wine)" stroke="#231b32" stroke-width="2.3" d="M5 10L14 6V3H18V6L27 10L17 23H15Z"/>
+    <path fill="url(#gold)" stroke="#54303a" stroke-width="1.7" d="M4 9H28L26 14H6Z"/>
+    <path stroke="#fff4ab" stroke-width="2" d="M7 11H15"/>
+  </g>
+  <g id="item-39" transform="translate(192 128)">
+    <title>Dogwalker</title>
+    <use xlink:href="#minnow" fill="url(#gold)"/>
+    <path stroke="#77362c" stroke-width="2.7" d="M15 8L13 13M20 11L18 14"/>
+    <path stroke="#fddc5f" stroke-width="2" d="M25 14L27 12"/>
+  </g>
+  <g id="item-40" transform="translate(224 128)">
+    <title>Sinker</title>
+    <use xlink:href="#hook"/>
+    <circle cx="16" cy="6" r="3.3" fill="none" stroke="#685868" stroke-width="3"/>
+    <path fill="url(#silver)" stroke="#231b32" stroke-width="2.4" d="M13 7H19L25 17L22 22H10L7 17Z"/>
+    <path fill="#4a5578" d="M9 17L21 15L23 18L21 20H11Z"/>
+    <path stroke="#fffaf4" stroke-width="2.5" d="M12 14L15 10"/>
+  </g>
+  <g id="item-41" transform="translate(0 160)">
+    <title>Float</title>
+    <path stroke="#231b32" stroke-width="5.6" d="M10 28L22 4"/>
+    <path stroke="#ffba38" stroke-width="2.6" d="M10 28L22 4"/>
+    <path fill="url(#silver)" stroke="#231b32" stroke-width="2.4" d="M7 21C9 9 15 3 22 7Q30 11 22 20L13 25Z"/>
+    <path fill="url(#wine)" d="M11 13Q17 4 22 9Q27 12 22 18Z"/>
+    <path stroke="#fffdda" stroke-width="2.5" d="M16 12L19 10"/>
+  </g>
+  <g id="item-42" transform="translate(32 160)">
+    <title>Hanger</title>
+    <use xlink:href="#hook"/>
+    <path stroke="#29172f" stroke-width="5" fill="none" d="M4 17L15 4L28 17Z"/>
+    <path stroke="#ffe075" stroke-width="2.2" fill="none" d="M4 17L15 4L28 17Z"/>
+    <circle cx="14" cy="16" r="6.4" fill="url(#ruby)" stroke="#381932" stroke-width="2"/>
+    <path fill="#ffcc47" d="M20 15L27 11L26 20Z"/>
+  </g>
+  <g id="item-43" transform="translate(64 160)">
+    <title>Deep Diver</title>
+    <use xlink:href="#minnow" fill="url(#iris)"/>
+    <path fill="url(#sea)" stroke="#231b32" stroke-width="1.8" d="M4 15L11 19L4 25L2 22Z"/>
+    <path fill="#b9f4ec" d="M11 6L20 3L18 8Z"/>
+    <path fill="#f3a5ff" d="M13 9L18 11L14 14Z"/>
+  </g>
+  <g id="item-44" transform="translate(96 160)">
+    <title>Coin</title>
+    <use xlink:href="#hook"/>
+    <circle cx="16" cy="13" r="10.6" fill="url(#gold)" stroke="#281927" stroke-width="2.4"/>
+    <circle cx="16" cy="13" r="7" fill="#b9610d" stroke="#fbd750" stroke-width="1.5"/>
+    <path fill="#ffec73" d="M16 7L21 13L16 19L11 13Z"/>
+    <path stroke="#fffbc2" stroke-width="2.4" d="M8 11Q10 5 15 5" fill="none"/>
+  </g>
+  <g id="item-45" transform="translate(128 160)">
+    <title>Ding Frog</title>
+    <use xlink:href="#frog" fill="url(#wine)"/>
+    <path fill="url(#gold)" stroke="#57212b" stroke-width="1.6" d="M10 5L14 7L16 2L19 7L22 5L20 11H12Z"/>
+    <use xlink:href="#bell" transform="translate(5 10) scale(.67)"/>
+  </g>
+  <!-- Rods use distinct blanks, line weights, ferrules and reels. -->
+  <defs>
+    <g id="rod">
+      <path d="M6 22V6" fill="none" stroke="#25172f" stroke-width="4.6"/>
+      <path d="M6 22V6" fill="none" stroke="#d4dfea" stroke-width="1.8"/>
+      <path stroke="#231b32" stroke-width="2.5" d="M3 4Q22 1 29 27L23 30Q18 9 3 9Z"/>
+      <path fill="#fff5a1" d="M6 5Q17 5 21 15Q12 7 6 7Z"/>
+      <path fill="#662e28" stroke="#29172a" stroke-width="2" d="M20 20L25 17L30 27L23 30Z"/>
+      <path stroke="#f8b23b" stroke-width="2.3" d="M22 21L25 20M24 26L28 24"/>
+    </g>
+    <g id="reel">
+      <circle cx="17" cy="21" r="6" stroke="#29172b" stroke-width="2.4"/>
+      <circle cx="17" cy="21" r="2.4" fill="#402540"/>
+      <path fill="none" stroke="#fff4cb" stroke-width="1.8" d="M13 21Q14 17 17 17"/>
+    </g>
+  </defs>
+  <g id="item-46" transform="translate(160 160)">
+    <title>Wooden Rod</title>
+    <use xlink:href="#rod" fill="url(#hide)"/>
+    <path stroke="#492531" stroke-width="2.4" d="M13 10L15 7"/>
+    <path fill="url(#silver)" stroke="#322139" stroke-width="1.8" d="M6 18L10 22L6 27L2 22Z"/>
+  </g>
+  <g id="item-47" transform="translate(192 160)">
+    <title>Bamboo Rod</title>
+    <use xlink:href="#rod" fill="url(#leaf)"/>
+    <path stroke="#354630" stroke-width="2.5" d="M11 5L10 9M20 9L17 13"/>
+    <path stroke="#ebed70" stroke-width="2" d="M13 5L12 9M22 11L19 14"/>
+    <circle cx="6" cy="21" r="3.7" fill="url(#wine)" stroke="#2c1a31" stroke-width="1.8"/>
+  </g>
+  <g id="item-48" transform="translate(224 160)">
+    <title>Deluxe Rod</title>
+    <use xlink:href="#rod" fill="url(#sea)"/>
+    <use xlink:href="#reel" fill="url(#gold)"/>
+    <path fill="url(#wine)" stroke="#281b35" stroke-width="1.8" d="M6 14L10 20L6 25L2 20Z"/>
+  </g>
+  <g id="item-49" transform="translate(0 192)">
+    <title>Angling Rod</title>
+    <use xlink:href="#rod" fill="url(#wine)"/>
+    <use xlink:href="#reel" fill="url(#silver)"/>
+    <path fill="url(#sea)" stroke="#231b32" stroke-width="2" d="M6 15Q16 24 6 27Q-2 23 6 15Z"/>
+    <path stroke="#ffc53b" stroke-width="2.6" d="M16 10L18 8"/>
+  </g>
+  <g id="item-50" transform="translate(32 192)">
+    <title>Spanner</title>
+    <path fill="url(#silver)" stroke="#231b32" stroke-width="2.5"
+          d="M4 4L10 10L14 6L11 2Q21 2 19 14L29 23L24 29L13 18Q0 21 4 4Z"/>
+    <path stroke="#616585" stroke-width="3" d="M15 14L24 23"/>
+    <circle cx="24" cy="24" r="3" fill="#342337" stroke="#ffca48" stroke-width="1.7"/>
+    <path fill="#fff" d="M5 8L9 12L14 11L9 15L6 13Z"/>
+  </g>
+  <g id="item-51" transform="translate(64 192)">
+    <title>Master’s Rod</title>
+    <use xlink:href="#rod" fill="url(#gold)"/>
+    <path fill="url(#wine)" stroke="#281b35" stroke-width="2" d="M13 7L21 3L22 9L28 8L25 16L20 13Z"/>
+    <use xlink:href="#reel" fill="url(#gold)"/>
+    <circle cx="17" cy="21" r="3" fill="url(#opal)"/>
+    <path fill="url(#gold)" stroke="#3b1929" stroke-width="1.8" d="M6 13L10 20L6 28L2 20Z"/>
+    <use xlink:href="#spark" transform="translate(12 7) scale(.75)"/>
+  </g>
+</svg>

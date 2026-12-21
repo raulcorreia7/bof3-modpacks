@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="168" height="24" viewBox="0 0 168 24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Battle wheel · seven native-size contour studies</title>
+  <desc>Hand-traced from the USA FIRST.EMI slot 6, x=24*i, y=0, 24 by 24.
+    The runtime wheel uses v=224. Colors follow FIRST slot 8, rows 8 and 9.
+    Coordinates are source pixels. The two crossed blades reuse the single blade.</desc>
+  <defs>
+    <!-- Row 8 and 9 share the same button. The upper and lower gaps are
+         asymmetric, with the green inset at (2,5) and a shadow on the lower and right edges. -->
+    <g id="frame">
+      <path fill="#52425a" d="M1 4Q1 1 4 1H20Q24 1 24 5.2V17.36Q24 24 17.36 24H5.2Q1 24 1 20Z"/>
+      <rect width="23" height="23" rx="3.45" fill="#848ce7"/>
+      <path fill="#c6d6de" d="M.03 4.1Q1.5.8 4 0H19Q22.2 1.1 22.97 4V19Q22 21.9 19 23H4Q1 21.9.03 19Z"/>
+      <path fill="#dedede" d="M7.4 1H19Q22 1.2 22 4.8V7.2H20.7Q19.4 4.9 17.6 4L13.5 2.8Z
+        M9.6 21H15L20.1 22.8H15Z"/>
+      <rect x="2" y="5" width="19" height="13" rx=".8" fill="#6ba573"/>
+      <rect x="3" y="7" width="17" height="9" rx=".32" fill="#7bd69c"/>
+    </g>
+    <linearGradient id="steel" gradientUnits="userSpaceOnUse" x1="9" y1="6.8" x2="6.4" y2="9.4">
+      <stop stop-color="#dedede"/><stop offset=".35" stop-color="#c6d6de"/>
+      <stop offset=".59" stop-color="#a5ade7"/><stop offset="1" stop-color="#7373ad"/>
+    </linearGradient>
+    <linearGradient id="guard" x1="0" y1="0" x2=".95" y2="1">
+      <stop stop-color="#d69c10"/><stop offset=".42" stop-color="#e7e75a"/>
+      <stop offset=".57" stop-color="#bd8410"/><stop offset="1" stop-color="#8c4a18"/>
+    </linearGradient>
+    <g id="blade">
+      <path fill="#423152" d="M2.4 4.7L4 7.5 11 15.1 14.5 12.3 7 4.8Z"/>
+      <path fill="url(#steel)" stroke="#52425a" stroke-width="1.05"
+        d="M2.4 2.45L5.65 2.9 14.1 11.6 11.15 14.25 2.95 5.65Z"/>
+      <path fill="#dedede" d="M3.08 3.12L5.35 3.49 12.98 11.56 11.95 12.06Z"/>
+      <path fill="#7373ad" d="M3.65 5.36L11.8 12.91 11.2 13.42Z"/>
+      <path fill="#423152" d="M13.2 14L15.2 13.7 19.65 18.5 18.1 20.25 16.3 19.9 13.85 17.05Z"/>
+      <path fill="#8c4a18" stroke="#52425a" stroke-width=".92"
+        d="M13.6 15.3L15.03 13.72 19 17.05 19.5 18.6 17.53 19.32 16.67 18.6Z"/>
+      <path fill="#d69c10" d="M14.75 14.46L15.2 14.62 18.32 17.15 17.2 17.68Z"/>
+      <path fill="#e7e75a" d="M17.08 18.25L18.21 17.44 18.82 18.47 17.48 18.83Z"/>
+      <path fill="url(#guard)" stroke="#52425a" stroke-width="1.03"
+        d="M9.57 18.35L9.74 17.05 12.84 14 13.43 12.79 14.67 12.12 17.03 9.73 18.49 9.6 18.32 10.92 15.75 13.59 15.21 15 13.62 15.61 10.87 18.35Z"/>
+      <path fill="#e7e75a" d="M10.1 17.91L10.46 16.94 13.13 14.4 13.46 14.78Z M13.5 13.7L14.64 12.84 15.15 13.87 14.36 14.72Z"/>
+    </g>
+    <radialGradient id="jade" cx=".35" cy=".29" r=".7">
+      <stop stop-color="#dedede"/><stop offset=".3" stop-color="#7bd69c"/>
+      <stop offset=".7" stop-color="#6ba573"/><stop offset="1" stop-color="#527b4a"/>
+    </radialGradient>
+    <g id="staff">
+      <path fill="#423152" d="M7 9L10 8.5 14.2 13.5 19.9 19.62 18.77 20.94 16.5 19.7 11 14.27 8 12.61Z"/>
+      <path fill="#6b3129" stroke="#52425a" stroke-width="1"
+        d="M8.21 10.07L10.4 8.56 12.7 11.2 13.12 12.58 18.84 18 19.6 19.52 18.26 20.3 16.94 19.6 11.04 13.55 9.65 13.18Z"/>
+      <path fill="#944242" d="M9.49 10.32L10.46 9.74 12.17 11.56 12.5 12.58 18.69 18.95 17.41 18.25 10.93 12.26Z"/>
+      <path fill="#bd524a" d="M10.92 11.21L12.11 11.68 16.94 16.8 15.33 15.84Z"/>
+      <path fill="#d69c39" d="M10.52 12.65L11.35 11.44 11.9 12.05 11.08 13.05Z M17.67 18.31L18.45 18.63 19.15 19.56 18.36 19.77Z"/>
+      <path fill="#6b3129" stroke="#52425a" stroke-width="1"
+        d="M5 8.66L9.34 5.54Q11.22 6.04 11.1 8.34L11.45 9.9 10.05 9.39 8.09 11.6 6.17 11.28Z"/>
+      <path fill="#d69c39" d="M9.07 6.09Q10.84 6.32 10.33 8.78L8.42 10.3 7.6 9.52Z"/>
+      <path fill="#e7e75a" d="M9.31 6.5L9.98 7.52 9.62 8.33 9.2 7.69Z"/>
+      <circle cx="6" cy="6.35" r="3.77" fill="#423152"/>
+      <circle cx="5.77" cy="5.88" r="3.46" fill="url(#jade)" stroke="#52425a" stroke-width="1.05"/>
+      <path fill="#848ce7" d="M3.01 5.6Q3.49 2.8 6.83 3Q4.73 3.5 3.01 5.6ZM4.4 7.2Q7.74 7.1 8.32 4.56Q8.23 7.25 5.87 7.7Z"/>
+      <ellipse cx="4.85" cy="4.92" rx="1.12" ry="1.04" fill="#dedede"/>
+    </g>
+    <radialGradient id="pouch" cx=".33" cy=".42" r=".61">
+      <stop stop-color="#e7e75a"/><stop offset=".27" stop-color="#d69c10"/>
+      <stop offset=".55" stop-color="#a56310"/><stop offset="1" stop-color="#733118"/>
+    </radialGradient>
+    <g id="item">
+      <path fill="#a5ade7" d="M5.2 17.1Q5.8 21.1 14.3 21.17L17.6 20.45 17.3 16.83Z"/>
+      <path fill="url(#pouch)" stroke="#52425a" stroke-width="1"
+        d="M7.51 2.55H15.47L15.18 4.38 13.87 5.85 13.48 7.19
+        C13.43 8.47 18.85 8.53 18.45 14Q18.26 17.34 15.63 19.43H7.39Q4.34 17.92 4.52 14Q4.55 10.16 8.45 8.47Q10.31 7.52 9.03 5.59L7.61 4.6Z"/>
+      <path fill="#8c4a18" d="M8.1 3.02H14.96L14.72 4.14 13.25 5.73H9.9L8.17 4.43Z"/>
+      <path fill="#d69c10" d="M8.47 3.07H13.86L12.71 3.87 9.75 4.5Z"/>
+      <path fill="#e7e75a" d="M11.56 3.17H13.47L12.6 3.94 10.41 4.73 9.67 4.42Z"/>
+      <path fill="#733118" d="M8.95 5.05L14.1 4.91 13.46 6.06 9.49 6.21Z"/>
+      <path fill="#a56310" d="M10 6.04H11.44L11.15 8.11 9.55 8.56Z"/>
+      <path fill="#e7e75a" d="M7.06 10.24Q9.59 8.82 12.21 9.52Q9.87 9.59 7.06 10.24Z"/>
+      <ellipse fill="#e7e75a" cx="9.1" cy="11.91" rx="1.16" ry="1.08"/>
+      <path fill="#733118" d="M5.09 13.75Q11.25 15.13 17.77 13.83L17.52 14.95Q10.43 15.46 5.24 14.78Z"/>
+      <path fill="#bd8410" d="M5.8 15Q9.61 15.89 16.73 15.12Q12.57 16.84 6.4 15.91Z"/>
+      <path fill="#8c4a18" d="M7 17.55Q11.68 18.79 16.07 17.17L15.01 18.79H8Z"/>
+    </g>
+    <g id="eye">
+      <path fill="#a5ade7" stroke="#52425a" stroke-width="1.1"
+        d="M3.46 11.52C4.81 8.96 8.24 5.47 11.56 5.47S18.36 8.69 19.57 11.49
+           C17.73 14.79 14.78 17.54 11.45 17.54S5.13 14.76 3.46 11.52Z"/>
+      <path fill="#848ce7" d="M5.53 10.47Q8.03 6.01 11.52 6.16Q14.86 6.2 17.37 10.52L11.55 9.44Z
+      M5.61 12.44L11.12 13.72 17.58 12.54Q14.38 16.97 11.3 16.9Q7.92 16.91 5.61 12.44Z"/>
+      <path fill="#dedede" d="M4.6 11.4Q6.6 8.55 10.01 7.64Q13.59 6.45 18.57 11.48Q15.56 15.38 11.29 15.6Q6.78 14.77 4.6 11.4Z"/>
+      <path fill="#dedede" d="M9.37 6.68Q11.53 5.54 13.27 6.6L11.54 7.17Z M9.03 16.26L11.1 15.79 13.9 16.2Q11.5 17.43 9.03 16.26Z"/>
+      <circle cx="11.5" cy="11.5" r="4.04" fill="#944242" stroke="#52425a" stroke-width="1.02"/>
+      <path fill="#bd524a" d="M8.07 11.62Q8.66 9.2 10.61 8.28L13.39 9.2Q15.53 10.52 14.22 13.4L11.39 13Z"/>
+      <path stroke="#52425a" stroke-width="1" d="M12.69 8.45Q13.18 11.27 11.4 13.29" fill="none"/>
+      <rect x="9.04" y="10.02" width="1.98" height="1.95" rx=".4" fill="#dedede"/>
+    </g>
+  </defs>
+  <defs>
+    <linearGradient id="brass">
+      <stop stop-color="#a56310"/><stop offset=".18" stop-color="#8c4a18"/>
+      <stop offset=".35" stop-color="#d69c10"/><stop offset=".43" stop-color="#a56310"/>
+      <stop offset=".53" stop-color="#a56310"/><stop offset=".59" stop-color="#bd8410"/>
+      <stop offset=".66" stop-color="#8c4a18"/><stop offset=".83" stop-color="#733118"/>
+      <stop offset="1" stop-color="#8c4a18"/>
+    </linearGradient>
+    <g id="shield">
+      <path fill="url(#brass)" stroke="#52425a" stroke-width="1.1"
+        d="M5.51 3.5H18.48V11.1Q18.4 16.9 11.52 19.65Q5.51 16.83 5.51 11.65Z"/>
+      <path fill="#d69c10" d="M6.06 4H17.9V4.65H6.06ZM6 7.09H18V8H6ZM6 9.16H18V9.94H6Z"/>
+      <path fill="#8c4a18" d="M5.85 8H17.89L17.02 9H6.72Z"/>
+      <path fill="#a56310" d="M10.98 4.12H12.2L12.69 8.59 12 18.81 10.96 17.68 10.01 8.83Z"/>
+      <path fill="#e7e75a" d="M7.71 4.04H11.4L10 5.04ZM8.31 7.83L10.51 6.29 11.38 7.83ZM8.28 9.84L11.8 9.07 9.47 10.1Z"/>
+      <path fill="#dedede" d="M9.22 4H11.33L10.58 5.12ZM10.89 7.1L12.42 8.36 11.52 9.17Z"/>
+      <path fill="#733118" d="M14.96 8.13H17.96L17.28 9.27H14.5ZM12.45 15.92L13.82 17.51 12.21 18.63 11.96 17.52Z"/>
+    </g>
+    <radialGradient id="leather" cx=".23" cy=".61" r=".53">
+      <stop stop-color="#e7e75a"/><stop offset=".3" stop-color="#bd8410"/>
+      <stop offset=".6" stop-color="#8c4a18"/><stop offset="1" stop-color="#733118"/>
+    </radialGradient>
+    <g id="boot">
+      <path stroke="#52425a" stroke-width="1.1" fill="url(#leather)"
+        d="M4.6 18.57Q4.1 13.16 9.58 13.49L10.63 11.33 9.35 7.37 16.2 7.7
+        17.47 12.71Q19.2 13.75 18.44 17.47L15.53 17.59 12.39 18.89Q7.04 20.25 4.6 18.57Z"/>
+      <path fill="#423152" d="M4.74 18.52Q9.71 19.5 13.27 17.62L17.31 17.88Q8.13 21.97 4.74 18.52Z"/>
+      <path fill="#8c4a18" d="M10.66 9.99Q14.52 9.31 16.2 12.6Q14 10.98 10.66 9.99Z M8.29 14L10.01 12.16Q14.28 10.9 16.49 14.19L18.21 13.94 18.35 15.23 14.07 16.96Z"/>
+      <path fill="#a56310" d="M10.03 12.28Q14.25 11.64 15.33 13.08L14.69 15.01 13.27 14.82Z"/>
+      <path fill="#d69c10" d="M10.02 12.45Q12.19 11.95 14.05 13.01L13.3 14.02Z"/>
+      <path fill="#a56310" d="M5.1 16.43Q6.99 11.89 13.18 15.68Q6.78 14.3 5.1 16.43Z"/>
+      <path fill="#e7e75a" d="M6.27 16.87Q5.63 14.89 8.93 15.16Z"/>
+      <path stroke="#52425a" stroke-width="1" fill="#733118"
+        d="M8.46 6.81Q11.79 3.01 17.43 3.51L18.55 5.13 18.34 8.37 16.45 9.12 14.48 8.8 13.09 9.39Z"/>
+      <path fill="#8c4a18" d="M9.32 6.65Q11.27 4.45 13.78 4.13L11.65 5.77 13.17 5.67 12.19 6.53 11.52 6Z M16.07 4.12H17.98L16.95 5.18Z"/>
+      <path fill="#423152" d="M10.49 6.43L15.57 8.17 17.85 6.15 16.98 9.87 15.43 9.21Z"/>
+      <path fill="#a56310" d="M9.76 6.97L14.48 8.47 17.98 5.01 15.32 9.07Z"/>
+      <path fill="#d69c10" d="M10.16 7.11L14.43 8.49 12.97 9.03Z"/>
+    </g>
+    <clipPath id="crossing"><path d="M0 0H24V24H14L11 16V14H0Z"/></clipPath>
+  </defs>
+  <g data-key="24x24-a7ad3fadbc61fb98"><use xlink:href="#frame"/><use xlink:href="#blade"/></g>
+  <g data-key="24x24-b47685ace98bcf2d" transform="translate(24)"><use xlink:href="#frame"/><use xlink:href="#staff"/></g>
+  <g data-key="24x24-90efc40facf9e43a" transform="translate(48)"><use xlink:href="#frame"/><use xlink:href="#item"/></g>
+  <g data-key="24x24-3e25f939ab94253b" transform="translate(72)"><use xlink:href="#frame"/><use xlink:href="#eye"/></g>
+  <g data-key="24x24-6fc08df279b206b6" transform="translate(96)"><use xlink:href="#frame"/><use xlink:href="#shield"/></g>
+  <g data-key="24x24-684b35233c281d28" transform="translate(120)"><use xlink:href="#frame"/><use xlink:href="#blade" clip-path="url(#crossing)"/>
+    <use xlink:href="#blade" clip-path="url(#crossing)" transform="translate(23) scale(-1 1)"/></g>
+  <g data-key="24x24-a99ba5626fcb4322" transform="translate(144)"><use xlink:href="#frame"/><use xlink:href="#boot"/></g>
+</svg>

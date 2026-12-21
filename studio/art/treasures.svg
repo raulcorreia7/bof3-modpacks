@@ -1,0 +1,337 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="256" height="128" viewBox="0 0 256 128" stroke-linejoin="round" stroke-linecap="round">
+  <title>Field supplies and treasures · items 25–55</title>
+  <defs>
+    <linearGradient id="brass" x2=".28" y2="1">
+      <stop stop-color="#fff3ac"/><stop offset=".38" stop-color="#ffc84b"/>
+      <stop offset=".66" stop-color="#d98729"/><stop offset="1" stop-color="#944325"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2=".42" y2="1">
+      <stop stop-color="#fffbea"/><stop offset=".55" stop-color="#ffe4ab"/>
+      <stop offset="1" stop-color="#bc7f59"/>
+    </linearGradient>
+    <linearGradient id="china" x2=".52" y2="1">
+      <stop stop-color="#ffffef"/><stop offset=".5" stop-color="#d7ecdf"/>
+      <stop offset=".78" stop-color="#92aaca"/><stop offset="1" stop-color="#59648e"/>
+    </linearGradient>
+    <linearGradient id="clay" x2=".92" y2=".38">
+      <stop stop-color="#faac54"/><stop offset=".42" stop-color="#cb6741"/>
+      <stop offset="1" stop-color="#703239"/>
+    </linearGradient>
+    <linearGradient id="vine" x2=".5" y2="1">
+      <stop stop-color="#c5ef62"/><stop offset=".51" stop-color="#64bc49"/>
+      <stop offset="1" stop-color="#247550"/>
+    </linearGradient>
+    <radialGradient id="berry" cx=".28" cy=".2" r=".8">
+      <stop stop-color="#ff998c"/><stop offset=".45" stop-color="#ef4269"/>
+      <stop offset="1" stop-color="#8f2053"/>
+    </radialGradient>
+    <radialGradient id="lagoon" cx=".26" cy=".18" r=".88">
+      <stop stop-color="#cdffed"/><stop offset=".32" stop-color="#50deda"/>
+      <stop offset=".68" stop-color="#2484e0"/><stop offset="1" stop-color="#47358a"/>
+    </radialGradient>
+    <radialGradient id="jade" cx=".31" cy=".23" r=".86">
+      <stop stop-color="#d8ff8a"/><stop offset=".48" stop-color="#47cd89"/>
+      <stop offset="1" stop-color="#086a72"/>
+    </radialGradient>
+    <path id="glint" fill="#ffffec" d="M0-5L1.3-1.3 5 0 1.3 1.3 0 5-1.3 1.3-5 0-1.3-1.3Z"/>
+    <g id="marble">
+      <circle r="7.6" stroke="#211821" stroke-width="2.4"/>
+      <path d="M-5 2Q-1-2 2-1T5-4Q5 2 0 2T-5 4Z" fill="#fff3ac" opacity=".8"/>
+      <circle cx="-2.7" cy="-3.5" r="1.7" fill="#fffbea"/>
+      <path d="M1 5L4 3" fill="none" stroke="#c6ffef" stroke-width="1.2"/>
+    </g>
+    <g id="vase">
+      <path d="M9 3H23L22 7C21 12 28 11 28 19Q28 24 22 27L23 29H9L10 27Q4 24 4 19C4 11 11 12 10 7Z"
+            stroke="#211821" stroke-width="2.6"/>
+      <path d="M10 6Q16 8 22 6M10 26Q16 28 22 26" stroke="#642e39" fill="none" stroke-width="2"/>
+      <path d="M6 16Q16 19 26 16L26 20Q16 23 6 20Z" fill="#f3bf75"/>
+      <path d="M8 17.5L11 20 15 18.5 18 21 22 18.5 25 19.5" stroke="#913742" stroke-width="1.4" fill="none"/>
+      <path d="M11 4H17M8 15L11 12M8 22L10 24" fill="none" stroke="#ffdfa2" stroke-width="2"/>
+    </g>
+    <g id="prayer">
+      <circle r="3.5" fill="#379e99" stroke="#211821" stroke-width="1.7"/>
+      <circle r="1.2" fill="#c6ffef" cx="-1" cy="-1"/>
+    </g>
+  </defs>
+
+  <g id="item-25">
+    <title>Life Shard</title>
+    <path d="M4 23L9 8 23 2 28 10 23 23 10 30Z" fill="#d53b60" stroke="#211821" stroke-width="2.8"/>
+    <path d="M6 22L11 9 23 3 19 11 11 22Z" fill="#ffb584"/>
+    <path d="M11 22L19 11 24 9 20 19Z" fill="#ff6972"/>
+    <path d="M11 28L11 22 21 18 26 11 22 22Z" fill="#8d2449"/>
+    <path d="M11 14L13 10 20 7M7 23L11 22" fill="none" stroke="#fff4c9" stroke-width="2"/>
+    <use xlink:href="#glint" x="21" y="12"/>
+  </g>
+  <g id="item-26" transform="translate(32)">
+    <title>Magic Shard</title>
+    <path d="M3 19L10 10 14 12 23 2 29 9 24 24 8 30Z" fill="#5553c8" stroke="#211821" stroke-width="2.8"/>
+    <path d="M5 19L10 12 13 14 8 27Z" fill="#539ee7"/>
+    <path d="M10 27L15 12 23 4 21 13Z" fill="#8df3ff"/>
+    <path d="M10 27L21 13 27 9 22 20Z" fill="#2888df"/>
+    <path d="M12 27L22 20 27 11 23 23Z" fill="#31278d"/>
+    <path d="M17 12L21 8M6 19L10 16" stroke="#e1fff6" stroke-width="2"/>
+    <use xlink:href="#glint" x="22" y="15"/>
+  </g>
+  <g id="item-27" transform="translate(64)">
+    <title>Power Food</title>
+    <path d="M14 15L5 22Q1 21 2 25Q2 28 6 27Q8 32 11 29Q13 28 11 25L19 18Z" fill="url(#ivory)" stroke="#211821" stroke-width="2.6"/>
+    <path d="M8 16C6 8 16 1 23 4Q30 6 29 14C28 21 21 25 14 23Z" fill="#a94536" stroke="#211821" stroke-width="2.8"/>
+    <path d="M10 15C8 8 19 2 25 7Q28 11 23 15L17 19Z" fill="#f69239"/>
+    <path d="M13 11Q16 6 21 7" fill="none" stroke="#ffe888" stroke-width="3"/>
+    <path d="M20 20L25 16M14 16L17 13" stroke="#7b302a" stroke-width="2.4"/>
+    <circle cx="7" cy="24" r="1.5" fill="#ffffdd"/>
+  </g>
+  <g id="item-28" transform="translate(96)">
+    <title>Protein</title>
+    <path d="M11 9L7 3 16 5 24 2 21 9Q29 15 28 25Q24 31 16 29Q5 31 4 25Q2 16 11 9Z" fill="url(#ivory)" stroke="#211821" stroke-width="2.6"/>
+    <path d="M9 9L23 8 22 12 10 12Z" stroke="#642133" stroke-width="1.6" fill="#da4b43"/>
+    <path d="M16 13L23 15V20Q23 24 16 27Q9 24 9 20V15Z" stroke="#734438" stroke-width="1.6" fill="#3c858b"/>
+    <path d="M12 17L16 16V24Q12 22 12 20Z" fill="#b9ece2"/>
+    <path d="M7 19L9 14M11 5L14 7" stroke="#fffce1" stroke-width="2"/>
+  </g>
+  <g id="item-29" transform="translate(128)">
+    <title>Swallow Eye</title>
+    <path d="M18 10Q25 6 29 3Q30 10 26 13L29 12Q26 20 20 21L21 24Q15 29 7 26L2 17Z" fill="url(#china)" stroke="#211821" stroke-width="2.6"/>
+    <path d="M18 16L26 10 21 17 26 16 18 21Z" fill="#5a78b1"/>
+    <path d="M2 17Q11 4 21 15Q16 29 2 17Z" stroke="#211821" stroke-width="2.4" fill="#ffefcd"/>
+    <circle cx="12" cy="16.5" r="6.3" fill="url(#brass)"/>
+    <ellipse cx="12" cy="16" rx="3" ry="5" fill="#372237"/>
+    <circle cx="10" cy="14" r="2" fill="#fffedd"/>
+  </g>
+  <g id="item-30" transform="translate(160)">
+    <title>Fish-head</title>
+    <path d="M3 17Q8 9 15 8L12 3 22 6 28 7Q24 17 29 25L18 28Q10 27 4 23L8 20 3 20Z" fill="#4a8ba5" stroke="#211821" stroke-width="2.7"/>
+    <path d="M5 17Q9 10 22 9Q16 14 20 21L10 24 6 23 11 19 5 19Z" fill="url(#china)"/>
+    <path d="M25 10Q22 17 26 24L22 24Q18 15 23 10Z" fill="#f47465"/>
+    <circle cx="13" cy="15.5" r="5" fill="#fff4b1"/>
+    <circle cx="13" cy="15.5" r="3.6" fill="#252036"/>
+    <circle cx="12" cy="14" r="1.4" fill="#fff"/>
+    <path d="M14 24L18 22" stroke="#aadce3" stroke-width="2"/>
+  </g>
+  <g id="item-31" transform="translate(192)">
+    <title>Moxa</title>
+    <path d="M19 11Q14 8 18 6T17 3M23 9Q27 6 24 3" stroke="#211821" stroke-width="4" fill="none"/>
+    <path d="M19 11Q14 8 18 6T17 3M23 9Q27 6 24 3" stroke="#dbede4" stroke-width="2" fill="none"/>
+    <path d="M3 22L16 9Q24 6 27 15L14 29Q5 30 3 22Z" fill="url(#vine)" stroke="#211821" stroke-width="2.8"/>
+    <path d="M6 22L17 12M10 26L22 14" stroke="#f6e477" stroke-width="2"/>
+    <path d="M15 12Q15 17 24 18L19 23Q12 22 10 16Z" fill="#c44846" stroke="#67332b" stroke-width="1.8"/>
+    <ellipse cx="21" cy="12" rx="5.6" ry="3.3" transform="rotate(22 21 12)" fill="#f69137" stroke="#79342b" stroke-width="1.8"/>
+    <path d="M19 11L22 12" stroke="#fff38a" stroke-width="2"/>
+  </g>
+  <g id="item-32" transform="translate(224)">
+    <title>Hourglass</title>
+    <path d="M7 6H25Q26 12 20 16Q26 21 25 26H7Q6 21 12 16Q6 12 7 6Z" fill="#649eb6" stroke="#211821" stroke-width="2.8"/>
+    <path d="M10 9H22L16 16Z M8 26L16 19 24 26Z" fill="#ffd457"/>
+    <path d="M10 9L12 12M10 24L13 21" stroke="#ffffdb" stroke-width="2.1"/>
+    <path d="M5 3H27V7H5Z M5 25H27V29H5Z" fill="#df9434" stroke="#211821" stroke-width="2.4"/>
+    <path d="M7 5H17M7 27H17" stroke="#fff2a1" stroke-width="1.8"/>
+  </g>
+  <g id="item-33" transform="translate(0 32)">
+    <title>Ivory Dice</title>
+    <path d="M3 9L17 2 29 9V23L16 30 3 23Z" fill="url(#ivory)" stroke="#211821" stroke-width="2.6"/>
+    <path d="M4 10L16 16V28L4 22Z" fill="#e0b489"/>
+    <path d="M16 16L28 10V22L16 28Z" fill="#b27961"/>
+    <path d="M5 9L17 4 27 9 16 14Z" fill="#fffde1"/>
+    <ellipse cx="16" cy="9" rx="4" ry="2.6" fill="#d32a44"/>
+    <g fill="#402638">
+      <circle cx="7.5" cy="15" r="2"/><circle cx="12" cy="22.5" r="2"/>
+      <circle cx="19.5" cy="23" r="1.8"/><circle cx="22" cy="18.5" r="1.8"/><circle cx="25" cy="14" r="1.8"/>
+    </g>
+    <path d="M5 10L16 15.5 26 10M16 16V25" fill="none" stroke="#fff1bc" stroke-width="1.6"/>
+  </g>
+  <g id="item-34" transform="translate(32 32)">
+    <title>Plate</title>
+    <path d="M2 14Q16 3 30 14Q28 26 19 26H13Q5 26 2 14Z" stroke="#211821" stroke-width="2.6" fill="#7b88ad"/>
+    <ellipse cx="16" cy="14" rx="14" ry="8.5" fill="url(#china)" stroke="#211821" stroke-width="2.6"/>
+    <ellipse cx="16" cy="14" rx="10" ry="5.2" fill="#8dc4d8" stroke="#31517e" stroke-width="2"/>
+    <path d="M8 16Q17 10 24 16Q17 21 8 16Z" fill="#f3f5e6"/>
+    <path d="M6 11Q10 7 17 7" fill="none" stroke="#fffde1" stroke-width="2"/>
+  </g>
+  <g id="item-35" transform="translate(64 32)">
+    <title>Shaly Seed</title>
+    <path d="M15 16Q11 4 4 4L4 10Q6 16 15 16Q29 15 28 2Q17 1 15 12Z" stroke="#211821" stroke-width="2.5" fill="url(#vine)"/>
+    <path d="M16 14L23 7M14 15L9 10" stroke="#f6f89e" stroke-width="2"/>
+    <path d="M17 12C20 16 26 16 25 22Q24 30 14 29Q4 28 6 21Q7 17 17 12Z" fill="url(#brass)" stroke="#211821" stroke-width="2.6"/>
+    <path d="M17 15Q20 21 13 27" fill="none" stroke="#99502b" stroke-width="2.4"/>
+    <path d="M10 22L13 18" stroke="#fff5a2" stroke-width="2.6"/>
+  </g>
+  <g id="item-36" transform="translate(96 32)">
+    <title>Vinegar</title>
+    <path d="M11 3H21L20 9C20 13 26 12 27 20Q27 29 16 29Q5 29 5 20C6 12 12 13 12 9Z" fill="url(#china)" stroke="#211821" stroke-width="2.7"/>
+    <path d="M8 16Q14 19 24 15Q30 27 16 28Q4 28 8 16Z" fill="#a52b49"/>
+    <path d="M10 17Q18 22 22 17Q19 27 11 24Z" fill="#f25843"/>
+    <path d="M11 2.5H21V8H11Z" fill="url(#brass)" stroke="#211821" stroke-width="2.2"/>
+    <path d="M11 11H21" stroke="#9e5537" stroke-width="3"/>
+    <path d="M10 15L8 20" fill="none" stroke="#fffde1" stroke-width="2.7"/>
+    <path d="M16 18L20 22 16 26 12 22Z" fill="#ffdb86"/>
+  </g>
+  <g id="item-37" transform="translate(128 32)">
+    <title>Rusted Medal</title>
+    <path d="M3 3H13L16 10 20 3H29L21 16H11Z" fill="#3896a1" stroke="#211821" stroke-width="2.6"/>
+    <path d="M8 5L12 12M23 5L20 10" stroke="#bce6c9" stroke-width="2.4"/>
+    <circle cx="16" cy="20" r="10" fill="url(#brass)" stroke="#211821" stroke-width="2.6"/>
+    <circle cx="16" cy="20" r="7" fill="#af5632"/>
+    <path d="M16 13L18 17 23 18 19 21 20 26 16 23 11 25 12 21 9 18 14 17Z" fill="#ffd36c"/>
+    <path d="M8 22L12 21 15 24 14 28 10 26ZM22 14L24 18 21 20Z" fill="#7c3830"/>
+  </g>
+  <g id="item-38" transform="translate(160 32)">
+    <title>Gems</title>
+    <path d="M11 10L16 3H24L29 10 21 21Z" fill="#50cfad" stroke="#211821" stroke-width="2.6"/>
+    <path d="M16 8L20 4 23 8Z" fill="#f0ffc2"/>
+    <path d="M21 10H27L21 18Z" fill="#217979"/>
+    <path d="M2 17L8 10H17L23 17 13 29Z" fill="#e63969" stroke="#211821" stroke-width="2.6"/>
+    <path d="M4 17L9 12H16L20 17Z" fill="#ff8887"/>
+    <path d="M11 17H16L13 26ZM8 16L10 12 13 13Z" fill="#fff3ba"/>
+    <path d="M21 22L25 17 30 22 25 28Z" fill="#72bfff" stroke="#211821" stroke-width="2.2"/>
+  </g>
+  <g id="item-39" transform="translate(192 32)">
+    <title>Beef Jerky</title>
+    <path d="M2 23L6 12 16 4 21 7 15 17 7 27Z" fill="#9d4236" stroke="#211821" stroke-width="2.5"/>
+    <path d="M5 21L11 12 17 7" fill="none" stroke="#f4884c" stroke-width="2.5"/>
+    <path d="M10 26L14 17 21 12 24 6 30 9 27 17 22 20 17 29Z" fill="url(#clay)" stroke="#211821" stroke-width="2.5"/>
+    <path d="M14 25L19 18 24 14 27 9" fill="none" stroke="#ffc37b" stroke-width="2"/>
+    <path d="M18 15L23 18 M13 22L18 25" stroke="#75313b" stroke-width="1.8"/>
+  </g>
+  <g id="item-40" transform="translate(224 32)">
+    <title>Cheese</title>
+    <path d="M3 15L22 4Q29 9 29 15V26H3Z" fill="#f4a12b" stroke="#211821" stroke-width="2.7"/>
+    <path d="M5 15L22 6Q26 10 27 15Z" fill="#ffe478"/>
+    <path d="M5 16H27" stroke="#ffef9f" stroke-width="2"/>
+    <g fill="#a4512a">
+      <circle cx="10" cy="21" r="2.6"/><circle cx="23" cy="20" r="3.1"/>
+      <ellipse cx="19" cy="11.5" rx="3.2" ry="1.7"/>
+    </g>
+    <path d="M8 24L12 24M20 24L25 23" stroke="#ffd04d" stroke-width="1.6"/>
+  </g>
+  <g id="item-41" transform="translate(0 64)">
+    <title>Berries</title>
+    <path d="M15 15Q5 15 4 3Q13 3 16 10Q21 1 28 3Q26 14 15 15Z" fill="url(#vine)" stroke="#211821" stroke-width="2.5"/>
+    <path d="M16 11L23 6M8 6L12 10" stroke="#daff8b" stroke-width="1.7"/>
+    <g stroke="#211821" stroke-width="2.3" fill="url(#berry)">
+      <circle cx="9.5" cy="16" r="7"/><circle cx="22.5" cy="16" r="7"/><circle cx="16" cy="23" r="6.8"/>
+    </g>
+    <path d="M7 14L8 13M20 14L21 13M13.5 22L15 20.5" stroke="#ffe0b6" stroke-width="2.6"/>
+  </g>
+  <g id="item-42" transform="translate(32 64)">
+    <title>Mandrake</title>
+    <path d="M16 13Q7 14 3 5L12 7 15 2 19 7 28 4Q25 13 16 13Z" fill="url(#vine)" stroke="#211821" stroke-width="2.6"/>
+    <path d="M12 11Q17 9 21 11L24 16 29 15 25 21 22 20 24 27 20 29 16 23 12 29 8 27 10 21 5 21 3 16 9 17Z" fill="url(#ivory)" stroke="#211821" stroke-width="2.5"/>
+    <path d="M12 15L13 16M19 15L18 16" stroke="#362134" stroke-width="2.5"/>
+    <ellipse cx="15.5" cy="20" rx="2.3" ry="2.7" fill="#804136"/>
+  </g>
+  <g id="item-43" transform="translate(64 64)">
+    <title>Clay Vase</title>
+    <use xlink:href="#vase" fill="url(#clay)"/>
+  </g>
+  <g id="item-44" transform="translate(96 64)">
+    <title>Marbles</title>
+    <use xlink:href="#marble" x="16" y="10" fill="url(#berry)"/>
+    <use xlink:href="#marble" x="10" y="21" fill="url(#lagoon)"/>
+    <use xlink:href="#marble" x="22" y="21" fill="url(#jade)"/>
+  </g>
+  <g id="item-45" transform="translate(128 64)">
+    <title>Moldy Vase</title>
+    <use xlink:href="#vase" fill="#838562"/>
+    <path d="M10 3H22V8L19 12 18 18 14 14 11 15 10 10Z" fill="url(#vine)" stroke="#385338" stroke-width="1.6"/>
+    <path d="M6 20Q11 19 15 24L11 26Z M23 14L26 16 24 21 21 20Z" fill="#398352"/>
+    <path d="M20 18L17 22 20 24 17 28" stroke="#433633" stroke-width="2" fill="none"/>
+    <circle cx="13" cy="8" r="2" fill="#caf078"/>
+  </g>
+  <g id="item-46" transform="translate(160 64)">
+    <title>Dirty Rags</title>
+    <path d="M3 17L9 6 19 5 29 11 26 18 29 24 22 23 19 28 11 25 6 27 7 22 2 23Z" fill="#957972" stroke="#211821" stroke-width="2.6"/>
+    <path d="M4 18L10 7 18 6 26 11 19 11 12 20Z" fill="#dcc495"/>
+    <path d="M10 17L17 10 13 21 24 15 20 24 12 22Z" fill="#695361"/>
+    <path d="M8 19L13 18 10 23Z M19 6L24 9 21 12 17 10Z" fill="#885232"/>
+    <path d="M8 14L11 9H15" fill="none" stroke="#fff1bd" stroke-width="2"/>
+  </g>
+  <g id="item-47" transform="translate(192 64)">
+    <title>Tea Cup</title>
+    <path d="M21 11Q28 7 28 15Q28 21 20 21" fill="none" stroke="#211821" stroke-width="5.5"/>
+    <path d="M21 11Q28 7 28 15Q28 21 20 21" fill="none" stroke="#d7ecdf" stroke-width="2.1"/>
+    <path d="M4 22H26Q25 28 15 28Q4 28 4 22Z" fill="url(#china)" stroke="#211821" stroke-width="2.4"/>
+    <path d="M3 10H23Q24 24 13 24Q3 24 3 10Z" fill="url(#china)" stroke="#211821" stroke-width="2.5"/>
+    <ellipse cx="13" cy="10" rx="10" ry="4.3" fill="#733d2f" stroke="#211821" stroke-width="2.4"/>
+    <path d="M7 10Q12 6 19 10" fill="none" stroke="#ee9c3d" stroke-width="2.3"/>
+    <path d="M6 16Q13 20 21 16" fill="none" stroke="#375079" stroke-width="2"/>
+  </g>
+  <g id="item-48" transform="translate(224 64)">
+    <title>Beads</title>
+    <path d="M16 3Q4 3 4 14Q4 24 16 26Q28 24 28 14Q28 3 16 3Z" stroke="#211821" stroke-width="4" fill="none"/>
+    <use xlink:href="#prayer" x="16" y="5"/>
+    <use xlink:href="#prayer" x="9" y="7"/>
+    <use xlink:href="#prayer" x="5" y="13"/>
+    <use xlink:href="#prayer" x="6" y="20"/>
+    <use xlink:href="#prayer" x="23" y="7"/>
+    <use xlink:href="#prayer" x="27" y="13"/>
+    <use xlink:href="#prayer" x="26" y="20"/>
+    <path d="M9 23L16 18 23 23 16 30Z" fill="url(#brass)" stroke="#211821" stroke-width="2.5"/>
+    <circle cx="16" cy="23.5" r="2.4" fill="#af2546"/>
+  </g>
+  <g id="item-49" transform="translate(0 96)">
+    <title>Rare Book</title>
+    <path d="M5 5L25 2 28 26 9 30Q4 30 4 25Z" fill="#822752" stroke="#211821" stroke-width="2.6"/>
+    <path d="M6 24L26 21 27 25 9 28Q5 28 6 24Z" fill="url(#ivory)" stroke="#211821" stroke-width="1.8"/>
+    <path d="M10 5L24 3 26 19 11 22Z" fill="#bd3646"/>
+    <path d="M6 8L10 7M7 18L11 17" stroke="#ffc84b" stroke-width="2.4"/>
+    <path d="M17 5L23 11 18 18 12 12Z" fill="url(#brass)" stroke="#742d34" stroke-width="1.8"/>
+    <path d="M18 8L20 11 18 15 15 12Z" fill="#4a8f97"/>
+    <path d="M19 23L23 22 24 30 22 28 20 30Z" fill="#dd5147"/>
+  </g>
+  <g id="item-50" transform="translate(32 96)">
+    <title>Old Painting</title>
+    <path d="M2 5H30V27H2Z" fill="url(#brass)" stroke="#211821" stroke-width="2.6"/>
+    <path d="M6 9H26V23H6Z" fill="#82bcc0" stroke="#763c2a" stroke-width="2.2"/>
+    <circle cx="21" cy="13" r="3" fill="#fff3ac"/>
+    <path d="M7 21L14 12 21 21Z" fill="#3e6175"/>
+    <path d="M7 20L14 18 18 20 25 15V22H7Z" fill="#3c7855"/>
+    <path d="M3 9V6H10M23 6H29V9" stroke="#ffe88d" stroke-width="2" fill="none"/>
+    <path d="M4 25L6 23M26 23L28 25" stroke="#613632" stroke-width="2"/>
+  </g>
+  <g id="item-51" transform="translate(64 96)">
+    <title>Myria Icon</title>
+    <path d="M13 16L2 7Q1 14 6 17L4 18Q6 24 13 22L10 26 5 27V29H27V27L22 26 19 22Q26 24 28 18L26 17Q31 14 30 7L19 16Z" fill="url(#brass)" stroke="#211821" stroke-width="2.5"/>
+    <path d="M5 12L12 17 10 19 6 16ZM27 12L20 17 22 19 26 16Z" fill="#fff2b0"/>
+    <circle cx="16" cy="9" r="6.6" fill="url(#brass)" stroke="#211821" stroke-width="2.5"/>
+    <circle cx="16" cy="9" r="3" fill="#fff6cd"/>
+    <path d="M16 13L21 19 16 26 11 19Z" fill="#f3b840" stroke="#844229" stroke-width="1.8"/>
+    <path d="M16 15L19 19 16 23 13 19Z" fill="#be4064"/>
+    <path d="M8 27H23" stroke="#fdd777" stroke-width="1.8"/>
+  </g>
+  <g id="item-52" transform="translate(96 96)">
+    <title>Ladon Icon</title>
+    <path d="M5 29V25L11 23Q21 18 16 14L12 18 4 16 3 12 10 9 13 5 18 6 25 2 23 10 29 8 26 15 29 18 22 22 26 25V29Z" fill="url(#brass)" stroke="#211821" stroke-width="2.6"/>
+    <path d="M6 13L14 9 14 12 11 15H6Z" fill="#fff4b0"/>
+    <path d="M12 9H18L15 12Z" fill="#43232a"/>
+    <path d="M18 12Q24 15 17 22L23 19 24 13 21 10Z" fill="#965125"/>
+    <path d="M18 9L22 6 21 10" fill="#fff5a2"/>
+    <path d="M8 26H24" stroke="#ffe383" stroke-width="2.6"/>
+    <path d="M16 22L19 25 16 28 13 25Z" fill="#22858a"/>
+  </g>
+  <g id="item-53" transform="translate(128 96)">
+    <title>Lithograph</title>
+    <path d="M5 6L10 2H23L27 6V16L25 19 27 21V27L22 30H5Z" fill="#75809c" stroke="#211821" stroke-width="2.6"/>
+    <path d="M6 7L11 4H23V25H6Z" fill="url(#china)"/>
+    <path d="M8 10L13 5H21M9 23H21" fill="none" stroke="#f9f4d0" stroke-width="1.7"/>
+    <path d="M10 11L15 7 20 11 15 16ZM15 16V22M10 17L15 20 20 17" fill="none" stroke="#474268" stroke-width="2.5"/>
+    <path d="M25 14L21 16 23 19" fill="none" stroke="#555474" stroke-width="1.6"/>
+  </g>
+  <g id="item-54" transform="translate(160 96)">
+    <title>Dragon Tear</title>
+    <path d="M17 2Q19 7 25 14C33 25 18 34 9 27C-2 18 13 10 17 2Z" fill="url(#lagoon)" stroke="#211821" stroke-width="2.7"/>
+    <path d="M17 5L20 15 13 23 10 15Z" fill="#56dcfa"/>
+    <path d="M11 25Q20 28 24 16Q28 25 18 28Z" fill="#78f8ea"/>
+    <path d="M15 10Q11 14 9 18" fill="none" stroke="#f0ffff" stroke-width="3"/>
+    <use xlink:href="#glint" x="19" y="19"/>
+  </g>
+  <g id="item-55" transform="translate(192 96)">
+    <title>Rice Ball</title>
+    <path d="M3 20L10 7Q16 0 22 7L29 20Q32 27 25 28H7Q0 27 3 20Z" fill="url(#china)" stroke="#211821" stroke-width="2.7"/>
+    <path d="M6 19L12 8Q16 4 19 7L23 14Q13 13 6 19Z" fill="#fffde1"/>
+    <path d="M11 16H21L22 28H10Z" fill="#253b3c" stroke="#211821" stroke-width="1.8"/>
+    <path d="M13 18L16 17 14 25H12Z" fill="#457565"/>
+    <path d="M10 12L12 11M19 10L20 12M6 22L8 21" stroke="#b89987" stroke-width="1.6"/>
+  </g>
+</svg>

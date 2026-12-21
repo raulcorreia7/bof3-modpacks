@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="256" height="96" viewBox="0 0 256 96" fill-rule="evenodd">
+  <title>Party and save panels · detail layers at 4×</title>
+  <defs>
+    <linearGradient id="gold" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#ffe784"/><stop offset=".18" stop-color="#ffe784"/>
+      <stop offset=".35" stop-color="#ffc608"/><stop offset=".58" stop-color="#ef9c39"/>
+      <stop offset=".85" stop-color="#d66b63"/><stop offset="1" stop-color="#d66b63"/>
+    </linearGradient>
+    <linearGradient id="warm" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#ffc608"/><stop offset=".3" stop-color="#ef9c39"/>
+      <stop offset=".75" stop-color="#d66b63"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#ef9c39"/><stop offset=".35" stop-color="#d66b63"/>
+      <stop offset=".98" stop-color="#c64294"/>
+    </linearGradient>
+    <linearGradient id="ice" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#ffe7ff"/><stop offset=".22" stop-color="#deefde"/>
+      <stop offset=".44" stop-color="#b5ffbd"/><stop offset=".62" stop-color="#6bded6"/>
+      <stop offset=".9" stop-color="#21b5e7"/><stop offset="1" stop-color="#188cb5"/>
+    </linearGradient>
+    <path id="exp" d="M4 4H15V7.5H8V11.5H13V15H8V20H15V24H4Z
+        M19 4H23L26 10.25L29 4H33L28.25 14L33 24H29L26 17.5L23 24H19L23.75 14Z
+        M36 4H42Q48 4 48 10.5T42 17H40V24H36Z M40 7.5V13.5H42Q44.5 13.5 44.5 10.5T42 7.5Z"/>
+    <path id="lv" d="M4 4H9V23.5H19V20H23V27L22 28H4Z
+        M28 4H32.75L40 22.25L47.25 4H52V6L43 28H37L28 6Z"/>
+    <path id="p" d="M32 4H43.5Q52 4 52 12T43.5 20H36.5V27L35.5 28H32Z
+        M36.5 8V16H43.5Q47.5 16 47.5 12T43.5 8Z"/>
+    <path id="h" d="M4 4H8.5V12H19.5V4H24V28H19.5V16H8.5V28H4Z"/>
+    <path id="a" d="M4 28V25L11 6Q11.75 4 14 4H23V28H18.5V20H11L8 28Z
+        M12.5 16H18.5V8H15.5Z"/>
+    <path id="time" d="M4 4H28V8H18V28H14V8H4Z M32 4H36V28H32Z
+        M44 28V4H48L54 13L60 4H64V28H60V11.5L54.75 19.5H53.25L48 11.5V28Z
+        M68 4H88V8H72V13.5H84V17.25H72V24H88V28H68Z"/>
+    <path id="name" d="M4 28V4H8L16 19V4H20V28H16L8 13V28Z
+        M24 28V25L31 6Q31.75 4 34 4H43V28H39V20H31L28 28Z M32.5 16H39V8H35.5Z
+        M48 28V4H52L58 13L64 4H68V28H64V11.5L58.75 19.5H57.25L52 11.5V28Z
+        M72 4H92V8H76V13.5H88V17.25H76V24H92V28H72Z"/>
+    <path id="l1" d="M4 4H8V24H17V28H4Z M19 10L24 4H28V28H24V10L21 13Z"/>
+    <path id="r1" d="M4 4H12Q19.5 4 19.5 11Q19.5 15 16 17L20 28H15.5L12 18H8V28H4Z
+        M8 8V14H12Q15.5 14 15.5 11T12 8Z M21 10L25 6H28V28H24V12L22 14Z"/>
+    <g id="main">
+      <use xlink:href="#exp"/><use xlink:href="#lv" x="56"/>
+      <use xlink:href="#h" x="112"/><use xlink:href="#p" x="112"/>
+      <use xlink:href="#a" x="168"/><use xlink:href="#p" x="168"/>
+      <use xlink:href="#time" y="32"/><use xlink:href="#name" x="96" y="32"/>
+      <use xlink:href="#l1" x="192" y="32"/><use xlink:href="#r1" x="224" y="32"/>
+    </g>
+    <!-- Italic member numbers have their own 8×8 silhouettes on the font page. -->
+    <path id="one" d="M8 6L17 1H23L11 23H19L17 28H0L2 23H6L15 7L9 10Z"/>
+    <path id="two" d="M9 10Q12 0 21 0Q28 0 28 6Q28 12 20 16L9 23H18L20 20H24L21 28H0L2 22L17 13Q23 10 23 6.5Q23 4 20 4Q16 4 14 10Z"/>
+    <path id="three" d="M9 9Q12 0 21 0Q28 0 28 6Q28 11 20 14Q24 16 23 20Q21 28 10 28Q0 28 0 21L5 20Q6 24 11 24Q17 24 18 20Q19 16 13 16H9L11 12H15Q22 12 23 7Q23 4 20 4Q16 4 14 9Z"/>
+    <g id="digits">
+      <use xlink:href="#one"/><use xlink:href="#two" x="32"/><use xlink:href="#three" x="64"/>
+    </g>
+  </defs>
+  <use xlink:href="#main" x="1.5" y="1.5" fill="#73315a"/>
+  <use xlink:href="#time" y="32" fill="url(#gold)"/>
+  <use xlink:href="#name" x="96" y="32" fill="url(#gold)"/>
+  <use xlink:href="#lv" x="56" fill="url(#gold)"/>
+  <use xlink:href="#h" x="112" fill="url(#gold)"/>
+  <use xlink:href="#p" x="112" fill="url(#gold)"/>
+  <use xlink:href="#a" x="168" fill="url(#gold)"/>
+  <use xlink:href="#p" x="168" fill="url(#gold)"/>
+  <use xlink:href="#exp" fill="url(#warm)"/>
+  <use xlink:href="#l1" x="192" y="32" fill="url(#rose)"/>
+  <use xlink:href="#r1" x="224" y="32" fill="url(#rose)"/>
+  <path fill="#ffe784" d="M4 4H15V5H4ZM36 4H42L45 5H36ZM65 23.5H75V24.5H65ZM120 12H132V13H120Z"/>
+  <use xlink:href="#digits" x="1.5" y="66" fill="#188cb5" opacity=".65"/>
+  <use xlink:href="#digits" y="64" fill="url(#ice)"/>
+  <use xlink:href="#l1" x="97.5" y="65.5" fill="#73315a"/>
+  <use xlink:href="#l1" x="96" y="64" fill="url(#warm)"/>
+</svg>
