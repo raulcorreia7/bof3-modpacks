@@ -23,6 +23,9 @@ from `bof3-mods`.
 
 ### Changed
 
+- Maps opens in its isometric view by default.
+- Private LAN Studio binds serve HTTPS with a generated certificate so browsers expose WebGPU
+  instead of falling back to CPU rendering.
 - `build.py` now builds `languages.pk4`, the nine script packs, and the optional `remaster.zip`
   without theme entries.
 

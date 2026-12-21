@@ -55,17 +55,30 @@ texture catalogs start in Textures. Others start in Overview. Use
 [Showcase](http://127.0.0.1:8787/app/#demo) to tour the available assets.
 
 To use another computer, set `LAN_IP` to the server's private network
-address and replace the serve command with the following one. Use a trusted
-network because the server supplies project assets and pack builders to
-connected clients. Plain `http://LAN_IP:8787/app/` draws on the CPU because
-WebGPU needs a secure context; serve the address through an HTTPS proxy to
-use the GPU from another computer. Firefox Release on Linux also disables
-WebGPU by default: set `dom.webgpu.enabled` (and `gfx.webgpu.ignore-blocklist`
-when the adapter is blocklisted) in `about:config` and restart Firefox.
+address and replace the serve command with the following one. Open
+`https://LAN_IP:8787/app/` using that address and accept the browser's
+self-signed certificate warning once. The server keeps that certificate in
+`.studio/tls/`; pass `--cert` and `--key` to use an existing trusted
+certificate instead. Use a trusted network because the server supplies project
+assets and pack builders to connected clients. Firefox Release on Linux also
+disables WebGPU by default: set `dom.webgpu.enabled` (and
+`gfx.webgpu.ignore-blocklist` when the adapter is blocklisted) in
+`about:config` and restart Firefox.
 
 ```sh
 python3 -m studio serve --root "$ROOT" --bind 127.0.0.1 --bind "$LAN_IP" --watch
 ```
+
+From the checkout, `./serve.py` runs the same server on `127.0.0.1` and the
+detected private LAN address with HTTPS, using `$BOF3_STUDIO_ROOT` or
+`~/bof3-studio`. Pass extra options such as `--watch`, `--port` or `--bind`.
+
+WebGPU draws Studio in the browser and needs a secure context: loopback
+works over HTTP, while LAN addresses are served over HTTPS automatically.
+Without WebGPU (for example Firefox on Linux, where WebGPU is off by default,
+or a browser without WebGPU support), Rune falls back to CPU drawing and logs
+`rune: the page draws on the CPU` in the console. Chrome, Chromium or Edge
+with WebGPU enabled renders on the GPU.
 
 Watch mode rebuilds the Rust app after source changes and refreshes the
 catalog after a pipeline stage. A failed build leaves the last working app

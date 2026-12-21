@@ -102,20 +102,27 @@ pub(crate) struct Camera {
 
 impl Default for Camera {
     fn default() -> Self {
-        Self {
+        let mut camera = Self {
             wire: false,
             linear: true,
             light: true,
             sun: 121.,
-            yaw: 0.6,
-            pitch: 0.7,
+            yaw: 0.,
+            pitch: 0.,
             zoom: 1.,
             pan: Vec2::ZERO,
-        }
+        };
+        camera.isometric();
+        camera
     }
 }
 
 impl Camera {
+    pub(super) fn isometric(&mut self) {
+        self.yaw = std::f32::consts::FRAC_PI_4;
+        self.pitch = (1.0_f32 / 3.).sqrt().asin();
+    }
+
     fn rotation(&self) -> Mat3 {
         Mat3::from_rotation_x(self.pitch) * Mat3::from_rotation_y(-self.yaw)
     }

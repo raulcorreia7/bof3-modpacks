@@ -1,4 +1,7 @@
-"""Serve selected Studio assets and cook downloadable packs on loopback or a trusted LAN."""
+"""Serve selected Studio assets and cook downloadable packs on loopback or a trusted LAN.
+
+Private LAN binds use HTTPS so browsers expose WebGPU to the editor.
+"""
 
 import argparse
 import base64
@@ -10,7 +13,10 @@ import json
 import os
 import re
 import shutil
+import ssl
+import subprocess
 import tempfile
+import time
 from contextlib import ExitStack, nullcontext
 from functools import cache, lru_cache, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -402,15 +408,18 @@ class Editor(SimpleHTTPRequestHandler):
             ipaddress.ip_address(self.client_address[0]) in net for net in NETWORKS
         ):
             return False
+        secure = getattr(self.server, "tls", False)
+        scheme = "https" if secure else "http"
+        default_port = 443 if secure else 80
         hosts = self.headers.get_all("Host", [])
         names = [ip, "localhost"] if ip == "127.0.0.1" else [ip]
         if len(hosts) != 1 or hosts[0] not in {
-            name if port == 80 else f"{name}:{port}" for name in names
+            name if port == default_port else f"{name}:{port}" for name in names
         }:
             return False
         host = hosts[0]
         origins = self.headers.get_all("Origin", [])
-        return origins == [f"http://{host}"] or (
+        return origins == [f"{scheme}://{host}"] or (
             not origins and self.command in ("GET", "HEAD")
         )
 
@@ -682,7 +691,85 @@ def warm_editor(root):
         return
 
 
-def main():
+def tls_context(cert, key):
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    context.load_cert_chain(cert, key)
+    return context
+
+
+def local_certificate(root, hosts):
+    """Create or reuse the self-signed certificate for LAN HTTPS listeners."""
+    folder = root / ".studio/tls"
+    cert, key, marker = folder / "cert.pem", folder / "key.pem", folder / "hosts"
+    names = sorted(dict.fromkeys(hosts))
+    manifest = "\n".join(names) + "\n"
+    try:
+        if (
+            cert.is_file()
+            and key.is_file()
+            and marker.read_text(encoding="utf-8") == manifest
+            and time.time() - cert.stat().st_mtime < 300 * 86400
+        ):
+            return cert, key
+    except OSError:
+        pass
+    if folder.is_symlink():
+        raise RuntimeError(f"Use a local TLS directory {folder}")
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    def san_entry(host):
+        try:
+            ipaddress.ip_address(host)
+        except ValueError:
+            return f"DNS:{host}"
+        return f"IP:{host}"
+
+    san = ",".join(san_entry(host) for host in names)
+    with tempfile.TemporaryDirectory(dir=folder) as work:
+        stage = Path(work)
+        new_cert, new_key = stage / "cert.pem", stage / "key.pem"
+        command = [
+            "openssl",
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-sha256",
+            "-days",
+            "365",
+            "-subj",
+            "/CN=BOF3 Studio",
+            "-addext",
+            f"subjectAltName={san}",
+            "-keyout",
+            str(new_key),
+            "-out",
+            str(new_cert),
+        ]
+        try:
+            result = subprocess.run(command, capture_output=True, text=True)
+        except FileNotFoundError as error:
+            raise RuntimeError(
+                "Install openssl or pass --cert and --key to serve LAN HTTPS"
+            ) from error
+        if result.returncode:
+            detail = result.stderr.strip().splitlines()
+            raise RuntimeError(
+                detail[-1] if detail else "Unable to create a TLS certificate"
+            )
+        new_key.chmod(0o600)
+        new_cert.chmod(0o644)
+        new_marker = stage / "hosts"
+        new_marker.write_text(manifest, encoding="utf-8")
+        new_key.replace(key)
+        new_cert.replace(cert)
+        new_marker.replace(marker)
+    return cert, key
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=studio_root())
     parser.add_argument("--port", type=int, default=8787)
@@ -693,26 +780,56 @@ def main():
         help="Private IPv4 exposes downloadable assets to anyone on the trusted LAN",
     )
     parser.add_argument(
+        "--cert",
+        type=Path,
+        help="Use this PEM certificate chain for HTTPS instead of a local self-signed one",
+    )
+    parser.add_argument(
+        "--key",
+        type=Path,
+        help="Use this PEM private key with --cert for HTTPS",
+    )
+    parser.add_argument(
         "--watch",
         nargs="?",
         const="fast",
         choices=("fast", "optimized"),
         help="Rebuild and reload Rune after edits. Use optimized for performance measurements",
     )
-    args = parser.parse_args()
-    hosts = dict.fromkeys(args.bind or ["127.0.0.1"])
+    args = parser.parse_args(argv)
+    if (args.cert is None) != (args.key is None):
+        parser.error("Use --cert and --key together")
+    hosts = list(dict.fromkeys(args.bind or ["127.0.0.1"]))
     root = args.root.expanduser().resolve()
     stop = Event()
+    try:
+        if args.cert is not None:
+            context = tls_context(args.cert.expanduser(), args.key.expanduser())
+            secure_hosts = set(hosts)
+        else:
+            lan = [host for host in hosts if not ipaddress.ip_address(host).is_loopback]
+            if lan:
+                cert, key = local_certificate(root, lan)
+                context = tls_context(cert, key)
+                secure_hosts = set(lan)
+            else:
+                context, secure_hosts = None, set()
+    except (OSError, RuntimeError) as error:
+        parser.error(str(error))
     with ExitStack() as stack:
-        servers = [
-            stack.enter_context(
+        servers = []
+        for host in hosts:
+            server = stack.enter_context(
                 ThreadingHTTPServer((host, args.port), partial(Editor, directory=root))
             )
-            for host in hosts
-        ]
+            if context is not None and host in secure_hosts:
+                server.socket = context.wrap_socket(server.socket, server_side=True)
+                server.tls = True
+            servers.append(server)
         for server in servers:
             host, port = server.server_address[:2]
-            print(f"http://{host}:{port}/", flush=True)
+            scheme = "https" if getattr(server, "tls", False) else "http"
+            print(f"{scheme}://{host}:{port}/", flush=True)
             Thread(target=server.serve_forever, daemon=True).start()
             stack.callback(server.shutdown)
         try:
