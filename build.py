@@ -1,6 +1,11 @@
 """Build the Enhanced language bundle and optional remaster kit."""
 
 import argparse
+import hashlib
+import json
+import os
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path, PurePosixPath
 
@@ -8,6 +13,8 @@ from pack_writer import write_pack
 from remaster import profile_entries
 
 ROOT = Path(__file__).resolve().parent
+STAMP_FILE = ".build-stamp.json"
+STAMP_VERSION = 1
 LOCALIZATION = "assets/localization.toml"
 LOCALIZATION_FONT = "assets/localization.hex"
 LOCALIZATION_FONT_LICENSE = "assets/FONT-LICENSE.txt"
@@ -86,8 +93,8 @@ def validate_entry(path: str) -> None:
         raise ValueError(f"Unexpected archive entry: {path}")
 
 
-def build(output: Path, key: str) -> None:
-    name, filename = PACKS[key]
+def language_entries(key: str) -> dict[str, bytes]:
+    name, _ = PACKS[key]
     root = ROOT / "locales"
     manifest = f'api_version = 1\nid = "{key}"\nname = "{name}"\n'
     # Description must precede the array, or TOML puts it in the last entry.
@@ -118,10 +125,23 @@ def build(output: Path, key: str) -> None:
 
     for path in entries:
         validate_entry(path)
+    return entries
+
+
+def _write_entries(
+    output: Path, filename: str, entries: dict[str, bytes], announce: bool
+) -> Path:
     output.mkdir(parents=True, exist_ok=True)
     pack = output / filename
     write_pack(pack, entries)
-    print(pack)
+    if announce:
+        print(pack)
+    return pack
+
+
+def build(output: Path, key: str) -> Path:
+    _, filename = PACKS[key]
+    return _write_entries(output, filename, language_entries(key), announce=True)
 
 
 def validate_script_entry(path: str) -> None:
@@ -138,7 +158,7 @@ def validate_script_entry(path: str) -> None:
         raise ValueError(f"Unexpected script pack entry: {path}")
 
 
-def build_script_pack(output: Path, key: str) -> None:
+def script_entries(key: str) -> dict[str, bytes]:
     root = ROOT / "packs" / key
     entries = {
         "mod.toml": (root / "mod.toml").read_bytes(),
@@ -149,13 +169,14 @@ def build_script_pack(output: Path, key: str) -> None:
         entries["scripts/data.luau"] = data_script.read_bytes()
     for path in entries:
         validate_script_entry(path)
-    output.mkdir(parents=True, exist_ok=True)
-    pack = output / f"{key}.pk4"
-    write_pack(pack, entries)
-    print(pack)
+    return entries
 
 
-def build_remaster(output: Path) -> None:
+def build_script_pack(output: Path, key: str) -> Path:
+    return _write_entries(output, f"{key}.pk4", script_entries(key), announce=True)
+
+
+def remaster_entries() -> dict[str, bytes]:
     profile = BytesIO()
     write_pack(profile, profile_entries(light=False))
     entries = {
@@ -171,22 +192,159 @@ def build_remaster(output: Path) -> None:
         "remaster/light.toml",
     ):
         entries[path] = (ROOT / path).read_bytes()
-    output.mkdir(parents=True, exist_ok=True)
-    pack = output / "remaster.zip"
-    write_pack(pack, entries)
-    print(pack)
+    return entries
 
 
-if __name__ == "__main__":
+def build_remaster(output: Path) -> Path:
+    return _write_entries(output, "remaster.zip", remaster_entries(), announce=True)
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        while chunk := source.read(1 << 20):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _pack_digest(filename: str, entries: dict[str, bytes]) -> str:
+    digest = hashlib.sha256()
+    digest.update(f"{STAMP_VERSION}\0{filename}\0".encode())
+    digest.update((ROOT / "pack_writer.py").read_bytes())
+    digest.update(b"\0")
+    for path in sorted(entries):
+        data = entries[path]
+        digest.update(f"{path}\0{len(data)}\0".encode())
+        digest.update(data)
+    return digest.hexdigest()
+
+
+def _load_stamp(output: Path) -> dict[str, dict]:
+    try:
+        data = json.loads((output / STAMP_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if (
+        not isinstance(data, dict)
+        or data.get("version") != STAMP_VERSION
+        or not isinstance(data.get("packs"), dict)
+    ):
+        return {}
+    return {
+        name: record
+        for name, record in data["packs"].items()
+        if isinstance(name, str) and isinstance(record, dict)
+    }
+
+
+def _save_stamp(output: Path, records: dict[str, dict]) -> None:
+    payload = (
+        json.dumps(
+            {"version": STAMP_VERSION, "packs": records}, indent=2, sort_keys=True
+        )
+        + "\n"
+    ).encode()
+    fd, temp = tempfile.mkstemp(prefix=".build-stamp-", suffix=".tmp", dir=output)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(payload)
+        os.chmod(temp, 0o644)
+        os.replace(temp, output / STAMP_FILE)
+    except BaseException:
+        try:
+            os.unlink(temp)
+        except FileNotFoundError:
+            pass
+        raise
+
+
+def _unchanged(pack: Path, digest: str, record: dict) -> bool:
+    if record.get("digest") != digest:
+        return False
+    try:
+        return record.get("size") == pack.stat().st_size and record.get(
+            "output_sha256"
+        ) == _sha256_file(pack)
+    except OSError:
+        return False
+
+
+def _build_pack(
+    job: tuple[str, str], output: Path, records: dict[str, dict], force: bool
+) -> tuple[Path, dict | None]:
+    kind, key = job
+    if kind == "language":
+        filename = PACKS[key][1]
+        entries = language_entries(key)
+    elif kind == "script":
+        filename = f"{key}.pk4"
+        entries = script_entries(key)
+    else:
+        filename = "remaster.zip"
+        entries = remaster_entries()
+    digest = _pack_digest(filename, entries)
+    pack = output / filename
+    record = records.get(filename)
+    if not force and record is not None and _unchanged(pack, digest, record):
+        return pack, None
+    _write_entries(output, filename, entries, announce=False)
+    return pack, {
+        "digest": digest,
+        "output_sha256": _sha256_file(pack),
+        "size": pack.stat().st_size,
+    }
+
+
+def _jobs(remaster: bool) -> list[tuple[str, str]]:
+    jobs = [("language", key) for key in PACKS]
+    jobs.extend(("script", key) for key in SCRIPT_PACKS)
+    if remaster:
+        jobs.append(("remaster", ""))
+    return jobs
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, nargs="?", default=ROOT / "dist")
     parser.add_argument(
         "--remaster", action="store_true", help="Also build remaster.zip"
     )
-    args = parser.parse_args()
-    for key in PACKS:
-        build(args.output, key)
-    for key in SCRIPT_PACKS:
-        build_script_pack(args.output, key)
-    if args.remaster:
-        build_remaster(args.output)
+    parser.add_argument(
+        "--force", action="store_true", help="Rebuild every pack even when unchanged"
+    )
+    args = parser.parse_args(argv)
+    output: Path = args.output
+    output.mkdir(parents=True, exist_ok=True)
+    records = _load_stamp(output)
+    jobs = _jobs(args.remaster)
+    workers = min(len(jobs), os.cpu_count() or 1)
+    errors: list[BaseException] = []
+    outcomes: list[tuple[Path, dict | None]] = []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [
+            pool.submit(_build_pack, job, output, records, args.force) for job in jobs
+        ]
+        for future in futures:
+            error = future.exception()
+            if error is not None:
+                errors.append(error)
+            else:
+                outcomes.append(future.result())
+    records = dict(records)
+    changed = False
+    for pack, record in outcomes:
+        if record is None:
+            print(f"{pack} (unchanged)")
+            continue
+        records[pack.name] = record
+        changed = True
+        print(pack)
+    if changed:
+        _save_stamp(output, records)
+    if errors:
+        raise errors[0]
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
