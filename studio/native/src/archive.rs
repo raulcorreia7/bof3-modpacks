@@ -11,7 +11,7 @@ pub(crate) use disc::validate as validate_disc_path;
 pub use disc::{File, files, path, read};
 pub(crate) use exits::*;
 use field::AreaLoad;
-pub(crate) use field::{ENCOUNTERS, MAP, SCENES};
+pub(crate) use field::{ENCOUNTERS, MAP, SCENES, SCRIPTS, check_step};
 
 use bof3_emi::{Entry, TYPE_LZ77, lz77};
 use std::borrow::Cow;

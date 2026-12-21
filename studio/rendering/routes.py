@@ -71,11 +71,11 @@ def _route_tool(root):
     return run_path(str(path))
 
 
-def ensure_route(name: str) -> Path:
+def ensure_route(name: str, *, root: Path | None = None) -> Path:
     """Return a flattened route, creating missing inputs without replacing local edits."""
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
         raise ValueError(f"Invalid route name: {name}")
-    root = studio_root()
+    root = root or studio_root()
     directory = ROUTES
     if project := load(root):
         from ..pipeline_inputs import check_build

@@ -22,6 +22,7 @@ pub(super) enum Number {
     Tile(TileField),
     ActorX,
     ActorY,
+    Ticks(bof3_formats::script::program::StepAt),
     Rate,
     Clut,
     TextureV,
@@ -122,6 +123,7 @@ impl Field {
                 };
                 Edit::ActorPosition(self.actor, x, y)
             }
+            Number::Ticks(at) => self.timing_edit(at, value()?)?,
             Number::Rate => Edit::Encounter(self.formation, 8, byte()?),
             Number::Clut | Number::TextureV | Number::Mode => {
                 let mut row = *area.scenes.get(self.scene).ok_or("Missing scene.")?;
@@ -171,7 +173,7 @@ impl Field {
         .px(6.)
     }
 
-    fn number(&self, number: Number, label: &str, value: impl ToString) -> El {
+    pub(super) fn number(&self, number: Number, label: &str, value: impl ToString) -> El {
         labelled(label, self.input(number, label, value))
     }
 
@@ -214,6 +216,7 @@ impl Field {
     pub(super) fn show(&mut self, pane: Pane) {
         self.commit();
         self.pane = pane;
+        self.inspecting = true;
         self.brush = None;
         let layers = self.layers;
         match pane {

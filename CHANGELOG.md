@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Studio
+
+- Open [area animations](docs/archives.md#play-and-edit-an-area-animation) in the shared Rune editor.
+  Compare against the original by step or elapsed time. Export an indexed PNG with timing JSON
+  and import pose or timing changes as a single undo step.
+- [Check field drafts in Enhanced](docs/archives.md#check-a-draft-at-1) from desktop or the CLI.
+  Keep both 1× captures in Scenes for comparison and composition.
+- Find identical enemy records while keeping uncertain sprite assignments visible.
+- Share sprite playback and export code between Game files and the Field editor. Skip an extra
+  background draw under the web map.
+
 ### Packs
 
 - Added the Faithful 4× toolchain: capture replay, ComfyUI upscaling, 122 independently selectable

@@ -15,13 +15,14 @@ pub(super) const PRESETS: [(&str, &str); 4] = [
 ];
 pub(super) const STORY: &str = "Story & menus";
 pub(super) const FIELDS: &str = "Fields 4×";
+pub(super) const PATCHES: &str = "Field edits";
 const ROUTES: &str = "Fields 2× · routes";
 const LIGHTS: &str = "Lighting";
 const WIDE: &str = "Ultrawide";
 pub(super) const CONTROL: &str = "plain";
 pub(super) const ART: &str = "UI artwork";
 pub(super) const RETAIL: &str = "Retail extras";
-pub(super) const GROUPS: [&str; 8] = [
+pub(super) const GROUPS: [&str; 9] = [
     STORY,
     FIELDS,
     RETAIL,
@@ -29,6 +30,7 @@ pub(super) const GROUPS: [&str; 8] = [
     ART,
     LIGHTS,
     WIDE,
+    PATCHES,
     ROUTES,
 ];
 pub(super) const MODES: [(&str, &[&str]); 3] = [
@@ -120,6 +122,7 @@ pub(super) fn frames(shots: Vec<Shot>) -> Vec<Frame> {
         }
         let (group, mode) = match shot.mode.as_str() {
             "field" => (ROUTES, "fixed"),
+            "patch" => (PATCHES, "fixed"),
             "disc-extra" => (RETAIL, "fixed"),
             "brightmap" | "lamps" => (LIGHTS, "fixed"),
             "items" | "icons" => (ART, "fixed"),
@@ -134,6 +137,7 @@ pub(super) fn frames(shots: Vec<Shot>) -> Vec<Frame> {
             let name = match shot.mode.as_str() {
                 "disc-extra" => shot.asset.split('·').next().unwrap_or("Retail").trim(),
                 "items" => "Faithful items",
+                "patch" => shot.asset.as_str(),
                 "ultrawide" if shot.area.is_empty() => shot.asset.as_str(),
                 "icons" => "Redrawn icons",
                 "lamps" => "Authored lamps",
@@ -263,6 +267,7 @@ impl Frame {
                 "disc-extra" => ["Retail PS1 · matched", "Enhanced 4×"],
                 "lamps" => ["Automatic", "Authored lamps"],
                 "icons" => ["Legacy 1×", "Revamp 4×"],
+                "patch" => ["Legacy 1×", "Field edit · 1×"],
                 "items" => ["Legacy 1×", "Revamp + Faithful items"],
                 "brightmap" => ["Radiance", "With palette lights"],
                 "ultrawide" => ["Pillarboxed", "Ultrawide"],

@@ -65,6 +65,11 @@ impl Home {
         }
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn scenes_ready(&mut self) {
+        self.missing.retain(|&tab| tab != Tab::Scenes);
+    }
+
     pub fn available(&self, tab: Tab) -> bool {
         !self.missing.contains(&tab)
     }

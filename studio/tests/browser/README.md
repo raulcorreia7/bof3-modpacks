@@ -38,8 +38,11 @@ glTF export, delayed and paused Inferno sound, and synchronized A/B playback
 of nine generated audio files. It also checks Library volume and mute, opens
 the matching music, dialogue, field and table records, scrolls and edits a
 long JSON file, and checks the downloads before and after undo byte for byte.
-A running audio clock and nonzero decoded
-samples are required. This measures playback in the browser, independent of
+The field test imports an edited hold for area 061. It checks the tick count,
+compares the two playback clocks and requires undo to restore the original
+PNG and timing archive byte for byte.
+
+A running audio clock and nonzero decoded samples are required. This measures playback in the browser, independent of
 the host's speaker volume.
 
 Use a new private directory for each `--screenshots` run. It may contain

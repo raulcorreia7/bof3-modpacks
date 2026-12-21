@@ -1,5 +1,6 @@
 use super::{Area, Contents, EncounterBlock, SceneRecord, TileField, setup};
 use bof3_formats::encounter::{EMPTY_SLOT, ENCOUNTER_BYTES, ENCOUNTER_ENEMIES, put_encounter};
+use bof3_formats::{script::program::StepAt, sprite::Step};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Edit {
@@ -16,6 +17,7 @@ pub enum Edit {
     /// Recipient index and an original direct destination on this map.
     Exit(usize, usize),
     Scene(usize, SceneRecord),
+    Motion(StepAt, Step),
     /// Slots 0–7 hold enemy indices or 255 for empty. Slot 8 is the formation weight.
     Encounter(usize, usize, u8),
 }
@@ -87,6 +89,10 @@ impl Contents {
                 donor,
             )?,
             Scene(i, row) => self.set_scene(i, row, original)?,
+            Motion(at, step) => {
+                std::sync::Arc::make_mut(self.bank.as_mut().map_err(|e| e.clone())?)
+                    .set_step(at, step)?
+            }
             Encounter(i, slot, value) => self.set_encounter(i, slot, value)?,
         }
         Ok(())
@@ -270,6 +276,7 @@ impl Area {
             self.battle != self.original.battle,
             self.encounters != self.original.encounters,
             self.program != self.original.program,
+            self.bank != self.original.bank,
         ]
         .into_iter()
         .filter(|&changed| changed)
@@ -304,6 +311,11 @@ impl Area {
         }
         if self.program != self.original.program {
             changes.push((self.slots.program, self.program.clone()));
+        }
+        if self.bank != self.original.bank
+            && let Ok(bank) = &self.bank
+        {
+            changes.push((bank.slot, bank.table.encode()));
         }
         changes.sort_by_key(|(slot, _)| *slot);
         changes

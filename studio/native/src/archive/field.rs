@@ -1,5 +1,6 @@
 //! Validate the subset of area data that Enhanced can mount. A standalone EMI
 //! may contain additional changes and is exported by the shared archive codec.
+mod timing;
 use super::{Archive, ExitTable};
 use bof3_emi::replay::scenes::area_id;
 use bof3_formats::{
@@ -9,10 +10,12 @@ use bof3_formats::{
     map::{MapBundle, codes::meaning_of, draw::TileField},
     scene::SceneTable,
 };
+pub(crate) use timing::check_step;
 
 pub(crate) const MAP: u32 = 0x8010_4000;
 pub(crate) const SCENES: u32 = 0x800e_3800;
 pub(crate) const ENCOUNTERS: u32 = 0x800e_4000;
+pub(crate) const SCRIPTS: u32 = 0x800d_3800;
 const FIRST_AREA_MODULE: u32 = 52;
 
 #[derive(Clone, Copy, Debug)]
@@ -90,9 +93,13 @@ impl Archive {
 
     pub(super) fn field_entry(&self, address: u32) -> bool {
         area_id(self.path()).is_some_and(|id| usize::from(id) < AREAS)
-            && (matches!(address, MAP | SCENES | ENCOUNTERS | cells::LOAD_ADDRESS)
-                || address == PROGRAM_ADDRESS && self.load.is_some())
-            && self.at_address(address).is_ok()
+            && (matches!(
+                address,
+                MAP | SCENES | ENCOUNTERS | SCRIPTS | cells::LOAD_ADDRESS
+            ) || address == PROGRAM_ADDRESS && self.load.is_some())
+            && self
+                .at_address(address)
+                .is_ok_and(|bytes| address != SCRIPTS || bytes.len() <= timing::MAX_BYTES)
     }
 
     pub(super) fn validate_field(
@@ -103,6 +110,10 @@ impl Archive {
     ) -> Result<(), String> {
         let map = MapBundle::decode(self.at_address(MAP)?).map_err(|e| e.to_string())?;
         match address {
+            SCRIPTS => {
+                SceneTable::decode(self.at_address(SCENES)?).map_err(|e| e.to_string())?;
+                timing::validate(original, edited)
+            }
             MAP => validate_map(map, edited),
             SCENES => validate_scenes(original, edited),
             ENCOUNTERS => validate_encounters(original, edited),

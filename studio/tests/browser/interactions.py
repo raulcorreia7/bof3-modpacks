@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
+from zipfile import ZipFile
 
 from PIL import Image
 
@@ -338,6 +339,53 @@ def library(page, _):
     open_tool(780, "data?table=weapons")
 
 
+def timing(page, folder):
+    """Edit a real hold, compare at one playhead and recover the original ZIP."""
+
+    def download():
+        with page.expect_download() as downloaded:
+            page.mouse.click(1345, 478, delay=70)
+        data = downloaded.value.path().read_bytes()
+        page.wait_for_timeout(400)
+        with ZipFile(io.BytesIO(data)) as archive:
+            (name,) = (f for f in archive.namelist() if f.endswith(".json"))
+            return data, name, json.loads(archive.read(name))
+
+    page.mouse.click(1240, 513)
+    page.wait_for_timeout(250)
+    original, name, metadata = download()
+    if metadata["frames"][0]["duration"] != 267:
+        raise AssertionError("Unexpected original hold in Area 061")
+    metadata["frames"][0]["duration"] = 834
+    path = folder / Path(name).name
+    path.write_text(json.dumps(metadata))
+    page.mouse.move(1060, 75)
+    with page.expect_file_chooser() as picker:
+        page.mouse.click(1060, 75, delay=70)
+    picker.value.set_files(path)
+    page.wait_for_timeout(550)
+    _, _, edited = download()
+    if edited["meta"]["bof3"]["animations"][0]["ticks"][0] != 25:
+        raise AssertionError("The Area 061 hold did not change from 8 to 25 ticks")
+
+    # The second step begins later in the draft. The control is on step 3
+    # at that instant. Examine only the images below the alignment buttons.
+    stage = (219, 188, 1043, 815)
+    page.mouse.click(1289, 439)
+    page.wait_for_timeout(250)
+    aligned = crop(page, stage).tobytes()
+    page.mouse.click(1013, 123)
+    until(
+        page,
+        lambda: crop(page, stage).tobytes() != aligned,
+        "The control did not advance to the same elapsed time",
+    )
+    page.mouse.click(451, 76)
+    page.wait_for_timeout(300)
+    if download()[0] != original:
+        raise AssertionError("Undo did not reproduce the original animation ZIP")
+
+
 def check(browser, root, args, wait_for_shell):
     for name, route, test in (
         ("wipe", "textures", wipe),
@@ -345,6 +393,7 @@ def check(browser, root, args, wait_for_shell):
         ("play", "effects?spell=93", inferno),
         ("pause", "effects?spell=93", inferno),
         ("audio", "compare", audition),
+        ("timing", "field?area=061&scene=0&clip=0", timing),
         (
             "library",
             "library?path=work/t2-prepared/audio/music/BGM/country_living__bgm000_0.wav",

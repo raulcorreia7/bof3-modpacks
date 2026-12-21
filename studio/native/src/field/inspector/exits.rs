@@ -64,6 +64,21 @@ impl Field {
                 self.locate_exit(index);
                 self.show(Pane::Exit);
             }
+            Site::Motion(pane, index, clip) => {
+                let Some(doc) = &self.loaded else {
+                    return;
+                };
+                match pane {
+                    Pane::Scene if index < doc.area.scenes.len() => self.scene = index,
+                    Pane::Actor if index < doc.area.actor_list().len() => self.actor = index,
+                    _ => {
+                        self.fail("The selected actor or scene is absent.");
+                        return;
+                    }
+                }
+                self.show(pane);
+                self.motion.requested = clip;
+            }
             Site::Landing(x, y) => {
                 self.show(Pane::Cell);
                 if let Some(cell) = self

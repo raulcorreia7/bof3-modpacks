@@ -35,7 +35,7 @@ impl Default for Layers {
 
 impl Area {
     pub(super) fn refresh_terrain(&mut self) {
-        let map = terrain::top_down(&self.bundle, &self.vram);
+        let map = terrain::top_down(&self.bundle, &self.stage.vram);
         self.textured = map.textured;
         self.unwritten = map.unwritten;
         // The codec resolves UV, CLUT and depth. Its flat overview omits the
