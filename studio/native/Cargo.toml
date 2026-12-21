@@ -16,7 +16,7 @@ bof3-formats = { git = "https://github.com/raulcorreia7/bof3-tools.git", rev = "
 psx-render = { git = "https://github.com/raulcorreia7/bof3-tools.git", rev = "dfe822c37e5bf35e644136c2997334a902fb3d4c", default-features = false }
 psx-formats = { git = "https://github.com/raulcorreia7/bof3-player.git", rev = "b3ede14c8b3db8be52046e146c9cf9358357360b", default-features = false, features = ["std"] }
 sha2 = "0.10"
-zip = { version = "4", default-features = false, features = ["deflate"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "tiff"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
