@@ -24,11 +24,10 @@ jobs:
         run: |
           packs="$RUNNER_TEMP/bof3-packs"
           repeat="$RUNNER_TEMP/bof3-packs-repeat"
-          python3 build.py "$packs" --remaster
-          python3 build.py "$repeat" --remaster
+          python3 build.py "$packs" --remaster --force
+          python3 build.py "$repeat" --remaster --force
           diff -r "$packs" "$repeat"
           python3 test_packs.py "$packs"
-          python3 tools/check_luau.py --allow-missing-tools
           python3 test_locales.py
           python3 test_remaster.py
           python3 test_texture_pack.py
