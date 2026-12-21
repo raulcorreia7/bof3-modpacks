@@ -13,6 +13,7 @@ from pathlib import Path
 from pack_writer import write_pack
 
 from ..media import xa
+from ..rendering.routes import capture_env
 
 
 class XaTests(unittest.TestCase):
@@ -177,13 +178,7 @@ class XaTests(unittest.TestCase):
             folder = self.root / name
             (folder / "mods").mkdir(parents=True)
             (folder / "saves").mkdir()
-            env = dict(
-                os.environ,
-                BOF3_SAVE_DIR=str(folder / "saves"),
-                XDG_CONFIG_HOME=str(folder),
-                SDL_VIDEO_DRIVER="offscreen",
-                SDL_AUDIO_DRIVER="dummy",
-            )
+            env = capture_env(folder)
             out = folder / "audio.wav"
             cmd = [
                 os.environ["XA_BINARY"],

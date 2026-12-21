@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import os
 import re
 import subprocess
 import tempfile
@@ -17,7 +16,7 @@ from .. import paths
 from .casts import ENEMIES, FIELD, action_proof, archive_tick, setup_battle
 from .comparison import settings
 from .fields import digest, engine_inputs, link_pack
-from .routes import route_error
+from .routes import capture_env, route_error
 from .story import texture_packs
 
 # Match the console's first VBlank and integer audio boundaries in spu/audio.cpp.
@@ -233,14 +232,7 @@ def render(args, row, mode):
         for path in sorted(packs):
             link_pack(path, mods)
             options.extend(["--mod", path.stem])
-        env = dict(
-            os.environ,
-            XDG_CONFIG_HOME=str(work),
-            XDG_CACHE_HOME=str(work),
-            BOF3_SAVE_DIR=str(work / "saves"),
-            SDL_VIDEO_DRIVER="offscreen",
-            SDL_AUDIO_DRIVER="dummy",
-        )
+        env = capture_env(work)
         command = [
             args.binary,
             "--headless",

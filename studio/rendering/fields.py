@@ -32,7 +32,7 @@ from ..launch import select
 from ..styles import edition_root
 from .comparison import MODES, edition_for, settings
 from .frames import stage_group
-from .routes import checked_report, ensure_route, route_error
+from .routes import capture_env, checked_report, ensure_route, route_error
 
 MATRIX = "field-matrix"
 ROUTES = paths.MODS_DIR / "field_routes.json"
@@ -149,13 +149,7 @@ def capture(binary, disc, script, seed, dest, steps, ticks, packs, mode):
             dest,
             disc,
         ]
-        env = dict(
-            os.environ,
-            XDG_CONFIG_HOME=str(work.resolve()),
-            BOF3_SAVE_DIR=str(saves.resolve()),
-            SDL_VIDEO_DRIVER="offscreen",
-            SDL_AUDIO_DRIVER="dummy",
-        )
+        env = capture_env(work)
         subprocess.run(cmd, env=env, check=True, timeout=120)
         if mode == "plain":
             keys = sorted(path.stem for path in (work / "textures").glob("*.bin"))
@@ -463,13 +457,7 @@ def create_seed(args, folder):
 def capture_seed(args, folder, script):
     saves = folder / "saves"
     saves.mkdir(parents=True)
-    env = dict(
-        os.environ,
-        XDG_CONFIG_HOME=str(folder.resolve()),
-        BOF3_SAVE_DIR=str(saves.resolve()),
-        SDL_VIDEO_DRIVER="offscreen",
-        SDL_AUDIO_DRIVER="dummy",
-    )
+    env = capture_env(folder)
     subprocess.run(
         [
             args.binary,

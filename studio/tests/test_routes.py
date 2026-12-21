@@ -1,12 +1,13 @@
 """Verify route staging without a disc, a game build or the user's local inputs."""
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from ..rendering.routes import ensure_route, route_error
+from ..rendering.routes import capture_env, ensure_route, route_error
 
 
 class SharedRoutes(unittest.TestCase):
@@ -21,6 +22,27 @@ class SharedRoutes(unittest.TestCase):
             "ROUTES_DIR": self.root,
             "load": lambda path: SimpleNamespace(flat=path.read_text()),
         }
+
+    def test_capture_isolates_mod_preferences_and_keeps_shader_cache(self):
+        names = (
+            "XDG_CONFIG_HOME",
+            "XDG_DATA_HOME",
+            "BOF3_REPLAY_CONFIG_DIR",
+            "BOF3_SAVE_DIR",
+        )
+        home = {name: "host" for name in names}
+        with patch.dict(os.environ, {**home, "XDG_CACHE_HOME": "shared"}):
+            first = capture_env(self.root / "one")
+            second = capture_env(self.root / "two")
+            for name in names:
+                self.assertEqual(os.environ[name], "host")
+                self.assertTrue(
+                    Path(first[name]).is_relative_to(self.root.resolve() / "one")
+                )
+                self.assertNotEqual(first[name], second[name])
+            self.assertEqual(first["XDG_CACHE_HOME"], "shared")
+            self.assertEqual(first["SDL_VIDEO_DRIVER"], "offscreen")
+            self.assertEqual(first["SDL_AUDIO_DRIVER"], "dummy")
 
     def test_completed_frame_count_cannot_hide_a_failed_route(self):
         failed = 'ERROR input [input_script.cpp:291] route failed at line 134 (step "Exit"): missing event'

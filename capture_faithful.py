@@ -1,13 +1,12 @@
 """Replay Enhanced's USA routes on private memory cards and build 4x packs."""
 
 import argparse
-import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-from studio.rendering.routes import checked_report
+from studio.rendering.routes import capture_env, checked_report
 
 JOURNEY = "yraall-party-shop-battle"
 # Each cumulative dump ends just before the next scene introduces its textures.
@@ -88,12 +87,7 @@ def main():
                 args.disc,
             ],
             check=True,
-            env=dict(
-                os.environ,
-                SDL_VIDEO_DRIVER="offscreen",
-                SDL_AUDIO_DRIVER="dummy",
-                BOF3_SAVE_DIR=str(saves),
-            ),
+            env=capture_env(folder),
         )
         checked_report(folder / "log")
         if not any(captures.glob("*.bin")):

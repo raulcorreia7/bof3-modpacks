@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -20,7 +19,7 @@ from .. import paths
 from ..project import indexes
 from ..scenes import compare
 from .fields import digest, engine_inputs, link_pack
-from .routes import ensure_route, route_error
+from .routes import capture_env, ensure_route, route_error
 
 SCENES = {
     "tour": {
@@ -120,13 +119,7 @@ def replay(args, folder, route, settings, mods, dump=False):
         command.extend(["--set", f"video.{key}={value}"])
     for mod in mods:
         command.extend(["--mod", mod])
-    env = dict(
-        os.environ,
-        BOF3_SAVE_DIR=str(saves),
-        XDG_CONFIG_HOME=str(folder),
-        SDL_VIDEO_DRIVER="offscreen",
-        SDL_AUDIO_DRIVER="dummy",
-    )
+    env = capture_env(folder)
     proc = subprocess.run(
         [*command, args.disc], env=env, capture_output=True, timeout=180, check=False
     )

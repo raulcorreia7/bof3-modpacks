@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -10,7 +9,7 @@ import sys
 from pathlib import Path
 
 from pack_writer import write_pack
-from studio.rendering.routes import checked_report
+from studio.rendering.routes import capture_env, checked_report
 
 MANIFEST = b"""api_version = 1
 api = 1
@@ -75,12 +74,7 @@ def capture(args, name, spec, source):
             str(2600 + 420 * len(steps)),
             args.disc,
         ],
-        env=dict(
-            os.environ,
-            BOF3_SAVE_DIR=str(saves.resolve()),
-            SDL_VIDEO_DRIVER="offscreen",
-            SDL_AUDIO_DRIVER="dummy",
-        ),
+        env=capture_env(folder),
         timeout=120,
         check=True,
     )

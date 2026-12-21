@@ -20,7 +20,7 @@ from ..styles import edition_root
 from .comparison import MODES, edition_for, settings
 from .fields import digest, engine_inputs
 from .frames import stage_group
-from .routes import checked_report, ensure_route, route_error
+from .routes import capture_env, checked_report, ensure_route, route_error
 
 MATRIX = "story-matrix"
 TICKS = tuple(map(int, SHOTS.split(",")))
@@ -55,14 +55,7 @@ def capture(binary, disc, route, mode, packs, dest):
             dest,
             disc,
         ]
-        env = dict(
-            os.environ,
-            XDG_CONFIG_HOME=str(work),
-            XDG_CACHE_HOME=str(work),
-            BOF3_SAVE_DIR=str(work / "saves"),
-            SDL_VIDEO_DRIVER="offscreen",
-            SDL_AUDIO_DRIVER="dummy",
-        )
+        env = capture_env(work)
         subprocess.run(cmd, env=env, check=True, timeout=420)
 
 

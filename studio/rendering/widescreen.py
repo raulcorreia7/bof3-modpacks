@@ -6,7 +6,6 @@ The output contains only PNGs and a comparison index. Cards stay in scratch.
 
 import argparse
 import json
-import os
 import shutil
 import subprocess
 import tempfile
@@ -19,7 +18,7 @@ from pack_writer import write_pack
 
 from .. import paths
 from .casts import ENEMIES, enemy_fixture
-from .routes import checked_report, ensure_route
+from .routes import capture_env, checked_report, ensure_route
 
 SCENES = {
     "menu": {2700: "Party menu", 3050: "Inventory"},
@@ -119,14 +118,7 @@ def capture(args, work, scene, aspect):
         cwd=work,
         timeout=120,
         check=True,
-        env=dict(
-            os.environ,
-            XDG_CONFIG_HOME=str(out),
-            XDG_CACHE_HOME=str(out),
-            BOF3_SAVE_DIR=str(saves),
-            SDL_VIDEO_DRIVER="offscreen",
-            SDL_AUDIO_DRIVER="dummy",
-        ),
+        env=capture_env(out),
     )
     report = checked_report(out)
     loaded = {i["image"] for i in report["images"]}

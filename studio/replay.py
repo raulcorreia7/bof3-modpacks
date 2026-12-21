@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -10,7 +9,7 @@ from pathlib import Path
 
 from . import paths
 from .build import PROFILES
-from .rendering.routes import ensure_route, route_error
+from .rendering.routes import capture_env, ensure_route, route_error
 from .styles import EDITIONS, edition_root
 from .verify import verify_pack
 
@@ -93,7 +92,7 @@ def main():
         "--shot",
         SHOTS,
     ]
-    with tempfile.TemporaryDirectory() as saves:
+    with tempfile.TemporaryDirectory() as work:
         subprocess.run(
             command(
                 args.edition,
@@ -103,13 +102,7 @@ def main():
                 disc=args.disc,
                 root=args.root,
             ),
-            env=dict(
-                os.environ,
-                BOF3_SAVE_DIR=saves,
-                XDG_CACHE_HOME=saves,
-                SDL_VIDEO_DRIVER="offscreen",
-                SDL_AUDIO_DRIVER="dummy",
-            ),
+            env=capture_env(work),
             check=True,
         )
     validate(args.out, args.profile == "control")

@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import os
 import shlex
 import shutil
 import subprocess
@@ -15,7 +14,7 @@ import numpy as np
 
 from .. import paths
 from . import casts, clips, spells
-from .routes import route_error
+from .routes import capture_env, route_error
 
 
 def observer(build, work, *, timing=False, draw_stream=False):
@@ -123,13 +122,8 @@ def capture(args, cast, folder, *, duration=None):
     end = cast["loaded"] + duration if duration else through_tick(cast, [])
     tick = cast["tick"]
     path = folder / "observed.bin"
-    env = dict(
-        os.environ,
-        XDG_CONFIG_HOME=str(folder),
-        XDG_CACHE_HOME=str(folder),
-        BOF3_SAVE_DIR=str(folder / "saves"),
-        SDL_VIDEO_DRIVER="offscreen",
-        SDL_AUDIO_DRIVER="dummy",
+    env = capture_env(folder)
+    env.update(
         BOF3_SPELL_TRACE=str(path),
         BOF3_SPELL_BEGIN=str(cast["loaded"]),
         BOF3_TIMING_MODULE=str(args.binary.with_name("game.so")),
