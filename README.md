@@ -82,3 +82,5 @@ it to the game's `mods/` folder and toggle it under Gameplay → Mods.
 
 MIT; see [LICENSE](LICENSE). Language packs with extra glyphs carry their font licenses
 (SIL Open Font License) in `assets/FONT-LICENSE.txt`.
+
+[Contributor workflow and engineering rules](CONTRIBUTING.md) · [Agent guide](AGENTS.md)
