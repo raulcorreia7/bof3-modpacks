@@ -55,9 +55,13 @@ texture catalogs start in Textures. Others start in Overview. Use
 [Showcase](http://127.0.0.1:8787/app/#demo) to tour the available assets.
 
 To use another computer, set `LAN_IP` to the server's private network
-address and replace the serve command with the following one. Open
-`http://LAN_IP:8787/app/` using that address. Use a trusted network because
-the server supplies project assets and pack builders to connected clients.
+address and replace the serve command with the following one. Use a trusted
+network because the server supplies project assets and pack builders to
+connected clients. Plain `http://LAN_IP:8787/app/` draws on the CPU because
+WebGPU needs a secure context; serve the address through an HTTPS proxy to
+use the GPU from another computer. Firefox Release on Linux also disables
+WebGPU by default: set `dom.webgpu.enabled` (and `gfx.webgpu.ignore-blocklist`
+when the adapter is blocklisted) in `about:config` and restart Firefox.
 
 ```sh
 python3 -m studio serve --root "$ROOT" --bind 127.0.0.1 --bind "$LAN_IP" --watch
