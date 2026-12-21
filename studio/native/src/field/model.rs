@@ -1,6 +1,6 @@
 //! Editable field data. Reads only the user's in-memory files and returns changed EMI entries.
 //! Based on the area model in bof3-tools' bof3-editor, © 2026 Raúl Correia and BOF3
-//! contributors, under the same MIT license (see LICENSE).
+//! contributors, under the same MITNC-1.0 license (see LICENSE).
 
 mod edit;
 mod mesh;
