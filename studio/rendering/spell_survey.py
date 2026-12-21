@@ -15,6 +15,7 @@ import numpy as np
 
 from .. import paths
 from . import casts, clips, spells
+from .routes import route_error
 
 
 def observer(build, work, *, timing=False, draw_stream=False):
@@ -173,6 +174,7 @@ def capture(args, cast, folder, *, duration=None):
         or report["status"]
         or report["counts"]["no_native"]
         or report["counts"]["low_read_sites"]
+        or route_error(log, report)
         or report["vblanks"] != end
         or shot.read_bytes() != reference.read_bytes()
     ):

@@ -91,6 +91,18 @@ class CastTests(unittest.TestCase):
             (self.root / "log.txt").write_text(log)
             result = {"proof": proof, "resolvedId": outcome}
             self.assertTrue(casts.verified_event(self.root, command, result))
+            (self.root / "log.txt").write_text(
+                "ERROR input route failed at line 3\n" + log
+            )
+            self.assertFalse(casts.verified_event(self.root, command, result))
+            self.assertFalse(casts.verified_event(self.root, 0, {}))
+            self.assertFalse(
+                casts.verified_event(self.root, command, result, direct=False)
+            )
+            (self.root / "log.txt").write_text(log)
+            self.assertFalse(
+                casts.verified_event(self.root, command, dict(result, reason="failed"))
+            )
             result["resolvedId"] = 70
             self.assertFalse(casts.verified_event(self.root, command, result))
         for ability, suffix in ((36, " resolved=102"), (37, ""), (94, " resolved=91")):

@@ -10,14 +10,15 @@ from pathlib import Path
 from PIL import Image
 
 from .rendering.frames import compare, stage_group
+from .rendering.routes import checked_report
 from .styles import EDITIONS
 
 __all__ = ("compare", "details", "main", "publish", "screenshots", "shots")
 
 
 def shots(root, label, left, right, folder, *, ticks=None, native=False):
-    images = json.loads((left / "report.json").read_text())["images"]
-    if images != json.loads((right / "report.json").read_text())["images"]:
+    images = checked_report(left)["images"]
+    if images != checked_report(right)["images"]:
         raise ValueError(f"Replay diverged in {right}")
     dest = root / "scenes" / folder
     dest.mkdir(parents=True, exist_ok=True)

@@ -119,7 +119,7 @@ def replay(
         SDL_AUDIO_DRIVER="dummy",
     )
     subprocess.run(cmd, check=True, env=env, cwd=work, timeout=600)
-    report = json.loads((log / "report.json").read_bytes())
+    report = routes.checked_report(log)
     if report["reason"] != "frames reached" or not any(dumps.glob("*.bin")):
         raise RuntimeError(f"Incomplete Enhanced capture at {frames} frames")
     if field:

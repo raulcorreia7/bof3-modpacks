@@ -32,7 +32,7 @@ from ..launch import select
 from ..styles import edition_root
 from .comparison import MODES, edition_for, settings
 from .frames import stage_group
-from .routes import ensure_route
+from .routes import checked_report, ensure_route, route_error
 
 MATRIX = "field-matrix"
 ROUTES = paths.MODS_DIR / "field_routes.json"
@@ -89,7 +89,7 @@ def plan_routes(validation, routes):
     candidates = defaultdict(list)
     for name in sorted(routes):
         folder = validation / "controls" / name
-        images = json.loads((folder / "report.json").read_text())["images"]
+        images = checked_report(folder)["images"]
         for path in sorted(folder.glob("shot-*.png")):
             tick = int(path.stem[5:])
             area = area_at(images, tick)
@@ -166,7 +166,7 @@ def validate(folder, areas, reference=None, mode=None):
     report = json.loads((folder / "report.json").read_text())
     images = report["images"]
     log = (folder / "log.txt").read_text()
-    if report["reason"] != "frames reached" or "timeout" in log.lower():
+    if report["reason"] != "frames reached" or route_error(log, report):
         raise ValueError(f"Unfinished run {folder}")
     if mode is None:
         mode = "plain" if reference is None else "faithful"
@@ -283,16 +283,13 @@ def artifacts(folder, areas, mode):
 def current(folder, signature, areas, mode):
     try:
         proof = json.loads((folder / "proof.json").read_text())
-        return proof["inputs"] == signature and proof["outputs"] == artifacts(
+        if proof["inputs"] != signature or proof["outputs"] != artifacts(
             folder, areas, mode
-        )
-    except (
-        FileNotFoundError,
-        KeyError,
-        TypeError,
-        UnicodeDecodeError,
-        json.JSONDecodeError,
-    ):
+        ):
+            return False
+        checked_report(folder)
+        return True
+    except (FileNotFoundError, KeyError, TypeError, ValueError):
         return False
 
 
@@ -496,7 +493,7 @@ def capture_seed(args, folder, script):
     log = (folder / "log/log.txt").read_text()
     if (
         report["reason"] != "frames reached"
-        or "timeout" in log.lower()
+        or route_error(log, report)
         or not (saves / "card1.mcr").is_file()
     ):
         raise ValueError(f"Unfinished camp save route {script}")

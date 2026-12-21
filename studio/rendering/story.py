@@ -20,7 +20,7 @@ from ..styles import edition_root
 from .comparison import MODES, edition_for, settings
 from .fields import digest, engine_inputs
 from .frames import stage_group
-from .routes import ensure_route
+from .routes import checked_report, ensure_route, route_error
 
 MATRIX = "story-matrix"
 TICKS = tuple(map(int, SHOTS.split(",")))
@@ -92,18 +92,16 @@ def texture_packs(root, mode):
 def validate(folder, mode, packs, reference=None):
     report = json.loads((folder / "report.json").read_text())
     log = (folder / "log.txt").read_text()
+    failure = route_error(log, report)
     if (
         report["reason"] != "frames reached"
         or report["vblanks"] != FRAMES
         or report["status"] != 0
         or report["counts"]["no_native"]
         or report["counts"]["low_read_sites"]
-        or "timeout" in log.lower()
+        or failure
         or f"frames reached after {FRAMES} VBlanks" not in log
     ):
-        failure = next(
-            (line for line in log.splitlines() if "timeout" in line.lower()), ""
-        )
         counts = report["counts"]
         raise ValueError(
             f"Unfinished or invalid story run {folder.name} "
@@ -175,7 +173,7 @@ def current(folder, stamp):
 
 def route_keys(dump, reference):
     """Allow only the complete reviewed 62000-frame USA texture inventory."""
-    report = json.loads((dump / "log/report.json").read_text())
+    report = checked_report(dump / "log")
     keys = sorted(path.stem for path in (dump / "textures").glob("*.bin"))
     if (
         report["images"] != reference
@@ -354,7 +352,7 @@ def bonus_rows(root, validation):
     for match in matches:
         path = validation / match["enhanced"]
         tick = match["shot"]
-        report = json.loads((path.parent / "report.json").read_text())
+        report = checked_report(path.parent)
         if report["reason"] != "frames reached" or tick not in [
             r["vblank"] for r in report["artifacts"]["shots"]
         ]:
@@ -393,6 +391,7 @@ def story_rows(root, validation, *, selection=False):
             disc[tick] = match
     dest = root / "scenes/story"
     dest.mkdir(parents=True, exist_ok=True)
+    checked_folders = set()
     for row in rows:
         tick = row["tick"]
         modes = row["shots"]
@@ -404,6 +403,13 @@ def story_rows(root, validation, *, selection=False):
             ("sharp" if mode == "faithful" else mode): matrix / path
             for mode, path in modes.items()
         }
+        for shot in shots.values():
+            if (
+                shot.parent not in checked_folders
+                and (shot.parent / "report.json").is_file()
+            ):
+                checked_report(shot.parent)
+                checked_folders.add(shot.parent)
         if tick in disc:
             shots["disc"] = retail / f"shot-{tick}.png"
         sources = {f"{label}-{tick}": path for label, path in shots.items()}

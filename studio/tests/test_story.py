@@ -47,6 +47,12 @@ class Story(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "replacement"):
             story.validate(self.folder, "original", [])
 
+    def test_story_rejects_failed_input_with_all_expected_frames(self):
+        with (self.folder / "log.txt").open("a") as log:
+            log.write("\nERROR input route failed at line 134")
+        with self.assertRaisesRegex(ValueError, "line 134"):
+            story.validate(self.folder, "original", [])
+
     def test_blank_or_missing_frame_and_resume(self):
         stamp = story.signature({"binary": "version"}, "original", {})
         story.save_proof(self.folder, stamp)

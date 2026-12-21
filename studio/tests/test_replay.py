@@ -56,6 +56,11 @@ class ReplayTest(unittest.TestCase):
         for tick in replay.SHOTS.split(","):
             (self.root / f"shot-{tick}.png").touch()
         log = self.root / "log.txt"
+        log.write_text(
+            "ERROR input route failed at line 134\nframes reached after 62000 VBlanks"
+        )
+        with self.assertRaisesRegex(RuntimeError, "line 134"):
+            replay.validate(self.root, False)
         log.write_text("Using replacement texture")
         replay.validate(self.root, False)
         with self.assertRaisesRegex(RuntimeError, "control"):

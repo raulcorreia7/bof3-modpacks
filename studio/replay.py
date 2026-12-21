@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import paths
 from .build import PROFILES
-from .rendering.routes import ensure_route
+from .rendering.routes import ensure_route, route_error
 from .styles import EDITIONS, edition_root
 from .verify import verify_pack
 
@@ -49,9 +49,9 @@ def command(edition, profile, options, *, binary=None, disc=None, root=None):
 def validate(output, control):
     log = (output / "log.txt").read_text()
     report = json.loads((output / "report.json").read_text())
-    if "timeout" in log.lower() or not any(
-        "area029/" in row["image"] for row in report["images"]
-    ):
+    if failure := route_error(log, report):
+        raise RuntimeError(f"Invalid replay in {output}: {failure}")
+    if not any("area029/" in row["image"] for row in report["images"]):
         raise RuntimeError(
             f"Replay missed the expected route. Inspect {output}/log.txt"
         )

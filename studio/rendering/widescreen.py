@@ -19,7 +19,7 @@ from pack_writer import write_pack
 
 from .. import paths
 from .casts import ENEMIES, enemy_fixture
-from .routes import ensure_route
+from .routes import checked_report, ensure_route
 
 SCENES = {
     "menu": {2700: "Party menu", 3050: "Inventory"},
@@ -128,7 +128,7 @@ def capture(args, work, scene, aspect):
             SDL_AUDIO_DRIVER="dummy",
         ),
     )
-    report = json.loads((out / "report.json").read_text())
+    report = checked_report(out)
     loaded = {i["image"] for i in report["images"]}
     required = {
         "myria": "emi/boss/boss055/16",
