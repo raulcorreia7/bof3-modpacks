@@ -138,12 +138,38 @@ def publish(root, wiring):
                 route,
             )
         )
-    if not records:
-        raise ValueError(f"No matched scene captures under {wiring}")
+    return catalog(root, records)
+
+
+def catalog(root, records=None, *, extra=None):
+    """Retain project-local field checks when refreshing the stock gallery."""
     index = root / "scenes/index.json"
+    if index.is_symlink() or index.parent.is_symlink():
+        raise ValueError(f"Expected a local gallery at {index.parent}")
+    original = index.read_bytes() if index.exists() else None
+    existing = [] if original is None else json.loads(original)
+    if not isinstance(existing, list) or not all(
+        isinstance(row, list) and len(row) == 9 for row in existing
+    ):
+        raise ValueError(f"Unexpected scene index at {index}")
+    if records is None:
+        records = existing
+    else:
+        records.extend(row for row in existing if row[0] == "patch")
+    if extra and not any(row[0] == "patch" and row[7:] == extra[7:] for row in records):
+        records.append(extra)
+    if not records:
+        raise ValueError(f"No matched scene captures for {root}")
+    payload = json.dumps(records, separators=(",", ":")).encode()
+    if payload == original:
+        return records
     with tempfile.TemporaryDirectory(dir=index.parent) as tmp:
         output = Path(tmp) / index.name
-        output.write_text(json.dumps(records, separators=(",", ":")))
+        output.write_bytes(payload)
+        if (index.read_bytes() if index.exists() else None) != original:
+            raise ValueError(
+                "Another process changed the scene index. Run the check again."
+            )
         output.replace(index)
     return records
 

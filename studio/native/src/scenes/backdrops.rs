@@ -36,7 +36,7 @@ fn backdrop(frame: Frame) -> Option<Backdrop> {
     };
     Some(Backdrop {
         id: frame.id,
-        field: frame.group == FIELDS,
+        field: matches!(frame.group, FIELDS | super::PATCHES),
         title,
         detail,
         paths,

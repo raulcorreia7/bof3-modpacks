@@ -12,6 +12,7 @@ fn action(key: &str, label: &str, enabled: bool, f: impl Fn(&mut Studio) + 'stat
             .child(txt(label, 13., MUTED))
     }
 }
+const IMPORTS: &[&str] = &["emi", "pk4", "glb", "json"];
 const LAYERS: [(&str, u32); 8] = [
     ("Terrain", ACCENT),
     ("Heights", 0xf0b661),
@@ -40,29 +41,146 @@ impl Field {
         };
         next.map(|(&n, _)| n)
     }
-    fn header(&self, compact: bool) -> El {
-        let mut bar = toolbar().key("field.header").gap(5.);
-        let Some(disc) = &self.disc else { return bar };
-        let active = self.loaded.as_ref().map(|doc| doc.id);
-        let label = |id: usize| {
-            let edited = self
-                .loaded
-                .as_ref()
-                .filter(|doc| doc.id == id)
-                .or_else(|| self.parked.get(&id))
-                .is_some_and(|doc| doc.dirty);
-            if edited {
-                format!("Area {id:03} · Edited")
-            } else {
-                format!("Area {id:03}")
+    fn area_label(&self, id: usize) -> String {
+        let edited = self
+            .loaded
+            .as_ref()
+            .filter(|doc| doc.id == id)
+            .or_else(|| self.parked.get(&id))
+            .is_some_and(|doc| doc.dirty);
+        if edited {
+            format!("Area {id:03} · Edited")
+        } else {
+            format!("Area {id:03}")
+        }
+    }
+    fn area_picker(&self) -> El {
+        let caption = self
+            .loaded
+            .as_ref()
+            .map_or_else(|| "Choose area".to_owned(), |doc| self.area_label(doc.id));
+        select_lazy(
+            "field.area",
+            caption,
+            |s| {
+                let f = &s.field;
+                f.disc
+                    .iter()
+                    .flat_map(|disc| {
+                        disc.areas
+                            .keys()
+                            .map(|&id| (id.to_string(), f.area_label(id)))
+                    })
+                    .collect()
+            },
+            |s, v| {
+                if let Ok(id) = v.parse::<usize>() {
+                    s.navigate(&format!("field?area={id:03}"));
+                }
+            },
+        )
+    }
+
+    fn narrow_header(&self) -> El {
+        let mut bar = toolbar()
+            .gap(5.)
+            .child(self.area_picker().grow(1.).min_w(0.));
+        let Some(doc) = &self.loaded else { return bar };
+        let area = &doc.area;
+        let file = select_lazy(
+            "field.actions",
+            "File",
+            |_| {
+                [
+                    ("source", "Open source file"),
+                    ("import", "Import EMI, PK4, GLB or timing JSON"),
+                    #[cfg(not(target_arch = "wasm32"))]
+                    ("route", "Test 1× · Recorded route"),
+                    #[cfg(not(target_arch = "wasm32"))]
+                    ("cell", "Test 1× · At selected cell"),
+                    ("pack", "Export Enhanced PK4"),
+                    ("emi", "Export archive copy"),
+                    ("png", "Export map PNG"),
+                    ("glb", "Export field GLB"),
+                    ("reset", "Reset area edits"),
+                    ("help", "Field editor help"),
+                ]
+                .into_iter()
+                .map(|(key, label)| (key.to_string(), label.to_string()))
+                .collect()
+            },
+            |s, action| {
+                let f = &mut s.field;
+                match action.as_str() {
+                    "source" => {
+                        if let Some(doc) = &f.loaded {
+                            let route = format!("sources?file={}", doc.archive.path());
+                            s.navigate(&route);
+                        }
+                    }
+                    "import" => f.picker = Some(Picker::choose(IMPORTS)),
+                    #[cfg(not(target_arch = "wasm32"))]
+                    "route" | "cell" => f.check(&s.project, action == "cell"),
+                    "pack" => f.export(Output::Pack),
+                    "emi" => f.export(Output::Emi),
+                    "png" => f.export(Output::Png),
+                    "glb" => f.export(Output::Glb),
+                    "reset" => {
+                        if f.change_count > 0 {
+                            f.confirmation = Some(Confirmation::Reset)
+                        }
+                    }
+                    "help" => f.help = true,
+                    _ => {}
+                }
+            },
+        );
+        bar = bar
+            .child(action("field.undo", "Undo", area.can_undo(), |s| {
+                s.field.undo(false)
+            }))
+            .child(action("field.redo", "Redo", area.can_redo(), |s| {
+                s.field.undo(true)
+            }))
+            .child(file.w(69.));
+        let toggle = |show: bool| {
+            move |s: &mut Studio| {
+                let f = &mut s.field;
+                f.commit();
+                f.inspecting = show;
+                f.motion.expanded = false;
+                f.motion.pause();
             }
         };
-        let options = disc
-            .areas
-            .keys()
-            .map(|&id| (id.to_string(), label(id)))
-            .collect();
-        let caption = active.map_or_else(|| "Choose area".to_owned(), label);
+        col().w_full().gap(4.).child(bar).child(
+            toolbar()
+                .gap(5.)
+                .child(
+                    button(
+                        "field.view.map",
+                        "Map",
+                        !self.inspecting && !self.motion.expanded,
+                        toggle(false),
+                    )
+                    .grow(1.),
+                )
+                .child(
+                    button(
+                        "field.view.inspect",
+                        "Inspector",
+                        self.inspecting,
+                        toggle(true),
+                    )
+                    .grow(1.),
+                )
+                .child(
+                    primary("field.pk4", "Export PK4", |s| s.field.export(Output::Pack)).grow(1.),
+                ),
+        )
+    }
+
+    fn header(&self, compact: bool) -> El {
+        let mut bar = toolbar().key("field.header").gap(5.);
         let previous = self.open_nearby(-1);
         let next = self.open_nearby(1);
         bar = bar
@@ -74,14 +192,7 @@ impl Field {
                 })
                 .label("Previous area"),
             )
-            .child(
-                select("field.area", caption, options, |s, v| {
-                    if let Ok(id) = v.parse::<usize>() {
-                        s.navigate(&format!("field?area={id:03}"));
-                    }
-                })
-                .w(if compact { 139. } else { 170. }),
-            )
+            .child(self.area_picker().w(if compact { 139. } else { 170. }))
             .child(
                 action("field.next", "›", next.is_some(), move |s| {
                     if let Some(id) = next {
@@ -103,7 +214,28 @@ impl Field {
             .child(action("field.reset", "Reset", self.change_count > 0, |s| {
                 s.field.confirmation = Some(Confirmation::Reset)
             }))
-            .child(spacer())
+            .child(spacer());
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let checking = self.checking.is_some();
+            bar = bar.child(
+                select_lazy(
+                    "field.check",
+                    if checking { "Testing…" } else { "Test 1×" },
+                    |_| {
+                        vec![
+                            ("route".into(), "Recorded route".into()),
+                            ("cell".into(), "At selected cell".into()),
+                        ]
+                    },
+                    |s, action| s.field.check(&s.project, action == "cell"),
+                )
+                .disabled(checking)
+                .w(96.)
+                .label("Compare the current draft with the disc in Enhanced"),
+            );
+        }
+        bar = bar
             .child(button(
                 "field.files",
                 if compact { "File" } else { "Source file" },
@@ -111,7 +243,7 @@ impl Field {
                 move |s| s.navigate(&route),
             ))
             .child(button("field.import", "Import", false, |s| {
-                s.field.picker = Some(Picker::choose(&["emi", "pk4", "glb"]))
+                s.field.picker = Some(Picker::choose(IMPORTS))
             }))
             .child(
                 button("field.png", "PNG", false, |s| s.field.export(Output::Png))
@@ -261,6 +393,10 @@ impl Field {
                     "Select an actor in the list or on a cyan marker. Drag the marker in Actors to move by half cells. Battle values control reach. Encounter formations use the area's own enemy records.",
                 ),
                 (
+                    "Preview a sprite",
+                    "In Actors or Scenes, click a sprite. Compare the same step or elapsed time. Pause to edit. PNG + timing exports an indexed sheet and timing JSON. Import edited JSON on the same paused clip.",
+                ),
+                (
                     "Export and reopen",
                     "Export PK4 for Enhanced or an EMI copy of the complete archive. Switch to the matching area before importing either file. GLB carries terrain heights and actor positions. PNG includes the visible overlays.",
                 ),
@@ -304,10 +440,20 @@ impl Field {
     }
 
     pub fn view(&self, width: f32, height: f32) -> El {
-        let compact = width < 1080.;
+        let test_width = if cfg!(target_arch = "wasm32") {
+            0.
+        } else {
+            101.
+        };
+        let compact = width < 1080. + test_width;
+        let narrow = width < 950. + test_width;
         let mut panel_view = col().min_h(0.).min_w(0.).grow(1.).h_full().gap(7.);
         if self.disc.is_some() {
-            panel_view = panel_view.child(self.header(compact));
+            panel_view = panel_view.child(if narrow {
+                self.narrow_header()
+            } else {
+                self.header(compact)
+            });
         }
         let Some(doc) = &self.loaded else {
             let status = if self.message.is_empty() {
@@ -336,24 +482,43 @@ impl Field {
         } else {
             (width * 0.28).clamp(336., 380.)
         };
-        let map = panel()
-            .key("field.workspace")
-            .min_w(0.)
-            .h_full()
-            .grow(1.)
-            .padding(8.)
-            .gap(5.)
-            .child(self.layer_bar())
-            .child(self.canvas(area))
-            .child(self.tools(area));
+        let map = || {
+            self.motion_stage(narrow).unwrap_or_else(|| {
+                panel()
+                    .key("field.workspace")
+                    .min_w(0.)
+                    .h_full()
+                    .grow(1.)
+                    .padding(8.)
+                    .gap(5.)
+                    .child(if narrow {
+                        row()
+                            .h(34.)
+                            .w_full()
+                            .scroll_x()
+                            .child(self.layer_bar().w(596.))
+                    } else {
+                        self.layer_bar()
+                    })
+                    .child(self.canvas(area))
+                    .child(self.tools(area))
+            })
+        };
         let body = row()
             .key("field.content")
             .gap(9.)
             .w_full()
             .grow(1.)
-            .min_h(0.)
-            .child(map)
-            .child(self.inspector(area, inspector));
+            .min_h(0.);
+        let body = if narrow {
+            if self.inspecting {
+                body.child(self.inspector(area, width))
+            } else {
+                body.child(map())
+            }
+        } else {
+            body.child(map()).child(self.inspector(area, inspector))
+        };
         let stats = format!(
             "{} × {}   ·   {} textured   ·   {} exit cells   ·   {} actors",
             area.width(),
@@ -362,7 +527,9 @@ impl Field {
             self.exits.len(),
             area.actor_list().len()
         );
-        let hint = if self.brush.is_some() {
+        let hint = if narrow || self.motion.expanded {
+            ""
+        } else if self.brush.is_some() {
             "Drag to paint · Esc stops"
         } else {
             "Drag to pan · Scroll to zoom"

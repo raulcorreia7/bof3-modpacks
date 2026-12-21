@@ -112,7 +112,9 @@ def link_pack(source, folder):
         shutil.copyfile(source, dest)
 
 
-def capture(binary, disc, script, seed, dest, steps, ticks, packs, mode):
+def capture(
+    binary, disc, script, seed, dest, steps, ticks, packs, mode, *, asset_pack=None
+):
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         work = Path(tmp)
         saves = work / "saves"
@@ -126,6 +128,8 @@ def capture(binary, disc, script, seed, dest, steps, ticks, packs, mode):
             },
         )
         args = ["--mod", "fieldscan"]
+        if asset_pack is not None:
+            args.extend(["--asset-pack", asset_pack])
         for path in sorted(packs):
             link_pack(path, work)
             args.extend(["--mod", path.stem])
@@ -446,7 +450,7 @@ def create_seed(args, folder):
     """Generate an isolated memory card using the bundled save-and-load route."""
     script = args.input.with_name("save-and-load.txt")
     if not script.is_file():
-        script = ensure_route("save-and-load")
+        script = ensure_route("save-and-load", root=getattr(args, "root", None))
     with tempfile.TemporaryDirectory(dir=folder.parent) as temp:
         staged = Path(temp) / "seed"
         capture_seed(args, staged, script)
@@ -583,7 +587,7 @@ def main():
         default=paths.binary(),
     )
     parser.add_argument("--disc", type=Path)
-    parser.add_argument("--validation", type=Path, default=Path("build/validation"))
+    parser.add_argument("--validation", type=Path)
     parser.add_argument("--input", type=Path)
     parser.add_argument("--seed", type=Path)
     parser.add_argument(
@@ -602,10 +606,21 @@ def main():
         choices=MODES,
         help="Capture selected modes plus the shared MMPX control",
     )
+    from . import field_checks
+
+    field_checks.options(parser)
     args = parser.parse_args()
+    field_checks.validate_options(parser, args)
+    if args.test_pack is not None:
+        try:
+            field_checks.configure(args)
+        except ValueError as exc:
+            parser.error(str(exc))
+    else:
+        args.disc = paths.require_disc(parser, args.disc)
     if not args.input:
-        args.input = ensure_route("fields")
-    args.disc = paths.require_disc(parser, args.disc)
+        args.input = ensure_route("fields", root=args.root)
+    args.validation = args.validation or Path("build/validation")
     dest = args.validation / MATRIX
     dest.mkdir(parents=True, exist_ok=True)
     old = args.validation / "field4x"
@@ -617,6 +632,8 @@ def main():
             create_seed(args, dest / "seed")
     if not (args.seed / "card1.mcr").is_file():
         parser.error("Choose a camp save directory containing card1.mcr")
+    if args.test_pack is not None:
+        return field_checks.check(args)
     jobs = route_jobs(args, dest)
     modes = [m for m in MODES if not args.modes or m == "plain" or m in args.modes]
     sweep(args, dest, jobs, modes)

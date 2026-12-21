@@ -1,9 +1,12 @@
 //! Top-down editor for the game's area archives. A tab change leaves each
 //! modified area in memory until its edits have been exported or reset.
 mod canvas;
+#[cfg(not(target_arch = "wasm32"))]
+mod check;
 mod document;
 mod inspector;
 mod model;
+mod motion;
 mod view;
 
 use self::{
@@ -33,6 +36,7 @@ enum Pane {
 
 enum Site {
     Exit(usize),
+    Motion(Pane, usize, Option<usize>),
     Landing(u16, u16),
 }
 
@@ -75,6 +79,8 @@ pub(crate) struct Field {
     index: Option<Job<Disc>>,
     disc: Option<Arc<Disc>>,
     loading: Option<Job<Document>>,
+    #[cfg(not(target_arch = "wasm32"))]
+    checking: Option<Job<check::Capture>>,
     target: Option<usize>,
     site: Option<Site>,
     return_exit: Option<(usize, usize)>,
@@ -84,6 +90,7 @@ pub(crate) struct Field {
     picker: Option<Picker>,
     confirmation: Option<Confirmation>,
     help: bool,
+    inspecting: bool,
     pixels: Option<Pixels>,
     layers: Layers,
     grid: bool,
@@ -93,6 +100,7 @@ pub(crate) struct Field {
     camera: Camera,
     cursor: Option<usize>,
     cell: usize,
+    motion: motion::Motion,
     actor: usize,
     scene: usize,
     formation: usize,
@@ -122,15 +130,33 @@ impl Field {
         let Some(value) = param("area=") else {
             return;
         };
-        let site = param("exit=")
-            .and_then(|s| s.parse().ok())
-            .map(Site::Exit)
-            .or_else(|| {
-                Some(Site::Landing(
-                    param("x2=")?.parse().ok()?,
-                    param("y2=")?.parse().ok()?,
-                ))
-            });
+        let motion = param("scene=")
+            .map(|s| (Pane::Scene, s))
+            .or_else(|| param("actor=").map(|s| (Pane::Actor, s)));
+        let site = if let Some((pane, index)) = motion {
+            let Ok(index) = index.parse() else {
+                self.fail("Choose a numbered scene or actor.");
+                return;
+            };
+            let Ok(clip) = param("clip=").map(str::parse).transpose() else {
+                self.fail("Choose a numbered clip.");
+                return;
+            };
+            Some(Site::Motion(pane, index, clip))
+        } else if param("clip=").is_some() {
+            self.fail("Clip links need an actor or a scene.");
+            return;
+        } else {
+            param("exit=")
+                .and_then(|s| s.parse().ok())
+                .map(Site::Exit)
+                .or_else(|| {
+                    Some(Site::Landing(
+                        param("x2=")?.parse().ok()?,
+                        param("y2=")?.parse().ok()?,
+                    ))
+                })
+        };
         match crate::navigation::area_number(value) {
             Ok(id) => self.request(id as usize, site),
             Err(message) => self.fail(message),
@@ -205,6 +231,8 @@ impl Field {
                 .min_by_key(|(i, _)| (i % w).abs_diff(w / 2) + (i / w).abs_diff(h / 2))
                 .map_or(0, |(i, _)| i);
         }
+        self.motion = motion::Motion::default();
+        self.inspecting = false;
         self.actor = 0;
         self.exit = None;
         self.scene = 0;
@@ -234,6 +262,9 @@ impl Field {
         use crate::compare::{Origin, Pin, Source};
         if self.busy() {
             return Err("Wait for the field to load.".into());
+        }
+        if matches!(self.pane, Pane::Actor | Pane::Scene) {
+            return self.pin_motion();
         }
         let doc = self.loaded.as_ref().ok_or("Open an area to compare.")?;
         let image = self.pixels.as_ref().ok_or("Field preview unavailable.")?;
@@ -275,6 +306,7 @@ impl Field {
 
     pub fn poll(&mut self, active: bool, tx: &mut Tx) -> bool {
         if !active {
+            self.motion.pause();
             return false;
         }
         let mut changed = false;
@@ -308,8 +340,10 @@ impl Field {
             self.picker = None;
             match result {
                 Ok(Some((name, bytes))) => {
-                    let mesh = name.to_ascii_lowercase().ends_with(".glb");
-                    if !mesh && self.loaded.as_ref().is_some_and(|d| d.dirty) {
+                    let ext = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+                    if matches!(ext.as_str(), "emi" | "pk4")
+                        && self.loaded.as_ref().is_some_and(|d| d.dirty)
+                    {
                         self.confirmation = Some(Confirmation::Replace(name, bytes));
                     } else {
                         self.import(name, bytes);
@@ -322,6 +356,8 @@ impl Field {
         }
         if self.busy() {
             tx.wake_after(Duration::from_millis(24));
+        } else if self.confirmation.is_none() && !self.help {
+            changed |= self.poll_motion(tx);
         }
         changed
     }
@@ -337,6 +373,7 @@ impl Field {
     }
 
     fn refresh(&mut self) {
+        self.motion.invalidate();
         if let Some(doc) = &mut self.loaded {
             doc.compare();
             let area = &doc.area;
@@ -349,11 +386,23 @@ impl Field {
         self.notice("");
     }
 
+    fn motion_changed(&mut self) {
+        self.motion.invalidate();
+        if let Some(doc) = self.loaded.as_mut() {
+            doc.compare();
+            self.change_count = doc.area.changed_count();
+        }
+    }
+
     fn edit(&mut self, change: Edit) {
         let Some(doc) = self.loaded.as_mut() else {
             return;
         };
         match doc.area.edit(change) {
+            Ok(()) if matches!(change, Edit::Motion(..)) => {
+                self.motion_changed();
+                self.notice("Updated the shared area clip.");
+            }
             Ok(()) => self.refresh(),
             Err(e) => self.fail(e),
         }
@@ -377,6 +426,12 @@ impl Field {
     }
 
     fn import(&mut self, name: String, bytes: Vec<u8>) {
+        if name.to_ascii_lowercase().ends_with(".json") {
+            if let Err(e) = self.import_timing(&bytes) {
+                self.fail(e);
+            }
+            return;
+        }
         let (Some(disc), Some(doc)) = (&self.disc, &mut self.loaded) else {
             return;
         };
@@ -400,6 +455,9 @@ impl Field {
                 if let Some(doc) = &mut self.loaded {
                     doc.area.reset();
                     self.refresh();
+                    if self.pane == Pane::Actor {
+                        self.locate_actor(self.actor);
+                    }
                 }
             }
             None => {}

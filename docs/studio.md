@@ -88,6 +88,8 @@ across tools. **Compare** also accepts local files.
 | What do filters and lights change? | Select the same scene and artwork with a different display setting. Compare the changes separately before combining them. |
 | Did the treatment change the spell? | [Effects](effects.md) for synchronized Live layers. Use Video for the battlefield and HUD. |
 | Did the material or lighting change the model? | [Maps](models.md) for a shared camera. Legacy keeps its original colors and nearest sampling unless you opt in to changes. |
+| Does the actor use the right pose? | [Field editor](archives.md#play-and-edit-an-area-animation) at `/app/#field?area=090&scene=2&clip=0`. Step, flip and wipe against the source before exporting a PK4. |
+| What changes in the running game? | [Check a draft at 1×](archives.md#check-a-draft-at-1) and open **Scenes → Field edits**. |
 | Is the difference audible? | Compare two recordings at the same time position or use the [Listening room](audio-research.md) for level-matched and blind trials. |
 
 **Wipe** starts with a fixed picture. Click or drag inside the image to move

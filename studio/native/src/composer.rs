@@ -157,6 +157,15 @@ impl Composer {
         self.message = message;
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn add_field_capture(&mut self, row: &[u8]) {
+        if self.started {
+            let scenes = [b"[", row, b"]"].concat();
+            self.library.insert("scenes/index.json", Ok(scenes));
+            self.browser.filter(&self.library);
+        }
+    }
+
     fn startup(&mut self, root: &Path) -> bool {
         let loader = self.loader.get_or_insert_with(|| Loader::start(root));
         let Some(result) = loader.take() else {

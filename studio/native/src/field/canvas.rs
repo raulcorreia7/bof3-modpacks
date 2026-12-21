@@ -288,6 +288,7 @@ impl Field {
                             && let Some(i) = layout.actor(area, point, None)
                         {
                             self.pane = Pane::Actor;
+                            self.inspecting = true;
                             self.locate_actor(i);
                         } else {
                             self.cell = cell;

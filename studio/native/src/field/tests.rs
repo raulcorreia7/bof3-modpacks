@@ -9,6 +9,19 @@ fn route_is_lazy_and_cannot_address_an_arbitrary_path() {
     field.route("area=../../etc");
     assert!(field.error);
     assert_eq!(field.target, Some(24));
+    for query in [
+        "area=024&actor=foo",
+        "area=024&clip=1",
+        "area=024&scene=2&clip=-1",
+    ] {
+        field.route(query);
+        assert!(field.error);
+    }
+    field.route("area=024&actor=3&clip=2");
+    assert!(matches!(
+        field.site,
+        Some(Site::Motion(Pane::Actor, 3, Some(2)))
+    ));
     field.route("area=area014");
     assert_eq!(field.target, Some(14));
     assert!(!field.error);
@@ -202,4 +215,74 @@ fn real_field_preserves_edits_across_areas_and_archives() {
         crate::archive::read(root, &disc.areas[&id]).unwrap(),
         original
     );
+}
+
+#[test]
+#[ignore = "Set BOF3_TREE to an extracted USA disc"]
+fn all_field_motions() -> Result<(), String> {
+    use sha2::{Digest, Sha256};
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let disc = Disc::read(root)?;
+    let (mut scenes, mut clips, mut steps, mut pixels, mut spills) = (0, 0, 0, 0, 0);
+    let mut total = Sha256::new();
+    for id in disc.areas.keys().copied() {
+        let mut area = disc.load(root, id)?.area;
+        for (i, scene) in area.scenes.clone().into_iter().enumerate() {
+            scenes += 1;
+            for k in 0..area.scripts(scene)?.records.len() {
+                let clip = area
+                    .motion(scene, k, Default::default())
+                    .map_err(|e| format!("{id}/{i}/{k} · {e}"))?;
+                let b = clip.bounds;
+                let mut sig = Sha256::new();
+                for n in [
+                    b.left,
+                    b.top,
+                    b.width() as i32,
+                    b.height() as i32,
+                    clip.frames.len() as i32,
+                    clip.loop_from as i32,
+                ] {
+                    sig.update(n.to_le_bytes());
+                }
+                for (j, p) in clip.frames.iter().enumerate() {
+                    sig.update(clip.duration(j).to_le_bytes());
+                    p.with_rgba(|_, _, rgba| sig.update(rgba)).unwrap();
+                }
+                total.update(sig.finalize());
+                assert_eq!((clip.outside, clip.uncolored), (0, 0));
+                if clip.spill > 0 {
+                    let raw = area.motion(
+                        scene,
+                        k,
+                        model::motion::Preview {
+                            vram: true,
+                            ..Default::default()
+                        },
+                    )?;
+                    assert!(
+                        raw.frames
+                            .iter()
+                            .zip(&clip.frames)
+                            .any(|(a, b)| a.rgba() != b.rgba())
+                    );
+                    spills += 1;
+                }
+                clips += 1;
+                steps += clip.frames.len();
+                pixels += b.width() * b.height() * clip.frames.len();
+            }
+        }
+    }
+    assert_eq!(
+        (scenes, clips, steps, pixels, spills),
+        (2694, 16045, 80034, 335908055, 9)
+    );
+    // Independent T1 rasterizer, in area / scene / distinct record order.
+    assert_eq!(
+        format!("{:x}", total.finalize()),
+        "75a95b8315c589765a5b6e72d12f8362949ec189fe75b7083c8c6dedae9b298c"
+    );
+    Ok(())
 }

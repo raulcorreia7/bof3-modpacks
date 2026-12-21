@@ -50,7 +50,7 @@ impl Tab {
             Self::Duplicates => 1.,
             Self::Home => 330.,
             Self::Compare | Self::Textures => 320.,
-            Self::Maps | Self::Scenes | Self::Sources | Self::Listening => 360.,
+            Self::Maps | Self::Scenes | Self::Sources | Self::Field | Self::Listening => 360.,
             Self::Music => 650.,
             Self::Library | Self::Showcase => 350.,
             _ => PANEL_WIDTH,

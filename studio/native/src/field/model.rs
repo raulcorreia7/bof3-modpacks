@@ -4,6 +4,7 @@
 
 mod edit;
 mod mesh;
+pub(super) mod motion;
 mod view;
 
 #[cfg(test)]
@@ -65,6 +66,7 @@ pub struct Contents {
     battle: Grid,
     encounters: Vec<u8>,
     program: Vec<u8>,
+    bank: Result<std::sync::Arc<motion::Bank>, String>,
 }
 
 struct Slots {
@@ -86,7 +88,8 @@ pub struct Area {
     pub facing_scripts: Option<[[u8; 2]; FACINGS]>,
     pub textured: usize,
     pub unwritten: usize,
-    vram: Vram,
+    reference: motion::Reference,
+    stage: bof3_formats::sprite::Stage,
     terrain: RgbaImage,
 }
 
@@ -188,6 +191,7 @@ impl Area {
         let actors = raw
             .clone()
             .and_then(|bytes| read_actors(archive, bytes, &program, &scenes));
+        let bank = raw.clone().and_then(|exe| motion::Bank::read(archive, exe));
         let exe = raw.and_then(|bytes| Executable::new(bytes).map_err(|error| error.to_string()));
         let zones = exe
             .as_ref()
@@ -201,9 +205,11 @@ impl Area {
             battle,
             encounters,
             program,
+            bank: bank.map(std::sync::Arc::new),
         };
         let mut field = Self {
             slots,
+            reference: motion::Reference::from_disc(&current),
             original: current.clone(),
             current,
             past: VecDeque::new(),
@@ -213,7 +219,10 @@ impl Area {
             facing_scripts: game.map(scripts).transpose()?,
             textured: 0,
             unwritten: 0,
-            vram: replay_field(archive, first)?,
+            stage: bof3_formats::sprite::Stage::resident(
+                replay_field(archive, first)?,
+                bof3_formats::sprite::Placement::default(),
+            ),
             terrain: RgbaImage::default(),
         };
         field.refresh_terrain();

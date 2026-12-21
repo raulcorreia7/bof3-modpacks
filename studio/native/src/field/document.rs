@@ -143,7 +143,7 @@ impl Document {
         let archive = Archive::parse(path, data)?;
         let changes = archive.changes_from(&self.archive)?;
         let area = disc.area(self.id, &archive)?;
-        self.area = area;
+        self.area.replace_draft(area, &changes);
         self.imported = changes;
         self.saved.clear();
         self.dirty = false;
@@ -197,7 +197,7 @@ pub(super) type Job<T> = crate::web::Job<T>;
 pub(super) struct Job<T>(std::sync::mpsc::Receiver<Result<T, String>>);
 #[cfg(not(target_arch = "wasm32"))]
 impl<T: Send + 'static> Job<T> {
-    fn spawn(work: impl FnOnce() -> Result<T, String> + Send + 'static) -> Self {
+    pub(super) fn spawn(work: impl FnOnce() -> Result<T, String> + Send + 'static) -> Self {
         let (send, recv) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
             let _ = send.send(work());

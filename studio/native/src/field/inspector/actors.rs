@@ -49,17 +49,24 @@ impl Field {
             ));
         };
         let p = actor.placement;
-        let options = actors
-            .iter()
-            .enumerate()
-            .map(|(i, a)| (i.to_string(), actor_label(i, a)))
-            .collect();
         content = content
             .child(
-                select(
+                select_lazy(
                     "field.actors",
                     actor_label(index, actor),
-                    options,
+                    |s| {
+                        s.field
+                            .loaded
+                            .iter()
+                            .flat_map(|doc| {
+                                doc.area
+                                    .actor_list()
+                                    .iter()
+                                    .enumerate()
+                                    .map(|(i, a)| (i.to_string(), actor_label(i, a)))
+                            })
+                            .collect()
+                    },
                     |s, name| {
                         if let Ok(index) = name.parse() {
                             s.field.locate_actor(index);
@@ -68,6 +75,7 @@ impl Field {
                 )
                 .w_full(),
             )
+            .child(self.motion_panel())
             .child(pair(
                 self.number(Number::ActorX, "X · cells", half(p.x2)),
                 self.number(Number::ActorY, "Y · cells", half(p.y2)),
@@ -114,10 +122,11 @@ impl Field {
             let section = self
                 .loaded
                 .as_ref()
-                .and_then(|d| d.sections.get(&actor.record.at));
-            let label = |row: &SceneRecord| {
+                .and_then(|d| d.sections.get(&actor.record.at))
+                .copied();
+            let label = move |row: &SceneRecord| {
                 let mut name = scene_label(row);
-                if section != Some(&row.script_section) {
+                if section != Some(row.script_section) {
                     name.push_str(" · EMI only");
                 }
                 name
@@ -126,21 +135,28 @@ impl Field {
                 .scene
                 .as_ref()
                 .map_or_else(|| format!("Missing scene 0x{id:04X}"), label);
-            let mut ids = BTreeSet::new();
-            let options = area
-                .scenes
-                .iter()
-                .filter(|row| ids.insert(row.id))
-                .map(|row| (row.id.to_string(), label(row)))
-                .collect();
             content = content.child(labelled(
                 "Scene assignment",
-                select("field.actor.scene", caption, options, move |s, name| {
-                    if let Ok(id) = name.parse() {
-                        s.field.edit(Edit::ActorScene(index, id));
-                        s.field.locate_actor(index);
-                    }
-                }),
+                select_lazy(
+                    "field.actor.scene",
+                    caption,
+                    move |s| {
+                        let mut ids = BTreeSet::new();
+                        s.field
+                            .loaded
+                            .iter()
+                            .flat_map(|d| &d.area.scenes)
+                            .filter(|row| ids.insert(row.id))
+                            .map(|row| (row.id.to_string(), label(row)))
+                            .collect()
+                    },
+                    move |s, name| {
+                        if let Ok(id) = name.parse() {
+                            s.field.edit(Edit::ActorScene(index, id));
+                            s.field.locate_actor(index);
+                        }
+                    },
+                ),
             ));
             if let Some(n) = area.scenes.iter().position(|row| row.id == id) {
                 content = content.child(
@@ -174,17 +190,19 @@ impl Field {
             return body.child(small("No scene table in this area."));
         };
         let label = |i: usize, r: &SceneRecord| format!("#{i} · {}", scene_label(r));
-        let options = area
-            .scenes
-            .iter()
-            .enumerate()
-            .map(|(i, r)| (i.to_string(), label(i, r)))
-            .collect();
         body = body.child(
-            select(
+            select_lazy(
                 "field.scenes",
                 label(index, &record),
-                options,
+                move |s| {
+                    s.field
+                        .loaded
+                        .iter()
+                        .flat_map(|d| &d.area.scenes)
+                        .enumerate()
+                        .map(|(i, r)| (i.to_string(), label(i, r)))
+                        .collect()
+                },
                 |s, value| {
                     if let Ok(i) = value.parse() {
                         s.field.scene = i;
@@ -193,6 +211,7 @@ impl Field {
             )
             .w_full(),
         );
+        body = body.child(self.motion_panel());
         let pages = [7, 9, 11, 13]
             .map(|n| (n.to_string(), n.to_string()))
             .to_vec();
@@ -224,20 +243,22 @@ impl Field {
                 format!("0x{:04X}", record.clut_select),
             ),
         ));
-        let options = area
-            .scenes
-            .iter()
-            .map(|r| r.clut_select)
-            .collect::<BTreeSet<_>>()
-            .into_iter()
-            .map(|v| (v.to_string(), format!("0x{v:04X}")))
-            .collect();
         body = body.child(labelled(
             "Choose an existing CLUT",
-            select(
+            select_lazy(
                 "field.scene.clut",
                 format!("0x{:04X}", record.clut_select),
-                options,
+                |s| {
+                    s.field
+                        .loaded
+                        .iter()
+                        .flat_map(|d| &d.area.scenes)
+                        .map(|r| r.clut_select)
+                        .collect::<BTreeSet<_>>()
+                        .into_iter()
+                        .map(|v| (v.to_string(), format!("0x{v:04X}")))
+                        .collect()
+                },
                 move |s, v| {
                     if let Ok(clut_select) = v.parse() {
                         s.field.edit(Edit::Scene(
@@ -252,32 +273,34 @@ impl Field {
             ),
         ));
         body=body.child(small(format!("Script section {}. For Enhanced, choose an original CLUT, a row divisible by 8 and mode 1–4.",record.script_section)));
-        let users = area
+        let count = area
             .actor_list()
             .iter()
-            .enumerate()
-            .filter(|(_, actor)| actor.placement.scene == Some(record.id));
-        body = body.child(heading("Placements using this scene"));
-        let mut found = false;
-        for (i, actor) in users {
-            found = true;
-            body = body.child(
-                button(
-                    format!("field.scene.user.{i}"),
-                    actor_label(i, actor),
-                    false,
-                    move |s| {
-                        s.field.actor = i;
-                        s.field.show(Pane::Actor);
-                    },
-                )
-                .w_full(),
-            );
+            .filter(|a| a.placement.scene == Some(record.id))
+            .count();
+        if count == 0 {
+            return body.child(small("No setup placement references this scene."));
         }
-        if found {
-            body
-        } else {
-            body.child(small("No setup placement references this scene."))
-        }
+        let picker = select_lazy(
+            "field.scene.users",
+            format!("Locate placement · {count}"),
+            move |s| {
+                s.field
+                    .loaded
+                    .iter()
+                    .flat_map(|doc| doc.area.actor_list())
+                    .enumerate()
+                    .filter(|(_, actor)| actor.placement.scene == Some(record.id))
+                    .map(|(i, actor)| (i.to_string(), actor_label(i, actor)))
+                    .collect()
+            },
+            |s, name| {
+                if let Ok(i) = name.parse() {
+                    s.field.actor = i;
+                    s.field.show(Pane::Actor);
+                }
+            },
+        );
+        body.child(picker.w_full())
     }
 }

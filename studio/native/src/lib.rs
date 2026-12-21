@@ -306,6 +306,7 @@ impl Studio {
         #[cfg(not(target_arch = "wasm32"))]
         {
             changed |= self.poll_home(tx);
+            changed |= self.poll_field_check(tx);
         }
         changed |= self.poll_search(tx);
         changed |= self.poll_wipe(tx);

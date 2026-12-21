@@ -475,3 +475,70 @@ fn installed_composer_backdrops_match_scene_files() {
         }
     }
 }
+
+#[test]
+fn field_edits_keep_the_same_unfiltered_control_across_packs() {
+    let patch = |folder: &str| {
+        let mut shot = row("patch", "area061", &format!("scenes/{folder}/b-2500.png"));
+        shot.left = format!("scenes/{folder}/a-2500.png");
+        shot.asset = format!("Area 061 · {folder}");
+        shot
+    };
+    let rows = frames(vec![patch("check-one"), patch("check-two")]);
+    assert_eq!(rows.len(), 2);
+    assert_ne!(rows[0].id, rows[1].id);
+    assert_eq!(rows[0].group, PATCHES);
+    assert!(rows[0].search.contains("check-one"));
+    let pair = rows[0].pair(["original", NEW]).unwrap();
+    assert_eq!(pair.labels, ["Legacy 1×", "Field edit · 1×"]);
+    assert_eq!(
+        pair.paths,
+        ["scenes/check-one/a-2500.png", "scenes/check-one/b-2500.png"]
+    );
+    assert_eq!(
+        rows[0].pair(["fixed", "control"]).unwrap().paths,
+        [pair.paths[1], pair.paths[0]]
+    );
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn incoming_check_can_open_in_an_empty_gallery_exactly_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = crate::Project::fixture(dir.path());
+    let mut scenes = Scenes::new(&project);
+    let mut row = serde_json::json!([
+        "patch",
+        "area061",
+        2920,
+        "Area 061 · Walk",
+        1.0599,
+        239,
+        false,
+        "scenes/check-061/a-2920.png",
+        "scenes/check-061/b-2920.png"
+    ]);
+    let bytes = row.to_string();
+    let id = scenes.add_field_capture(bytes.as_bytes()).unwrap();
+    assert_eq!(scenes.add_field_capture(bytes.as_bytes()).unwrap(), id);
+    for subject in [&id[..], "check-061"] {
+        scenes.open_pair(&project, subject, "original", NEW);
+        assert_eq!(scenes.group, PATCHES);
+        assert_eq!(scenes.matched, [0]);
+        assert_eq!(scenes.sides, ["control", "fixed"]);
+    }
+    row[7] = "../other.png".into();
+    assert!(
+        scenes
+            .add_field_capture(row.to_string().as_bytes())
+            .is_err()
+    );
+    row[7] = "scenes/other.png".into();
+    row[0] = "field".into();
+    assert!(
+        scenes
+            .add_field_capture(row.to_string().as_bytes())
+            .is_err()
+    );
+    assert_eq!(scenes.frames.len(), 1);
+}

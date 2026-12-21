@@ -1,12 +1,26 @@
 use super::{
-    ART, CONTROL, FIELDS, GROUPS, Key, NEW, PAGE, STORY, Scenes, cache, difference, frames, modes,
-    toggles,
+    ART, CONTROL, FIELDS, GROUPS, Key, NEW, PAGE, PATCHES, STORY, Scenes, cache, difference,
+    frames, modes, toggles,
 };
 use crate::{Project, canvas::Canvas};
 use rune::Tx;
 use std::collections::{HashMap, HashSet};
 
 impl Scenes {
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn add_field_capture(&mut self, row: &[u8]) -> Result<String, String> {
+        let shot: super::Shot = serde_json::from_slice(row).map_err(|e| e.to_string())?;
+        let frame = frames(vec![shot])
+            .pop()
+            .filter(|f| f.group == PATCHES)
+            .ok_or("Expected a matched field comparison.")?;
+        let id = frame.id.clone();
+        if !self.frames.iter().any(|f| f.id == id) {
+            self.frames.push(frame);
+        }
+        Ok(id)
+    }
+
     pub(crate) fn pin(
         &self,
         project: &Project,
@@ -214,6 +228,7 @@ impl Scenes {
             };
             match frame.group {
                 FIELDS => shot.area == subject,
+                PATCHES => shot.left.rsplit('/').nth(1) == Some(subject),
                 ART => format!("{}-{}", shot.mode, shot.tick) == subject,
                 STORY => subject.parse::<u32>() == Ok(shot.tick),
                 _ => false,
