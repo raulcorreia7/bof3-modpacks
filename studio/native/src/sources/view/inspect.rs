@@ -141,14 +141,28 @@ impl Sources {
                 );
             }
             if !cast.missing.is_empty() {
-                info = info.child(
+                let mut missing = row().w_full().gap(8.).items_center().child(
                     txt(
                         format!("Unresolved art · {}", cast.missing.join(", ")),
                         12.,
                         GOLD,
                     )
+                    .grow(1.)
+                    .min_w(0.)
                     .truncate(),
                 );
+                if !cast.same.is_empty() {
+                    missing = missing.child(
+                        select(
+                            "sources.sameStats",
+                            format!("Same stats · {}", cast.same.len()),
+                            cast.same.clone(),
+                            |s, sheet| s.navigate(&format!("sprites?sheet={sheet}")),
+                        )
+                        .w(144.),
+                    );
+                }
+                info = info.child(missing);
             }
         }
         let switch = match doc.form {

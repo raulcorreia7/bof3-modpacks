@@ -168,6 +168,13 @@ def battle_entries(overlay, actors):
     return found
 
 
+def enemy_record(block, index):
+    start = 0x48 + index * 0x88
+    if index < 0 or start + 0x88 > len(block):
+        raise ValueError(f"Truncated enemy record {index}")
+    return block[start : start + 0x88]
+
+
 def encounter_rows(source, files):
     path = files["0x800e4000"]
     data = json.loads(path.with_suffix(".json").read_text())
@@ -183,7 +190,8 @@ def encounter_rows(source, files):
         ]
         if not slots:
             continue
-        scene = struct.unpack_from("<H", block, 0x48 + i * 0x88 + 0x16)[0]
+        record = enemy_record(block, i)
+        scene = struct.unpack_from("<H", record, 0x16)[0]
         origin = {"archive": source, "index": i, "scene": scene, "slots": slots}
         if scene == 0xFFFF:
             if entries is None:
@@ -204,7 +212,7 @@ def encounter_rows(source, files):
                     {offset for matches in candidates for _, offset in matches}
                 )
         actor = next((a for a in actors if a["id"] == scene), None)
-        yield enemy["enemy_id"], enemy["name"], origin, actor
+        yield enemy["enemy_id"], enemy["name"], origin, actor, record
 
 
 def render(section, atlas, dimensions):
@@ -384,7 +392,8 @@ def build(extracted, root):
     identities = {}
     prepared = []
     index = []
-    unmatched = []
+    pending = []
+    known = defaultdict(list)
     report = {}
     stats = Counter()
     for source, files in sorted(assets(extracted / "catalog").items()):
@@ -392,7 +401,7 @@ def build(extracted, root):
             continue
         slots = list(encounter_rows(source, files))
         stats["formations"] += len(
-            {j for _, _, origin, _ in slots for j, _ in origin["slots"]}
+            {j for _, _, origin, _, _ in slots for j, _ in origin["slots"]}
         )
         if not slots:
             continue
@@ -401,11 +410,11 @@ def build(extracted, root):
         sections = json.loads(files["0x800d3800"].with_suffix(".json").read_text())[
             "sections"
         ]
-        for enemy_id, name, origin, actor in slots:
+        for enemy_id, name, origin, actor, record in slots:
             n = len(origin["slots"])
             stats["slots"] += n
             if actor is None:
-                unmatched.append(dict(enemy_id=enemy_id, name=name, **origin))
+                pending.append((dict(enemy_id=enemy_id, name=name, **origin), record))
                 continue
             section = sections[actor["script_section"]]
             if source.endswith("/AREA198.EMI") and enemy_id == 181:
@@ -447,7 +456,17 @@ def build(extracted, root):
                 stats["steps"] += len(rows)
                 stats["uniqueFrames"] += frame_row["unique"]
                 stats["animations"] += len(tags)
-            report[by_art[digest]]["origins"].append(dict(**origin, actor=actor))
+            sheet = by_art[digest]
+            report[sheet]["origins"].append(dict(**origin, actor=actor))
+            known[enemy_id, record].append(
+                {"archive": source, "index": origin["index"], "sheet": sheet}
+            )
+    # Identical stats are a useful comparison, not evidence of a local spawn.
+    unmatched = []
+    for entry, record in pending:
+        if matches := known.get((entry["enemy_id"], record)):
+            entry["sameRecords"] = matches
+        unmatched.append(entry)
     stats.update(
         {
             "distinctIds": len(variants),
