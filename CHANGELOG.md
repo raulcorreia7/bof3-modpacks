@@ -1,31 +1,39 @@
-# Mod pack changelog
+# Changelog
+
+All notable changes to the BOF3 mod pack sources are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Public pack archives are published
+from `bof3-mods`.
 
 ## [Unreleased]
 
-### Studio
+### Added
 
-- Open [area animations](docs/archives.md#play-and-edit-an-area-animation) in the shared Rune editor.
-  Compare against the original by step or elapsed time. Export an indexed PNG with timing JSON
-  and import pose or timing changes as a single undo step.
-- [Check field drafts in Enhanced](docs/archives.md#check-a-draft-at-1) from desktop or the CLI.
-  Keep both 1× captures in Scenes for comparison and composition.
+- Address area animations in the shared Rune editor: compare against the original by step or
+  elapsed time, export an indexed PNG with timing JSON and import pose or timing changes as a
+  single undo step.
+- Check field drafts in Enhanced from desktop or the CLI; keep both 1× captures in Scenes for
+  comparison and composition.
 - Find identical enemy records while keeping uncertain sprite assignments visible.
 - Share sprite playback and export code between Game files and the Field editor. Skip an extra
   background draw under the web map.
-
-### Packs
-
 - Added the Faithful 4× toolchain: capture replay, ComfyUI upscaling, 122 independently selectable
   texture packs plus an optional 4× display preset, editable GLB exports for all 200 USA maps,
   and an offline pack browser and comparison pages. See `docs/faithful.md`.
-- Removed the six overlay theme packs and `themes.pk4` from the pack build. Enhanced keeps support
-  for existing theme archives.
+
+### Changed
+
 - `build.py` now builds `languages.pk4`, the nine script packs, and the optional `remaster.zip`
   without theme entries.
 
+### Removed
+
+- Removed the six overlay theme packs and `themes.pk4` from the pack build. Enhanced keeps support
+  for existing theme archives.
+
 ## [0.3.0] - 2026-12-20
 
-### Packs
+### Added
 
 - Added the `battle-chain` script pack: consecutive victories build a 1.0x–1.5x reward chain with
   pity ramps for drops, steals and Examine.
@@ -39,50 +47,56 @@
   stacks.
 - Added `tactical-hard`: tougher foes, higher damage caps, sharper enemy strikes, stronger
   Reprisal counters and bonus tactical victory loot.
-- All nine script packs now use strict named-type Luau (`--!strict`) validated against the Mod API
-  v1 types. Archives deflate text and scripts while storing pre-compressed media, reducing pack
-  sizes.
 - Added the 4× texture pack builder `texture_pack.py`: `prepare` turns `--dump-textures` captures
   into padded 1× RGB PNGs and a selection manifest; `build` packs upscaled 4× PNGs into a
   selectable texture mod with a `schema_version = 2` profile (4× texture scaling for all textures,
   nearest texture filtering, bicubic output, precise geometry, debanding, 24-bit color and chroma
   smoothing). See `README.md`.
+
+### Changed
+
+- All nine script packs now use strict named-type Luau (`--!strict`) validated against the Mod API
+  v1 types. Archives deflate text and scripts while storing pre-compressed media, reducing pack
+  sizes.
 - `remaster.zip` profiles now use the canonical `schema_version = 2` nested `[display.*]` and
   `[audio.output]` sections. The 2× Remaster profile uses 2× texture scaling for all textures,
-  nearest filtering, sharp bilinear output, debanding, chroma smoothing, 24-bit color, precise
-  geometry and Clear sound character; `--light` keeps the 1× profile with texture scaling and
-  debanding off. See `docs/remaster.md`.
+  nearest filtering, sharp bilinear output, debanding, chroma smoothing, 24-bit color and Clear
+  sound character; `--light` keeps the 1× profile with texture scaling and debanding off. See
+  `docs/remaster.md`.
 
 ## [0.2.1] - 2026-12-15
 
-### Packs
+### Changed
+
+- Migrated `.github/workflows/packs.yml` to run reproducible builds and validation online on
+  `ubuntu-latest`.
+
+### Removed
 
 - Removed the `bounty`, `nightfall`, `teepo`, and `wildcard` script packs. The official release
   catalog now ships five validated `.pk4` packs: `field-triage.pk4`, `second-wind.pk4`,
   `shared-training.pk4`, `themes.pk4`, and `languages.pk4`.
-- Migrated `.github/workflows/packs.yml` to run reproducible builds and validation online on
-  `ubuntu-latest`.
 
 ## [0.2.0] - 2026-12-15
 
-### Packs
+### Added
 
-- Languages now ship as one `languages.pk4` and themes as one `themes.pk4`, replacing the 13
-  language and 6 theme archives. Entry IDs are unchanged, so saved language and theme choices
-  carry over. Neither bundle is a Mod Store pack.
-- New `remaster.zip` kit: a ready-to-use **Remaster** profile (`mods/remaster.pk4`) plus an
+- Added the `remaster.zip` kit: a ready-to-use **Remaster** profile (`mods/remaster.pk4`) plus an
   offline generator for a brighter private font page and a 1× profile for slower hardware. See
   `docs/remaster.md`. It needs an Enhanced build with Adaptive scaling and Sound Character.
-- Make your own artwork: `studio.py` takes your US CUE and an output folder and writes a
-  private profile with editable PNG sheets, and `remaster.py --edits` packs your PNG and WAV
-  changes. Both need the `bof3` tool from bof3-tools on `PATH` (or `--tool PATH`); the ready
-  profile needs neither Python nor the tools. See `docs/remaster.md`.
+- Added `studio.py`, which takes your US CUE and an output folder and writes a private profile with
+  editable PNG sheets, and `remaster.py --edits`, which packs your PNG and WAV changes. Both need
+  the `bof3` tool from bof3-tools on `PATH` (or `--tool PATH`); the ready profile needs neither
+  Python nor the tools. See `docs/remaster.md`.
 - Ported seven gameplay script packs (`bounty`, `field-triage`, `nightfall`, `second-wind`,
   `shared-training`, `teepo`, `wildcard`) to Mod API v1 (`api_version = 1`, `api = 1`,
   `scripts/control.luau`) with reproducible PK4 builds and schema checks.
 
-### Languages
+### Changed
 
+- Languages now ship as one `languages.pk4` and themes as one `themes.pk4`, replacing the 13
+  language and 6 theme archives. Entry IDs are unchanged, so saved language and theme choices
+  carry over. Neither bundle is a Mod Store pack.
 - All 13 languages cover the current menu: 395 keys, up from 369. New: the Play tab (Quick
   Save, Quick Load, Save to Card, Return to Title, Soft Reset, Screenshot), Startup & Title,
   Search and Unbind hints, Sound Character and the Adaptive texture scaler.
@@ -91,49 +105,54 @@
 - Clearer filter names: the texture scaler reads **MMPX (Pixel Art)**, distinct from the
   **Pixel Art AA** filter, and the sharpening filters read **Sharpen (CAS)** and **AMD FSR 1**.
 - Japanese, Chinese and Korean bitmap fonts gain the glyphs the new text uses.
-
-### Upgrading
-
 - Delete the old per-language `locale-*.pk4` and per-theme `.pk4` files from `mods/` before
   adding `languages.pk4` and `themes.pk4`. Enhanced skips every copy of a duplicated ID, so
   leaving both hides that language or theme.
 
 ## [0.1.0] - 2026-12-13
 
-- The 32 archives include 19 optional packs and 13 menu languages. Enhanced 0.1.0
-  already includes the language set. Choose **Game → Language** to switch offline.
-- Each language covers the full Enhanced settings catalog at the time, synced with the
-  current menu labels. Dialogue still comes from the original disc.
+### Added
+
+- The 32 archives include 19 optional packs and 13 menu languages. Enhanced 0.1.0 already includes
+  the language set. Choose **Game → Language** to switch offline.
+- Each language covers the full Enhanced settings catalog at the time, synced with the current
+  menu labels. Dialogue still comes from the original disc.
 - All runtime scripts pass strict Luau analysis and reproducible pack builds.
 
 ## [0.1.0-rc.3] - 2026-12-13
 
+### Added
+
 - Enhanced RC3 includes all 19 optional packs and 13 menu languages. Choose mods in **Game → Mods**.
   Use RC3 for this set of scripts.
-- The Round Scout starter includes strict Luau types, an example and a fixture. The new round
+- Added the Round Scout starter with strict Luau types, an example and a fixture. The new round
   callback lets Nightfall react to enemy HP during scripted and random encounters.
-- Black Lantern joins the five existing themes. Lagoon, Orchid and Solstice also get pixel emblems.
+- Added Black Lantern to the five existing themes. Lagoon, Orchid and Solstice also get pixel
+  emblems.
 - Ember HD and Aurora use brightmaps for selected colors in upscaled textures. HD, Comfort and
   Aurora scale sprites and scenery. Light keeps the original camera width.
 - Nightfall can turn eligible random encounters into elite fights. Bounty and Wildcard raise their
   stakes as you progress. Shared Training, Second Wind and Field Triage add seeded rewards.
   Auto Battle and Teepo Scout pay more for drills later in the story.
-- Nightfall's Black Lantern omen puts your pact reward at stake. End the fight with everyone
-  healthy for Zenny or one ally wounded and nobody fallen for EXP. More injuries cost the pact
-  bonus. You keep the normal battle rewards. The Echo event cannot duplicate this wager.
-- Rewind Memory and its help text bring each catalog to 339 keys.
+- Added Nightfall's Black Lantern omen: it puts your pact reward at stake. End the fight with
+  everyone healthy for Zenny or one ally wounded and nobody fallen for EXP. More injuries cost the
+  pact bonus. You keep the normal battle rewards. The Echo event cannot duplicate this wager.
+- Added Rewind Memory and its help text, bringing each catalog to 339 keys.
 - The 13 menu catalogs now explain the visible effect of graphics settings in plain language.
 
 ## [0.1.0-rc.2] - 2026-12-13
 
-- Enhanced desktop can browse the public catalog in **Game → Mod Store**. Confirm installs there and
-  enable downloaded packs separately in **Game → Mods**.
+### Added
+
+- Enhanced desktop can browse the public catalog in **Game → Mod Store**. Confirm installs there
+  and enable downloaded packs separately in **Game → Mods**.
 - Enhanced now ships with 13 regional menu catalogs. Each covers 337 keys. Choose **Game → Language**
   or follow the system setting. Six archives include extra bitmap glyphs and font licenses.
 - Polish and Russian use narrower bitmap cells so longer labels fit the Game menu.
 - The European and Brazilian Portuguese catalogs use distinct controller and menu terminology.
 - Added Shared Training, which offsets part of the group EXP split, and Field Triage, which
-  restores HP and AP after difficult victories. The release includes 18 optional packs and 13 language PK4s.
+  restores HP and AP after difficult victories. The release includes 18 optional packs and 13
+  language PK4s.
 - Manual save states record enabled pack fingerprints and the seed in a sibling `.mods` file.
   Enhanced warns when they differ from the current run.
 - Pack checks now require strict Luau analysis against the frozen v1 hook context, including
@@ -142,8 +161,10 @@
 
 ## [0.1.0-rc.1] - 2026-12-13
 
-- Six portable scripts can run together. Nightfall adds six vows, shrines, escalating challenges and
-  seeded events. Teepo Scout, Bounty, Wildcard, Auto Battle and Second Wind work independently.
+### Added
+
+- Six portable scripts can run together. Nightfall adds six vows, shrines, escalating challenges
+  and seeded events. Teepo Scout, Bounty, Wildcard, Auto Battle and Second Wind work independently.
 - Five selectable Ember profiles cover 2× and 4× rendering, selective glow, flash reduction and
   contrast-adaptive sharpening. Profiles restore previous settings when disabled.
 - Five overlay themes include Christmas and 30th Anniversary with separate pixel textures inside
@@ -152,6 +173,8 @@
   compatible hooks. Use a separate save folder for a modded run.
 
 ## [0.1.0-preview.2] - 2026-12-12
+
+### Added
 
 - Enhanced preview 4 can mount the packs directly. Select a display profile with `--config` and a
   trusted Luau v1 runtime script with `--plugin`.
@@ -163,6 +186,8 @@
 - Older Expedition and scout profiles require a separate native development build.
 
 ## [0.1.0-preview.1] - 2026-12-12
+
+### Added
 
 - Ember HD ships three profiles with optional widescreen, glow, texture scaling and comfort
   settings.
