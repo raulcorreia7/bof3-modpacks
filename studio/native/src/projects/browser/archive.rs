@@ -157,15 +157,15 @@ fn unpack(raw: &[u8]) -> Result<Draft, String> {
         {
             return Err("Unsupported project object.".into());
         }
-        if member.name() == "project.json" {
+        let entry = member.name().map_err(|e| e.to_string())?;
+        if entry == "project.json" {
             manifest = Some(
                 serde_json::from_slice::<Manifest>(&bounded(member, MAX_MANIFEST)?)
                     .map_err(|e| e.to_string())?,
             );
             continue;
         }
-        let name = member
-            .name()
+        let name = entry
             .strip_prefix("objects/")
             .ok_or("Unexpected ZIP entry.")?
             .to_owned();
