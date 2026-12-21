@@ -77,13 +77,13 @@ impl Group {
         let mut budget = BYTE_LIMIT;
         for i in 0..archive.len() {
             let file = archive.by_index(i).map_err(|e| e.to_string())?;
-            if !self.names.remove(file.name())
+            let name = file.name().map_err(|e| e.to_string())?.into_owned();
+            if !self.names.remove(&name)
                 || file.compression() != CompressionMethod::Stored
                 || file.size() > budget
             {
                 return Err("Unexpected image in preview archive".into());
             }
-            let name = file.name().to_owned();
             let size = file.size();
             let mut raw = Vec::with_capacity(size as usize);
             file.take(size + 1)
