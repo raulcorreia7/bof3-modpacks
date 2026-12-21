@@ -94,6 +94,17 @@ impl Clock {
         before != self.frame
     }
 
+    pub fn poll(&mut self, tag: &Tag, tx: &mut rune::Tx, duration: impl Fn(usize) -> u32) -> bool {
+        if self.deadline.is_none() {
+            return false;
+        }
+        let changed = self.advance(tag, Instant::now(), duration);
+        if let Some(at) = self.deadline {
+            tx.wake_after(at.saturating_duration_since(Instant::now()));
+        }
+        changed
+    }
+
     pub fn transport(&self, prefix: &str, tag: &Tag, change: fn(&mut Studio, Control)) -> El {
         let count = tag.to - tag.from + 1;
         let previous = if self.frame == tag.from {

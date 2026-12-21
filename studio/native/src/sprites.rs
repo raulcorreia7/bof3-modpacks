@@ -769,3 +769,22 @@ fn scripted_loops_skip_intro() {
     tag.loop_from = None;
     assert_eq!(next_frame(&tag, 6), 3);
 }
+
+pub(crate) fn bundle(stem: &str, png: &[u8], json: &[u8]) -> Result<(String, Vec<u8>), String> {
+    use std::io::{Cursor, Write};
+    use zip::{CompressionMethod, ZipWriter, write::SimpleFileOptions};
+    let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+    for (ext, bytes, method) in [
+        ("png", png, CompressionMethod::Stored),
+        ("json", json, CompressionMethod::Deflated),
+    ] {
+        let options = SimpleFileOptions::default()
+            .compression_method(method)
+            .last_modified_time(zip::DateTime::default());
+        zip.start_file(format!("{stem}.{ext}"), options)
+            .map_err(|e| e.to_string())?;
+        zip.write_all(bytes).map_err(|e| e.to_string())?;
+    }
+    let bytes = zip.finish().map_err(|e| e.to_string())?.into_inner();
+    Ok((format!("{stem}.zip"), bytes))
+}

@@ -8,7 +8,6 @@ use crate::sprites::{
 use psx_formats::gfx::png::{self, Indexed, Picture};
 use rune::{Pixels, Tx};
 use serde::Deserialize;
-use web_time::Instant;
 
 #[derive(Clone, Copy, Deserialize)]
 struct Rect {
@@ -234,18 +233,11 @@ impl Motion {
     }
 
     pub fn poll(&mut self, tx: &mut Tx) -> bool {
-        if self.clock.deadline.is_none() {
-            return false;
-        }
-        let now = Instant::now();
         let changed = self
             .clock
-            .advance(&self.tags[self.selected], now, |i| self.frames[i].duration);
+            .poll(&self.tags[self.selected], tx, |i| self.frames[i].duration);
         if changed {
             self.draw();
-        }
-        if let Some(at) = self.clock.deadline {
-            tx.wake_after(at.saturating_duration_since(Instant::now()));
         }
         changed
     }
