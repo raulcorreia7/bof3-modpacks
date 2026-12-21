@@ -8,7 +8,6 @@ The game always plays XA sound from the disc.
 
 import argparse
 import json
-import os
 import subprocess
 import tempfile
 from fractions import Fraction
@@ -19,7 +18,7 @@ from pack_writer import write_pack
 from ..paths import disc as resolve_disc
 from ..paths import studio_root
 from ..processing.networks import MODELS, Network
-from ..rendering.routes import checked_report
+from ..rendering.routes import capture_env, checked_report
 
 FRAMES = 231
 FPS = 30
@@ -429,13 +428,7 @@ def verify(output, binary, disc=None):
                     folder,
                     disc,
                 ]
-                env = dict(
-                    os.environ,
-                    XDG_CONFIG_HOME=work,
-                    BOF3_SAVE_DIR=str(folder / "saves"),
-                    SDL_VIDEO_DRIVER="offscreen",
-                    SDL_AUDIO_DRIVER="dummy",
-                )
+                env = capture_env(folder)
                 subprocess.run(cmd, check=True, env=env, timeout=120)
                 if pack:
                     verify_tier(folder, native, height)

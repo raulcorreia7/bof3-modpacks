@@ -16,6 +16,7 @@ from pack_writer import write_pack
 
 from ..actors import motion_tracks
 from ..rendering import toggles
+from ..rendering.routes import capture_env
 
 
 def fixture():
@@ -100,13 +101,7 @@ class MotionTests(unittest.TestCase):
             def play(name, pack=None):
                 out = work / name
                 shutil.copytree(os.environ["MOTION_SEED"], out / "saves")
-                env = dict(
-                    os.environ,
-                    XDG_CONFIG_HOME=str(out),
-                    BOF3_SAVE_DIR=str(out / "saves"),
-                    SDL_VIDEO_DRIVER="offscreen",
-                    SDL_AUDIO_DRIVER="dummy",
-                )
+                env = capture_env(out)
                 cmd = [
                     os.environ["MOTION_BINARY"],
                     "--headless",

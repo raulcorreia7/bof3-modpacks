@@ -18,20 +18,14 @@ from PIL import Image
 
 from studio.actors import character_packs
 from studio.rendering.comparison import settings
+from studio.rendering.routes import capture_env
 from studio.rendering.widescreen import encounter, myria_saves
 
 
 def replay(work, name, mod_ids):
     out = work / name
     myria_saves(os.environ["MYRIA_SEED"], out / "saves")
-    env = dict(
-        os.environ,
-        XDG_CONFIG_HOME=str(out),
-        XDG_CACHE_HOME=str(out),
-        BOF3_SAVE_DIR=str(out / "saves"),
-        SDL_VIDEO_DRIVER="offscreen",
-        SDL_AUDIO_DRIVER="dummy",
-    )
+    env = capture_env(out)
     args = [
         Path(os.environ["MYRIA_BINARY"]).resolve(),
         "--headless",

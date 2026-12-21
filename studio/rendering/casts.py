@@ -10,7 +10,6 @@ The private evidence folder contains the candidate frames, logs and fixtures.
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -30,7 +29,7 @@ from pack_writer import write_pack
 from .. import paths
 from .comparison import settings
 from .fields import digest
-from .routes import ensure_route, route_error
+from .routes import capture_env, ensure_route, route_error
 
 # Whelp is character index 7. The public skills domain has ten rows per character.
 ASSIGN = """after(6200,function()
@@ -622,13 +621,7 @@ def replay(args, ability):
         ]
         if ability:
             command.extend(["--mod", "cast"])
-        env = dict(
-            os.environ,
-            XDG_CONFIG_HOME=str(folder),
-            BOF3_SAVE_DIR=str(folder / "saves"),
-            SDL_VIDEO_DRIVER="offscreen",
-            SDL_AUDIO_DRIVER="dummy",
-        )
+        env = capture_env(folder)
         proc = subprocess.run(
             [*command, args.disc], env=env, timeout=60, capture_output=True, check=False
         )

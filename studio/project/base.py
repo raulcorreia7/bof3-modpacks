@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import re
 import shutil
 import struct
@@ -110,14 +109,7 @@ def replay(
         *(f"--{flag}" for flag in sorted(flags)),
         disc,
     ]
-    env = dict(
-        os.environ,
-        XDG_CONFIG_HOME=str(work),
-        XDG_CACHE_HOME=str(work),
-        BOF3_SAVE_DIR=str(saves),
-        SDL_VIDEO_DRIVER="offscreen",
-        SDL_AUDIO_DRIVER="dummy",
-    )
+    env = routes.capture_env(work)
     subprocess.run(cmd, check=True, env=env, cwd=work, timeout=600)
     report = routes.checked_report(log)
     if report["reason"] != "frames reached" or not any(dumps.glob("*.bin")):

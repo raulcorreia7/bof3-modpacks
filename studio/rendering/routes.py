@@ -14,6 +14,20 @@ from ..project.config import load
 ROUTES = MODS_DIR / "build/routes"
 
 
+def capture_env(work: str | Path) -> dict[str, str]:
+    """Isolate preferences and cards while retaining the driver’s shared shader cache."""
+    root = Path(work).resolve()
+    return dict(
+        os.environ,
+        XDG_CONFIG_HOME=str(root),
+        XDG_DATA_HOME=str(root),
+        BOF3_REPLAY_CONFIG_DIR=str(root / "bof3-port"),
+        BOF3_SAVE_DIR=str(root / "saves"),
+        SDL_VIDEO_DRIVER="offscreen",
+        SDL_AUDIO_DRIVER="dummy",
+    )
+
+
 def route_error(log: str, report: dict | None = None) -> str | None:
     """Older Enhanced builds could reach the frame limit after a failed input."""
     if report is None:

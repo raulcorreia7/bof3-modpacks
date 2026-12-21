@@ -10,7 +10,6 @@ dispatch groups, never extra replays. Use --casts DIR for a studio.rendering.cas
 import argparse
 import hashlib
 import json
-import os
 import re
 import subprocess
 import tempfile
@@ -26,7 +25,7 @@ from ..sources import dimensions
 from ..styles import EDITION_INFO, installed
 from . import casts, spell_survey, spells
 from .fields import digest, engine_inputs
-from .routes import route_error
+from .routes import capture_env, route_error
 
 VRAM_FIELDS = ("page_x", "page_y", "bpp", "clut")
 REPLAY_FIELDS = ("id", "proof", "loaded", "tick", "archive", "selection")
@@ -65,13 +64,7 @@ def replay(args, row, folder, end, *, audio=None):
         *(["--audio-out", audio] if audio else []),
         args.disc,
     ]
-    env = dict(
-        os.environ,
-        XDG_CONFIG_HOME=str(folder),
-        BOF3_SAVE_DIR=str(folder / "saves"),
-        SDL_VIDEO_DRIVER="offscreen",
-        SDL_AUDIO_DRIVER="dummy",
-    )
+    env = capture_env(folder)
     subprocess.run(command, env=env, check=True, timeout=180)
 
 

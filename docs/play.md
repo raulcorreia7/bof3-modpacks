@@ -254,6 +254,11 @@ spell surveys verify an image file and ignore `BOF3_TREE`. Studio generates
 missing replay routes from the checkout and keeps existing files in `build/routes`
 so local changes survive.
 
+Automated captures use a private settings directory and memory cards. They can
+reuse the graphics driver's shader cache between runs. With a current Enhanced
+build, a missed input deadline stops a headless run with exit code 2. Check
+`log.txt` for the step and line number before changing the capture time.
+
 ```sh
 export BOF3_ENHANCED_ROOT="$HOME/src/Enhanced"
 export BOF3_BINARY="$HOME/Games/Enhanced/bof3-enhanced"
