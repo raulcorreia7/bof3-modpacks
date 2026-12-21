@@ -11,8 +11,11 @@ python3 test_texture_pack.py
 python3 -m unittest test_faithful
 ```
 
-`build.py` writes `languages.pk4` and the nine script packs in a stable order with
-fixed ZIP timestamps. `test_packs.py` inspects the manifests and archive entries.
+`build.py` writes `languages.pk4` and the nine script packs in parallel with a
+stable print order and fixed ZIP timestamps. It records a `.build-stamp.json`
+in the output directory and skips packs whose inputs and existing archive bytes
+are unchanged; pass `--force` to rebuild every pack. `test_packs.py` inspects
+the manifests and archive entries.
 `test_locales.py` checks catalog keys, configuration tokens and glyph coverage.
 `test_texture_pack.py` checks 4× capture preparation, the canonical `schema_version = 2` texture
 profile and selectable pack building. The workflow builds twice and compares the resulting bytes.
