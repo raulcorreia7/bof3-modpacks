@@ -20,7 +20,7 @@ from .. import paths
 from ..project import indexes
 from ..scenes import compare
 from .fields import digest, engine_inputs, link_pack
-from .routes import ensure_route
+from .routes import ensure_route, route_error
 
 SCENES = {
     "tour": {
@@ -138,7 +138,11 @@ def replay(args, folder, route, settings, mods, dump=False):
         )
     report = json.loads((folder / "report.json").read_text())
     ticks = [row["vblank"] for row in report["artifacts"]["shots"]]
-    if report["reason"] != "frames reached" or ticks != list(shots):
+    if (
+        report["reason"] != "frames reached"
+        or ticks != list(shots)
+        or route_error((folder / "log.txt").read_text(), report)
+    ):
         raise ValueError(f"Incomplete replay for {settings}, {route}")
     return report["images"]
 
@@ -197,8 +201,10 @@ def capture(args, job):
         try:
             result = json.loads(record.read_text())
             frames = result["frames"]
-            if set(frames) == set(map(str, SCENES[route])) and all(
-                valid_frame(args.output, frame[0]) for frame in frames.values()
+            if (
+                not route_error("\n".join(result["log"]))
+                and set(frames) == set(map(str, SCENES[route]))
+                and all(valid_frame(args.output, frame[0]) for frame in frames.values())
             ):
                 return result
         except (ValueError, KeyError, TypeError, IndexError):

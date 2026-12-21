@@ -19,6 +19,7 @@ from pack_writer import write_pack
 from ..paths import disc as resolve_disc
 from ..paths import studio_root
 from ..processing.networks import MODELS, Network
+from ..rendering.routes import checked_report
 
 FRAMES = 231
 FPS = 30
@@ -374,8 +375,8 @@ def verify_tier(folder, native, height):
         or "Opening repeated 0 fields" not in log
     ):
         raise ValueError(f"Opening did not play at {height}p")
-    baseline = json.loads((native / "report.json").read_text())
-    actual = json.loads((folder / "report.json").read_text())
+    baseline = checked_report(native)
+    actual = checked_report(folder)
     if (
         actual["reason"] != "frames reached"
         or actual["vblanks"] != 640

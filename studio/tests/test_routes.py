@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from ..rendering.routes import ensure_route
+from ..rendering.routes import ensure_route, route_error
 
 
 class SharedRoutes(unittest.TestCase):
@@ -21,6 +21,18 @@ class SharedRoutes(unittest.TestCase):
             "ROUTES_DIR": self.root,
             "load": lambda path: SimpleNamespace(flat=path.read_text()),
         }
+
+    def test_completed_frame_count_cannot_hide_a_failed_route(self):
+        failed = 'ERROR input [input_script.cpp:291] route failed at line 134 (step "Exit"): missing event'
+        ok = "frames reached after 62000 VBlanks"
+        report = {"reason": "frames reached", "status": 0}
+        self.assertIsNone(route_error(ok, report))
+        self.assertEqual(route_error(f"{failed}\n{ok}", report), failed)
+        self.assertEqual(route_error(ok, dict(report, log_tail=[failed, ok])), failed)
+        self.assertTrue(route_error(ok, dict(report, status=2)))
+        self.assertTrue(route_error(ok, dict(report, counts={"low_read_sites": 1})))
+        self.assertTrue(route_error(ok, dict(report, reason="disc unavailable")))
+        self.assertTrue(route_error("Timeout waiting for image", report))
 
     def test_builds_missing_route_once_and_preserves_local_edits(self):
         (self.root / "save-and-load.txt").write_text("wait vblanks 60\n")

@@ -113,6 +113,7 @@ class ClipTests(unittest.TestCase):
                     "shots": [{"vblank": t} for t in reversed(clips.window(INFERNO))]
                 }
             },
+            {"log": "mods   cast enabled\nERROR input route failed at line 5"},
             {"log": "mods   cast enabled\nmods   extra enabled"},
             {"log": "mods   cast enabled\nUsing replacement texture"},
         ):

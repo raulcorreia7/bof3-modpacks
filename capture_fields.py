@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from pack_writer import write_pack
+from studio.rendering.routes import checked_report
 
 MANIFEST = b"""api_version = 1
 api = 1
@@ -83,7 +84,7 @@ def capture(args, name, spec, source):
         timeout=120,
         check=True,
     )
-    report = json.loads((log / "report.json").read_text())
+    report = checked_report(log)
     loaded = {
         int(match[1])
         for row in report["images"]

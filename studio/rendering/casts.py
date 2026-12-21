@@ -30,7 +30,7 @@ from pack_writer import write_pack
 from .. import paths
 from .comparison import settings
 from .fields import digest
-from .routes import ensure_route
+from .routes import ensure_route, route_error
 
 # Whelp is character index 7. The public skills domain has ten rows per character.
 ASSIGN = """after(6200,function()
@@ -563,15 +563,19 @@ def action_proof(log: str, ability: int) -> str | None:
     return None
 
 
-def verified_event(directory, ability, result):
-    """Match saved evidence to the same action before reusing a direct capture."""
-    if not ability:
-        return True
+def verified_event(directory, ability, result, *, direct=True):
+    """Require a successful route and the matching event for direct actions."""
     log = directory / "log.txt"
-    proof = result.get("proof")
-    if not proof or not log.is_file():
+    if not log.is_file():
         return False
     text = log.read_text()
+    if route_error(text, result):
+        return False
+    if not direct or not ability:
+        return True
+    proof = result.get("proof")
+    if not proof:
+        return False
     if enemy := ENEMIES.get(ability):
         return proof == enemy.proof and any(
             line.endswith("pack=cast " + proof) for line in text.splitlines()
@@ -590,8 +594,8 @@ def replay(args, ability):
     metadata = directory / "result.json"
     if metadata.exists():
         cached = json.loads(metadata.read_text())
-        if all((directory / f"{t}.png").is_file() for t in ticks) and (
-            not args.direct or verified_event(directory, ability, cached)
+        if all((directory / f"{t}.png").is_file() for t in ticks) and verified_event(
+            directory, ability, cached, direct=args.direct
         ):
             return cached
         if args.index_only or (args.ids and ability and ability not in args.ids):
@@ -634,6 +638,9 @@ def replay(args, ability):
                 shutil.copyfile(trace, directory / "backtrace.txt")
             return {"reason": "replay failed"}
         report = json.loads((folder / "report.json").read_text())
+        text = (folder / "log.txt").read_text()
+        if failure := route_error(text, report):
+            return {"reason": failure}
         if [shot["vblank"] for shot in report["artifacts"]["shots"]] != list(ticks):
             return {"reason": "incomplete replay"}
         result = {key: report[key] for key in ("reason", "images")}
@@ -645,12 +652,12 @@ def replay(args, ability):
         ):
             return {"reason": "incomplete native replay"}
         if enemy:
-            log = (folder / "log.txt").read_text().splitlines()
+            log = text.splitlines()
             if not any(line.endswith("pack=cast " + enemy.proof) for line in log):
                 return {"reason": "missing enemy ability event"}
             result["proof"] = enemy.proof
         elif ability and args.direct:
-            result["proof"] = action_proof((folder / "log.txt").read_text(), ability)
+            result["proof"] = action_proof(text, ability)
             if ability in RANDOM_ACTIONS and result["proof"]:
                 result["resolvedId"] = int(result["proof"].rsplit("=", 1)[1])
         for tick in ticks:

@@ -1,5 +1,6 @@
-"""Prepare local replay inputs from the route definitions shipped with Enhanced."""
+"""Prepare Enhanced replay inputs and check the recorded route outcomes."""
 
+import json
 import os
 import re
 import tempfile
@@ -11,6 +12,39 @@ from ..paths import MODS_DIR, build_root, enhanced_root, studio_root
 from ..project.config import load
 
 ROUTES = MODS_DIR / "build/routes"
+
+
+def route_error(log: str, report: dict | None = None) -> str | None:
+    """Older Enhanced builds could reach the frame limit after a failed input."""
+    if report is None:
+        report = {}
+    for text in (log, "\n".join(report.get("log_tail", ()))):
+        if "route failed at line" in text or "timeout" in text.lower():
+            return next(
+                line
+                for line in text.splitlines()
+                if "route failed at line" in line or "timeout" in line.lower()
+            )
+    if (
+        report.get("status", 0)
+        or report.get("reason", "frames reached") != "frames reached"
+    ):
+        return (
+            f"{report.get('reason', 'replay failed')} (status {report.get('status')})"
+        )
+    counts = report.get("counts", {})
+    if counts.get("no_native") or counts.get("low_read_sites"):
+        return "missing native calls or low memory reads"
+    return None
+
+
+def checked_report(folder: Path) -> dict:
+    """Reject failed captures before reusing a recording or its rendered files."""
+    report = json.loads((folder / "report.json").read_bytes())
+    log = folder / "log.txt"
+    if failure := route_error(log.read_text() if log.is_file() else "", report):
+        raise ValueError(f"Invalid replay in {folder}: {failure}")
+    return report
 
 
 @cache

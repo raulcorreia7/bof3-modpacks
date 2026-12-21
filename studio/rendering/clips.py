@@ -17,6 +17,7 @@ from .. import paths
 from .casts import ENEMIES, FIELD, action_proof, archive_tick, setup_battle
 from .comparison import settings
 from .fields import digest, engine_inputs, link_pack
+from .routes import route_error
 from .story import texture_packs
 
 # Match the console's first VBlank and integer audio boundaries in spu/audio.cpp.
@@ -84,6 +85,7 @@ def validate(work, row, ticks, packs):
         or report["status"] != 0
         or report["counts"]["no_native"]
         or report["counts"]["low_read_sites"]
+        or route_error(log, report)
         or enabled != {"cast", *(p.stem for p in packs)}
         or ("Using replacement texture" in log) != bool(packs)
         or [s["vblank"] for s in report["artifacts"]["shots"]] != list(ticks)

@@ -350,6 +350,17 @@ class FieldComparison(unittest.TestCase):
             complete.write_text("[]")
             self.assertFalse(run())
             self.assertTrue(complete.is_file())
+            folder = matrix / "route/plain"
+            (folder / "log.txt").write_text(
+                "mods   fieldscan enabled\nERROR input route failed at line 8"
+            )
+            proof = json.loads((folder / "proof.json").read_text())
+            proof["outputs"] = artifacts(folder, spec[2], "plain")
+            (folder / "proof.json").write_text(json.dumps(proof))
+            self.assertTrue(run())
+            self.assertFalse(run())
+            self.assertFalse(complete.exists())
+            complete.write_text("[]")
             (matrix / "route/plain/proof.json").write_text("null")
             self.assertTrue(run())
             self.assertFalse(complete.exists())

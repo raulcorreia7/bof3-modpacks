@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from studio.rendering.routes import checked_report
+
 JOURNEY = "yraall-party-shop-battle"
 # Each cumulative dump ends just before the next scene introduces its textures.
 ROUTES = [
@@ -93,6 +95,7 @@ def main():
                 BOF3_SAVE_DIR=str(saves),
             ),
         )
+        checked_report(folder / "log")
         if not any(captures.glob("*.bin")):
             raise RuntimeError(
                 f"No textures from {name}. Check Vulkan and the route log."

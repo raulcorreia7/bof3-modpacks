@@ -26,6 +26,7 @@ from ..sources import dimensions
 from ..styles import EDITION_INFO, installed
 from . import casts, spell_survey, spells
 from .fields import digest, engine_inputs
+from .routes import route_error
 
 VRAM_FIELDS = ("page_x", "page_y", "bpp", "clut")
 REPLAY_FIELDS = ("id", "proof", "loaded", "tick", "archive", "selection")
@@ -93,6 +94,7 @@ def verify(row, folder):
         or report["status"]
         or report["counts"]["no_native"]
         or report["counts"]["low_read_sites"]
+        or route_error(log, report)
         or set(re.findall(r"mods\s+(\S+) enabled", log)) != {"cast"}
         or "Using replacement texture" in log
         or not any((folder / "dump").glob("*.bin"))
