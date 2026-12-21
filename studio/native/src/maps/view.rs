@@ -146,8 +146,7 @@ impl Maps {
                     false,
                     |s| {
                         let m = &mut s.maps;
-                        m.camera.yaw = std::f32::consts::FRAC_PI_4;
-                        m.camera.pitch = (1.0_f32 / 3.).sqrt().asin();
+                        m.camera.isometric();
                         m.fit();
                         m.render(false);
                     },
