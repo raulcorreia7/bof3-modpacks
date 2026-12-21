@@ -41,6 +41,6 @@ comes from your disc. Diagnostic messages, some actions and user-created mod tex
 
 ## License
 
-MIT, copyright (c) 2026 Raúl Correia and BOF3 contributors; the full text is `LICENSE` in the
-bof3-modpacks source. Languages with extra glyphs carry their font license in
+MITNC-1.0, copyright (c) 2026 Raúl Correia and BOF3 contributors; the full text is `LICENSE`
+in the bof3-modpacks source. Languages with extra glyphs carry their font license in
 `assets/FONT-LICENSE.txt`.
