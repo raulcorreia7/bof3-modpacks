@@ -8,6 +8,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from .sources import load_prepared
+
 
 def frame_image(image):
     size = tuple(n * 4 for n in image.size)
@@ -65,7 +67,7 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True)
-    records = json.loads((args.prepared / "prepared.json").read_text())
+    records = load_prepared(args.prepared, "sprites")
     with ThreadPoolExecutor(6) as pool:
         sheets = list(
             pool.map(lambda row: process_sheet(row, args.output), records["sprites"])
