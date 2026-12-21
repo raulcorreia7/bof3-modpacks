@@ -9,7 +9,7 @@ import zipfile
 from pathlib import Path
 
 from pack_writer import write_pack
-from texture_pack import padded_rgb, write_rgb_png
+from texture_pack import capture_key, padded_rgb, write_rgb_png
 
 MODEL = "RealESRGAN_x4plus_anime_6B.safetensors"
 PRESET = b"""schema_version = 2
@@ -23,6 +23,16 @@ texture_policy = "all"
 """
 
 
+def capture_info(path):
+    info = json.loads(path.with_suffix(".json").read_bytes())
+    pixels = path.read_bytes()
+    width, height = info["width"], info["height"]
+    key = capture_key(width, height, pixels)
+    if key != path.stem or info["id"] != key or len(pixels) != width * height * 4:
+        raise ValueError(f"Capture mismatch {path}")
+    return info
+
+
 def collect(groups):
     sources = {}
     for group, directory in groups:
@@ -34,16 +44,18 @@ def collect(groups):
         for path in paths:
             if path.stem in sources:
                 continue
-            info = json.loads(path.with_suffix(".json").read_text())
-            digest = 14695981039346656037
-            for byte in path.read_bytes():
-                digest = ((digest ^ byte) * 1099511628211) & 0xFFFFFFFFFFFFFFFF
-            key = f"{info['width']}x{info['height']}-{digest:016x}"
-            if key != path.stem or info["id"] != key:
-                raise ValueError(f"Capture mismatch {path}")
+            info = capture_info(path)
             font = info["page_x"] == 960 and info["page_y"] == 0 and info["bpp"] == 0
-            sources[key] = ("lettering" if font else group, path)
+            sources[path.stem] = ("lettering" if font else group, path)
     return sources
+
+
+def finish(nearest, smooth, detail=None, *, lettering=False):
+    """Cap learned detail to a quarter of ten percent of the channel range."""
+    result = nearest.lerp(smooth.clamp(0, 1), 0.30 if lettering else 0.70)
+    if detail is not None:
+        result += (detail - result).clamp(-0.10, 0.10) * 0.25
+    return (result.clamp(0, 1) * 255).round().byte()
 
 
 def renderer(comfy, models):
@@ -70,12 +82,11 @@ def renderer(comfy, models):
         source = torch.frombuffer(bytearray(rgb), dtype=torch.uint8)
         source = source.reshape(1, height, width, 3).float() / 255
         nearest = scale(source, "nearest-exact", 4)[0]
-        smooth = scale(source, "bicubic", 4)[0].clamp(0, 1)
-        result = nearest.lerp(smooth, 0.30 if lettering else 0.70)
+        smooth = scale(source, "bicubic", 4)[0]
+        detail = None
         if not lettering and min(width, height) >= 16:
             detail = ImageUpscaleWithModel.execute(model, source)[0].cpu()
-            result += (detail - result).clamp(-0.10, 0.10) * 0.25
-        pixels = (result.clamp(0, 1) * 255).round().byte().numpy().tobytes()
+        pixels = finish(nearest, smooth, detail, lettering=lettering).numpy().tobytes()
         write_rgb_png(output, width * 4, height * 4, pixels)
 
     return render
