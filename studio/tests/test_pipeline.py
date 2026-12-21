@@ -13,7 +13,7 @@ from pack_writer import write_pack
 
 from ..launch import select
 from ..serve import build_edit
-from ..styles import edition_root, grade
+from ..styles import EDITION_INFO, EDITIONS, edition_root
 from ..textures import cook
 
 
@@ -65,11 +65,37 @@ class Pipeline(unittest.TestCase):
                     cook(self.packs, Path(edits), self.root / "bad")
         self.assertFalse((self.root / "bad").exists())
 
-    def test_grade(self):
-        image = Image.new("RGB", (3, 1))
-        image.putdata([(0, 0, 0), (128, 128, 128), (255, 255, 255)])
-        for edition in ("amber", "jade", "dusk"):
-            result = grade(image, edition)
-            self.assertEqual(result.getpixel((0, 0)), (0, 0, 0))
-            self.assertEqual(result.getpixel((2, 0)), (255, 255, 255))
-            self.assertNotEqual(result.getpixel((1, 0)), (128, 128, 128))
+    def test_editions(self):
+        self.assertEqual(
+            EDITIONS,
+            (
+                "faithful",
+                "revamp",
+                "remaster",
+                "hd",
+                "rework",
+                "bicubic",
+                "lanczos",
+                "contours",
+                "fusion",
+                "ink",
+                "silk",
+                "clarity",
+                "anime",
+                "esrgan",
+                "illustration",
+                "ultrasharp",
+                "ultralite",
+                "anidat",
+                "aniplk",
+                "span",
+            ),
+        )
+        for edition in EDITIONS:
+            entry = EDITION_INFO[edition]
+            self.assertEqual(entry["id"], edition)
+            self.assertEqual(entry["label"].lower(), edition)
+            self.assertTrue(entry["description"].strip())
+            self.assertEqual(
+                edition_root(self.root, edition), self.root / "editions" / edition
+            )

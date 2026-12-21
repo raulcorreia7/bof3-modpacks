@@ -10,12 +10,8 @@ from PIL import Image, ImageOps
 from .textures import dimensions, index_packs
 
 
-def import_image(packs: Path, key: str, source: Path, edits: Path) -> Path:
-    width, height = dimensions(key)
-    pack = index_packs(packs).get(key)
-    if pack is None:
-        raise ValueError(f"Unmapped texture {key}")
-    target = (4 * width, 4 * height)
+def read_paint(source: Path, target: tuple[int, int]) -> Image.Image:
+    width, height = target
     with Image.open(source, formats=("PNG", "WEBP", "TIFF", "JPEG")) as image:
         if getattr(image, "n_frames", 1) != 1:
             raise ValueError("Choose one frame before importing")
@@ -24,10 +20,24 @@ def import_image(packs: Path, key: str, source: Path, edits: Path) -> Path:
             raise ValueError(
                 f"Crop or pad the source to the {width} by {height} aspect ratio"
             )
-        paint = oriented.convert("RGBA").resize(target, Image.Resampling.BICUBIC)
+        return oriented.convert("RGBA").resize(target, Image.Resampling.BICUBIC)
+
+
+def import_image(packs: Path, key: str, source: Path, edits: Path) -> Path:
+    pack = index_packs(packs).get(key)
+    if pack is None:
+        raise ValueError(f"Unmapped texture {key}")
+    with zipfile.ZipFile(pack) as archive:
+        return paint(archive, key, source, edits)
+
+
+def paint(archive: zipfile.ZipFile, key: str, source: Path, edits: Path) -> Path:
+    """Apply one paint layer using a shared open owner archive."""
+    width, height = dimensions(key)
+    target = (4 * width, 4 * height)
+    paint = read_paint(source, target)
 
     with (
-        zipfile.ZipFile(pack) as archive,
         archive.open(f"media/render/{key}.png") as stream,
         Image.open(stream) as base,
     ):

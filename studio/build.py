@@ -1,7 +1,6 @@
 """Rebuild interface textures and display profiles from a faithful base release."""
 
 import argparse
-import json
 import shutil
 import sys
 import tempfile
@@ -12,7 +11,9 @@ from faithful import PRESET, catalog
 from pack_writer import write_pack
 from texture_pack import padded_rgb, write_rgb_png
 
-INTERFACE = {"title", "lettering", "menus", "party", "shop"}
+from .sources import consolidate, load_sources
+
+INTERFACE = {"title", "lettering", "menus", "party", "shop", "icons", "portraits"}
 PROFILES = {"4x": "off", "balanced": "low", "radiant": "high"}
 
 
@@ -30,16 +31,27 @@ glow_colors = [0xFFB521, 0xEFA521, 0xE78C21, 0xEFC652]
 
 
 def sources(build):
+    if (build / "sources.json").is_file():
+        return load_sources(build / "sources.json")
     captures = {p.stem: str(p.resolve()) for p in (build / "captures").rglob("*.bin")}
     if not captures:
         raise ValueError("No render captures found under captures/")
     return captures
 
 
-def upscale(path, temp, scale):
+def upscale(path, temp, scale=None):
+    width, height, rgb = padded_rgb(path)
+    if scale is None:
+        from PIL import Image
+
+        from .processing.treatment import portable_bicubic
+
+        image = portable_bicubic(Image.frombytes("RGB", (width, height), rgb))
+        write_rgb_png(temp, *image.size, image.tobytes())
+        return temp.read_bytes()
+
     import torch
 
-    width, height, rgb = padded_rgb(path)
     pixels = torch.frombuffer(bytearray(rgb), dtype=torch.uint8)
     tensor = pixels.float().reshape(1, height, width, 3) / 255
     image = scale(tensor, "bicubic", 4.0)[0].clamp(0, 1).mul(255).byte()
@@ -47,7 +59,7 @@ def upscale(path, temp, scale):
     return temp.read_bytes()
 
 
-def build_packs(base, output, captures, scale):
+def build_packs(base, output, captures, scale=None):
     output.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as folder:
         temp = Path(folder) / "scaled.png"
@@ -61,7 +73,7 @@ def build_packs(base, output, captures, scale):
             with zipfile.ZipFile(path) as archive:
                 entries = {
                     name: upscale(Path(captures[Path(name).stem]), temp, scale)
-                    if name.endswith(".png")
+                    if name.startswith("media/render/") and name.endswith(".png")
                     else archive.read(name)
                     for name in archive.namelist()
                 }
@@ -78,23 +90,32 @@ def build_packs(base, output, captures, scale):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path)
-    parser.add_argument("comfy", type=Path)
+    parser.add_argument(
+        "comfy",
+        nargs="?",
+        type=Path,
+        help="Optional ComfyUI checkout for ImageScaleBy. Defaults to portable bicubic.",
+    )
     parser.add_argument("root", type=Path)
     args = parser.parse_args()
-    args.root.mkdir(parents=True, exist_ok=True)
-    captures = sources(args.build)
-    (args.root / "sources.json").write_text(json.dumps(captures))
-    sys.path.insert(0, str(args.comfy.resolve()))
-    # ComfyUI can parse process arguments on import.
-    sys.argv = sys.argv[:1]
-    import nodes
+    base = args.build / "base/packs"
+    if not base.is_dir():
+        base = args.build / "editions/faithful/packs"
+    if not base.is_dir():
+        raise FileNotFoundError(f"No Faithful packs in {args.build}")
+    output = args.root / "editions/faithful/packs"
+    if output.exists():
+        raise FileExistsError(output)
+    scale = None
+    if args.comfy:
+        sys.path.insert(0, str(args.comfy.resolve()))
+        # ComfyUI can parse process arguments on import.
+        sys.argv = sys.argv[:1]
+        import nodes
 
-    build_packs(
-        args.build / "base/packs",
-        args.root / "editions/faithful/packs",
-        captures,
-        nodes.ImageScaleBy().upscale,
-    )
+        scale = nodes.ImageScaleBy().upscale
+    captures = consolidate(args.root, sources(args.build), copy=True)
+    build_packs(base, output, captures, scale)
 
 
 if __name__ == "__main__":
