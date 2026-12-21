@@ -1,147 +1,159 @@
-# HD Studio for Enhanced
+# BOF3 Studio for Enhanced
 
-Run commands from the pack source directory. Use Python 3.11 or newer. The launcher
-and verifier use the standard library. The editor server and image processors need
-Pillow. Workflow comparisons need NumPy, PyTorch and ComfyUI. Audio preview uses
-FFmpeg. Keep game data in a private folder outside Git.
+Open **Showcase** for a guided comparison. To make a first mod, open
+**Textures**, choose **Legacy 1×** on the left and **Revamp** on the right,
+then export just the changed pack. [Mix & play](play.md) lets you combine
+artwork, music, lighting and gameplay changes for a single session.
 
-## Play
+Studio uses one [Rust and Rune editor](../studio/native) on desktop and in
+the browser. Bring your own USA disc. Keep extracted artwork, builds,
+recordings and packs containing game data private.
 
-Use an Enhanced build with texture-only manifests and Vulkan. Set the executable and
-the USA disc with `--binary` and `--disc` when automatic discovery does not apply.
-The launcher selects the packs explicitly, verifies their hashes and leaves the
-installation unchanged.
+## Open a project
+
+Set `ROOT` to an existing project. To start from scratch, choose a new folder
+and set `DISC` to your disc image or extracted game folder. Run these commands
+from the repository root with Python 3.11 or newer, Pillow and NumPy.
 
 ```sh
-python3 -m studio launch --edition revamp --wide auto
-python3 -m studio launch --edition faithful --group lettering --group menus
-python3 -m studio launch --edition jade --wide 21_9 --profile radiant --motion standard
-python3 -m studio launch --edition revamp --addon battle-chain --addon haptic-feedback
+ROOT="$HOME/bof3-studio-new"
+export BOF3_STUDIO_ROOT="$ROOT"
+python3 -m studio project create "$ROOT" --disc "$DISC"
+python3 -m studio project verify "$ROOT"
+python3 -m studio pipeline status
 ```
 
-| Edition | Treatment |
+Omit `--disc "$DISC"` for an empty project. You can import loose files in
+**Projects** before extracting a disc. To attach a source later, run
+`python3 -m studio project import "$ROOT" --disc "$DISC"`. The
+[pipeline guide](pipeline.md) covers the extractors, model files and capture
+tools. **Overview** reports which tools can open the data already present.
+
+## Launch the editor
+
+Build with Rust 1.100 or newer. Keep the Cargo lockfile with the project.
+The Linux desktop launcher can open a folder, import a game, run pipeline
+stages and start Enhanced locally.
+
+```sh
+python3 -m studio desktop --build --install --root "$ROOT"
+"$ROOT/desktop/run-studio" --tab home
+```
+
+For the browser, install the WebAssembly target and the version of
+`wasm-bindgen-cli` pinned by [Cargo.lock](../studio/native/Cargo.lock).
+The app command prints the required version if the CLI is missing.
+
+```sh
+rustup target add wasm32-unknown-unknown
+python3 -m studio app --root "$ROOT"
+python3 -m studio serve --root "$ROOT"
+```
+
+Open [Studio on this computer](http://127.0.0.1:8787/app/). Projects with
+texture catalogs start in Textures. Others start in Overview. Use
+[Showcase](http://127.0.0.1:8787/app/#demo) to tour the available assets.
+
+To use another computer, set `LAN_IP` to the server's private network
+address and replace the serve command with the following one. Open
+`http://LAN_IP:8787/app/` using that address. Use a trusted network because
+the server supplies project assets and pack builders to connected clients.
+
+```sh
+python3 -m studio serve --root "$ROOT" --bind 127.0.0.1 --bind "$LAN_IP" --watch
+```
+
+Watch mode rebuilds the Rust app after source changes and refreshes the
+catalog after a pipeline stage. A failed build leaves the last working app
+available. Save pending edits before reloading. Use `--watch optimized` to
+measure performance with the release profile. For a quick local compile
+check, run `blaze check --locked` from `studio/native` if Blaze is installed.
+Keep the lockfile when using Blaze 0.20261027.0. Its build script runner cannot
+answer the target feature query in `cpufeatures` 0.3.2. The tested lockfile
+uses 0.3.1 for that dependency. Cargo builds the release binaries. The [browser checks](../studio/tests/browser/README.md)
+exercise all tools, comparison controls and synchronized audio in Chromium,
+Firefox and WebKit.
+
+## Find and compare assets
+
+Press **Ctrl+K** to search tools, asset names and render keys. Try `Inferno`,
+`Area 024`, a character name or an exact texture filename. Back and Forward
+return to earlier selections. Use **Pin A** and **Pin B** to compare assets
+across tools. **Compare** also accepts local files.
+
+| Question | View |
 | --- | --- |
-| faithful | ComfyUI bicubic interface, restrained learned detail on eligible world textures |
-| revamp | Sharper lettering, gentle smoothing and local contrast on world art, precise geometry and standard motion |
-| amber | Revamp with warmer midtones |
-| jade | Revamp with greener forest colors |
-| dusk | Revamp with violet shadows and midtones |
+| What did the artist draw? | **Legacy 1×** in Textures or Sprites. This view uses the original pixels. |
+| What does the game render? | **Scenes** for matched captures or **Mix & play → Original** for a live control. |
+| What do filters and lights change? | Select the same scene and artwork with a different display setting. Compare the changes separately before combining them. |
+| Did the treatment change the spell? | [Effects](effects.md) for synchronized Live layers. Use Video for the battlefield and HUD. |
+| Did the material or lighting change the model? | [Maps](models.md) for a shared camera. Legacy keeps its original colors and nearest sampling unless you opt in to changes. |
+| Is the difference audible? | Compare two recordings at the same time position or use the [Listening room](audio-research.md) for level-matched and blind trials. |
 
-Choose one edition. The three color variations leave the five interface groups neutral.
-Group names describe first capture, so shared assets can occur in another group.
-Each edition has 123 numbered texture archives, including one additional desktop
-capture pack. All use the same 48,149 unique render keys. 21,660 came from captures
-and 26,489 are additional terrain candidates. A match depends on the draw rectangle,
-decoded pixels and palette. Unseen keys fall back to Enhanced.
+**Wipe** starts with a fixed picture. Click or drag inside the image to move
+the divider. **Animate** sweeps the visible artwork with a small margin at
+each edge. **Bounce** reverses direction and **Loop** restarts from the left.
+Pause or drag to take control. **Pan** enables image movement and wheel zoom.
+**Fit** returns to the whole image. The divider speed and media playback
+speed are independent.
 
-Select one profile. `4x` requests 4× internal and texture resolution. `balanced`
-also requests low radiance cascades. `radiant` uses high quality. The four world
-palette matches are shared between the lit profiles. Colors can appear on unrelated
-objects. Brightmap PNGs are inspection masks. Runtime lighting reads the palette
-before filtering. Standard motion smooths compatible geometry. It cannot invent poses.
+### Find the same shot
 
-For manual installation, put selected archives from one edition in Enhanced's
-`mods/` directory and enable them in Gameplay → Mods. Use 4× scaling with the All
-policy. Keep fewer than 257 archives in one folder. Disable earlier duplicates.
-Gameplay scripts are optional. Battle Chain, Tactical Hard, Shared Training and
-Seeded Remix can all affect EXP. Second Wind and Field Triage overlap on recovery.
-Seeded Remix changes scripted travel. Put the optional language bundle at
-`languages/languages.pk4` beside Enhanced, then use Gameplay → Language.
+In **Scenes**, try `/app/#scenes?scene=area024&a=original&b=revamp` for a
+field or `/app/#scenes?scene=56100&a=original&b=rework` for the party menu.
+Use `/app/#scenes?setting=video.radiance_cascades` to isolate lighting.
+A project with only setting captures can open this last view directly.
 
-## Inspect and edit
+Two camera routes can reach the same area on the same tick. In **Composer**,
+select the layer and choose **Open Scenes**. The resulting link includes the
+camera route and the two selected views. Copy the full address to share it
+with someone on the same project. An unavailable capture leaves the preview
+empty. If an old composition matches several cameras, choose the intended
+route from **Game scenes** before saving a new copy.
 
-```sh
-python3 -m studio serve
-```
+## Choose a workspace
 
-Open [the local editor](http://127.0.0.1:8787/editor.html). Search for a pack
-or key and choose an edition. Paint or import an image, adjust the sliders and
-export a PNG or build the owning PK4. Save the original PK4 filename. Loading a new
-key discards unsaved work. The server binds to loopback. Stop it with Ctrl+C.
-Direct file browsing also works for the slides and comparisons. Browser canvas
-restrictions can prevent PNG export from a local file.
-
-```sh
-python3 -m studio launch --edition revamp --override "$HOME/Downloads/revamp-title-01.pk4"
-```
-
-Overrides must match the selected edition and original archive membership.
-The launcher creates a temporary pack directory, mounts it and removes it on exit.
-If several textures share a pack, batch the PNGs to keep all changes in one build.
-
-```sh
-R="$HOME/bof3-studio"
-BASE="$R/editions/revamp/packs"
-python3 -m studio import_image "$BASE" KEY input.tiff "$R/edits/my-art"
-python3 -m studio textures optimize "$BASE" "$R/edits/my-art" "$R/edits/my-build" --changed-only
-```
-
-Use a real render key in place of KEY. The image adapter accepts single-frame PNG,
-WebP, TIFF and JPEG. Use the same aspect ratio and a fresh output filename. For
-prepared 4× RGB/RGBA PNGs, `textures cook` preserves encoded PNG bytes. `optimize`
-re-encodes RGB losslessly. Without `--changed-only` both produce a complete edition
-with an updated index suitable for `launch --packs PATH --edition revamp`.
-Enhanced restores PS1 coverage and blending. New silhouettes, expanded frames,
-different animation timing, direct GLB, PBR and arbitrary shaders require their own
-runtime adapters. Converting a render to a matching PNG does not add a new animation.
-
-## Project layout and rebuild order
-
-| Location under the studio root | Purpose |
+| Workspace | Tasks |
 | --- | --- |
-| `work/t1-extracted` | Read-only disc, raw slots, hashes and decoded outputs |
-| `work/t2-prepared` | Editable PNGs, Aseprite JSON, GLB, palettes, fonts, messages, audio, video and tables |
-| `catalog` | Searchable file and slot index, CSV export and local JSON editor |
-| `originals`, `sources.json` | Native render-key PNGs and capture paths on this machine |
-| `frames` | Deduplicated 4× sprites with original frame order, timings and offsets |
-| `maps`, `materials`, `renders` | Textured maps, rough nonmetallic GLB variants and Blender passes |
-| `edits` | User project files and test overrides |
-| `editions/NAME/upscaled`, `editions/NAME/packs` | Visual previews and deployable archives with checksums |
-| `workflows`, `brightmaps`, `audio`, `scenes` | Experiments, palette matches, playback comparisons and paired captures |
-| `addons` | Optional script packs and language bundle |
+| Overview and Showcase | Review project readiness, start a stage on desktop or walk through examples. |
+| [Library](library.md), [Game files](archives.md) and [Duplicates](duplicates.md) | Follow an original archive and slot to its conversions. Separate exact repeats from recolors and shared outlines. |
+| [Projects](projects.md) and Compare | Import files, keep revisions, restore work and export chosen source or processed files. |
+| Textures, [Palettes](palettes.md) and [Workflows](model-selection.md) | Paint color, coverage and glow, edit indexed words or send a cropped asset through a selected upscaler. |
+| [Sprites](sprite-previews.md), [Effects](effects.md) and Composer | Choose a character and animation, step a cast or layer motion, effects and a sound track. |
+| [Maps](models.md), [Field editor](archives.md) and Scenes | Orbit a GLB, inspect a tile, change supported actors, encounters or exits, then inspect captures. |
+| [Audio](audio.md), Music, [Listening room](audio-research.md) and Movies | Audition tracks and banks, edit MIDI notes and samples, compare masters or review the opening. |
+| [Game data](game-data.md), [Dialogue](dialogue.md) and [Mix & play](play.md) | Change supported records, check message budgets and package a test session. |
 
-1. Supply a compatible offline extraction CLI in `REMASTER_CLI`. Run
-   `python3 -m studio prepare extract -i DISC.cue` and repeat with `prepare`.
-   Use the stage help for tool paths. Keep original input and writable project
-   directories separate. Re-index with `python3 -m studio inventory "$R"`.
-2. Run `python3 -m studio frames "$R/work/t2-prepared" "$R/frames"`. This reads
-   absolute paths in the prepared index. Rebuild that index when moving projects.
-3. Build the [base library](faithful.md). Place its packs under `build/base/packs`
-   and the matching raw capture pairs under `build/captures`. Build into a fresh root
-   with `python3 -m studio build build COMFYUI_DIR "$R"`. Run
-   `python3 -m studio textures extract "$R/editions/faithful/packs" "$R/sources.json" "$R/originals"`
-   then `python3 -m studio preview "$R"`. Run `python3 -m studio revamp "$R" NAME`
-   for each other edition. Output stages expect fresh folders to protect work.
-4. To grow an existing project, run a new session with
-   `python3 -m studio launch --edition revamp -- --dump-textures NEW_FOLDER`.
-   Then run `python3 -m studio extend "$R" NEW_FOLDER GROUP` with an unused
-   lowercase group name. The importer validates keys, ignores repeats and
-   generates matching bicubic-based archives for all five editions. Retain the
-   raw captures and back up your project before extending its indexes.
-5. For comparisons use `python3 -m studio workflows "$R" --comfy DIR --models DIR`.
-   `--extra DIR` indexes additional workflows. Use `audio`, `materials` and
-   `brightmaps` with the same root for optional previews. The Blender stage accepts
-   `python3 -m studio prepare render --input MAP.glb --output NEW_FOLDER --directions 2 --auto-fit`.
-6. Use `python3 -m studio replay revamp --out NEW_FOLDER` with a local input route.
-   The paired-scene generator uses the saved control and treatment reports under
-   `build/validation`. Run `python3 -m studio scenes "$R" build` on that corpus,
-   then `python3 -m studio gallery "$R" build/base` to refresh links and the app.
-   The gallery expects `map-packs.json` and `maps/` alongside the base packs.
-   Use `python3 -m studio verify "$R"` before distributing private builds.
+Browser drafts live in the current site's IndexedDB under the project identity.
+Export a **Source ZIP** before changing devices, browser profiles or server
+addresses. An exported project can also carry revisions to desktop Studio.
+Use the desktop build for operations that need the filesystem or game process.
 
-## Evidence and limits
+## Build a mix
 
-The scene browser pairs loaded image sequences and VBlanks. The 960 field pairs
-use the base texture treatment and a 2× control. Four shots are black. The 15-shot
-playthrough comparisons use 4× internal resolution. The extra desktop pack was added
-after the initial comparison run. A separate 21:9 menu check compares the actual
-renderer before and after extending the wallpaper. Area 075 failed to display on
-the tested warp routes even without replacements. Use the exported model to inspect
-that area. Encounter names are area metadata and do not identify individual sprite
-banks. Neither frame counts nor changed pixel percentages measure visual quality.
+Start with Revamp for the interface and world, then try Rework on portraits.
+The [20 editions](../studio/editions.json) cover different reconstruction
+methods. Compare Bicubic with Faithful on silhouettes and check letters at
+reading size. [Model selection](model-selection.md) covers the image tests.
 
-The workflow lab measures covered-pixel color error after downsampling. Inspect
-glyphs at reading size and watch repeated animation cycles before promoting a model.
-Audio samples are level-matched excerpts. Generic WAV, WebM, JSON and PBR edits
-remain authoring assets until a compatible importer is available. The native
-game-data editor can rebuild supported disc archives into a separate project.
+Use **Exact keys** for a particular character, location or spell. **Full packs**
+includes neighboring keys in the same archives. Check shared keys before
+recoloring a character. A single draw can appear in more than one scene.
+
+Keep Lossless JSON or CLUT for palette work and use PNG for a visual check.
+For custom art, follow the [external touchup guide](touchup.md). The editor
+can preview GLB materials and normal maps. Enhanced currently consumes cooked
+overrides for supported game data and draw keys. A GLB preview alone does
+not replace field geometry in the running game.
+
+## Extend the editor
+
+See [Extend Studio](extending-studio.md) to add a tool, route, stage or treatment and test both editor targets.
+
+## Verify the result
+
+Run `python3 -m studio pipeline verify` for the installed editions. Add
+`--complete` for a full rebuild. Compare an original control and your mix
+on the same camera and tick. Check moving edges, spell timing, legibility
+and the music loop by ear before promoting an edit. Run the
+[browser checks](../studio/tests/browser/README.md) against the served project.

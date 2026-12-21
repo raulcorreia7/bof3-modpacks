@@ -1,20 +1,26 @@
-# Breath of Fire III Enhanced pack sources
+# Breath of Fire III Enhanced packs and Studio
 
-Source for the optional Enhanced packs: 13 menu language catalogs, nine Mod API
-v1 Luau script packs, the Remaster kit, and the 4× texture pack builder. `build.py` produces
-`languages.pk4` and the nine script `.pk4` packs; `--remaster` also builds
-`remaster.zip`. Official Enhanced desktop archives do not bundle the language pack; packs are
-distributed through the [Mod Packs release](https://github.com/raulcorreia7/bof3-mods/releases).
-Modders and developers build them here.
+[BOF3 Studio](docs/studio.md) is a Rust editor for desktop and browser.
+[Create a project](docs/pipeline.md) from your own USA disc. Inspect raw
+files, edit working copies, compare them with the original and choose
+individual assets or whole packs for Enhanced.
 
-**No game data is included.** Bring your own USA disc. This is a fan project, not affiliated with
-or endorsed by Capcom. *Breath of Fire* is a Capcom trademark.
+The repository also builds 13 menu languages, nine Mod API v1 Luau packs,
+the Remaster kit and custom texture replacements. `build.py` produces
+`languages.pk4` and the nine script packs. Add `--remaster` for `remaster.zip`.
+
+**No game data is included.** This independent fan project has no affiliation
+with or endorsement from Capcom. *Breath of Fire* is a Capcom trademark.
 
 [Enhanced desktop releases](https://github.com/raulcorreia7/bof3-downloads/releases) ·
 [Mod Packs releases](https://github.com/raulcorreia7/bof3-mods/releases) ·
 [Changelog](CHANGELOG.md)
 
-[HD Studio](docs/studio.md) covers the editor, five 4× editions, optional gameplay mods and the verification pipeline.
+The [full pipeline](docs/pipeline.md) prepares 20 interchangeable 4× editions.
+A complete USA build has 236 texture archives and three display presets per
+edition. [Mix & play](docs/play.md) can narrow that selection to the exact
+keys behind a character, map or spell. See [the editor guide](docs/studio.md)
+for the shared workspace, hot reload and local network access.
 
 ## Packs
 
@@ -26,7 +32,7 @@ or endorsed by Capcom. *Breath of Fire* is a Capcom trademark.
 | [Faithful base 4×](docs/faithful.md)      | 122 independently selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports                                  |
 | Texture pack builder (`texture_pack.py`)  | Tooling to turn custom `--dump-textures` captures and upscaled PNGs into selectable texture `.pk4` packs                                                    |
 
-The language catalogs cover the older 397-string menu catalog; new 0.6 settings may fall back to
+The language packs cover 397 menu strings. New 0.6 settings may fall back to
 English. [Play with the optional Remaster](docs/remaster.md) for 2× graphics, clearer text and
 playback filters. Build the kit with `python3 build.py dist --remaster`.
 
