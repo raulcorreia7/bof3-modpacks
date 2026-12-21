@@ -136,7 +136,11 @@ mods.on("field.area_enter", function(area: number): boolean?
     mods.storage.area = area
     mods.storage.omen = omen
     if read_bool("announce_omens", true) then
-        game.message(`Seeded Remix | {OMENS[omen]}`)
+        local label = OMENS[omen]
+        if omen == OMEN_SWIFT_STRIDE and not read_bool("swift_stride_speed", true) then
+            label = "Swift Stride (Encounters)"
+        end
+        game.message(`Seeded Remix | {label}`)
     end
     return nil
 end)
@@ -208,7 +212,13 @@ mods.filter("battle.crit_chance", function(value: number, battler: number, repri
 end)
 
 mods.filter("field.walk_speed", function(value: number, actor: number, free_walk: number): number
-    if active_omen() == OMEN_SWIFT_STRIDE and free_walk == 1 and actor >= 0 and value == 3 then
+    if
+        free_walk == 1
+        and actor >= 0
+        and value == 3
+        and active_omen() == OMEN_SWIFT_STRIDE
+        and read_bool("swift_stride_speed", true)
+    then
         return 4
     end
     return math.clamp(value, 1, 5)

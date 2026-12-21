@@ -2,7 +2,7 @@ api_version = 1
 api = 1
 id = "seeded-remix"
 name = "Seeded Remix"
-version = "1.0.0"
+version = "1.1.0"
 author = "BOF3"
 description = "Seeded area omens, deterministic shop price swings, and expanded 200-item stacks for fresh replay runs."
 
@@ -33,5 +33,12 @@ default = "mild"
 key = "announce_omens"
 label = "Announce Area Omens"
 help = "Show an overlay toast when entering an area with a new omen."
+type = "toggle"
+default = true
+
+[[settings]]
+key = "swift_stride_speed"
+label = "Swift Stride Speed"
+help = "Walk faster during Swift Stride. Turn off for timed routes while keeping the encounter bonus."
 type = "toggle"
 default = true

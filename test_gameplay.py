@@ -91,6 +91,11 @@ emit("party.rest")
 remix.storage.omen = 4
 assert(filter("field.walk_speed", 3, 0, 1) == 4)
 assert(filter("field.walk_speed", 3, 0, 0) == 3)
+remix.settings.swift_stride_speed = false
+assert(filter("field.walk_speed", 3, 0, 1) == 3)
+assert(filter("field.encounter", 100) == 135)
+remix.settings.swift_stride_speed = true
+assert(filter("field.walk_speed", 3, 0, 1) == 4)
 packs["tactical-hard"].settings.tactical_rewards = false
 assert(filter("reward.exp", 3000, 0) == 4000)
 win.fallen = 2
