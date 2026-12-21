@@ -144,6 +144,10 @@ settings for individual options such as difficulty, notices and intensity.
 | `shared-training` | Increases each member’s battle EXP according to the survivor count, adding up to 1,000 per recipient before later filters. |
 | `tactical-hard` | Boosts enemies, raises caps and changes damage, escape and rewards. Disable Tactical Victory Rewards to keep the difficulty without the bonuses. |
 
+For a replay recorded at normal speed, turn off **Seeded Remix → Swift Stride Speed**
+in Enhanced’s mod settings. This keeps the encounter bonus and other omens active.
+The speed boost is on by default and can carry the party past a scripted exit.
+
 For a closer match to original difficulty, start with Haptic Feedback alone.
 Choose one recovery pack to avoid two recovery messages after a hard fight.
 When both trigger, HP and AP stop at their maximums. EXP bonuses compound.
