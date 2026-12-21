@@ -109,20 +109,22 @@ local function party_is_critical(): boolean
 end
 
 mods.filter("battle.crit_chance", function(value: number, battler: number, reprisal: number): number
-    if reprisal == 0 and value >= 100 then
-        pulse.crit_battler = battler
+    if reprisal == 0 then
+        pulse.crit_battler = if value >= 100 and read_bool("combat", true) then battler else -1
         pulse.crit_until_tick = pulse.tick + CRIT_WINDOW_TICKS
     end
     return value
 end)
 
 mods.filter("battle.damage", function(value: number, attacker: number, target: number): number
+    local pending: boolean = pulse.crit_battler >= 0 and attacker == pulse.crit_battler
+    if pending then
+        pulse.crit_battler = -1
+    end
     if value > 0 and read_bool("combat", true) then
         local max_hp: number = target_max_hp(target)
-        local forced_crit: boolean = attacker == pulse.crit_battler
-            and pulse.tick <= pulse.crit_until_tick
+        local forced_crit: boolean = pending and pulse.tick <= pulse.crit_until_tick
         if forced_crit or (max_hp > 0 and (value * 100) >= (max_hp * 45)) then
-            pulse.crit_battler = -1
             play(CUES.crit)
         elseif max_hp > 0 and (value * 100) >= (max_hp * 20) then
             play(CUES.heavy_hit)
@@ -184,6 +186,7 @@ mods.on("field.chest_open", function(_flag: number): boolean?
 end)
 
 mods.on("battle.end", function(): boolean?
+    pulse.crit_battler = -1
     pulse.dub_due_tick = 0
     pulse.next_heartbeat_tick = 0
     return nil
