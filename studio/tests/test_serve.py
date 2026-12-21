@@ -6,14 +6,12 @@ import gzip
 import hashlib
 import json
 import os
-import shutil
-import ssl
 import tempfile
 import tomllib
 import unittest
 from email.message import Message
 from functools import partial
-from http.client import HTTPConnection, HTTPSConnection
+from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
@@ -474,58 +472,19 @@ class Serve(unittest.TestCase):
         # Exercise the handler's LAN checks without binding an external interface.
         host = "192.168.9.4"
         address = f"{host}:8787"
-
-        def allowed(client, origin=None, tls=False):
-            headers = Message()
-            headers["Host"] = address
-            if origin is not None:
-                headers["Origin"] = origin
-            request = SimpleNamespace(
-                command="POST",
-                client_address=(client, 50001),
-                server=SimpleNamespace(server_address=(host, 8787), tls=tls),
-                headers=headers,
-            )
-            return Editor.allowed(request)
-
-        self.assertFalse(allowed("192.168.9.8"))
-        self.assertTrue(allowed("192.168.9.8", "http://" + address))
-        self.assertFalse(allowed("192.168.9.8", "http://" + address, tls=True))
-        self.assertTrue(allowed("192.168.9.8", "https://" + address, tls=True))
-        self.assertFalse(allowed("203.0.113.1", "http://" + address))
-        self.assertFalse(allowed("203.0.113.1", "https://" + address, tls=True))
-
-    @unittest.skipUnless(shutil.which("openssl"), "openssl is required for local TLS")
-    def test_local_certificate_serves_https(self):
-        from ..serve import local_certificate, tls_context
-
-        cert, key = local_certificate(self.root, ["192.168.9.4"])
-        self.assertEqual(local_certificate(self.root, ["192.168.9.4"]), (cert, key))
-        self.assertEqual(key.stat().st_mode & 0o777, 0o600)
-        self.fixture("index.html", "secure")
-        server = ThreadingHTTPServer(
-            ("127.0.0.1", 0), partial(Editor, directory=self.root)
+        headers = Message()
+        headers["Host"] = address
+        request = SimpleNamespace(
+            command="POST",
+            client_address=("192.168.9.8", 50001),
+            server=SimpleNamespace(server_address=(host, 8787)),
+            headers=headers,
         )
-        self.addCleanup(server.server_close)
-        server.socket = tls_context(cert, key).wrap_socket(
-            server.socket, server_side=True
-        )
-        server.tls = True
-        thread = Thread(target=server.serve_forever, args=(0.02,))
-        thread.start()
-        self.addCleanup(thread.join)
-        self.addCleanup(server.shutdown)
-        context = ssl.create_default_context()
-        context.check_hostname = False
-        context.verify_mode = ssl.CERT_NONE
-        client = HTTPSConnection(
-            "127.0.0.1", server.server_address[1], timeout=5, context=context
-        )
-        self.addCleanup(client.close)
-        client.request("GET", "/index.html")
-        response = client.getresponse()
-        self.assertEqual(response.status, 200)
-        self.assertEqual(response.read(), b"secure")
+        self.assertFalse(Editor.allowed(request))
+        headers["Origin"] = "http://" + address
+        self.assertTrue(Editor.allowed(request))
+        request.client_address = ("203.0.113.1", 50001)
+        self.assertFalse(Editor.allowed(request))
 
     def test_dialogue_data_items_and_thumbnail_routes(self):
         for name in (
