@@ -182,8 +182,6 @@ fn check_timing(expected: &[u8], imported: &[u8]) -> Result<(), String> {
 
 impl Document {
     pub fn sprite_bundle(&self) -> Result<(String, Vec<u8>), String> {
-        use std::io::{Cursor, Write};
-        use zip::{CompressionMethod, ZipWriter, write::SimpleFileOptions};
         let preview = self.preview.as_ref().map_err(Clone::clone)?;
         let mate = preview
             .companion
@@ -196,19 +194,6 @@ impl Document {
         };
         let name = self.form.filename(self);
         let (stem, _) = name.rsplit_once('.').ok_or("Missing sprite file name.")?;
-        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
-        for (ext, bytes, method) in [
-            ("png", png, CompressionMethod::Stored),
-            ("json", json, CompressionMethod::Deflated),
-        ] {
-            let options = SimpleFileOptions::default()
-                .compression_method(method)
-                .last_modified_time(zip::DateTime::default());
-            zip.start_file(format!("{stem}.{ext}"), options)
-                .map_err(|e| e.to_string())?;
-            zip.write_all(bytes).map_err(|e| e.to_string())?;
-        }
-        let bytes = zip.finish().map_err(|e| e.to_string())?.into_inner();
-        Ok((format!("{stem}.zip"), bytes))
+        crate::sprites::bundle(stem, png, json)
     }
 }
