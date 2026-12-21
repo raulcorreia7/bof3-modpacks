@@ -9,13 +9,13 @@ mod glb;
 mod material;
 
 #[derive(Clone, Copy)]
-struct Vertex {
-    position: Vec3,
-    uv: Vec2,
-    color: Vec4,
+pub(crate) struct Vertex {
+    pub(crate) position: Vec3,
+    pub(crate) uv: Vec2,
+    pub(crate) color: Vec4,
 }
 
-struct Surface {
+pub(crate) struct Surface {
     triangles: Vec<[Vertex; 3]>,
     texture: Option<Arc<RgbaImage>>,
     normal: Option<Arc<RgbaImage>>,
@@ -24,7 +24,20 @@ struct Surface {
     specular: f32,
 }
 
-pub(super) struct Model {
+impl Surface {
+    pub(crate) fn textured(triangles: Vec<[Vertex; 3]>, texture: Arc<RgbaImage>) -> Self {
+        Self {
+            triangles,
+            texture: Some(texture),
+            normal: None,
+            material: None,
+            roughness: 1.,
+            specular: 0.,
+        }
+    }
+}
+
+pub(crate) struct Model {
     pub(super) imported: Option<super::import::Import>,
     surfaces: Vec<Surface>,
     center: Vec3,
@@ -32,6 +45,35 @@ pub(super) struct Model {
 }
 
 impl Model {
+    pub(crate) fn from_surfaces(surfaces: Vec<Surface>) -> Option<Self> {
+        let mut min = Vec3::splat(f32::INFINITY);
+        let mut max = -min;
+        for v in surfaces.iter().flat_map(|s| s.triangles.iter().flatten()) {
+            min = min.min(v.position);
+            max = max.max(v.position);
+        }
+        let radius = min.distance(max) * 0.5;
+        (radius.is_finite() && radius > 0.).then_some(Self {
+            imported: None,
+            surfaces,
+            center: (min + max) * 0.5,
+            extent: (max - min) * 0.5,
+        })
+    }
+
+    pub(crate) fn projector(&self, cam: &Camera, w: u32, h: u32) -> Projector {
+        let rotate = cam.rotation();
+        let projected = rotate.abs() * self.extent;
+        let scale = (w as f32 / projected.x).min(h as f32 / projected.y) * 0.47 * cam.zoom;
+        let center = Vec2::new(w as f32 * (0.5 + cam.pan.x), h as f32 * (0.5 + cam.pan.y));
+        Projector {
+            center,
+            scale,
+            rotate,
+            model_center: self.center,
+        }
+    }
+
     pub(super) fn stats(&self) -> String {
         let triangles: usize = self.surfaces.iter().map(|s| s.triangles.len()).sum();
         let normals = self.surfaces.iter().filter(|s| s.normal.is_some()).count();
@@ -47,15 +89,15 @@ impl Model {
 }
 
 #[derive(Clone, Copy)]
-pub(super) struct Camera {
-    pub wire: bool,
-    pub linear: bool,
-    pub light: bool,
-    pub sun: f32,
-    pub yaw: f32,
-    pub pitch: f32,
-    pub zoom: f32,
-    pub pan: Vec2,
+pub(crate) struct Camera {
+    pub(crate) wire: bool,
+    pub(crate) linear: bool,
+    pub(crate) light: bool,
+    pub(crate) sun: f32,
+    pub(crate) yaw: f32,
+    pub(crate) pitch: f32,
+    pub(crate) zoom: f32,
+    pub(crate) pan: Vec2,
 }
 
 impl Default for Camera {
@@ -130,13 +172,17 @@ fn sample(tex: &RgbaImage, uv: Vec2, linear: bool) -> [u8; 4] {
     }
 }
 
-pub(super) struct Frame {
-    pixels: RgbaImage,
-    depth: Vec<f32>,
+pub(crate) struct Frame {
+    pub(crate) pixels: RgbaImage,
+    pub(crate) depth: Vec<f32>,
 }
 
 impl Frame {
     pub(super) fn render(model: &Model, cam: &Camera, w: u32, h: u32) -> RgbaImage {
+        Self::render_frame(model, cam, w, h).pixels
+    }
+
+    pub(crate) fn render_frame(model: &Model, cam: &Camera, w: u32, h: u32) -> Self {
         let mut frame = Self {
             pixels: RgbaImage::from_pixel(w, h, image::Rgba([15, 24, 30, 255])),
             depth: vec![f32::NEG_INFINITY; w as usize * h as usize],
@@ -176,19 +222,15 @@ impl Frame {
         for (_, points, index, surface) in blended {
             draw(surface, index, points);
         }
-        frame.pixels
+        frame
     }
 
     fn project(model: &Model, cam: &Camera, w: u32, h: u32) -> impl Fn(Vertex) -> Vec3 {
-        let rotate = cam.rotation();
-        let projected = rotate.abs() * model.extent;
-        let scale = (w as f32 / projected.x).min(h as f32 / projected.y) * 0.47 * cam.zoom;
-        let center = Vec3::new(
-            w as f32 * (0.5 + cam.pan.x),
-            h as f32 * (0.5 + cam.pan.y),
-            0.,
-        );
-        move |v| center + (rotate * (v.position - model.center)) * Vec3::new(scale, -scale, scale)
+        let projector = model.projector(cam, w, h);
+        move |v| {
+            let (screen, z) = projector.project(v.position);
+            Vec3::new(screen.x, screen.y, z)
+        }
     }
 
     // Reuse the display's sampling, cutout and depth tests on a one-pixel
@@ -381,6 +423,43 @@ impl Frame {
     }
 }
 
+#[derive(Clone, Copy)]
+pub(crate) struct Projector {
+    center: Vec2,
+    scale: f32,
+    rotate: Mat3,
+    model_center: Vec3,
+}
+
+impl Projector {
+    pub(crate) fn project(&self, position: Vec3) -> (Vec2, f32) {
+        let local = self.rotate * (position - self.model_center);
+        (
+            self.center + Vec2::new(local.x * self.scale, -local.y * self.scale),
+            local.z * self.scale,
+        )
+    }
+
+    pub(crate) fn unproject(&self, screen: Vec2, y: f32) -> Option<Vec3> {
+        if self.scale.abs() < f32::EPSILON {
+            return None;
+        }
+        let inverse = self.rotate.transpose();
+        let base = inverse
+            * Vec3::new(
+                (screen.x - self.center.x) / self.scale,
+                -(screen.y - self.center.y) / self.scale,
+                0.,
+            );
+        let direction = inverse * Vec3::Z;
+        if direction.y.abs() < 1e-6 {
+            return None;
+        }
+        let t = (y - self.model_center.y - base.y) / direction.y;
+        Some(self.model_center + base + direction * t)
+    }
+}
+
 impl Surface {
     fn draw_key(&self, index: usize) -> Option<String> {
         if self.material.is_some() {
@@ -486,6 +565,24 @@ mod tests {
         assert_eq!(legacy.pitch, current.pitch);
         let unlocked = current.presentation(false);
         assert!(unlocked.wire && unlocked.light && unlocked.linear);
+    }
+
+    #[test]
+    fn projector_round_trips_an_orthographic_point() {
+        let model = Model {
+            imported: None,
+            surfaces: vec![],
+            center: Vec3::new(1., 2., 3.),
+            extent: Vec3::splat(2.),
+        };
+        let camera = Camera::default();
+        let projector = model.projector(&camera, 640, 480);
+        let point = Vec3::new(1.5, 2.25, 3.75);
+        let (screen, _) = projector.project(point);
+        let back = projector.unproject(screen, point.y).unwrap();
+        assert!((back.x - point.x).abs() < 1e-3);
+        assert!((back.y - point.y).abs() < 1e-3);
+        assert!((back.z - point.z).abs() < 1e-3);
     }
 
     #[test]

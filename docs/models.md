@@ -3,7 +3,10 @@
 Open **Maps** in Studio. In a browser, `/app/#maps?area=024` selects area 024.
 Use **Scenes** to compare renders from Enhanced, including actors, shadows and
 effects. **Maps** is a software 3D preview with its own camera. **Field editor**
-changes ground, collision, objects and supported events.
+changes ground, collision, objects and supported events. Its experimental
+**3D** toggle draws the current area's terrain and field entities together,
+including actors, exits, zones, battle values and cell codes; edits update that
+preview.
 
 ## Compare a surface
 

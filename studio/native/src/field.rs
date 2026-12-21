@@ -7,6 +7,7 @@ mod document;
 mod inspector;
 mod model;
 mod motion;
+mod scene;
 mod view;
 
 use self::{
@@ -101,6 +102,7 @@ pub(crate) struct Field {
     cursor: Option<usize>,
     cell: usize,
     motion: motion::Motion,
+    scene3d: scene::Scene,
     actor: usize,
     scene: usize,
     formation: usize,
@@ -243,6 +245,7 @@ impl Field {
         self.gesture = None;
         self.cursor = None;
         self.camera.fit();
+        self.scene3d.reset();
         self.update_summary();
         self.redraw();
     }
@@ -256,6 +259,9 @@ impl Field {
 
     fn redraw(&mut self) {
         self.pixels = self.loaded.as_ref().map(|doc| doc.image(self.layers));
+        if self.scene3d.active() {
+            self.render_scene(false);
+        }
     }
 
     pub(crate) fn pin(&self, _: &Project) -> Result<crate::compare::Pin, String> {
@@ -359,6 +365,12 @@ impl Field {
         } else if self.confirmation.is_none() && !self.help {
             changed |= self.poll_motion(tx);
         }
+        if self.scene3d.due() {
+            self.render_scene(false);
+            changed = true;
+        } else if let Some(delay) = self.scene3d.wake() {
+            tx.wake_after(delay);
+        }
         changed
     }
 
@@ -374,6 +386,7 @@ impl Field {
 
     fn refresh(&mut self) {
         self.motion.invalidate();
+        self.scene3d.invalidate();
         if let Some(doc) = &mut self.loaded {
             doc.compare();
             let area = &doc.area;

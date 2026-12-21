@@ -20,7 +20,7 @@ mod jobs;
 #[path = "maps/pane.rs"]
 mod pane;
 #[path = "maps/render.rs"]
-mod render;
+pub(crate) mod render;
 #[path = "maps/stage.rs"]
 mod stage;
 #[path = "maps/view.rs"]
