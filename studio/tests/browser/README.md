@@ -18,7 +18,9 @@ build/browser-tests/bin/python -m playwright install chromium firefox webkit
 
 Start the [editor](../../../docs/studio.md) with its watcher. For a build
 installed without live reload, add `--static` to the checks below. It rejects
-unexpected revision polling. Use `--base-url` for a trusted LAN address.
+unexpected revision polling. Use `--base-url` for a trusted LAN address; use
+HTTPS (or localhost) when the check needs WebGPU, since plain HTTP LAN pages
+fall back to the CPU renderer.
 
 ```sh
 runner=build/browser-tests/bin/python
