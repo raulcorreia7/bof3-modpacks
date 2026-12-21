@@ -1,0 +1,429 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="256" height="160" viewBox="0 0 256 160" stroke-linecap="round" stroke-linejoin="round">
+  <title>Blades and staves • weapon records 1 through 40</title>
+  <desc>Eight columns of transparent 32-unit cells. Each weapon is drawn along its local x axis.</desc>
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff5a8"/><stop offset=".32" stop-color="#ffd34e"/>
+      <stop offset=".66" stop-color="#e29028"/><stop offset="1" stop-color="#9c4930"/>
+    </linearGradient>
+    <linearGradient id="bronze" x2="0" y2="1">
+      <stop stop-color="#ffe392"/><stop offset=".45" stop-color="#d47a35"/>
+      <stop offset="1" stop-color="#8f3734"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#f8ffff"/><stop offset=".44" stop-color="#bdd6e3"/>
+      <stop offset=".51" stop-color="#7187ab"/><stop offset="1" stop-color="#405272"/>
+    </linearGradient>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".43" stop-color="#80edff"/>
+      <stop offset=".52" stop-color="#539acb"/><stop offset="1" stop-color="#2f4988"/>
+    </linearGradient>
+    <linearGradient id="fire" x2="0" y2="1">
+      <stop stop-color="#fff775"/><stop offset=".36" stop-color="#ffab23"/>
+      <stop offset=".7" stop-color="#e84028"/><stop offset="1" stop-color="#a42540"/>
+    </linearGradient>
+    <linearGradient id="jade" x2="0" y2="1">
+      <stop stop-color="#e2ffba"/><stop offset=".4" stop-color="#6de89b"/>
+      <stop offset=".6" stop-color="#16a586"/><stop offset="1" stop-color="#206670"/>
+    </linearGradient>
+    <linearGradient id="amethyst" x2="0" y2="1">
+      <stop stop-color="#fff0fe"/><stop offset=".4" stop-color="#cba3ff"/>
+      <stop offset=".6" stop-color="#8455c2"/><stop offset="1" stop-color="#4f317b"/>
+    </linearGradient>
+    <radialGradient id="ruby" cx=".28" cy=".27" r=".8">
+      <stop stop-color="#ffe1ce"/><stop offset=".3" stop-color="#ff695d"/>
+      <stop offset=".65" stop-color="#d12247"/><stop offset="1" stop-color="#7e1d42"/>
+    </radialGradient>
+    <radialGradient id="sapphire" cx=".28" cy=".27" r=".8">
+      <stop stop-color="#d7ffff"/><stop offset=".33" stop-color="#43dafa"/>
+      <stop offset=".74" stop-color="#315aca"/><stop offset="1" stop-color="#35316d"/>
+    </radialGradient>
+    <style>
+      .ink { stroke:#231b32;stroke-width:2.2 }
+      .line { stroke:#231b32;stroke-width:1.35 }
+      .edge { stroke:#fbffff;stroke-width:1.25;fill:none }
+      .glint { stroke:#fff9b4;stroke-width:1.35;fill:none }
+    </style>
+    <g id="grip">
+      <path class="ink" fill="#ad5140" d="M-16-2.2H-5V2.2H-16Z"/>
+      <path stroke="#f8b96d" stroke-width="1.4" d="M-13 0L-12-1.3M-10 0L-9-1.3"/>
+      <path class="line" fill="url(#gold)" d="M-19 0L-16-3L-13 0L-16 3Z"/>
+    </g>
+    <g id="wrap">
+      <path class="ink" fill="#48558e" d="M-16-2.6L-5-2V2L-16 2.6Z"/>
+      <path stroke="#a9cdff" stroke-width="1.3" d="M-13 1L-11-1.5M-10 1L-8-1.5"/>
+      <circle class="line" cx="-16" r="2.8" fill="url(#steel)"/>
+    </g>
+    <g id="cross">
+      <path class="ink" fill="url(#gold)" d="M-10-7L-6-8L-5-3L-3 0L-5 3L-6 8L-10 7L-9 3V-3Z"/>
+      <path class="glint" d="M-8-6L-7-2L-5 0"/>
+    </g>
+    <g id="wing">
+      <path class="ink" fill="url(#gold)" d="M-9-3L-8-7L-1-10L-3-5L1-6L-4 0L1 6L-3 5L-1 10L-8 7L-9 3Z"/>
+      <path class="glint" d="M-7-3L-6-6L-3-7M-7 3L-5 6"/>
+    </g>
+    <g id="rod">
+      <path class="ink" fill="url(#bronze)" d="M-17-2.2H10V2.2H-17Z"/>
+      <path class="glint" d="M-14-1H6"/>
+      <path class="line" fill="url(#gold)" d="M-18 0L-16-3L-13-3V3H-16Z"/>
+    </g>
+    <g id="finial">
+      <path class="ink" fill="url(#gold)" d="M4-4L8-3L12-8L13-3L11 0L13 3L12 8L8 3L4 4Z"/>
+      <path class="glint" d="M6-2V1"/>
+    </g>
+  </defs>
+
+  <g id="item-1" transform="translate(16 16) scale(-.95 .95) rotate(-45)">
+    <title>Dagger</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="#677d9d" d="M-6-4L6-4L16 0L5 4H-6Z"/>
+    <path fill="#d9e8ef" d="M-5-3H6L14 0H-5Z"/>
+    <path class="edge" d="M-3-3H4"/>
+    <path class="ink" fill="url(#bronze)" d="M-8-7H-4V7H-8Z"/>
+    <path class="glint" d="M-6-5V0"/>
+  </g>
+  <g id="item-2" transform="translate(48 16) scale(-.95 .95) rotate(-45)">
+    <title>BallockKnife</title>
+    <path class="ink" fill="url(#bronze)" d="M-18-1L-16-3L-8-2L-4 0L-8 2L-16 3L-18 1Z"/>
+    <path class="ink" fill="#758ca6" d="M-5-4L16-3L10 2L-4 5Z"/>
+    <path fill="#f3ffff" d="M-4-3L14-2L-4 1Z"/>
+    <circle class="ink" fill="url(#gold)" cx="-5" cy="-4" r="3.5"/>
+    <circle class="ink" fill="url(#gold)" cx="-5" cy="4" r="3.5"/>
+    <path class="glint" d="M-15-1H-10"/>
+  </g>
+  <g id="item-3" transform="translate(80 16) scale(-.95 .95) rotate(-45)">
+    <title>Bronze Sword</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="url(#bronze)" d="M-7-4L6-5L13-4L19 0L13 4L6 5L-7 4Z"/>
+    <path fill="#ffd88b" d="M-6-3L8-4L16 0H-6Z"/>
+    <path stroke="#7e3736" stroke-width="1.5" d="M-4 0H9"/>
+    <path class="ink" fill="url(#gold)" d="M-9-6L-5-8V8L-9 6Z"/>
+  </g>
+  <g id="item-4" transform="translate(112 16) scale(-.95 .95) rotate(-45)">
+    <title>Broad Sword</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="#607494" d="M-7-5H11L19 0L11 5H-7Z"/>
+    <path fill="#bed5e6" d="M-5-4H11L17 0H-5Z"/>
+    <path class="edge" d="M-3-4H11L16-1M8 3L11 3"/>
+    <path fill="#38496d" d="M-4-1L12 0L-4 1Z"/>
+    <use xlink:href="#cross"/>
+  </g>
+  <g id="item-5" transform="translate(144 16) scale(-.95 .95) rotate(-45)">
+    <title>Silver Knife</title>
+    <use xlink:href="#wrap"/>
+    <path class="ink" fill="url(#steel)" d="M-6-3Q6-2 14-6Q12 4-5 5Z"/>
+    <path fill="#fff" d="M-4-2Q7-1 13-4L9 0L-4 2Z"/>
+    <path class="ink" fill="#9ad7f3" d="M-9-5L-4-7V2L-1 6L-6 5Z"/>
+    <circle cx="-6" r="2.2" fill="url(#sapphire)" class="line"/>
+    <path class="line" fill="#fff7ac" d="M6-12L7-9L10-8L7-7L6-4L5-7L2-8L5-9Z"/>
+  </g>
+  <g id="item-6" transform="translate(176 16) scale(-.95 .95) rotate(-45)">
+    <title>Scramasax</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="url(#steel)" d="M-6-4H8L15 0L17 3Q8 6-6 5Z"/>
+    <path fill="#f8ffff" d="M-4 3L14 2Q7 5-4 4Z"/>
+    <path stroke="#394059" stroke-width="1.5" d="M-2-1H8"/>
+    <path class="ink" fill="url(#bronze)" d="M-8-5H-5L-3 6L-8 7Z"/>
+    <circle cx="-6" cy="-2" r="1.4" fill="#fff0a5"/>
+  </g>
+  <g id="item-7" transform="translate(208 16) scale(-.95 .95) rotate(-45)">
+    <title>Moon Sword</title>
+    <use xlink:href="#wrap"/>
+    <path class="ink" fill="url(#ice)" d="M-7-4Q8 0 15-5Q11 7-5 5Z"/>
+    <path fill="#f2ffff" d="M-5-3Q6 0 13-3Q7 2-4 1Z"/>
+    <path class="ink" fill="url(#gold)" d="M1-9C-8-4-8 4 1 9C-13 9-13-9 1-9Z"/>
+    <circle class="line" fill="url(#sapphire)" cx="-7" r="2.7"/>
+    <path class="line" fill="#fff3a7" d="M8-11L9-8L12-7L9-6L8-3L7-6L4-7L7-8Z"/>
+  </g>
+  <g id="item-8" transform="translate(240 16) scale(-.95 .95) rotate(-45)">
+    <title>Claymore</title>
+    <use xlink:href="#wrap"/>
+    <path class="ink" fill="url(#steel)" d="M-6-4L12-3L19 0L12 3L-6 4Z"/>
+    <path class="edge" d="M-4-3L11-2"/>
+    <path class="ink" fill="url(#steel)" d="M-9-2L-3-10L0-9L-4-2V2L0 9L-3 10L-9 2Z"/>
+    <path class="line" fill="url(#gold)" d="M-10 0L-6-3L-2 0L-6 3Z"/>
+  </g>
+
+  <g id="item-9" transform="translate(16 48) scale(-.95 .95) rotate(-45)">
+    <title>Flare Sword</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="url(#fire)" d="M-7-3L-2-8L-1-5L8-8L6-5L18-2L10 1L12 5L4 4L5 7L-5 5Z"/>
+    <path fill="#fff799" d="M-5-2L1-1L5-4L4-2L14-2L5 1L6 3L-5 2Z"/>
+    <path class="ink" fill="url(#bronze)" d="M-10-4L-5-8L-6 0L-5 8L-10 4Z"/>
+    <circle class="line" fill="url(#ruby)" cx="-6" r="3"/>
+  </g>
+  <g id="item-10" transform="translate(48 48) scale(-.95 .95) rotate(-45)">
+    <title>FeatherSword</title>
+    <use xlink:href="#wrap"/>
+    <path class="ink" fill="url(#jade)" d="M-6-3Q2-9 10-7L8-5L18-1L10 3L9 1L6 5L0 6L1 3L-5 5Z"/>
+    <path fill="#efffd6" d="M-5-2L0-5L-1-3L6-5L3-2L15-1L-5 1Z"/>
+    <path class="ink" fill="url(#gold)" d="M-10-4L-8-8L-4-7Q-8-2-5 2L-2 6L-7 7Z"/>
+    <circle class="line" fill="#40d898" cx="-7" r="2.6"/>
+  </g>
+  <g id="item-11" transform="translate(80 48) scale(-.95 .95) rotate(-45)">
+    <title>Royal Dagger</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="url(#steel)" d="M-5-4L4-6L15 0L4 6L-5 4Z"/>
+    <path fill="#fff9cd" d="M-2-1L2-4L13 0L3-1L0 1Z"/>
+    <path class="ink" fill="url(#gold)" d="M-10-4L-9-8L-4-7L-5-4L2 0L-5 4L-4 7L-9 8L-10 4L-8 0Z"/>
+    <circle class="line" fill="url(#ruby)" cx="-5" r="3.3"/>
+    <path class="glint" d="M-8-6L-7-4"/>
+  </g>
+  <g id="item-12" transform="translate(112 48) scale(-.95 .95) rotate(-45)">
+    <title>Baselard</title>
+    <path class="ink" fill="url(#bronze)" d="M-16-4L-13-5L-12-2H-4V2H-12L-13 5L-16 4Z"/>
+    <path class="ink" fill="#6072a2" d="M-6-5L8-3L17 0L8 3L-6 5Z"/>
+    <path fill="#f3f5ff" d="M-4-4L9-2L15 0H-4Z"/>
+    <path class="ink" fill="url(#steel)" d="M-8-8L-4-9V9L-8 8Z"/>
+    <path class="line" fill="url(#gold)" d="M-9 0L-6-3L-2 0L-6 3Z"/>
+  </g>
+  <g id="item-13" transform="translate(144 48) scale(-.95 .95) rotate(-45)">
+    <title>Deadly Blade</title>
+    <use xlink:href="#wrap"/>
+    <path class="ink" fill="url(#amethyst)" d="M-6-4L1-7L0-4L9-6L7-3L17-2L10 4L2 3L3 6L-6 4Z"/>
+    <path stroke="#473364" stroke-width="1.7" fill="none" d="M-3 1L5-1L5 1L13-1"/>
+    <path class="ink" fill="#a93858" d="M-8-3L-4-9L-4 0L-4 9L-8 3Z"/>
+    <path class="line" fill="#ffe6aa" d="M-9-2L-5-4L-2 0L-5 4L-9 2Z"/>
+    <path fill="#431d47" d="M-7-2L-4-1L-7 0ZM-7 1L-4 1L-7 2Z"/>
+  </g>
+  <g id="item-14" transform="translate(176 48) scale(-.95 .95) rotate(-45)">
+    <title>Heavy Dagger</title>
+    <use xlink:href="#wrap"/>
+    <path class="ink" fill="url(#ice)" d="M-6-5L7-6L15-1L10 6H-5Z"/>
+    <path fill="#e1ffff" d="M0-4L7-5L13-1L8-2L2 0H-4Z"/>
+    <path fill="#386297" d="M-3 2L8 1L11 0L9 4H-3Z"/>
+    <path class="ink" fill="url(#steel)" d="M-10-5L-6-8L-3-4V4L-6 8L-10 5Z"/>
+    <path class="line" fill="url(#sapphire)" d="M-10 0L-6-4L-3 0L-6 4Z"/>
+  </g>
+  <g id="item-15" transform="translate(208 48) scale(-.95 .95) rotate(-45)">
+    <title>Ascension</title>
+    <use xlink:href="#wrap"/>
+    <path class="ink" fill="url(#steel)" d="M-5-4H6L10-6L10-3L19 0L10 3V6L6 4H-5Z"/>
+    <path fill="#fffce1" d="M-2-3L9-2L17 0H-2Z"/>
+    <path fill="#ffda54" d="M-4 0L5-1L7-4L8-1L12 0L8 1L7 4L5 1Z"/>
+    <use xlink:href="#wing"/>
+    <path class="line" fill="url(#sapphire)" d="M-10 0L-6-3L-1 0L-6 3Z"/>
+  </g>
+  <g id="item-16" transform="translate(240 48) scale(-.95 .95) rotate(-45)">
+    <title>Heat Shotel</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="url(#fire)" d="M-6-3Q0-10 9-9Q19-5 13 6Q10 10 5 10Q11 4 7 0Q4-3-5 5Z"/>
+    <path fill="#fff29d" d="M-3-3Q6-11 12-5Q15-2 12 4Q13-8 3-4L-3 0Z"/>
+    <path class="ink" fill="url(#gold)" d="M-11-3L-7-7L-5-4L-2 5L-6 7Z"/>
+    <circle class="line" cx="-6" r="2.6" fill="url(#ruby)"/>
+  </g>
+
+  <g id="item-17" transform="translate(16 80) scale(-.95 .95) rotate(-45)">
+    <title>Barbarossa</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="url(#steel)" d="M-7-3L7-5L13-6L17-1L9 6L3 5L4 2L-6 5Z"/>
+    <path fill="#fff8d0" d="M-2-3L12-5L8-2L14-2L5 3L6 0L-2 0Z"/>
+    <path class="ink" fill="url(#bronze)" d="M-10-5L-2-8L-4-2L-7 1L-2 5L-3 9L-10 5Z"/>
+    <circle class="line" cx="-6" r="3.1" fill="#ffd544"/>
+    <path stroke="#bc5a2a" stroke-width="1.5" d="M-6-1V1"/>
+  </g>
+  <g id="item-18" transform="translate(48 80) scale(-.95 .95) rotate(-45)">
+    <title>PiercingEdge</title>
+    <use xlink:href="#wrap"/>
+    <path class="ink" fill="#7386a2" d="M-6-3L9-2L8-4L19 0L8 4L9 2L-6 3Z"/>
+    <path fill="#f5ffff" d="M-5-2L9-1L10-2L16 0H-5Z"/>
+    <path class="ink" fill="url(#gold)" d="M-6-8Q-12 0-6 8L-3 7L-5 3Q4 4 6 0Q4-4-5-3L-3-7Z"/>
+    <path fill="#a4482b" d="M-6 0L-1-2L4 0L-1 2Z"/>
+    <path class="glint" d="M-4-2L0-2"/>
+  </g>
+  <g id="item-19" transform="translate(80 80) scale(-.95 .95) rotate(-45)">
+    <title>Demonsbane</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="url(#amethyst)" d="M-7-4L3-5L6-3L10-5L18 0L10 5L6 3L3 5L-7 4Z"/>
+    <path fill="#fffcef" d="M-3 0L7-1L10-4L11-1L16 0L11 1L10 4L7 1Z"/>
+    <path class="ink" fill="url(#gold)" d="M-9-3L-6-9L-1-10L-4-5L2 0L-4 5L-1 10L-6 9L-9 3Z"/>
+    <circle class="line" cx="-5" r="3.2" fill="url(#ruby)"/>
+    <path class="glint" d="M-5-2V2M-7 0H-3"/>
+  </g>
+  <g id="item-20" transform="translate(112 80) scale(-.95 .95) rotate(-45)">
+    <title>DamascusSwd</title>
+    <use xlink:href="#wrap"/>
+    <path class="ink" fill="#637899" d="M-6-4Q8-3 15-5L18 0Q11 6-6 5Z"/>
+    <path fill="#c6dbe2" d="M-5-3Q6-1 15-4L16-1Q10 1-4 1Z"/>
+    <path fill="none" stroke="#37416a" stroke-width="1.5" d="M-4 1Q0-2 5 0T14-1"/>
+    <path class="edge" d="M0 3Q5 4 13 1"/>
+    <path class="ink" fill="url(#steel)" d="M-10-6L-4-8L-6-1L-3 6L-8 8Z"/>
+    <circle class="line" fill="url(#gold)" cx="-7" r="2.6"/>
+  </g>
+  <g id="item-21" transform="translate(144 80) scale(-.95 .95) rotate(-45)">
+    <title>SeekingSword</title>
+    <use xlink:href="#wrap"/>
+    <path class="ink" fill="url(#jade)" d="M-7-4H4L5-6L10-4L19 0L10 4L5 6L4 4H-7Z"/>
+    <path fill="#eaffce" d="M-5-1L10-1L8-3L16 0L8 3L10 1H-5Z"/>
+    <path class="ink" fill="url(#gold)" d="M-9-6L-5-8L-2-6L2 0L-2 6L-5 8L-9 6L-6 4L-10 0L-6-4Z"/>
+    <path class="line" fill="#faffb8" d="M-8 0Q-4-7 0 0Q-4 7-8 0Z"/>
+    <ellipse cx="-4" rx="1.6" ry="3" fill="#313060"/>
+  </g>
+  <g id="item-22" transform="translate(176 80) scale(-.95 .95) rotate(-45)">
+    <title>Dragon Blade</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="url(#fire)" d="M-7-5L4-6L2-3L10-5L9-2L18-2L10 4L2 6L3 3L-6 5Z"/>
+    <path fill="#fff793" d="M-4-2L5 0L15-2L7 2L1 1L-3 3Z"/>
+    <path class="ink" fill="url(#gold)" d="M-10-1L-9-7L-4-9L-6-4L2-7L-1-4L6 0L0 2L-3 8L-8 5Z"/>
+    <path class="line" fill="#e0472f" d="M-9-4L-4-3L2 0L-4 1L-7 4Z"/>
+    <path stroke="#efff9d" stroke-width="2.2" d="M-6-2L-4-1"/>
+  </g>
+  <g id="item-23" transform="translate(208 80) scale(-.95 .95) rotate(-45)">
+    <title>Holy Avenger</title>
+    <use xlink:href="#wrap"/>
+    <path class="ink" fill="url(#ice)" d="M-5-5L11-4L19 0L11 4L-5 5Z"/>
+    <path fill="#fffdca" d="M-5-2L6-1L8-4L9-1L17 0L9 1L8 4L6 1L-5 2Z"/>
+    <path class="ink" fill="url(#steel)" d="M-10-4L-8-8L2-10L-1-7L3-7L-4-1L3 7L-1 7L2 10L-8 8L-10 4Z"/>
+    <path class="line" fill="url(#gold)" d="M-11 0L-7-5L-1 0L-7 5Z"/>
+    <circle cx="-6.5" r="2.3" fill="url(#sapphire)"/>
+  </g>
+  <g id="item-24" transform="translate(240 80) scale(-.95 .95) rotate(-45)">
+    <title>Royal Sword</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="url(#gold)" d="M-7-5L3-4L8-6L18 0L8 6L3 4L-7 5Z"/>
+    <path class="line" fill="url(#steel)" d="M-3-3L7-2L14 0L7 2L-3 3Z"/>
+    <path fill="#fffcc6" d="M1 0L6-1L7-4L8-1L14 0L8 1L7 4L6 1Z"/>
+    <path class="ink" fill="url(#gold)" d="M-10-5L-5-10L-2-8L-5-5L2 0L-5 5L-2 8L-5 10L-10 5Z"/>
+    <path class="line" fill="url(#ruby)" d="M-10 0L-6-4L-1 0L-6 4Z"/>
+    <path class="glint" d="M-7-1L-6-2"/>
+  </g>
+
+  <g id="item-25" transform="translate(16 112) scale(-.95 .95) rotate(-45)">
+    <title>GooKingSword</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="url(#ice)" d="M-5-5Q3-8 9-5L18 0L9 5Q3 8-5 5Z"/>
+    <path fill="#ebfffc" d="M0-4Q8-6 15 0H2Z"/>
+    <path class="ink" fill="url(#gold)" d="M-10-6L-3-9L-5-4L1 0L-5 4L-3 9L-10 6Z"/>
+    <path class="line" fill="url(#sapphire)" d="M-7-5Q-3-7 2 0Q-3 7-7 5Q-10 0-7-5Z"/>
+    <path class="line" fill="url(#gold)" d="M1-3L6-4L4-1L7 0L4 1L6 4L1 3Z"/>
+    <path stroke="#fff" stroke-width="1.8" d="M-4-2H-3M-4 2H-3"/>
+  </g>
+  <g id="item-26" transform="translate(48 112) scale(-.95 .95) rotate(-45)">
+    <title>AshurasSword</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="url(#amethyst)" d="M-5-4L9-8L6-4L0-2L18 0L0 2L6 4L9 8L-5 4Z"/>
+    <path fill="#fff3ff" d="M-2-2L15 0L-2 1Z"/>
+    <path class="ink" fill="url(#bronze)" d="M-10 0L-7-8L-3-7L-4-4L1 0L-4 4L-3 7L-7 8Z"/>
+    <circle class="line" cx="-5" r="3" fill="url(#ruby)"/>
+    <path class="glint" d="M-7-5L-6-4M-7 5L-6 4"/>
+  </g>
+  <g id="item-27" transform="translate(80 112) scale(-.95 .95) rotate(-45)">
+    <title>HiddenDagger</title>
+    <path class="ink" fill="url(#steel)" d="M-1-3L5-4L16 0L5 4L-1 3Z"/>
+    <path class="edge" d="M3-2L11-1"/>
+    <path class="ink" fill="#53477c" d="M-17-2L-10-5H0L2 0L0 5H-10L-17 2Z"/>
+    <path fill="#ab9ad6" d="M-15-1L-9-4H-4L-7-1Z"/>
+    <path class="line" fill="url(#steel)" d="M-4-6H0V6H-4Z"/>
+    <circle cx="-10" r="2" fill="url(#gold)"/>
+  </g>
+  <g id="item-28" transform="translate(112 112) scale(-.95 .95) rotate(-45)">
+    <title>Bent Sword</title>
+    <use xlink:href="#grip"/>
+    <path class="ink" fill="#7b7891" d="M-7-4H5L8 0L11-2L14 5L5 5L1 3L-6 4Z"/>
+    <path fill="#d9d4c7" d="M-4-3H4L6 0H-4ZM9 1L11 0L13 4Z"/>
+    <path fill="#a75330" d="M-2 2L2-1L3 2L6 3H0Z"/>
+    <path class="ink" fill="url(#bronze)" d="M-10-6L-5-8L-4 6L-8 7Z"/>
+  </g>
+  <g id="item-29" transform="translate(144 112) scale(-.95 .95) rotate(-45)">
+    <title>PointedStick</title>
+    <path class="ink" fill="url(#bronze)" d="M-17-2L-6-3L-2-8L1-7L0-3L9-4L18 0L8 3L-3 2L-16 3Z"/>
+    <path fill="#ffe5a7" d="M7-1L10-3L16 0L9 2Z"/>
+    <path class="glint" d="M-14-1L-6-2M-4-2L-2-5"/>
+    <path class="line" fill="url(#jade)" d="M-1-4Q-4-11 5-11Q5-5-1-4Z"/>
+  </g>
+  <g id="item-30" transform="translate(176 112) scale(-.95 .95) rotate(-45)">
+    <title>Oaken Staff</title>
+    <path class="ink" fill="url(#bronze)" d="M-17-2L3-3L8-7L13-6L17-2L15 4L10 6L5 3L-17 2Z"/>
+    <path class="glint" d="M-14-1L3-2L9-5L13-4"/>
+    <path fill="none" stroke="#7b3d2c" stroke-width="2" d="M8 3Q13 5 14 0Q12-4 9-2L8 0L11 1"/>
+    <path class="line" fill="#e2a235" d="M0-4H4V4H0Z"/>
+    <path stroke="#793333" stroke-width="1.6" d="M-11 1L-9-2M-8 1L-6-2"/>
+  </g>
+  <g id="item-31" transform="translate(208 112) scale(-.95 .95) rotate(-45)">
+    <title>Mace</title>
+    <use xlink:href="#rod"/>
+    <path class="ink" fill="url(#steel)" d="M2-4L6-4L8-8L12-5L16-4L15-1L19 0L15 2L15 5L11 5L8 8L5 4L2 4Z"/>
+    <path fill="#d8eaff" d="M5-3L9-6L12-3L10-1H5Z"/>
+    <path fill="#4a5374" d="M6 3L11 0L13 2L9 5Z"/>
+    <path class="line" fill="url(#gold)" d="M0-4H4V4H0Z"/>
+  </g>
+  <g id="item-32" transform="translate(240 112) scale(-.95 .95) rotate(-45)">
+    <title>Magician Rod</title>
+    <use xlink:href="#rod"/>
+    <path class="ink" fill="url(#gold)" d="M1-4Q6-11 12-7Q6-4 7 0Q6 4 12 7Q6 11 1 4Z"/>
+    <circle class="ink" fill="url(#sapphire)" cx="11" r="5.6"/>
+    <path fill="#f3ffff" d="M10-4L11-2L13-1L11 0L10 2L9 0L7-1L9-2Z"/>
+    <path class="line" fill="url(#amethyst)" d="M-2-3H2V3H-2Z"/>
+  </g>
+
+  <g id="item-33" transform="translate(16 144) scale(-.95 .95) rotate(-45)">
+    <title>QuarterStaff</title>
+    <path class="ink" fill="url(#bronze)" d="M-17-2.5H17V2.5H-17Z"/>
+    <path class="glint" d="M-11-1H11"/>
+    <path class="ink" fill="url(#steel)" d="M-18 0L-16-3.5H-10V3.5H-16ZM18 0L16-3.5H10V3.5H16Z"/>
+    <path stroke="#39394e" stroke-width="1.6" d="M-14-2V2M14-2V2M-4 2L-2-2M0 2L2-2"/>
+  </g>
+  <g id="item-34" transform="translate(48 144) scale(-.95 .95) rotate(-45)">
+    <title>WindCutter</title>
+    <use xlink:href="#rod"/>
+    <path class="ink" fill="url(#jade)" d="M-2-3Q4-11 10-9L6-4Q12-3 15-5Q16 3 6 3Q9 7 5 10Q5 6-2 4Z"/>
+    <path fill="#f3ffde" d="M0-2L6-7L3-2Q10 1 15-4Q10 3 1 1Z"/>
+    <path class="line" fill="url(#gold)" d="M-5-4L0-5L2 0L0 5L-5 4Z"/>
+    <circle class="line" fill="#44caaf" cx="-2" r="2.2"/>
+  </g>
+  <g id="item-35" transform="translate(80 144) scale(-.95 .95) rotate(-45)">
+    <title>Ruby Scepter</title>
+    <use xlink:href="#rod"/>
+    <use xlink:href="#finial"/>
+    <path class="ink" fill="url(#ruby)" d="M5 0L9-6L14-5L18 0L14 5L9 6Z"/>
+    <path fill="#ffb28e" d="M7 0L10-5L13-4L12-2Z"/>
+    <path fill="#a81436" d="M10 3L15 0L13 4Z"/>
+    <path class="glint" d="M9-2L11-4"/>
+    <path class="line" fill="url(#gold)" d="M0-3H3V3H0Z"/>
+  </g>
+  <g id="item-36" transform="translate(112 144) scale(-.95 .95) rotate(-45)">
+    <title>LacquerStaff</title>
+    <path class="ink" fill="#a1223d" d="M-17-2H11L14-4L17 0L14 4L10 2H-17Z"/>
+    <path stroke="#ff8374" stroke-width="1.5" d="M-14-1H13"/>
+    <path class="ink" fill="url(#gold)" d="M-18 0L-16-3H-12V3H-16ZM8-4H13V4H8Z"/>
+    <path class="line" fill="url(#gold)" d="M1-3H4V3H1Z"/>
+    <path class="ink" fill="#e53e46" d="M8 2Q5 8-1 6L-6 10L0 11Q9 11 10 3Z"/>
+    <path stroke="#ffad6e" stroke-width="1.4" fill="none" d="M5 7L-1 9"/>
+  </g>
+  <g id="item-37" transform="translate(144 144) scale(-.95 .95) rotate(-45)">
+    <title>Beryl Rod</title>
+    <use xlink:href="#rod"/>
+    <path class="ink" fill="url(#steel)" d="M0-4L8-9L6-3L9 0L6 3L8 9L0 4Z"/>
+    <path class="ink" fill="url(#jade)" d="M3 0L7-5L13-5L18 0L13 5L7 5Z"/>
+    <path fill="#e1ffdc" d="M5 0L8-4L13-4L11-1Z"/>
+    <path fill="#148477" d="M8 4L11 1L15 0L12 4Z"/>
+    <path class="line" fill="url(#steel)" d="M-3-3H1V3H-3Z"/>
+  </g>
+  <g id="item-38" transform="translate(176 144) scale(-.95 .95) rotate(-45)">
+    <title>Thunder Rod</title>
+    <use xlink:href="#rod"/>
+    <circle class="ink" fill="url(#amethyst)" cx="7" r="7.5"/>
+    <path class="ink" fill="url(#gold)" d="M-2 2L5-8L7-4L15-5L10 1L12 4L1 9L4 3Z"/>
+    <path fill="#fffca7" d="M1 0L5-5L6-2L14-4L6 1L5-1Z"/>
+    <path class="line" fill="url(#steel)" d="M-4-3H0V3H-4Z"/>
+  </g>
+  <g id="item-39" transform="translate(208 144) scale(-.95 .95) rotate(-45)">
+    <title>BlessedStaff</title>
+    <use xlink:href="#rod"/>
+    <path class="ink" fill="url(#steel)" d="M1-4L4-5L5-11L10-8L8-4L13-5L14 0L13 5L8 4L10 8L5 11L4 5L1 4Z"/>
+    <path class="line" fill="url(#gold)" d="M2 0L6-3L7-7L10-3L17 0L10 3L7 7L6 3Z"/>
+    <circle class="line" fill="#fffbd2" cx="8" r="3.3"/>
+    <path class="line" fill="url(#gold)" d="M-2-3H1V3H-2Z"/>
+  </g>
+  <g id="item-40" transform="translate(240 144) scale(-.95 .95) rotate(-45)">
+    <title>Ouroboros</title>
+    <use xlink:href="#rod"/>
+    <circle class="ink" cx="8" r="8.5" fill="#58417d"/>
+    <circle cx="8" r="5.9" fill="none" stroke="url(#gold)" stroke-width="4"/>
+    <path class="line" fill="url(#jade)" d="M8-7L11-9L15-5L14 0L11-2L7-3Z"/>
+    <path stroke="#fff9b4" stroke-width="1.8" d="M11-6H12"/>
+    <circle class="line" fill="url(#ruby)" cx="8" cy="0.5" r="3.2"/>
+    <path class="line" fill="url(#gold)" d="M-4-4H0V4H-4Z"/>
+  </g>
+</svg>

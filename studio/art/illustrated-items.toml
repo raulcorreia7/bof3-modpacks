@@ -1,0 +1,5 @@
+api_version = 1
+id = "illustrated-items"
+name = "Illustrated Items"
+description = "Individual illustrations for items, weapons, armor, accessories and vital items."
+textures = true

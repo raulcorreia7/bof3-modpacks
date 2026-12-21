@@ -1,0 +1,432 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" color="#a55221" width="256" height="192" viewBox="0 0 256 192" stroke-linecap="round" stroke-linejoin="round">
+  <title>Spears, claws, knives and ammunition</title>
+  <desc>Weapon records 41 through 82 in eight columns of transparent 32-unit cells.</desc>
+  <defs>
+    <linearGradient id="steel" x2=".78" y2="1">
+      <stop stop-color="#fffdec"/><stop offset=".39" stop-color="#cedee7"/>
+      <stop offset=".43" stop-color="#8ca5ce"/><stop offset="1" stop-color="#42426b"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".65" y2="1">
+      <stop stop-color="#fff7a5"/><stop offset=".42" stop-color="#ffce39"/>
+      <stop offset=".52" stop-color="#ef9421"/><stop offset="1" stop-color="#944218"/>
+    </linearGradient>
+    <linearGradient id="flame" x2=".7" y2="1">
+      <stop stop-color="#fff78c"/><stop offset=".44" stop-color="#ff9421"/>
+      <stop offset=".6" stop-color="#ef4218"/><stop offset="1" stop-color="#940832"/>
+    </linearGradient>
+    <linearGradient id="ice" x2="1" y2=".6">
+      <stop stop-color="#deffff"/><stop offset=".44" stop-color="#63e7ff"/>
+      <stop offset=".45" stop-color="#3994ef"/><stop offset="1" stop-color="#3139ad"/>
+    </linearGradient>
+    <linearGradient id="jade" x2=".55" y2="1">
+      <stop stop-color="#e7ff7b"/><stop offset=".5" stop-color="#42de94"/>
+      <stop offset="1" stop-color="#006b63"/>
+    </linearGradient>
+    <linearGradient id="amethyst" x2=".65" y2="1">
+      <stop stop-color="#fff7ff"/><stop offset=".4" stop-color="#ce8cff"/>
+      <stop offset=".52" stop-color="#8c52bd"/><stop offset="1" stop-color="#421863"/>
+    </linearGradient>
+    <g id="shaft">
+      <path d="M12 12L27.5 27.5" stroke="#231b32" stroke-width="7"/>
+      <path d="M12 12L27.5 27.5" stroke="currentColor" stroke-width="4"/>
+      <path d="M13 12L28 27" stroke="#fff5a2" stroke-width="1.5"/>
+      <path d="M23 27L27 23L30.5 27L27 30.5Z" fill="url(#gold)" stroke="#231b32" stroke-width="1.8"/>
+      <path d="M23 20L20 23M26 23L23 26" stroke="#522942" stroke-width="1.6"/>
+    </g>
+    <path id="socket" d="M10 15L15 10L19 14L14 19Z" fill="url(#gold)" stroke="#231b32" stroke-width="2"/>
+    <path id="pin" d="M10 14L14 10L18 14L14 18Z" fill="#ff4252" stroke="#231b32" stroke-width="1.8"/>
+    <g id="grip">
+      <path d="M11 17L17 11L30 25L25 30Z" fill="#a54a29" stroke="#231b32" stroke-width="2.5"/>
+      <path d="M19 21L22 18M22 24L25 21" stroke="#ef9c52" stroke-width="2"/>
+      <path d="M22 27L27 22L30.5 26L26 30.5Z" fill="url(#gold)" stroke="#231b32" stroke-width="2"/>
+    </g>
+    <g id="cuff">
+      <path d="M2 19L18 7L26 15L15 28Z" fill="#6b3942" stroke="#231b32" stroke-width="2"/>
+      <path d="M4 20L17 28L24 15L19 13L13 22L8 16Z" fill="#ad6331"/>
+      <path d="M3 19L10 15L22 25L16 30L8 27Z" fill="url(#gold)" stroke="#231b32" stroke-width="2.4"/>
+      <path d="M8 19L16 25" stroke="#fff794" stroke-width="2"/>
+    </g>
+    <g id="shell">
+      <path d="M7 10Q8 2 16 2Q24 2 25 10L25 26L7 26Z" fill="currentColor" stroke="#231b32" stroke-width="2.5"/>
+      <path d="M7 10H25V25H7Z" stroke="#231b32" stroke-width="2" fill="currentColor"/>
+      <path d="M10 11H13V24H10Z" fill="#ffffef" opacity=".56"/>
+      <path d="M21 11H24V24H21Z" fill="#231b32" opacity=".52"/>
+      <path d="M6 24H26V29H6Z" fill="url(#gold)" stroke="#231b32" stroke-width="2.2"/>
+      <path d="M11 7Q12 4 17 5" stroke="#ffffef" stroke-width="2"/>
+    </g>
+    <g id="bomb">
+      <path d="M10 11L9 5L19 3L21 9Q30 12 28 22Q25 32 12 30Q1 28 3 18Q4 13 10 11Z" fill="currentColor" stroke="#231b32" stroke-width="2.5"/>
+      <path d="M5 22Q18 32 27 16Q30 28 18 29Q9 31 5 22Z" fill="#231b32" opacity=".65"/>
+      <path d="M7 18Q8 14 12 14" stroke="#fffde1" stroke-width="2.8" fill="none"/>
+      <path d="M9 6L20 4L21 9L10 11Z" fill="url(#gold)" stroke="#231b32" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <g id="item-41" transform="translate(0 0)">
+    <title>Spear</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M2 2L15 6L17 12L12 17L6 15Z"/>
+    <path fill="#fffdec" d="M3 3L14 7L15 11L12 10Z"/>
+    <path fill="#52638c" d="M4 5L13 12L10 15L7 14Z"/>
+    <use xlink:href="#socket"/>
+  </g>
+
+  <g id="item-42" color="#427b63" transform="translate(32 0)">
+    <title>Long Spear</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.3" d="M2 2Q15 6 19 14L14 19Q6 16 2 2Z"/>
+    <path fill="#fffdec" d="M3 3Q13 7 17 14L13 12Z"/>
+    <path fill="#525a84" d="M5 7L15 15L12 16Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="1.8" d="M11 20L20 11L22 14L14 22Z"/>
+  </g>
+
+  <g id="item-43" color="#6b7384" transform="translate(64 0)">
+    <title>Halberd</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.3" d="M2 2L12 4L15 9L25 6L21 14L16 15L14 19Q11 23 14 29Q3 25 2 15L7 16L11 12L5 11Z"/>
+    <path fill="#52638c" d="M4 17Q6 22 12 26L11 21L15 15L12 13L8 18Z"/>
+    <path fill="#ffffef" d="M4 5L11 6L13 11ZM5 19Q7 24 11 25L9 22Z"/>
+    <use xlink:href="#pin"/>
+  </g>
+
+  <g id="item-44" color="#ce3142" transform="translate(96 0)">
+    <title>Rood Spear</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.5" d="M2 2L13 4L15 9L20 4L26 5L24 11L17 14L14 17L11 24L5 26L4 20L9 15L4 13Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="1.6" d="M5 21L21 5L24 8L8 24Z"/>
+    <path fill="#fffdeb" d="M4 4L12 6L14 12Z"/>
+    <use xlink:href="#pin"/>
+  </g>
+
+  <g id="item-45" color="#ef4218" transform="translate(128 0)">
+    <title>Flame Spear</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#flame)" stroke="#231b32" stroke-width="2.2" d="M2 2Q6 5 12 4L18 10L18 5Q25 12 18 18Q11 25 5 18L9 17Q3 13 2 2Z"/>
+    <path fill="#ffef63" d="M5 6L14 9L13 12L18 13L14 18L12 13L9 14Z"/>
+    <path fill="#fffde7" d="M6 7L11 9L13 13Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2" d="M12 19L19 12L21 16L16 21Z"/>
+  </g>
+
+  <g id="item-46" color="#7194de" transform="translate(160 0)">
+    <title>Flying Spear</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.2" d="M2 2L12 4L15 10Q18 7 28 4L25 11L21 12L24 14L16 17L14 24L11 21L10 25L4 28Q5 20 10 15L4 12Z"/>
+    <path fill="#f7ffff" d="M4 4L11 6L15 13ZM17 12L25 7L23 10ZM7 24L12 16L10 22Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="1.9" d="M10 15L15 10L20 15L15 20Z"/>
+    <path fill="#4a94de" d="M13 15L15 13L17 15L15 17Z"/>
+  </g>
+
+  <g id="item-47" color="#4a529c" transform="translate(192 0)">
+    <title>PiercingPike</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.2" d="M2 2L19 10L16 12L25 13L18 17L13 25L12 16L10 19Z"/>
+    <path fill="#42426b" d="M5 6L15 14L12 15L10 16Z"/>
+    <path fill="#fffde7" d="M4 3L17 10L13 10Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="1.8" d="M12 18L18 12L21 15L15 21Z"/>
+  </g>
+
+  <g id="item-48" color="#734231" transform="translate(224 0)">
+    <title>Gigantess</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M2 2L17 3L25 10L19 11L20 18L16 21L10 20L10 25L3 17Z"/>
+    <path fill="#42426b" d="M4 6L18 17L15 20L9 18L9 21L5 16Z"/>
+    <path fill="#fffdec" d="M4 4L16 5L21 9L15 8L11 10Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2" d="M8 16L16 8L21 12L13 21Z"/>
+    <path fill="#525a84" d="M12 16L16 12L18 14L14 18Z"/>
+  </g>
+
+  <g id="item-49" color="#21946b" transform="translate(0 32)">
+    <title>Gale Javelin</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#jade)" stroke="#231b32" stroke-width="2.4" d="M2 2Q12 4 17 10Q18 6 26 6L20 14L18 17Q13 23 3 21L11 15Q4 14 2 2Z"/>
+    <path fill="#e7ffbd" d="M4 5L14 10L16 15L10 9ZM7 20L13 16L14 18Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="1.8" d="M12 18L18 12L21 16L16 21Z"/>
+    <path fill="none" stroke="#63de94" stroke-width="2" d="M17 25Q10 30 5 26"/>
+  </g>
+
+  <g id="item-50" color="#3184ce" transform="translate(32 32)">
+    <title>Ice Halberd</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#ice)" stroke="#231b32" stroke-width="2.4" d="M2 2L13 4L15 10L24 4L26 12L17 16L15 22L8 27L3 22L2 12L9 16L11 13L4 13Z"/>
+    <path fill="#ebffff" d="M4 4L11 6L13 11ZM4 15L9 19L13 16L10 24L6 21ZM16 12L23 7L22 11Z"/>
+    <path fill="#3952c6" d="M6 22L11 25L8 25ZM15 16L23 11L16 13Z"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="1.8" d="M11 17L17 11L21 15L15 21Z"/>
+  </g>
+
+  <g id="item-51" color="#ce7b21" transform="translate(64 32)">
+    <title>Aries Spear</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M2 2L13 4L19 13L13 19L4 13Z"/>
+    <path fill="#fffdec" d="M4 4L12 6L16 13Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2.3" d="M13 18Q6 16 4 21Q1 28 9 29Q15 29 13 22L9 21L9 24Q7 24 8 21Q11 19 16 23L23 16Q19 11 21 8Q24 7 24 9L21 9L22 13Q29 15 29 9Q28 1 21 4Q16 6 18 13Z"/>
+    <use xlink:href="#pin"/>
+  </g>
+
+  <g id="item-52" color="#396bce" transform="translate(96 32)">
+    <title>Gunginir</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2.4" d="M2 2L15 4L14 8L22 6L18 12L27 12L19 18L12 27L12 18L6 22L8 14L4 15Z"/>
+    <path fill="#fff59c" d="M4 4L13 6L11 9L18 7L13 12Z"/>
+    <path fill="#844221" d="M5 6L11 13L8 17L10 12L6 13Z"/>
+    <path fill="url(#ice)" stroke="#231b32" stroke-width="2" d="M8 8L16 10L19 16L16 19L10 16Z"/>
+    <path fill="#deffff" d="M10 10L15 11L16 14Z"/>
+  </g>
+
+  <g id="item-53" color="#218463" transform="translate(128 32)">
+    <title>Dragon Spear</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#jade)" stroke="#231b32" stroke-width="2.5" d="M2 4L12 5L20 2L17 8L26 7L20 14L22 18L17 21L11 17L4 22L7 15L3 13Z"/>
+    <path fill="#004a52" d="M5 10L11 12L19 10L13 16L8 15Z"/>
+    <path fill="#e7f79c" d="M5 6L12 7L17 4L14 10L10 8L7 9Z"/>
+    <path fill="#fff7bd" d="M6 13L9 14L7 18ZM12 14L17 13L13 18Z"/>
+    <path fill="#ff5a31" stroke="#231b32" stroke-width="1.4" d="M10 9L15 8L13 12L11 12Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="1.9" d="M13 20L20 13L22 16L16 22Z"/>
+  </g>
+
+  <g id="item-54" color="#844ab5" transform="translate(160 32)">
+    <title>Rufad'sSpear</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2.4" d="M2 2L12 5L14 9L20 2L20 9L28 8L20 16L16 20L8 28L9 20L2 20L9 14L5 12Z"/>
+    <path fill="#ffffe7" d="M4 4L11 6L15 14L10 11ZM15 13L18 6L18 11L24 10L17 15ZM6 18L12 15L15 16L10 24L11 18Z"/>
+    <path fill="url(#amethyst)" stroke="#231b32" stroke-width="1.8" d="M10 15L15 10L20 15L15 20Z"/>
+    <path fill="#fffdec" d="M13 15L15 12L17 14L15 16Z"/>
+  </g>
+
+  <g id="item-55" transform="translate(192 32) translate(32 0) scale(-1 1)">
+    <title>Claws</title>
+    <use xlink:href="#cuff"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M4 16Q4 6 14 2L10 15L15 17L10 21Z"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M11 19Q13 7 24 4L17 19L18 23Z"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M17 23Q20 12 30 10L23 24L20 26Z"/>
+    <path fill="#fffdec" d="M6 15L11 7L8 16ZM14 18L20 9L16 18ZM20 22L26 15L22 22Z"/>
+  </g>
+
+  <g id="item-56" transform="translate(224 32) translate(32 0) scale(-1 1)">
+    <title>Rippers</title>
+    <use xlink:href="#cuff"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.5" d="M3 16Q8 4 22 2L12 12L15 11L9 21Z"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.5" d="M14 22Q20 9 30 7L25 16L28 15L20 26Z"/>
+    <path fill="#f7ffff" d="M6 15L15 7L9 16ZM18 21L26 12L21 21Z"/>
+    <path fill="#de3142" d="M10 19L16 8L12 11ZM21 24L27 12L23 16Z"/>
+  </g>
+
+  <g id="item-57" transform="translate(0 64) translate(32 0) scale(-1 1)">
+    <title>Spiked Claws</title>
+    <use xlink:href="#cuff"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M2 12L13 3L11 13L23 3L20 16L30 12L23 25L16 26L4 18Z"/>
+    <path fill="#fffdec" d="M4 12L11 7L8 16ZM13 15L21 7L16 18ZM20 19L27 15L23 22Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2" d="M3 17L7 12L23 21L21 26L14 25Z"/>
+    <path fill="#fff7a5" d="M6 16L8 14L10 17L8 19ZM14 20L17 19L19 22L16 23Z"/>
+  </g>
+
+  <g id="item-58" transform="translate(32 64) translate(32 0) scale(-1 1)">
+    <title>Flame Talons</title>
+    <use xlink:href="#cuff"/>
+    <path fill="url(#flame)" stroke="#231b32" stroke-width="2.5" d="M3 16Q2 8 13 3L9 12Q18 2 24 2L19 15L24 12L22 16L30 10Q30 19 21 25L16 23L13 20L8 20Z"/>
+    <path fill="#ffe742" d="M6 16L9 9L9 17ZM11 17L21 6L17 16L19 15L15 21ZM19 22L28 14L23 22Z"/>
+    <path fill="#fff7bd" d="M13 18L18 10L15 19Z"/>
+  </g>
+
+  <g id="item-59" transform="translate(64 64) translate(32 0) scale(-1 1)">
+    <title>Tiger Claws</title>
+    <use xlink:href="#cuff"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2.4" d="M3 16L6 7L15 2L11 13L19 7L25 5L20 17L30 11L24 25L17 24L11 21Z"/>
+    <path fill="#522131" d="M5 11L11 9L10 12ZM6 16L13 14L11 18ZM14 12L22 10L19 14ZM15 18L22 16L19 21ZM22 21L27 18L25 22Z"/>
+    <path fill="#fff5a2" d="M6 9L12 6L9 9ZM16 10L22 7L20 10ZM22 18L28 14L25 18Z"/>
+  </g>
+
+  <g id="item-60" transform="translate(96 64) translate(32 0) scale(-1 1)">
+    <title>Raptor Claws</title>
+    <use xlink:href="#cuff"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M3 17Q4 2 19 2Q11 7 11 15L15 17L10 21Z"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M13 21Q16 5 30 6L25 11L21 22L24 21L20 26Z"/>
+    <path fill="#fffdec" d="M6 15Q7 7 14 5L10 10L9 17ZM16 21Q19 11 25 9L21 15L20 22Z"/>
+    <path fill="url(#jade)" stroke="#231b32" stroke-width="1.5" d="M7 17L11 15L13 19L9 21Z"/>
+  </g>
+
+  <g id="item-61" transform="translate(128 64) translate(32 0) scale(-1 1)">
+    <title>Rockbreaker</title>
+    <use xlink:href="#cuff"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M2 15L6 6L12 5L14 10L19 3L25 6L24 13L29 13L30 18L22 26L10 20Z"/>
+    <path fill="#525273" d="M6 17L12 7L12 17L19 13L22 6L21 18L28 15L20 24Z"/>
+    <path fill="#fffdec" d="M4 14L7 8L11 7ZM14 13L20 5L22 8ZM22 18L27 14L28 17Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2" d="M4 18L8 15L23 23L20 27L13 24Z"/>
+  </g>
+
+  <g id="item-62" transform="translate(160 64) translate(32 0) scale(-1 1)">
+    <title>Brass Claws</title>
+    <use xlink:href="#cuff"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2.5" d="M2 14L7 6L14 5L13 11L21 5L26 8L23 15L30 13L29 20L22 26L12 23Z"/>
+    <path fill="#8c4221" d="M7 14L12 9L10 16L14 13L17 20L22 16L20 23Z"/>
+    <path fill="#fff5a2" d="M5 13L8 8L12 7L9 12ZM14 14L21 7L23 9L18 15ZM22 20L28 15L27 19L24 22Z"/>
+    <path fill="none" stroke="#422142" stroke-width="2" d="M5 17L19 25"/>
+  </g>
+
+  <g id="item-63" transform="translate(192 64) translate(32 0) scale(-1 1)">
+    <title>Death Claws</title>
+    <use xlink:href="#cuff"/>
+    <path fill="url(#amethyst)" stroke="#231b32" stroke-width="2.5" d="M3 17L4 9L14 2L10 14L18 5L24 3L20 17L29 9L26 20L20 26L10 21Z"/>
+    <path fill="#fffde7" d="M5 14L11 6L8 16ZM13 18L21 7L17 20ZM21 22L27 14L24 22Z"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="1.8" d="M6 19Q7 13 14 15Q20 17 18 22L15 23L14 26L8 23L9 21Z"/>
+    <path fill="#391842" d="M8 18L12 19L10 21L8 20ZM14 20L17 19L16 22L14 22Z"/>
+  </g>
+
+  <g id="item-64" transform="translate(224 64) translate(32 0) scale(-1 1)">
+    <title>Dragonfang</title>
+    <use xlink:href="#cuff"/>
+    <path fill="url(#jade)" stroke="#231b32" stroke-width="2.4" d="M3 18L4 10L10 4L12 13L18 8L24 3L22 16L30 13L24 24L19 26L10 21Z"/>
+    <path fill="#004a52" d="M5 15L11 13L12 19ZM14 18L21 12L19 21ZM21 23L28 16L25 22Z"/>
+    <path fill="#fff5a2" stroke="#231b32" stroke-width="1.6" d="M3 13Q7 6 14 2L9 15ZM12 17Q15 7 24 3L18 20ZM19 22L30 11L24 24Z"/>
+    <path fill="#ff5231" stroke="#231b32" stroke-width="1.4" d="M7 18L12 17L16 22L10 22Z"/>
+  </g>
+
+  <g id="item-65" transform="translate(0 96)">
+    <title>ThievesKnife</title>
+    <use xlink:href="#grip"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M2 4Q13 4 20 11L13 18L6 13L9 12Z"/>
+    <path fill="#ffffe7" d="M5 6L14 8L18 11L16 13Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2.3" d="M8 21Q14 20 19 10L21 6L25 9L22 15L14 23L10 24Z"/>
+    <path fill="url(#jade)" stroke="#231b32" stroke-width="1.7" d="M13 18L18 13L21 16L16 21Z"/>
+  </g>
+
+  <g id="item-66" transform="translate(32 96)">
+    <title>Katzbalger</title>
+    <use xlink:href="#grip"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M2 3L12 3L20 12L12 20L3 11Z"/>
+    <path fill="#fffdec" d="M4 5L11 5L18 12L15 14Z"/>
+    <path fill="none" stroke="#231b32" stroke-width="6" d="M9 17Q2 20 9 23Q13 25 16 16Q19 7 23 9Q29 15 21 16"/>
+    <path fill="none" stroke="#ffce46" stroke-width="2.5" d="M9 17Q2 20 9 23Q13 25 16 16Q19 7 23 9Q29 15 21 16"/>
+    <use xlink:href="#pin"/>
+  </g>
+
+  <g id="item-67" transform="translate(64 96)">
+    <title>Slicer</title>
+    <use xlink:href="#grip"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.5" d="M2 2Q11 7 25 4Q24 16 13 20Q5 16 2 2Z"/>
+    <path fill="#fffdec" d="M5 5Q14 9 23 6L21 10Q12 10 5 5Z"/>
+    <path fill="#52638c" d="M4 7Q11 14 21 11L13 18Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2.3" d="M9 21L21 9L24 13L13 24Z"/>
+  </g>
+
+  <g id="item-68" transform="translate(96 96)">
+    <title>Lifestealer</title>
+    <use xlink:href="#grip"/>
+    <path fill="url(#amethyst)" stroke="#231b32" stroke-width="2.5" d="M2 2L17 4L13 8L21 8L17 13L13 18L7 21L8 16L4 18Z"/>
+    <path fill="#ff5273" d="M4 4L14 6L11 8L16 13L10 12L6 15Z"/>
+    <path fill="#ffecde" d="M4 4L12 6L10 8Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2" d="M6 17L11 18L18 11L17 6Q26 10 19 19Q10 26 6 17Z"/>
+    <path fill="#ff3152" stroke="#231b32" stroke-width="2" d="M11 16L16 11L20 16L16 20Z"/>
+  </g>
+
+  <g id="item-69" transform="translate(128 96)">
+    <title>Melted Blade</title>
+    <use xlink:href="#grip"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M3 4Q9 1 11 5Q11 10 16 8Q21 6 21 13L13 20Q8 19 10 15Q4 19 4 14Q6 10 3 4Z"/>
+    <path fill="#fffdec" d="M5 5Q8 3 10 6Q11 12 17 10L14 13Q9 13 5 5Z"/>
+    <path fill="url(#flame)" stroke="#231b32" stroke-width="2" d="M4 17Q9 23 4 25Q0 24 4 17Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2.2" d="M10 19L20 10L24 14L14 24Z"/>
+  </g>
+
+  <g id="item-70" transform="translate(160 96)">
+    <title>Ammo</title>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.4" d="M2 14L3 4Q9 2 14 7L24 17L15 25Z"/>
+    <path fill="#fffdec" d="M5 6L10 6L17 13L12 14Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2.4" d="M6 17L17 6L29 18L18 29Z"/>
+    <path fill="none" stroke="#fff5a2" stroke-width="2.5" d="M14 11L24 21"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2" d="M15 27L27 15L30 19L19 30Z"/>
+  </g>
+
+  <g id="item-71" transform="translate(192 96)">
+    <title>Flame Chrysm</title>
+    <path fill="url(#flame)" stroke="#231b32" stroke-width="2.5" d="M4 5L17 2L27 13L29 25L19 30L8 24Z"/>
+    <path fill="#ffcf31" d="M5 6L15 4L11 12L17 21L19 13L26 24L19 27L10 21Z"/>
+    <path fill="#fff5a2" d="M5 6L14 5L10 11ZM16 23L19 19L23 24L18 26Z"/>
+    <path fill="#c62129" d="M17 5L24 12L25 17L14 11Z"/>
+  </g>
+
+  <g id="item-72" transform="translate(224 96)">
+    <title>Ice Chrysm</title>
+    <path fill="url(#ice)" stroke="#231b32" stroke-width="2.5" d="M4 3L18 6L26 16L26 25L17 30L6 20Z"/>
+    <path fill="#f0ffff" d="M6 5L16 8L10 12L9 18ZM12 14L17 10L23 17L16 16L17 24Z"/>
+    <path fill="#4a52bd" d="M18 18L24 20L19 27Z"/>
+    <path fill="url(#ice)" stroke="#231b32" stroke-width="1.8" d="M22 18L30 12L27 24L20 27Z"/>
+  </g>
+
+  <g id="item-73" color="#ce3142" transform="translate(0 128)">
+    <title>ShotgunShell</title>
+    <use xlink:href="#shell"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="1.8" d="M7 16H25V21H7Z"/>
+    <path fill="#fff5a2" d="M10 17H14V20H10Z"/>
+  </g>
+
+  <g id="item-74" color="#8452bd" transform="translate(32 128)">
+    <title>Sleep Shells</title>
+    <use xlink:href="#shell"/>
+    <path fill="#fff5a2" stroke="#231b32" stroke-width="1.5" d="M20 12Q12 16 21 21Q14 25 11 19Q10 13 20 12Z"/>
+    <path fill="#fffde1" d="M21 12L22 15L25 16L22 17L21 20L20 17L18 16L20 15Z"/>
+  </g>
+
+  <g id="item-75" color="#ff6331" transform="translate(64 128)">
+    <title>HE Shells</title>
+    <use xlink:href="#shell"/>
+    <path fill="#ffce46" stroke="#231b32" stroke-width="1.6" d="M9 19L12 16L10 12L15 14L18 11L19 15L24 15L20 19L22 23L16 21L12 23L13 19Z"/>
+    <path fill="#fffde1" d="M14 17L17 15L19 18L16 20Z"/>
+  </g>
+
+  <g id="item-76" color="#338edc" transform="translate(96 128)">
+    <title>Flash Shells</title>
+    <use xlink:href="#shell"/>
+    <path fill="#fff5a2" stroke="#231b32" stroke-width="1.8" d="M17 10L19 15L25 17L19 19L17 24L14 19L8 17L14 15Z"/>
+    <path fill="#ffffff" d="M14 17L17 14L20 17L17 20Z"/>
+  </g>
+
+  <g id="item-77" color="#4a63a5" transform="translate(128 128)">
+    <title>Homing Bomb</title>
+    <use xlink:href="#bomb"/>
+    <path fill="none" stroke="#231b32" stroke-width="3" d="M15 5Q17 1 22 3L25 5"/>
+    <path fill="#ffce46" stroke="#231b32" stroke-width="1.5" d="M24 7L23 2L26 4L30 2L29 6L30 9L27 8L24 11Z"/>
+    <path fill="none" stroke="#f0ffff" stroke-width="2" d="M17 12V26M10 19H24"/>
+    <path fill="#ff5242" stroke="#fffde1" stroke-width="2" d="M12 19A5 5 0 1 0 22 19A5 5 0 1 0 12 19Z"/>
+  </g>
+
+  <g id="item-78" transform="translate(160 128)">
+    <title>AP Shells</title>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="2.5" d="M4 3L16 6L28 18L18 28L6 16Z"/>
+    <path fill="#fffde1" d="M5 5L15 8L18 11L13 13Z"/>
+    <path fill="#39425a" stroke="#231b32" stroke-width="1.6" d="M8 16L16 8L25 17L17 25Z"/>
+    <path fill="#63deff" d="M10 16L16 10L18 12L13 17L18 22L16 23Z"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2.3" d="M14 26L26 14L30 18L18 30Z"/>
+  </g>
+
+  <g id="item-79" color="#397b42" transform="translate(192 128)">
+    <title>Gas Shells</title>
+    <use xlink:href="#shell"/>
+    <path fill="#c6f76b" stroke="#231b32" stroke-width="1.9" d="M10 16Q10 12 16 12Q22 12 22 16L20 20L19 23H13L12 20Z"/>
+    <path fill="#231b32" d="M12 15L15 16L14 19L12 18ZM17 16L20 15L20 18L18 19Z"/>
+  </g>
+
+  <g id="item-80" color="#ffb531" transform="translate(224 128)">
+    <title>Atomic Bomb</title>
+    <use xlink:href="#bomb"/>
+    <path fill="url(#flame)" stroke="#231b32" stroke-width="1.5" d="M19 3L24 4L28 1L27 6L30 9L26 8L24 12L23 7Z"/>
+    <path fill="#231b32" d="M11 16Q14 11 20 13L17 17H14ZM12 19L15 22L13 26Q8 24 8 19ZM18 22L21 18L25 20Q25 25 20 26Z"/>
+    <path fill="#231b32" d="M14 19A2 2 0 1 0 18 19A2 2 0 1 0 14 19Z"/>
+  </g>
+
+  <g id="item-81" color="#319494" transform="translate(0 160)">
+    <title>Ghostbuster</title>
+    <use xlink:href="#shell"/>
+    <path fill="#fffde1" stroke="#231b32" stroke-width="1.5" d="M10 22L11 16Q11 11 16 11Q21 11 21 16L23 22L19 20L16 23L14 20Z"/>
+    <path fill="#39426b" d="M13 15H15V18H13ZM17 15H19V18H17Z"/>
+  </g>
+
+  <g id="item-82" color="#c64a21" transform="translate(32 160)">
+    <title>Beast Spear</title>
+    <use xlink:href="#shaft"/>
+    <path fill="url(#gold)" stroke="#231b32" stroke-width="2.5" d="M2 2L16 4L14 8L24 5L19 13L24 15L16 20L14 25L10 20L5 24L8 15L4 16Z"/>
+    <path fill="#7b3921" d="M5 6L17 15L10 13L6 14ZM10 16L15 17L13 22Z"/>
+    <path fill="#fff5a2" d="M4 4L14 6L11 8L20 8L15 12Z"/>
+    <path fill="url(#steel)" stroke="#231b32" stroke-width="1.8" d="M16 17L23 9L21 17L16 22L10 26L13 19Z"/>
+    <path fill="#ff3939" stroke="#231b32" stroke-width="1.6" d="M9 14L14 10L18 14L14 18Z"/>
+  </g>
+</svg>

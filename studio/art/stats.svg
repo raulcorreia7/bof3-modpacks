@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="64" viewBox="0 0 512 64" fill-rule="evenodd">
+  <title>Menu lettering and gauge fills at four times native resolution</title>
+  <defs>
+    <!-- Type shares a baseline and one lighting direction across all labels. -->
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="4" y2="28">
+      <stop stop-color="#ffe784"/>
+      <stop offset=".14" stop-color="#ffe784"/>
+      <stop offset=".38" stop-color="#ffc608"/>
+      <stop offset=".54" stop-color="#ef9c39"/>
+      <stop offset=".72" stop-color="#ef9c39"/>
+      <stop offset="1" stop-color="#d66b63"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#c64294"/>
+      <stop offset=".5" stop-color="#73315a"/>
+      <stop offset="1" stop-color="#73315a"/>
+    </linearGradient>
+    <path id="p" d="M36 28V4H48Q56 4 56 12T48 20H40.75V27L39.75 28Z
+                    M40.75 8V16H47.75Q51.5 16 51.5 12T47.75 8Z"/>
+    <path id="hp" d="M8 28V5L9 4H12.5V12H23.5V5L24.5 4H28V27L27 28H23.5V16H12.5V27L11.5 28Z"/>
+    <path id="ap" d="M8 28V25L15.5 5Q16 4 17 4H20Q21 4 21.5 5L28 25V28H23.5L21.5 20H15L12 28Z
+                     M16 16H20.5L18.5 9Z"/>
+    <path id="lv" d="M8 4H13V23.75H23V21L25 20H27V27L26 28H8Z
+                     M32 4H36.5L43.75 22L51.5 4H56V6L47 28H41L32 6Z"/>
+    <path id="exp" d="M4 28V5L5 4H20V8H8.5V12.5H16V16.5H8.5V24H16V21H20V28Z
+                      M24 8H28L30 13.75L32 8H36L32.25 17.5L36 28H32L30 21L28 28H24L27.75 17.5Z
+                      M40 28V4H51.75Q60 4 60 12T51.75 20H44.5V27L43.5 28Z
+                      M44.5 8V16H51.5Q55.5 16 55.5 12T51.5 8Z"/>
+    <path id="next" d="M4 28V4H8V10L16 16V4H20V28H16V21L8 15V28Z
+                       M24 25V11L27 8H33L36 11V19H28V23L29 24H36V28H27Z
+                       M28 15.5H32V12.5L31.5 12H28.5L28 12.5Z
+                       M40 8H44L46 14L48 8H52L48 17.75L52 28H48L46 21L44 28H40L44 17.75Z
+                       M52 4H64V8H60V27L59 28H56V8H52Z"/>
+    <!-- No horizontal stops or end caps. Repeated gauge tiles meet at equal color. -->
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#8c8c8c"/><stop offset=".23" stop-color="#a5a5a5"/>
+      <stop offset=".43" stop-color="#cecece"/><stop offset=".55" stop-color="#cecece"/>
+      <stop offset=".77" stop-color="#a5a5a5"/><stop offset="1" stop-color="#8c8c8c"/>
+    </linearGradient>
+    <linearGradient id="party" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24">
+      <stop stop-color="#084200"/><stop offset=".23" stop-color="#107b29"/>
+      <stop offset=".43" stop-color="#21ce5a"/><stop offset=".55" stop-color="#21ce5a"/>
+      <stop offset=".77" stop-color="#107b29"/><stop offset="1" stop-color="#084200"/>
+    </linearGradient>
+    <linearGradient id="enemy" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24">
+      <stop stop-color="#31104a"/><stop offset=".23" stop-color="#6b298c"/>
+      <stop offset=".43" stop-color="#b55af7"/><stop offset=".55" stop-color="#b55af7"/>
+      <stop offset=".77" stop-color="#6b298c"/><stop offset="1" stop-color="#31104a"/>
+    </linearGradient>
+    <linearGradient id="cap" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24">
+      <stop stop-color="#391029"/><stop offset=".23" stop-color="#5a0831"/>
+      <stop offset=".43" stop-color="#b5186b"/><stop offset=".55" stop-color="#b5186b"/>
+      <stop offset=".77" stop-color="#5a0831"/><stop offset="1" stop-color="#391029"/>
+    </linearGradient>
+    <g id="letters">
+      <use xlink:href="#hp"/><use xlink:href="#p"/>
+      <use xlink:href="#ap" x="64"/><use xlink:href="#p" x="64"/>
+      <use xlink:href="#lv" x="192"/>
+      <use xlink:href="#exp" x="256"/>
+      <use xlink:href="#next" x="320"/>
+    </g>
+    <clipPath id="lettering"><rect width="384" height="32"/></clipPath>
+  </defs>
+  <g clip-path="url(#lettering)">
+    <!-- Original charcoal outlines, including the native transparent notches. -->
+    <g fill="#212121">
+      <path d="M4 0H16V8H20V0H56V4H60V20H56V24H44V32H20V20H16V32H4Z"/>
+      <path transform="translate(64)" d="M12 0H56V4H60V20H56V24H44V32H20V24H16V32H4V16H8V8H12Z"/>
+      <path transform="translate(192)" d="M4 0H20V16H24V12H28V0H40V8H48V0H60V16H56V24H52V32H4Z"/>
+      <path transform="translate(256)" d="M0 0H24V4H36V0H60V4H64V20H60V24H48V32H0Z"/>
+      <path transform="translate(320)" d="M0 0H24V4H48V0H64V32H0Z"/>
+    </g>
+    <use xlink:href="#letters" fill="url(#edge)" x="1.5" y="1.75"/>
+    <use xlink:href="#letters" fill="url(#gold)"/>
+    <path fill="#ffe784" d="M8 5L9 4H12.5V5H8ZM8 12H23.5V13H12.5Z
+        M36 4H48Q52 4 54 6L48 5H36ZM100 4H112Q116 4 118 6L112 5H100Z
+        M205 23.75H215V24.75H205ZM260 5L261 4H276V5ZM296 4H308Q312 4 314 6L308 5H296Z
+        M348 8H353L354 9H347ZM372 4H384V5H372Z"/>
+  </g>
+  <rect x="384" y="4" width="32" height="24" fill="url(#silver)"/>
+  <g transform="translate(0 36)">
+    <rect width="32" height="24" fill="url(#party)"/>
+    <rect x="32" width="32" height="24" fill="url(#enemy)"/>
+    <rect x="64" width="32" height="24" fill="url(#cap)"/>
+    <rect x="96" width="28" height="24" fill="url(#party)"/>
+    <rect x="128" width="28" height="24" fill="url(#enemy)"/>
+    <rect x="160" width="28" height="24" fill="url(#cap)"/>
+  </g>
+</svg>

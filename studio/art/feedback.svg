@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="112" viewBox="0 0 96 112" stroke-linejoin="round" stroke-linecap="round">
+  <title>Pointer and battle results</title>
+  <defs>
+    <linearGradient id="glove" x1=".26" x2=".65" y2="1">
+      <stop stop-color="#f8f6df"/><stop offset=".41" stop-color="#dfdec7"/>
+      <stop offset=".58" stop-color="#d8d5bc"/><stop offset=".85" stop-color="#a9a88c"/>
+      <stop offset="1" stop-color="#87866d"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#e1e1e1"/><stop offset=".57" stop-color="#bdbdbd"/>
+      <stop offset="1" stop-color="#9d9d9d"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2="0" y2="1">
+      <stop stop-color="#63c349"/><stop offset=".46" stop-color="#51ad37"/>
+      <stop offset="1" stop-color="#419333"/>
+    </linearGradient>
+  </defs>
+  <g id="pointer">
+    <path d="M4 13L21 15L28 8Q34 4 41 5L52 7L83 7Q94 11 84 17L61 18Q66 22 61 26Q65 30 60 34Q61 41 54 43L30 44L17 39L4 40Z"
+          fill="url(#glove)" stroke="#242219" stroke-width="4"/>
+    <path d="M6 17L19 19L16 36L5 38Z" fill="#e2e0c8" stroke="#adab94" stroke-width="2"/>
+    <path d="M20 24Q22 16 32 10Q41 6 46 12L55 20Q56 25 51 25Q46 25 40 19Q38 27 30 29" fill="url(#glove)" stroke="#686552" stroke-width="2.7"/>
+    <path d="M29 12Q36 6 43 9L50 15M57 10H80M8 19V33" fill="none" stroke="#faf7e2" stroke-width="2"/>
+    <path d="M57 17H62M46 25L60 25M43 32H60M44 38L58 38" stroke="#69674f" stroke-width="2.6"/>
+    <path d="M49 28H57M49 35H55" stroke="#e9e9cc" stroke-width="2"/>
+  </g>
+  <g id="miss" transform="translate(0 48)">
+    <path d="M0 0H44V4H96V32H0Z" fill="#212121"/>
+    <g fill="none" stroke="url(#steel)" stroke-width="4.3" stroke-linecap="square">
+      <path d="M10 26V6L20 17L30 6V26"/>
+      <path d="M38 14V26"/>
+      <path d="M58 10H50Q44 10 46 15Q47 18 53 18Q60 18 59 22Q59 26 54 26H46"/>
+      <path d="M78 10H70Q64 10 66 15Q67 18 73 18Q80 18 79 22Q79 26 74 26H66"/>
+      <path d="M86 6V18"/>
+    </g>
+    <path d="M36 4H40V8H36ZM84 24H88V28H84Z" fill="#c5c5c5"/>
+  </g>
+  <g id="guts" transform="translate(0 80)">
+    <path d="M0 0H96V32H0Z" fill="#212121"/>
+    <g fill="none" stroke="url(#leaf)" stroke-width="4" stroke-linecap="square">
+      <path d="M22 10Q18 4 11 7Q5 9 6 18Q6 28 16 26L22 24V18H16"/>
+      <path d="M30 10V20Q30 26 36 26Q40 26 46 22M46 10V26"/>
+      <path d="M58 6V23Q58 26 63 26M54 10H64"/>
+      <path d="M81 10H74Q68 10 70 15Q71 18 76 18Q83 18 82 22Q82 26 77 26H70"/>
+      <path d="M90 6V18"/>
+    </g>
+    <path d="M88 24H92V28H88Z" fill="#4aab30"/>
+  </g>
+</svg>

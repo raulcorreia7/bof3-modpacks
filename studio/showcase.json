@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "chapters": {
+    "mine": {
+      "name": "Dauna Mine",
+      "images": [
+        "scenes/story/original-3500.png",
+        "scenes/story/hd-3500.png"
+      ]
+    },
+    "renderer": {
+      "name": "Renderer",
+      "images": [
+        "scenes/story/original-44600.png",
+        "scenes/story/enhanced-44600.png"
+      ]
+    },
+    "radiance": {
+      "name": "Radiance cascades",
+      "images": [
+        "scenes/field4x/area024/enhanced.png",
+        "scenes/field4x/area024/lit.png"
+      ],
+      "model": "work/t2-prepared/meshes/world00_area024.glb"
+    },
+    "brightmaps": {
+      "name": "Brightmaps",
+      "images": [
+        "scenes/lamps/a-2500.png",
+        "scenes/lamps/b-2500.png"
+      ]
+    },
+    "portraits": {
+      "name": "Portraits",
+      "images": [
+        "originals/faithful-portraits-01/40x48-380bcfc82c331af8.png",
+        "editions/rework/upscaled/rework-portraits-01/40x48-380bcfc82c331af8.png"
+      ]
+    },
+    "ryu": {
+      "name": "Ryu in motion",
+      "images": [
+        "work/t2-prepared/sprites/bplchar_bpld012/s0_frames/0000.png",
+        "sprite-editions/revamp/bplchar_bpld012-s0/0000.png"
+      ]
+    },
+    "inferno": {
+      "name": "Inferno · spell effects",
+      "images": [
+        "casts/clips/093.png",
+        "casts/clips/revamp/093.png"
+      ]
+    },
+    "menus": {
+      "name": "Type and menus",
+      "images": [
+        "scenes/story/original-56100.png",
+        "scenes/story/sharp-56100.png"
+      ]
+    },
+    "retail": {
+      "name": "Retail PlayStation",
+      "images": [
+        "scenes/story/disc-56100.png",
+        "scenes/story/original-56100.png"
+      ]
+    },
+    "ultrawide": {
+      "name": "Ultrawide",
+      "images": [
+        "scenes/wide-menu/a-2700.png",
+        "scenes/wide-menu/b-2700.png"
+      ]
+    },
+    "items": {
+      "name": "Item icons",
+      "images": [
+        "items/original/0/1.png",
+        "items/media/items/0/1.png"
+      ]
+    },
+    "filters": {
+      "name": "Filtering",
+      "images": [
+        "scenes/field4x/area075/smooth.png",
+        "scenes/field4x/area075/modern.png"
+      ]
+    },
+    "maps": {
+      "name": "3D maps",
+      "images": [
+        "scenes/field4x/area075/original.png",
+        "scenes/field4x/area075/revamp.png"
+      ],
+      "model": "work/t2-prepared/meshes/world01_area075.glb"
+    },
+    "workflow": {
+      "name": "ComfyUI workflows",
+      "images": [
+        "workflows/source/party.png",
+        "workflows/bicubic/party.preview.png"
+      ]
+    },
+    "dialogue": {
+      "name": "Dialogue",
+      "images": [
+        "scenes/story/original-47000.png",
+        "scenes/story/rework-47000.png"
+      ]
+    },
+    "music": {
+      "name": "Music and movies",
+      "images": [
+        "scenes/story/original-1000.png",
+        "scenes/story/revamp-1000.png"
+      ]
+    },
+    "packs": {
+      "name": "Build a pack",
+      "images": [
+        "scenes/story/original-44600.png",
+        "scenes/story/revamp-44600.png"
+      ]
+    }
+  },
+  "sound": [
+    "audio/music/original.wav",
+    "audio/music/presence.wav"
+  ],
+  "cast": [
+    "casts/clips/093.webm",
+    "casts/clips/revamp/093.webm"
+  ],
+  "recording": "work/t2-prepared/audio/music/BGM/for_the_dragons_main_theme__bgm143_0.wav"
+}

@@ -1,0 +1,240 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="96" viewBox="0 0 256 96"
+     stroke-linejoin="round" stroke-linecap="round">
+  <title>Field supplies</title>
+  <desc>Inventory category zero, IDs 1 through 24 in reading order. Each square is 32 units.</desc>
+  <defs>
+    <linearGradient id="leaf" x1=".2" y1="0" x2=".66" y2="1">
+      <stop stop-color="#cdf763"/><stop offset=".43" stop-color="#68bf42"/>
+      <stop offset="1" stop-color="#117250"/>
+    </linearGradient>
+    <linearGradient id="gold" x1=".1" y1="0" x2=".66" y2="1">
+      <stop stop-color="#fff5a2"/><stop offset=".32" stop-color="#ffce46"/>
+      <stop offset=".74" stop-color="#d47a19"/><stop offset="1" stop-color="#8b411e"/>
+    </linearGradient>
+    <linearGradient id="pearl" x1=".4" y1=".1" x2=".58" y2="1">
+      <stop stop-color="#fffde1"/><stop offset=".36" stop-color="#fcfaf1"/>
+      <stop offset=".79" stop-color="#b9c9de"/><stop offset="1" stop-color="#7184a5"/>
+    </linearGradient>
+    <linearGradient id="ruby" x1=".13" y1="0" x2=".75" y2="1">
+      <stop stop-color="#ffad76"/><stop offset=".34" stop-color="#ff5342"/>
+      <stop offset=".68" stop-color="#d32a44"/><stop offset="1" stop-color="#721a39"/>
+    </linearGradient>
+    <linearGradient id="water" x1=".1" y1=".2" x2=".68" y2="1">
+      <stop stop-color="#f0ffff"/><stop offset=".36" stop-color="#72e4f2"/>
+      <stop offset=".68" stop-color="#338edc"/><stop offset="1" stop-color="#3e3da5"/>
+    </linearGradient>
+    <radialGradient id="apple" cx=".28" cy=".2" r=".87">
+      <stop stop-color="#efff88"/><stop offset=".46" stop-color="#a9df36"/>
+      <stop offset=".8" stop-color="#4aab3b"/><stop offset="1" stop-color="#247847"/>
+    </radialGradient>
+    <radialGradient id="mystic" cx=".29" cy=".2" r=".87">
+      <stop stop-color="#ffc4f4"/><stop offset=".36" stop-color="#cf8dec"/>
+      <stop offset=".7" stop-color="#8d4ace"/><stop offset="1" stop-color="#43297c"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" x2="1" y2=".1">
+      <stop stop-color="#455076"/><stop offset=".26" stop-color="#bec9df"/>
+      <stop offset=".44" stop-color="#829ab9"/><stop offset=".8" stop-color="#424667"/>
+      <stop offset="1" stop-color="#252d46"/>
+    </linearGradient>
+  </defs>
+
+  <g id="item-1">
+    <title>Green Apple</title>
+    <path d="M16 11Q9 6 5 11Q0 17 7 27Q10 32 16 28Q23 32 27 24Q32 13 25 10Q21 8 16 11Z" fill="url(#apple)" stroke="#21302b" stroke-width="2.6"/>
+    <path d="M11 12Q16 15 21 11" fill="none" stroke="#52832f" stroke-width="2"/>
+    <path d="M16 11Q16 6 12 3" fill="none" stroke="#462f23" stroke-width="3"/>
+    <path d="M16 8Q18 1 27 3Q24 10 16 8Z" fill="url(#leaf)" stroke="#21302b" stroke-width="2"/>
+    <path d="M7.5 18Q7 15 10 14" stroke="#ffffcc" stroke-width="3" fill="none"/>
+  </g>
+  <g id="item-2" transform="translate(32)">
+    <title>Bread</title>
+    <path d="M3 23Q1 17 9 10Q22 0 28 8Q34 16 19 24Q6 31 3 23Z" fill="url(#gold)" stroke="#3d241e" stroke-width="2.7"/>
+    <path d="M5 22Q14 23 25 14Q23 20 15 24Q7 28 5 22" fill="#b9591b"/>
+    <path d="M7 14Q10 10 14 19Q10 18 7 14ZM12 10Q16 6 20 15Q16 15 12 10ZM18 7Q22 4 25 11Q21 11 18 7Z" fill="#fff1ac"/>
+    <path d="M13 18L11 14M19 14L17 10M24 10L22 7" stroke="#92421f" stroke-width="1.5"/>
+  </g>
+  <g id="item-3" transform="translate(64)">
+    <title>Healing Herb</title>
+    <path d="M13 24Q2 21 3 8Q13 8 15 17Q10 7 22 2Q25 12 18 18Q23 11 30 12Q28 24 16 24L12 30L8 27Z" fill="url(#leaf)" stroke="#162d2b" stroke-width="2.6"/>
+    <path d="M7 13L14 23L19 8M14 23L25 16" stroke="#226846" stroke-width="2" fill="none"/>
+    <path d="M9 22L17 27L20 23L11 19Z" fill="url(#gold)" stroke="#512d1b" stroke-width="1.8"/>
+    <path d="M15 11L19 6M6 11L9 12" stroke="#e3fb8d" stroke-width="2"/>
+  </g>
+  <g id="item-4" transform="translate(96)">
+    <title>Vitamin</title>
+    <g transform="rotate(42 16 16)">
+      <rect x="8" y="1.5" width="16" height="29" rx="8" fill="url(#pearl)" stroke="#242234" stroke-width="2.6"/>
+      <path d="M8 16V10Q8 1.5 16 1.5Q24 1.5 24 10V16Q16 20 8 16Z" fill="url(#ruby)" stroke="#312035" stroke-width="2.2"/>
+      <path d="M12 12V9Q12 6 15 5" fill="none" stroke="#fff4d5" stroke-width="2.7"/>
+    </g>
+  </g>
+  <g id="item-5" transform="translate(128) translate(1 1) scale(.9375)">
+    <title>MultiVitamin</title>
+    <g transform="rotate(25 11 15)">
+      <rect x="5" y="2" width="12" height="24" rx="6" fill="url(#pearl)" stroke="#282135" stroke-width="2.4"/>
+      <path d="M5 13V8A6 6 0 0 1 17 8V13Q11 17 5 13Z" fill="url(#ruby)" stroke="#362136" stroke-width="2"/>
+      <path d="M9 9L10 6" stroke="#ffe0bd" stroke-width="2.6"/>
+    </g>
+    <g transform="rotate(39 21 18)">
+      <rect x="15" y="6" width="12" height="24" rx="6" fill="url(#pearl)" stroke="#282135" stroke-width="2.4"/>
+      <path d="M15 17V12A6 6 0 0 1 27 12V17Q21 21 15 17Z" fill="url(#gold)" stroke="#39212a" stroke-width="2"/>
+      <path d="M19 13L20 10" stroke="#fff9cd" stroke-width="2.6"/>
+    </g>
+  </g>
+  <g id="item-6" transform="translate(160)">
+    <title>Vitamins</title>
+    <path d="M10 7H22V10L26 14V27Q26 30 22 30H10Q6 30 6 27V14L10 10Z" fill="url(#pearl)" stroke="#282133" stroke-width="2.6"/>
+    <rect x="8" y="2" width="16" height="6" rx="1.8" fill="url(#ruby)" stroke="#282133" stroke-width="2.4"/>
+    <path d="M10 4H16" stroke="#ffbf9d" stroke-width="1.7"/>
+    <path d="M13.5 13H18.5V17H23V22H18.5V26H13.5V22H9V17H13.5Z" fill="#d52842"/>
+  </g>
+  <g id="item-7" transform="translate(192)">
+    <title>Wisdom Seed</title>
+    <path d="M15 17Q5 16 4 6Q13 6 15 12Q17 2 28 2Q27 14 18 14L18 19Z" fill="url(#leaf)" stroke="#142d34" stroke-width="2.5"/>
+    <path d="M22 18Q16 10 8 16Q2 22 10 28Q19 33 26 26Z" fill="url(#mystic)" stroke="#221933" stroke-width="2.6"/>
+    <path d="M25 25Q15 28 11 21Q19 26 23 21" fill="#ffd663"/>
+    <ellipse cx="12" cy="18.5" rx="3.3" ry="1.9" fill="#ffefd7" transform="rotate(-25 12 18.5)"/>
+  </g>
+  <g id="item-8" transform="translate(224)">
+    <title>Wisdom Fruit</title>
+    <path d="M15 9L18 2" stroke="#42273c" stroke-width="3"/>
+    <path d="M14 9Q14 2 5 3Q7 12 14 9Z" fill="url(#leaf)" stroke="#1b2b35" stroke-width="2"/>
+    <path d="M9 12Q16 1 22 12Q23 16 27 19Q31 30 16 30Q1 30 5 19Z" fill="url(#mystic)" stroke="#261d35" stroke-width="2.7"/>
+    <path d="M16 9L19 16L24 19L19 21L16 27L14 21L8 19L14 16Z" fill="#ffe478"/>
+    <path d="M9 16L12 12" stroke="#fff6e3" stroke-width="2.8"/>
+  </g>
+
+  <g id="item-9" transform="translate(0 32) translate(1 1) scale(.9375)">
+    <title>Croc Tear</title>
+    <path d="M16 2Q19 9 25 15A11 10 0 1 1 7 15Q12 9 16 2Z" fill="url(#water)" stroke="#192641" stroke-width="2.7"/>
+    <path d="M11 21Q13 13 16 9Q15 21 22 22Q17 28 11 21Z" fill="#2ad4b2"/>
+    <path d="M10 16Q7 20 10 23" stroke="#f3ffff" stroke-width="3" fill="none"/>
+    <path d="M16 26L21 24" stroke="#96fffd" stroke-width="1.8"/>
+  </g>
+  <g id="item-10" transform="translate(32 32)">
+    <title>Antidote</title>
+    <path d="M11 6H21V11Q21 14 29 25Q31 30 25 30H7Q1 30 3 25L11 12Z" fill="url(#pearl)" stroke="#162b35" stroke-width="2.6"/>
+    <rect x="9" y="2" width="14" height="6" rx="2" fill="url(#gold)" stroke="#40272d" stroke-width="2.2"/>
+    <path d="M10 17Q13 15 17 17Q20 18 22 16L28 26Q28 29 24 29H8Q4 29 5 26Z" fill="url(#leaf)"/>
+    <path d="M9 24L11 20" stroke="#e9ffbf" stroke-width="3"/>
+    <circle cx="18" cy="22" r="2" fill="#d6fa84"/>
+  </g>
+  <g id="item-11" transform="translate(64 32)">
+    <title>Eye Drops</title>
+    <g transform="rotate(32 17 15)">
+      <path d="M13 6H21V17L19 22V27H15V22L13 17Z" fill="url(#water)" stroke="#202243" stroke-width="2.4"/>
+      <path d="M11 11V7A6 6 0 0 1 23 7V11Z" fill="url(#pearl)" stroke="#202243" stroke-width="2.4"/>
+      <path d="M10 11H24" stroke="#233862" stroke-width="3.4"/>
+      <path d="M15.5 14V18" stroke="#ffffff" stroke-width="2"/>
+    </g>
+    <path d="M8 22Q15 30 8 30Q2 30 8 22Z" fill="#6df2ff" stroke="#192641" stroke-width="1.8"/>
+  </g>
+  <g id="item-12" transform="translate(96 32)">
+    <title>THE MOCHI</title>
+    <path d="M2 19Q15 13 30 21Q17 34 2 22Z" fill="url(#leaf)" stroke="#1c2a2f" stroke-width="2.4"/>
+    <path d="M14 25L24 22" stroke="#125743" stroke-width="1.8"/>
+    <path d="M4 17Q6 6 16 6Q27 6 28 18Q28 23 16 23Q3 23 4 17Z" fill="url(#pearl)" stroke="#29253b" stroke-width="2.5"/>
+    <path d="M8 15Q10 10 14 10" fill="none" stroke="#ffffff" stroke-width="3"/>
+    <path d="M5 18Q15 21 26 17Q26 22 16 22Q6 22 5 18" fill="#e1aeab"/>
+  </g>
+  <g id="item-13" transform="translate(128 32)">
+    <title>Panacea</title>
+    <path d="M12 7H20V11A11 10 0 1 1 12 11Z" fill="url(#pearl)" stroke="#282038" stroke-width="2.5"/>
+    <path d="M6 18Q10 16 16 17Q22 18 26 16A10 9 0 1 1 6 18" fill="url(#ruby)"/>
+    <path d="M8 20L14 18L16 12L19 18L24 20L19 22L16 28L13 22Z" fill="#fff6a9"/>
+    <path d="M10 7L13 2H19L22 7L16 10Z" fill="url(#gold)" stroke="#50212a" stroke-width="2.2"/>
+    <path d="M9 16L11 14" stroke="#fff" stroke-width="2.8"/>
+  </g>
+  <g id="item-14" transform="translate(160 32)">
+    <title>Ammonia</title>
+    <path d="M10 9H22V12L26 15V26L23 29H9L6 26V15L10 12Z" fill="url(#water)" stroke="#22233a" stroke-width="2.8"/>
+    <path d="M8 17H24V25H8Z" fill="url(#pearl)"/>
+    <path d="M13 25L16 17L20 25Z" fill="#385eb6"/>
+    <path d="M11 9L9 4L12 2H21L23 4L21 9Z" fill="url(#metal)" stroke="#22233a" stroke-width="2.4"/>
+    <path d="M11 13L14 12" stroke="#f6ffff" stroke-width="2.3"/>
+  </g>
+  <g id="item-15" transform="translate(192 32)">
+    <title>Moon Tears</title>
+    <path d="M19 2Q10 16 23 21Q27 22 30 19Q27 30 15 30A14 14 0 0 1 19 2Z" fill="url(#gold)" stroke="#282039" stroke-width="2.5"/>
+    <path d="M6 16Q7 9 12 7" stroke="#fffdca" stroke-width="3" fill="none"/>
+    <path d="M23 3L28 11A5.5 5.5 0 1 1 18 11Z" fill="url(#water)" stroke="#20203f" stroke-width="2"/>
+    <circle cx="22" cy="11" r="1.8" fill="#fff"/>
+  </g>
+  <g id="item-16" transform="translate(224 32) translate(1 1) scale(.9375)">
+    <title>Dynamite</title>
+    <path d="M20 9Q18 2 27 4" stroke="#392538" stroke-width="3.7" fill="none"/>
+    <path d="M27 1L28 4L31 5L28 6L27 9L26 6L23 5L26 4Z" fill="#ffe05a"/>
+    <g transform="rotate(33 15 18)">
+      <rect x="6" y="6" width="18" height="23" rx="3" fill="url(#ruby)" stroke="#311c30" stroke-width="2.5"/>
+      <path d="M12 7V28M18 7V28" stroke="#8b1f35" stroke-width="2"/>
+      <path d="M9 10V15M15 10V15" stroke="#ffa584" stroke-width="2"/>
+      <path d="M6 16H24V21H6Z" fill="url(#gold)" stroke="#3d2127" stroke-width="1.7"/>
+    </g>
+  </g>
+
+  <g id="item-17" transform="translate(0 64) translate(1 1) scale(.9375)">
+    <title>Weather Vane</title>
+    <path d="M16 7V28M11 28H21" stroke="#262133" stroke-width="5"/>
+    <path d="M16 10V27" stroke="#d17d2b" stroke-width="2.3"/>
+    <path d="M3 6L10 10H19V5L30 13L19 21V16H10L3 20L5 13Z" fill="url(#gold)" stroke="#2d2030" stroke-width="2.4"/>
+    <circle cx="15" cy="6" r="4" fill="url(#ruby)" stroke="#292233" stroke-width="2"/>
+    <path d="M7 12H20L22 10" stroke="#fff9a4" stroke-width="1.8" fill="none"/>
+  </g>
+  <g id="item-18" transform="translate(32 64)">
+    <title>Taser</title>
+    <path d="M13 21L4 13L11 6M16 23L24 25L29 17" fill="none" stroke="#252139" stroke-width="5"/>
+    <path d="M11 19L4 13L9 8M18 22L24 25L28 18" fill="none" stroke="#8fd6ee" stroke-width="3.1"/>
+    <path d="M2 25L10 14L18 21L8 30Z" fill="url(#metal)" stroke="#252139" stroke-width="2.5"/>
+    <path d="M18 2H29L20 11H27L11 24L15 14H9Z" fill="url(#gold)" stroke="#30223d" stroke-width="2.2"/>
+    <path d="M20 5L16 10" stroke="#fffbbd" stroke-width="2.4"/>
+  </g>
+  <g id="item-19" transform="translate(64 64)">
+    <title>Belladonna</title>
+    <path d="M16 15Q4 19 2 5Q10 3 15 11Q18 2 30 3Q27 14 16 15Z" fill="url(#leaf)" stroke="#182a31" stroke-width="2.5"/>
+    <path d="M5 22Q1 14 11 11Q18 13 20 24Q14 21 9 29L8 24L3 26Z" fill="url(#mystic)" stroke="#261936" stroke-width="2.4"/>
+    <circle cx="21.5" cy="21.5" r="7.5" fill="#482260" stroke="#1b172d" stroke-width="2.4"/>
+    <path d="M15 13L21 15L26 11L24 17L28 19L21 18L18 21L19 17Z" fill="#78c34d"/>
+    <path d="M8 18L11 15M18 22L19 21" stroke="#ffb5f9" stroke-width="2.7"/>
+  </g>
+  <g id="item-20" transform="translate(96 64)">
+    <title>Ginseng</title>
+    <path d="M15 12Q18 2 27 3Q25 12 15 12Z" fill="url(#leaf)" stroke="#21302b" stroke-width="2.3"/>
+    <path d="M4 29Q9 21 9 16L3 19L8 12L15 8L22 11L22 15L29 20L21 19Q22 26 15 30L15 23Z" fill="url(#gold)" stroke="#38242a" stroke-width="2.3"/>
+    <path d="M10 14L17 11M12 17L18 16M8 24L12 20" stroke="#fff4b1" stroke-width="2.1"/>
+    <circle cx="11" cy="6" r="4" fill="url(#ruby)" stroke="#311f29" stroke-width="2"/>
+    <circle cx="16" cy="7" r="3" fill="url(#ruby)" stroke="#311f29" stroke-width="1.8"/>
+  </g>
+  <g id="item-21" transform="translate(128 64) translate(1 1) scale(.9375)">
+    <title>Firecracker</title>
+    <path d="M15 30L17 3" stroke="#29192c" stroke-width="4.3"/>
+    <path d="M12 4L17 8L7 17L2 10ZM18 9L29 15L25 22L15 16ZM11 17L18 21L10 30L3 25Z" fill="url(#ruby)" stroke="#33202d" stroke-width="2.3"/>
+    <path d="M5 10L8 14M26 15L23 19M6 24L10 27" stroke="#ffca42" stroke-width="3"/>
+    <path d="M23 1L25 5L30 6L26 8L24 13L22 8L18 6L22 5Z" fill="#ffdb48" stroke="#632724" stroke-width="1.4"/>
+  </g>
+  <g id="item-22" transform="translate(160 64) translate(1 1) scale(.9375)">
+    <title>Icicle</title>
+    <path d="M21 2L8 8L5 30L25 19L29 6Z" fill="url(#water)" stroke="#142441" stroke-width="2.6"/>
+    <path d="M10 9L21 4L26 7L17 11L13 17L7 27Z" fill="#e1ffff"/>
+    <path d="M26 8L22 17L9 26L18 12Z" fill="#6fe8ff"/>
+    <path d="M26 8L22 17L18 12Z" fill="#3294d8"/>
+    <path d="M5 3V11M1 7H9" stroke="#effdff" stroke-width="2"/>
+  </g>
+  <g id="item-23" transform="translate(192 64)">
+    <title>Napalm</title>
+    <path d="M8 4H24L25 10L28 14V27Q28 30 24 30H8Q4 30 4 27V14L8 10Z" fill="url(#metal)" stroke="#262032" stroke-width="2.6"/>
+    <path d="M8 5H24M6 12H26M6 26H26" stroke="#2b2132" stroke-width="3.7"/>
+    <path d="M8 4H20M8 11H18M8 25H13" stroke="#bccde2" stroke-width="1.8"/>
+    <path d="M11 2H21V8H11Z" fill="url(#gold)" stroke="#342333" stroke-width="1.7"/>
+    <path d="M16 26Q7 24 10 15L13 17L16 9L20 17L22 14Q27 25 16 26Z" fill="url(#ruby)" stroke="#572331" stroke-width="1.7"/>
+    <path d="M16 16Q23 24 16 24Q11 24 16 16Z" fill="#ffdb4d"/>
+  </g>
+  <g id="item-24" transform="translate(224 64) translate(1 1) scale(.9375)">
+    <title>Molotov</title>
+    <path d="M18 6L25 10L21 16Q22 20 18 24L13 30Q6 29 2 22L10 13Q12 11 15 12Z" fill="url(#leaf)" stroke="#1d2330" stroke-width="2.6"/>
+    <path d="M6 19L11 14L19 21L14 26Z" fill="url(#pearl)" stroke="#2d2333" stroke-width="1.5"/>
+    <path d="M18 6L25 10" stroke="#342331" stroke-width="4"/>
+    <path d="M19 5L25 9" stroke="#fff4cd" stroke-width="2"/>
+    <path d="M21 9Q18 6 22 2L24 5L27 1Q34 10 25 13Z" fill="url(#ruby)" stroke="#412034" stroke-width="1.9"/>
+    <path d="M23 9L27 5Q30 10 26 11Z" fill="#ffe451"/>
+  </g>
+</svg>

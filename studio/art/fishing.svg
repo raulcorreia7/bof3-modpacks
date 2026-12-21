@@ -1,0 +1,379 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="256" height="160" viewBox="0 0 256 160"
+     stroke="#231b32" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+  <title>River and ocean catches, salvaged parts and travelling supplies</title>
+  <desc>Items 56 through 91, eight columns of 32-unit cells. The last four cells are empty.</desc>
+  <defs>
+    <linearGradient id="lagoon" x2=".28" y2="1">
+      <stop stop-color="#98f9d9"/><stop offset=".44" stop-color="#32bad0"/>
+      <stop offset="1" stop-color="#235080"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".3" y2="1">
+      <stop stop-color="#93ddff"/><stop offset=".39" stop-color="#548cd7"/>
+      <stop offset="1" stop-color="#413471"/>
+    </linearGradient>
+    <linearGradient id="coral" x2=".35" y2="1">
+      <stop stop-color="#ffce87"/><stop offset=".4" stop-color="#f66754"/>
+      <stop offset="1" stop-color="#952855"/>
+    </linearGradient>
+    <linearGradient id="pearl" x2=".2" y2="1">
+      <stop stop-color="#fff5ce"/><stop offset=".5" stop-color="#edfdff"/>
+      <stop offset="1" stop-color="#8ba1c7"/>
+    </linearGradient>
+    <linearGradient id="reef" x2=".2" y2="1">
+      <stop stop-color="#d7f775"/><stop offset=".45" stop-color="#73b55c"/>
+      <stop offset="1" stop-color="#1f655b"/>
+    </linearGradient>
+    <linearGradient id="violet" x2=".4" y2="1">
+      <stop stop-color="#ffc0e4"/><stop offset=".35" stop-color="#c573d3"/>
+      <stop offset="1" stop-color="#59387f"/>
+    </linearGradient>
+    <linearGradient id="night" x2=".3" y2="1">
+      <stop stop-color="#9fbbd8"/><stop offset=".4" stop-color="#485973"/>
+      <stop offset="1" stop-color="#272341"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".5" y2="1">
+      <stop stop-color="#fff4b1"/><stop offset=".32" stop-color="#ffd356"/>
+      <stop offset=".66" stop-color="#dc8124"/><stop offset="1" stop-color="#8d4222"/>
+    </linearGradient>
+    <linearGradient id="iron" x2=".9" y2=".38">
+      <stop stop-color="#7b88aa"/><stop offset=".3" stop-color="#f1ffff"/>
+      <stop offset=".55" stop-color="#9aaec9"/><stop offset=".8" stop-color="#505475"/>
+      <stop offset="1" stop-color="#a3aed1"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".35" cy=".25" r=".8">
+      <stop stop-color="#fffcca"/><stop offset=".51" stop-color="#ffd550"/>
+      <stop offset="1" stop-color="#e57729"/>
+    </radialGradient>
+    <radialGradient id="rose" cx=".3" cy=".25" r=".85">
+      <stop stop-color="#ffb5a8"/><stop offset=".49" stop-color="#fb5874"/>
+      <stop offset="1" stop-color="#862661"/>
+    </radialGradient>
+    <g id="fisheye" stroke="none">
+      <circle r="2.65" fill="#fff3ca"/>
+      <circle cx="-.38" cy=".2" r="1.9" fill="#211935"/>
+      <circle cx="-.96" cy="-.55" r=".64" fill="#fff"/>
+    </g>
+    <g id="rivet" stroke="none">
+      <circle r="1.55" fill="#302947"/>
+      <circle cx="-.3" cy="-.4" r=".9" fill="#fff0b0"/>
+    </g>
+  </defs>
+
+  <g id="item-56">
+    <title>Jellyfish</title>
+    <path d="M7 15C3 23 14 21 9 28M15 16C21 22 9 25 16 29M24 15C19 23 29 22 23 27" fill="none" stroke-width="4.6"/>
+    <path d="M7 15C3 23 14 21 9 28M15 16C21 22 9 25 16 29M24 15C19 23 29 22 23 27" fill="none" stroke="#88eeec" stroke-width="1.9"/>
+    <path d="M3 16C3 7 8 2 16 2S29 8 29 16Q26 21 21 17Q16 22 11 17Q6 21 3 16Z" fill="url(#lagoon)"/>
+    <path d="M10 15Q10 7 15 4Q13 10 14 15M20 6Q25 9 24 15L21 14Z" fill="#3386ae" stroke="none"/>
+    <path d="M7 11Q8 7 12 6M16 5H17" fill="none" stroke="#eefff7" stroke-width="2.5"/>
+    <path d="M5 16Q8 18 11 15Q16 19 21 15Q24 18 27 16" stroke="#a9fffa" fill="none" stroke-width="1.5"/>
+  </g>
+  <g id="item-57" transform="translate(32)">
+    <title>Pirana</title>
+    <path d="M9 10L14 3L21 9L18 17L21 26L12 24Z" fill="#e95649"/>
+    <path d="M22 14L30 8L28 16L30 24L21 20Z" fill="url(#coral)"/>
+    <path d="M2 14Q8 3 18 9L25 16Q22 26 11 25Q4 24 2 19L9 18Z" fill="url(#night)"/>
+    <path d="M4 20L13 15L22 18Q16 28 7 23Z" fill="url(#coral)" stroke="none"/>
+    <path d="M2 14L6 19L7 15L10 19L11 15Z" stroke="none" fill="#fff7d9"/>
+    <path d="M14 13L20 13L16 18Z" fill="#ffb048" stroke-width="1.2"/>
+    <path d="M9 11L13 10" stroke="#f8c892"/><circle cx="9.5" cy="12.6" r="2" fill="#ff594c" stroke-width="1.2"/>
+  </g>
+  <g id="item-58" transform="translate(64)">
+    <title>Puffer</title>
+    <path d="M20 14L30 9L28 17L30 23L20 20Z" fill="url(#brass)"/>
+    <path d="M4 15L2 10L7 10L8 4L13 7L17 2L19 7L25 6L24 11L28 15L25 19L26 24L21 24L19 29L15 26L9 29L8 24L3 23L5 19L1.5 17Z" fill="url(#sun)"/>
+    <path d="M5 18Q13 14 23 19Q20 26 13 25Q7 24 5 18Z" fill="#fff2c4" stroke="none"/>
+    <use xlink:href="#fisheye" x="9" y="13"/>
+    <path d="M15 12L16 10M21 13L21 12M14 20L19 16L19 20Z" fill="#ff9d26" stroke="#914224" stroke-width="1.6"/>
+    <path d="M4 18L6 17" stroke-width="1.3"/>
+  </g>
+  <g id="item-59" transform="translate(96)">
+    <title>Trout</title>
+    <path d="M10 14L15 5L19 10L24 20L22 27L16 23Z" fill="url(#brass)"/>
+    <path d="M2 13Q12 4 24 15L30 11L28 18L29 25L22 20Q8 23 2 15Z" fill="url(#reef)"/>
+    <path d="M4 15Q13 12 22 18Q11 23 4 15Z" fill="#ffe1a3" stroke="none"/>
+    <path d="M10 11H11M15 12H16M19 14H20M12 15H13" stroke="#753836" stroke-width="1.9"/>
+    <path d="M10 18L16 18L14 22Z" fill="#e9853a" stroke-width="1.2"/>
+    <use xlink:href="#fisheye" x="6.8" y="13"/>
+  </g>
+  <g id="item-60" transform="translate(128)">
+    <title>RainbowTrout</title>
+    <path d="M10 15L16 4L21 8L19 13M11 19L13 26L19 20" fill="#7189db"/>
+    <path d="M2 18Q9 5 23 12L29 6L28 14L30 21L23 17Q9 25 2 20Z" fill="url(#lagoon)"/>
+    <path d="M4 19Q9 15 22 16Q10 24 4 19Z" fill="url(#pearl)" stroke="none"/>
+    <path d="M6 17Q12 13 23 14.5" stroke="#ff6f99" stroke-width="3.1" fill="none"/>
+    <path d="M11 12L12 12M16 11L17 11M20 12H20.4" stroke="#36366b" stroke-width="1.5"/>
+    <path d="M10 17L14 20L16 16Z" fill="#ffdc92" stroke="none"/>
+    <use xlink:href="#fisheye" x="7" y="16"/>
+  </g>
+  <g id="item-61" transform="translate(160)">
+    <title>Red Catfish</title>
+    <path d="M10 10L16 4L19 11M13 18L19 25L22 18" fill="#c13e48"/>
+    <path d="M3 15Q9 4 22 13Q26 16 28 9Q32 17 26 21Q22 24 19 21Q12 23 5 20Z" fill="url(#coral)"/>
+    <path d="M4 17L18 18Q12 24 5 19Z" fill="#ffd396" stroke="none"/>
+    <path d="M7 16Q2 14 2 9M6 18Q1 23 5 28M11 18Q16 23 11 29" stroke-width="2.8" fill="none"/>
+    <path d="M7 16Q2 14 2 9M6 18Q1 23 5 28M11 18Q16 23 11 29" stroke="#ffc684" stroke-width="1.15" fill="none"/>
+    <use xlink:href="#fisheye" x="9" y="13"/>
+    <path d="M14 14L19 15L15 19Z" fill="#9e3335" stroke="none"/>
+  </g>
+  <g id="item-62" transform="translate(192)">
+    <title>Bass</title>
+    <path d="M8 11L12 4L14 7L18 4L22 11L17 18L21 25L11 23Z" fill="#73974e"/>
+    <path d="M2 14Q11 3 23 14L30 10L28 16L30 23L22 19Q12 28 3 20L6 17L2 17Z" fill="url(#reef)"/>
+    <path d="M5 19Q12 15 22 18Q12 25 5 19Z" fill="#ffefb5" stroke="none"/>
+    <path d="M10 14L22 15L18 18L15 17L12 19Z" fill="#195440" stroke="none"/>
+    <path d="M10 10Q13 15 9 19" fill="none" stroke="#345631" stroke-width="1.25"/>
+    <use xlink:href="#fisheye" x="6.8" y="13"/>
+  </g>
+  <g id="item-63" transform="translate(224)">
+    <title>MartianSquid</title>
+    <path d="M10 17Q9 23 3 23M13 18Q16 27 9 29M17 18Q23 24 17 29M20 17Q29 19 27 26" stroke-width="5.4" fill="none"/>
+    <path d="M10 17Q9 23 3 23M13 18Q16 27 9 29M17 18Q23 24 17 29M20 17Q29 19 27 26" stroke="#ff8bab" stroke-width="2.6" fill="none"/>
+    <path d="M5 12L15 1.5L26 12L22 12L23 19Q15 23 8 19L9 12Z" fill="url(#violet)"/>
+    <path d="M10 11L15 5L14 11Z" fill="#ffe7cc" stroke="none"/>
+    <use xlink:href="#fisheye" x="12" y="15.5"/><use xlink:href="#fisheye" x="19" y="15.5"/>
+  </g>
+  <g id="item-64" transform="translate(0 32)">
+    <title>Black Bass</title>
+    <path d="M7 11L11 4L13 7L17 4L22 11M11 20L19 27L20 20" fill="#6a669b"/>
+    <path d="M2 14Q9 3 22 12L30 8L28 16L30 23L23 19Q11 27 3 20L7 17L2 17Z" fill="url(#night)"/>
+    <path d="M5 19Q12 18 21 18Q11 24 5 19Z" fill="#c6d6cb" stroke="none"/>
+    <path d="M9 10Q16 8 21 13L13 12ZM9 15L12 14L21 15L14 18Z" fill="#ade3d8" stroke="none"/>
+    <path d="M12 15L17 16L14 21Z" fill="#373958" stroke-width="1.3"/>
+    <use xlink:href="#fisheye" x="6.8" y="13"/>
+  </g>
+  <g id="item-65" transform="translate(32 32)">
+    <title>Barandy</title>
+    <path d="M7 17L9 6L14 10L18 3L22 12L25 15L21 24L12 26Z" fill="url(#coral)"/>
+    <path d="M2 17Q9 6 22 13L29 6L28 14L30 21L23 18Q15 25 3 22Z" fill="url(#sun)"/>
+    <path d="M4 20Q11 22 19 18L12 22L5 22ZM11 12L18 11L15 14Z" fill="#fff5c3" stroke="none"/>
+    <path d="M11 15L16 17L19 14L22 16M11 18L15 20" fill="none" stroke="#984131" stroke-width="1.6"/>
+    <path d="M7 21Q8 25 3 27M10 21Q14 25 9 28" fill="none" stroke="#f08e38" stroke-width="1.9"/>
+    <use xlink:href="#fisheye" x="7" y="16"/>
+  </g>
+  <g id="item-66" transform="translate(64 32)">
+    <title>Man-o'-War</title>
+    <path d="M9 13Q14 20 4 25M15 14C8 20 24 24 14 29M21 13Q18 19 25 26M24 13Q29 15 28 20" fill="none" stroke-width="4.3"/>
+    <path d="M9 13Q14 20 4 25M15 14C8 20 24 24 14 29M21 13Q18 19 25 26M24 13Q29 15 28 20" fill="none" stroke="#b485ec" stroke-width="2.2"/>
+    <path d="M2 14Q3 8 10 7L12 4L15 5L19 2L22 5L24 4L26 9Q32 10 28 15Q19 19 6 18Z" fill="url(#violet)"/>
+    <path d="M3 13Q10 10 20 11L29 12Q26 17 10 17Z" fill="url(#sea)" stroke="none"/>
+    <path d="M7 13Q16 10 23 12" fill="none" stroke="#e2f5ff"/>
+    <path d="M13 8L18 5L16 9Z" fill="#fff0eb" stroke="none"/>
+  </g>
+  <g id="item-67" transform="translate(96 32)">
+    <title>Flying Fish</title>
+    <path d="M11 13Q16 3 27 2L20 10L15 14Z" fill="url(#lagoon)"/>
+    <path d="M2 16Q8 8 22 15L30 10L28 17L30 25L22 19Q9 22 2 17Z" fill="url(#sea)"/>
+    <path d="M4 17L23 17Q10 22 4 17Z" fill="#fff4c9" stroke="none"/>
+    <path d="M10 15Q22 14 24 29L17 26L12 27Z" fill="url(#pearl)"/>
+    <path d="M12 17L20 25M12 17L15 24" fill="none" stroke="#4173a1" stroke-width="1.3"/>
+    <use xlink:href="#fisheye" x="6.7" y="15"/>
+  </g>
+  <g id="item-68" transform="translate(128 32)">
+    <title>Blowfish</title>
+    <path d="M21 17L30 10L29 23Z" fill="#eb8246"/>
+    <path d="M4 15Q4 6 15 5L20 2L21 7Q28 11 25 20Q22 28 14 28Q5 28 4 20L1.5 18Z" fill="url(#lagoon)"/>
+    <path d="M5 19Q13 11 24 18Q23 27 14 27Q7 27 5 19Z" fill="url(#pearl)" stroke="none"/>
+    <path d="M13 9L14 10M18 8L19 9M21 12L22 13" stroke="#246480"/>
+    <path d="M13 17L19 15L18 21Z" stroke="#7b4539" stroke-width="1.4" fill="url(#sun)"/>
+    <path d="M3 18H6" stroke="#c1433e"/>
+    <use xlink:href="#fisheye" x="8.5" y="13"/>
+  </g>
+  <g id="item-69" transform="translate(160 32)">
+    <title>Sea Bream</title>
+    <path d="M7 10L11 4L14 6L17 3L20 7L23 6L22 13L20 23L13 28L9 23Z" fill="#ee6758"/>
+    <path d="M2 17Q9 1 23 13L30 8L28 16L30 22L23 18Q13 31 2 17Z" fill="url(#rose)"/>
+    <path d="M4 18L21 18Q14 27 4 18Z" fill="#ffd7a3" stroke="none"/>
+    <path d="M12 10L13 11M17 11L18 12M14 14L15 15" stroke="#ffefbb" stroke-width="1.7"/>
+    <path d="M10 12Q13 16 9 19L16 17" fill="none" stroke="#98234a" stroke-width="1.5"/>
+    <use xlink:href="#fisheye" x="7.5" y="14"/>
+  </g>
+  <g id="item-70" transform="translate(192 32)">
+    <title>Sea Bass</title>
+    <path d="M9 12L11 5L14 7L17 4L19 8L22 7L21 12L22 24L12 22Z" fill="url(#sea)"/>
+    <path d="M2 15Q10 6 22 13L30 9L28 16L30 23L22 18Q9 24 2 20L6 17Z" fill="url(#pearl)"/>
+    <path d="M3 15Q12 6 24 15L10 15Z" fill="#4689b4" stroke="none"/>
+    <path d="M10 14L12 16L23 16M10 17L14 21L15 17" stroke="#295177" stroke-width="1.5" fill="#a3e4ed"/>
+    <use xlink:href="#fisheye" x="6.8" y="14.7"/>
+  </g>
+  <g id="item-71" transform="translate(224 32)">
+    <title>Black Porgy</title>
+    <path d="M6 13L9 5L13 6L16 3L20 7L23 7L21 17L23 23L11 28L10 21Z" fill="url(#night)"/>
+    <path d="M2 17Q9 2 22 12L30 7L28 16L30 21L23 18Q13 31 2 17Z" fill="url(#iron)"/>
+    <path d="M9 10L12 9L14 23L11 22ZM15 9L18 10L19 21L16 23ZM20 11L23 13L22 18L21 19Z" fill="#35365a" stroke="none"/>
+    <path d="M6 19L15 22L10 21Z" fill="#bbe6fa" stroke="none"/>
+    <use xlink:href="#fisheye" x="7" y="14"/>
+  </g>
+
+  <g id="item-72" transform="translate(0 64)">
+    <title>Octopus</title>
+    <path d="M12 17Q8 28 3 22M14 19Q16 28 10 28M18 18Q18 29 24 27M21 17Q24 23 29 19" fill="none" stroke-width="5.6"/>
+    <path d="M12 17Q8 28 3 22M14 19Q16 28 10 28M18 18Q18 29 24 27M21 17Q24 23 29 19" fill="none" stroke="#ff785f" stroke-width="2.8"/>
+    <path d="M7 12Q4 2 16 2Q28 2 25 12L24 16Q16 24 8 16Z" fill="url(#rose)"/>
+    <path d="M10 8L13 5L16 5" stroke="#ffe2b7" fill="none"/>
+    <use xlink:href="#fisheye" x="11.8" y="12.4"/><use xlink:href="#fisheye" x="20" y="12.4"/>
+    <ellipse cx="16" cy="17" rx="3.3" ry="3" fill="#733251" stroke="#ffb881" stroke-width="2"/>
+  </g>
+  <g id="item-73" transform="translate(32 64)">
+    <title>Angler</title>
+    <path d="M15 14Q15 1 8 3Q4 3 5 8" stroke-width="3.4" fill="none"/>
+    <path d="M15 14Q15 1 8 3Q4 3 5 8" stroke="#84beb5" stroke-width="1.3" fill="none"/>
+    <circle cx="5" cy="8" r="3.5" fill="#ffef75" stroke-width="1.9"/>
+    <path d="M4 16Q14 6 23 15L30 11L28 20L30 26L22 23Q17 32 4 26L3 24L10 22Z" fill="url(#violet)"/>
+    <path d="M4 16L16 20L10 25L4 25L9 22Z" fill="#451939" stroke-width="1"/>
+    <path d="M4 16L8 16L8 20ZM9 17L12 18L11 21ZM6 25L9 21L10 25ZM11 24L13 21L14 23Z" fill="#ffeccb" stroke="none"/>
+    <use xlink:href="#fisheye" x="13" y="14"/>
+    <path d="M19 18L24 20L19 25Z" fill="#774182" stroke="none"/>
+  </g>
+  <g id="item-74" transform="translate(64 64)">
+    <title>Devilfish</title>
+    <path d="M8 16C4 18 1.8 11 4 10M13 18C7 19 11 29 3 26M18 19Q19 30 13 28M21 19Q22 28 27 25M22 16Q31 18 28 10" stroke-width="5.2" fill="none"/>
+    <path d="M8 16C4 18 1.8 11 4 10M13 18C7 19 11 29 3 26M18 19Q19 30 13 28M21 19Q22 28 27 25M22 16Q31 18 28 10" stroke-width="2.65" stroke="#cc97f0" fill="none"/>
+    <path d="M7 12L7 2L13 6L19 6L25 2L24 16L16 23L8 16Z" fill="url(#night)"/>
+    <path d="M9 9L15 13L12 16ZM23 9L17 13L20 16Z" fill="#ffdb4a" stroke="none"/>
+    <path d="M13 17L16 21L19 17Z" fill="#ffa36f" stroke="none"/>
+  </g>
+  <g id="item-75" transform="translate(96 64)">
+    <title>Spearfish</title>
+    <path d="M11 14L14 6L25 3L20 14L16 22L10 27Z" fill="url(#sea)"/>
+    <path d="M15 12L18 7M18 12L22 6" fill="none" stroke="#7eeaef" stroke-width="1.4"/>
+    <path d="M1.5 20L10 14Q18 9 23 14L30 7L28 16L30 23L23 18Q16 21 11 18Z" fill="url(#lagoon)"/>
+    <path d="M4 19L13 16L24 16Q18 19 12 17Z" fill="#fff0cd" stroke="none"/>
+    <use xlink:href="#fisheye" x="12" y="15"/>
+    <path d="M16 17L21 22L17 16Z" fill="#ffca64" stroke-width="1"/>
+  </g>
+  <g id="item-76" transform="translate(128 64)">
+    <title>Whale</title>
+    <path d="M9 10Q8 4 4 5M10 9Q13 2 16 4" stroke="#81def3" stroke-width="3" fill="none"/>
+    <path d="M2 16Q5 6 15 11Q21 15 23 12L20 6Q24 6 26 9L30 5Q31 13 27 15Q23 28 11 27Q1 27 2 16Z" fill="url(#sea)"/>
+    <path d="M3 20Q8 23 18 20Q15 27 8 25Q4 24 3 20Z" fill="url(#pearl)" stroke="none"/>
+    <path d="M14 19Q18 19 22 24L16 25Z" fill="#3c62a9" stroke-width="1.5"/>
+    <use xlink:href="#fisheye" x="8.4" y="16.5"/>
+  </g>
+  <g id="item-77" transform="translate(160 64)">
+    <title>Mackerel</title>
+    <path d="M10 14L14 7L19 11L20 18L24 24L16 22Z" fill="#57aeac"/>
+    <path d="M2 18Q11 5 23 13L30 8L28 15L30 21L23 17Q11 25 2 18Z" fill="url(#lagoon)"/>
+    <path d="M4 18L23 15Q11 23 4 18Z" fill="url(#pearl)" stroke="none"/>
+    <path d="M10 12L12 15M14 11L16 14M18 11L20 14" stroke="#20567a" stroke-width="1.9"/>
+    <use xlink:href="#fisheye" x="7" y="15.8"/>
+  </g>
+  <g id="item-78" transform="translate(192 64)">
+    <title>Part A · Drive gear</title>
+    <path d="M13 2H19L20 6L23 7L27 5L30 10L27 13V18L30 21L27 26L23 24L20 26L19 30H13L12 26L9 24L5 26L2 21L5 18V13L2 10L5 5L9 7L12 6Z" fill="url(#brass)"/>
+    <circle cx="16" cy="16" r="8" fill="url(#iron)" stroke="#783822" stroke-width="1.7"/>
+    <path d="M12 14L16 11L20 14V18L16 21L12 18Z" fill="#36283a" stroke="none"/>
+    <path d="M8 12Q10 7 15 7" fill="none" stroke="#fff1ab"/>
+  </g>
+  <g id="item-79" transform="translate(224 64)">
+    <title>Part B · Piston</title>
+    <g transform="rotate(35 16 16)">
+      <path d="M13 12H19V23A5 5 0 1 1 13 23Z" fill="url(#iron)"/>
+      <circle cx="16" cy="26.5" r="2" fill="#332538" stroke="none"/>
+      <rect x="7" y="4" width="18" height="13" rx="2" fill="url(#brass)"/>
+      <path d="M7 8H25M7 11H25" stroke="#793b2d" stroke-width="1.6"/>
+      <path d="M10 6H18" stroke="#fff6c1"/>
+      <use xlink:href="#rivet" x="16" y="14"/>
+    </g>
+  </g>
+  <g id="item-80" transform="translate(0 96)">
+    <title>Part C · Spring</title>
+    <path d="M7 5L22 7Q28 9 23 14L16 16Q25 16 24 22L20 27" stroke-width="5.6" stroke="#39273a" fill="none"/>
+    <path d="M7 5L22 7Q28 9 23 14L16 16Q25 16 24 22L20 27" stroke-width="2.6" stroke="#a17561" fill="none"/>
+    <path d="M21 4L9 9Q4 12 9 14L15 15L23 12L9 18Q4 21 9 23L15 24L23 21L10 28" stroke-width="6.1" fill="none"/>
+    <path d="M21 4L9 9Q4 12 9 14L15 15L23 12L9 18Q4 21 9 23L15 24L23 21L10 28" stroke-width="3.3" stroke="#eeb352" fill="none"/>
+    <path d="M9 10L16 7M9 19L16 16M11 27L17 24" stroke="#fffae7" stroke-width="1.8"/>
+  </g>
+  <g id="item-81" transform="translate(32 96)">
+    <title>Part D · Impeller</title>
+    <path d="M16 17Q4 8 15 2Q21 1 24 6L18 17Q30 8 30 21Q28 27 22 26L15 19Q13 33 4 25Q0 21 4 16Z" fill="url(#iron)"/>
+    <path d="M15 14L17 5L21 6ZM20 16L27 17L26 21ZM12 19L6 24L4 20Z" fill="#ffda76" stroke="none"/>
+    <circle cx="16" cy="16" r="5" fill="url(#brass)"/>
+    <use xlink:href="#rivet" x="16" y="16"/>
+  </g>
+  <g id="item-82" transform="translate(64 96)">
+    <title>Part E · Pressure gauge</title>
+    <path d="M12 19H20V30H12Z" fill="url(#iron)"/>
+    <circle cx="16" cy="14" r="12" fill="url(#brass)"/>
+    <circle cx="16" cy="14" r="8.5" fill="url(#pearl)" stroke-width="1.6"/>
+    <path d="M9 14H11M11 9L12 10M16 7V9M23 14H21" stroke="#4d4a65" stroke-width="1.5"/>
+    <path d="M12 19L21 9L17 18Z" fill="#d53636" stroke="#a83629" stroke-width="1"/>
+    <use xlink:href="#rivet" x="16" y="16"/>
+  </g>
+  <g id="item-83" transform="translate(96 96)">
+    <title>Part F · Ignition coil</title>
+    <path d="M11 6V2H20V7M11 25V30H20V25" fill="url(#iron)"/>
+    <rect x="7" y="7" width="17" height="18" rx="3" fill="url(#coral)"/>
+    <path d="M8 14L23 11M8 19L23 16M8 24L23 21" stroke="#792d38" stroke-width="2"/>
+    <path d="M11 12L16 11M11 17L16 16M11 22L16 21" stroke="#ffd484"/>
+    <path d="M5 5H26V9H5ZM5 23H26V27H5Z" fill="url(#brass)" stroke-width="1.9"/>
+  </g>
+  <g id="item-84" transform="translate(128 96)">
+    <title>Part G · Pipe elbow</title>
+    <path d="M5 27V14Q5 5 16 5H27V15H20Q15 15 15 20V27Z" fill="url(#brass)"/>
+    <path d="M8 20V14Q8 8 17 8H21" stroke="#fff2ae" stroke-width="2.4" fill="none"/>
+    <path d="M3 23H17V29H3ZM23 3H29V17H23Z" fill="url(#iron)"/>
+    <path d="M5 25H11M25 5V11" stroke="#fafff8" stroke-width="1.3"/>
+  </g>
+  <g id="item-85" transform="translate(160 96)">
+    <title>Part H · Flywheel</title>
+    <path d="M6 10L26 22M6 22L26 10M16 5V27" stroke-width="5.8" fill="none"/>
+    <path d="M6 10L26 22M6 22L26 10M16 5V27" stroke-width="2.8" stroke="#adbfda" fill="none"/>
+    <circle cx="16" cy="16" r="11.5" stroke-width="6.5" fill="none"/>
+    <circle cx="16" cy="16" r="11.5" stroke="url(#coral)" stroke-width="3.8" fill="none"/>
+    <circle cx="16" cy="16" r="5" fill="url(#brass)"/>
+    <use xlink:href="#rivet" x="16" y="16"/>
+    <path d="M6 11Q9 5 15 5" stroke="#ffd897" fill="none" stroke-width="1.7"/>
+  </g>
+  <g id="item-86" transform="translate(192 96)">
+    <title>Horseradish</title>
+    <path d="M17 16C6 13 13 1 15 2Q20 4 19 10Q23 3 30 5Q30 12 23 13Q30 14 29 20Q21 21 17 16Z" fill="url(#reef)"/>
+    <path d="M18 15L25 8M18 13L16 6" stroke="#327234" stroke-width="1.5"/>
+    <path d="M20 13Q23 20 12 24Q7 26 2 30Q6 24 6 19Q8 9 16 10Z" fill="url(#pearl)"/>
+    <path d="M16 21L13 18M10 21L7 19M19 18L16 15" stroke="#af8352" stroke-width="1.5"/>
+    <path d="M9 16L13 13" stroke="#fff" stroke-width="2.5"/>
+  </g>
+  <g id="item-87" transform="translate(224 96)">
+    <title>Faerie Tiara</title>
+    <path d="M13 17Q3 17 2 5Q11 5 15 14L16 16L17 14Q21 5 30 5Q29 17 19 17Z" fill="url(#pearl)"/>
+    <path d="M4 13L12 18L16 5L20 18L28 13L25 26Q16 22 7 26Z" fill="url(#brass)"/>
+    <path d="M16 10L21 17L16 25L11 17Z" fill="url(#rose)" stroke="#772449" stroke-width="1.5"/>
+    <path d="M16 14L14 17M7 18L9 21M25 18L23 21" stroke="#fff3ba" stroke-width="1.7"/>
+    <circle cx="16" cy="5" r="2.7" fill="#ffefa2" stroke-width="1.7"/>
+  </g>
+  <g id="item-88" transform="translate(0 128)">
+    <title>Skill Ink</title>
+    <path d="M15 19Q12 4 30 2Q29 9 25 10L27 11Q23 16 15 19Z" fill="url(#lagoon)"/>
+    <path d="M12 23L25 7" stroke="#fcf5c2" stroke-width="2"/>
+    <path d="M7 14H17L18 18L23 21V27L19 30H6L2 27V21L7 18Z" fill="url(#sea)"/>
+    <path d="M4 23Q8 20 14 23L21 22L20 27H5Z" fill="#282249" stroke="none"/>
+    <path d="M5 13H19V18H5Z" fill="url(#brass)" stroke-width="2"/>
+    <path d="M6 22L10 20M6 26L7 27" stroke="#fffadf" stroke-width="2.2"/>
+  </g>
+  <g id="item-89" transform="translate(32 128)">
+    <title>Flower Jewel</title>
+    <path d="M16 2Q22 1 22 9Q30 7 30 14Q30 19 24 20Q28 28 20 29L16 25Q10 32 6 26L8 20Q1 20 2 13Q3 8 10 9Q10 2 16 2Z" fill="url(#rose)"/>
+    <path d="M16 5V12M6 13L12 15M10 25L14 19M22 25L18 19M26 13L20 15" stroke="#ffab98" stroke-width="2.2"/>
+    <path d="M16 8L23 13L20 21L12 21L9 13Z" fill="url(#sun)" stroke="#853342" stroke-width="1.6"/>
+    <path d="M16 11L20 15L16 20L12 15Z" fill="#74f6e5" stroke="#316589" stroke-width="1.4"/>
+    <path d="M14 15L16 13" stroke="#fff" stroke-width="1.7"/>
+  </g>
+  <g id="item-90" transform="translate(64 128)">
+    <title>Rakda Meat</title>
+    <path d="M16 18L8 24Q7 31 4 29Q1 28 3 25Q0 21 6 21L13 14Z" fill="#ffefc8"/>
+    <path d="M7 13L15 5Q23 0 28 8Q33 15 25 22Q20 27 13 24Q6 20 7 13Z" fill="url(#coral)"/>
+    <path d="M11 10Q5 13 10 20Q16 28 21 21Q24 17 19 12Q15 8 11 10Z" fill="#e24f4a" stroke="#ffe2a9" stroke-width="2.5"/>
+    <ellipse cx="14.6" cy="16.5" rx="2.8" ry="3.4" fill="#ffefd0" stroke="#ab353a" stroke-width="1.3"/>
+    <path d="M19 6Q24 5 26 10" stroke="#ffd48c" fill="none" stroke-width="2.1"/>
+  </g>
+  <g id="item-91" transform="translate(96 128)">
+    <title>Water Jug</title>
+    <path d="M19 12Q29 6 29 15Q29 22 23 23L20 20Q25 19 25 15Q25 12 20 17Z" fill="url(#brass)" stroke-width="2"/>
+    <path d="M6 4H21L19 11Q29 21 20 29H9Q0 22 10 11Z" fill="url(#lagoon)"/>
+    <path d="M8 14Q14 17 22 14L24 19Q14 22 6 19Z" fill="#ffd26b" stroke="#813a2a" stroke-width="1.4"/>
+    <path d="M5 4Q13 1 22 4L21 8H8Z" fill="url(#brass)" stroke-width="2"/>
+    <path d="M11 12L13 10M8 22L11 26" stroke="#e3ffff" stroke-width="2.5"/>
+    <path d="M13 17L15 19L17 17L15 15Z" fill="#af5632" stroke="none"/>
+  </g>
+</svg>

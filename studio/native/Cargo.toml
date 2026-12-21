@@ -1,0 +1,92 @@
+[package]
+name = "bof3-hd-studio"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "9df5dcc5d75b15823a133c8e618b28188d9f03fa", default-features = false }
+bof3-emi = { git = "https://github.com/raulcorreia7/bof3-tools.git", rev = "dfe822c37e5bf35e644136c2997334a902fb3d4c" }
+bof3-formats = { git = "https://github.com/raulcorreia7/bof3-tools.git", rev = "dfe822c37e5bf35e644136c2997334a902fb3d4c" }
+psx-render = { git = "https://github.com/raulcorreia7/bof3-tools.git", rev = "dfe822c37e5bf35e644136c2997334a902fb3d4c", default-features = false }
+psx-formats = { git = "https://github.com/raulcorreia7/bof3-player.git", rev = "b3ede14c8b3db8be52046e146c9cf9358357360b", default-features = false, features = ["std"] }
+sha2 = "0.10"
+zip = { version = "4", default-features = false, features = ["deflate"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "tiff"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+csv = "1"
+hex = { version = "0.4", features = ["serde"] }
+toml = "0.8"
+hound = "3.5"
+claxon = "0.4.3"
+aifc = "0.7"
+glam = "0.30"
+gltf = { version = "1.4", default-features = false, features = [
+    "utils", "KHR_materials_specular", "KHR_materials_unlit", "KHR_texture_transform",
+] }
+web-time = "1.1"
+base64 = "0.22"
+percent-encoding = "2"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "9df5dcc5d75b15823a133c8e618b28188d9f03fa" }
+rfd = "0.15"
+open = "5"
+tempfile = "3"
+rodio = { version = "0.20", default-features = false, features = ["wav", "vorbis"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "9df5dcc5d75b15823a133c8e618b28188d9f03fa", default-features = false, features = [
+    "web-browser", "cpu-boot", "accessibility", "app-drag", "text-edit", "virtual-list",
+    "svg", "svg-raster", "partial-damage", "retained-paint", "png", "embedded-fonts",
+    "aat", "autohint", "tt-hinting",
+] }
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+serde-wasm-bindgen = "0.6"
+flate2 = "1"
+gloo-timers = { version = "0.3", features = ["futures"] }
+web-sys = { version = "0.3", features = [
+  "VideoFrame", "VideoFrameCopyToOptions", "VideoPixelFormat", "PlaneLayout",
+  "MediaRecorder", "MediaStream", "MediaStreamTrack", "BlobEvent", "MediaRecorderOptions",
+  "CanvasCaptureMediaStreamTrack", "MediaStreamAudioDestinationNode", "MediaElementAudioSourceNode",
+  "AudioContext", "BaseAudioContext", "OfflineAudioContext", "AudioContextState", "AudioBuffer", "AudioBufferSourceNode",
+  "AudioScheduledSourceNode", "AudioDestinationNode", "AudioNode", "GainNode", "AudioParam",
+  "IdbFactory", "IdbDatabase", "IdbOpenDbRequest", "IdbRequest", "IdbTransaction", "IdbTransactionMode",
+  "IdbObjectStore", "IdbVersionChangeEvent", "IdbObjectStoreParameters", "DomException", "DomStringList",
+  "Crypto", "HtmlBodyElement", "FilePropertyBag", "CssStyleDeclaration", "Navigator",
+  "Blob", "BlobPropertyBag", "CanvasRenderingContext2d", "Document", "Element",
+  "Event", "EventTarget", "File", "FileList", "Headers", "History", "HtmlAnchorElement",
+  "HtmlAudioElement", "HtmlCanvasElement", "HtmlElement", "HtmlInputElement",
+  "HtmlMediaElement", "HtmlVideoElement", "ImageData", "Location", "MediaError",
+  "Node", "Performance", "Request", "RequestInit", "Response", "Storage",
+  "TimeRanges", "Url", "UrlSearchParams", "Window", "XmlHttpRequest", "XmlHttpRequestResponseType"
+] }
+
+[profile.release]
+strip = true
+lto = "thin"
+
+[build-dependencies]
+serde_json = "1"
+
+[profile.web-dev]
+inherits = "dev"
+debug = 0
+
+[profile.web-dev.package."*"]
+opt-level = 1
+
+[profile.web]
+inherits = "release"
+opt-level = 3
+strip = "debuginfo"
+lto = true
+codegen-units = 1

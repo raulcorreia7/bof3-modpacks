@@ -1,0 +1,5 @@
+api_version = 1
+id = "faithful-items"
+name = "Faithful Items"
+description = "4× inventory icons reconstructed from the eight shared sprites on the original disc."
+textures = true

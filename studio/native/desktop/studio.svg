@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Studio</title>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#141d2e"/>
+  <path d="M17 81l47 24 47-24v10l-47 24-47-24z" fill="#64588a"/>
+  <path d="M17 62l47 24 47-24v10l-47 24-47-24z" fill="#a99aef"/>
+  <path d="M64 13l47 30-47 33-47-33z" fill="#ffd68a"/>
+  <path d="M64 13l16 30H48z" fill="#ffefc2"/>
+  <path d="M48 43h32L64 76z" fill="#ed904f"/>
+  <path d="M80 43h31L64 76z" fill="#be5441"/>
+</svg>

@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Open this project in Studio or play its recommended Enhanced mix."""
+
+import os
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+hint = here / ".tools"
+fallback = here / hint.read_text(encoding="utf-8") if hint.is_file() else here / "tools"
+tools = Path(os.environ.get("BOF3_STUDIO_MODS") or fallback).expanduser().resolve()
+os.environ.update(BOF3_STUDIO_ROOT=str(here.parent), BOF3_STUDIO_MODS=str(tools))
+config = here / ".python"
+python = here / config.read_text(encoding="utf-8") if config.is_file() else None
+os.environ.setdefault(
+    "BOF3_STUDIO_PYTHON",
+    os.path.abspath(python) if python and os.access(python, os.X_OK) else sys.executable,
+)
+if Path(__file__).name == "run-play":
+    if not (tools / "studio/__main__.py").is_file():
+        sys.exit(
+            "Set BOF3_STUDIO_MODS to the mods checkout or reinstall the shortcuts."
+        )
+    # Keep relative CLI paths anchored at the caller, independent of the checkout.
+    os.environ["PYTHONPATH"] = str(tools) + (
+        os.pathsep + os.environ["PYTHONPATH"] if os.getenv("PYTHONPATH") else ""
+    )
+    args = sys.argv[1:]
+    options = args[: args.index("--")] if "--" in args else args
+    flags = {arg.partition("=")[0] for arg in options}
+    if not flags.intersection({"--control", "--media-only", "--edition", "--packs"}):
+        defaults = ["--edition", "revamp"]
+        portraits = here.parent / "editions/rework/packs/rework-portraits-01.pk4"
+        if portraits.is_file() and not flags.intersection(
+            {"--group", "--mix", "--texture", "--textures-json", "--override"}
+        ):
+            defaults.extend(["--mix", "portraits=rework"])
+        args = defaults + args
+    python = os.environ["BOF3_STUDIO_PYTHON"]
+    os.execlp(python, python, "-P", "-m", "studio", "launch", *args)
+
+if len(sys.argv) > 1:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Open this project in BOF3 Studio")
+    parser.add_argument("--tab", help="Studio tool, for example home, effects, field or compare")
+    requested = parser.parse_args().tab
+    if requested:
+        os.environ["BOF3_STUDIO_TAB"] = requested
+os.environ.setdefault("BOF3_STUDIO_TAB", "textures")
+os.chdir(tools if tools.is_dir() else here)
+editor = here / "bof3-hd-studio"
+os.execl(editor, str(editor))

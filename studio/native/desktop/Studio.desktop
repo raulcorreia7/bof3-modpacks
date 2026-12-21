@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=BOF3 Studio
+Comment=Browse, edit and test a local asset library
+Exec=python3 -c "from pathlib import Path; import os, sys; os.execl(Path(sys.argv[1]).with_name('run-studio'), 'run-studio')" %k
+Icon=applications-graphics
+Terminal=false
+Categories=Graphics;2DGraphics;RasterGraphics;
