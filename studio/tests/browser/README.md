@@ -42,8 +42,8 @@ The field test imports an edited hold for area 061. It checks the tick count,
 compares the two playback clocks and requires undo to restore the original
 PNG and timing archive byte for byte.
 
-A running audio clock and nonzero decoded samples are required. This measures playback in the browser, independent of
-the host's speaker volume.
+A running audio clock and nonzero decoded samples are required. This measures
+playback in the browser, independent of the host's speaker volume.
 
 Use a new private directory for each `--screenshots` run. It may contain
 game artwork. Omit the option for a pass without retained images.
