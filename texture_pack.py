@@ -46,6 +46,14 @@ chroma_smooth = true
 """
 
 
+def capture_key(width: int, height: int, pixels: bytes) -> str:
+    """Enhanced identifies the native RGBA words, including the PS1 blend bit."""
+    digest = 14695981039346656037
+    for byte in pixels:
+        digest = ((digest ^ byte) * 1099511628211) & 0xFFFFFFFFFFFFFFFF
+    return f"{width}x{height}-{digest:016x}"
+
+
 def chunk(kind: bytes, data: bytes) -> bytes:
     return (
         struct.pack(">I", len(data))
@@ -89,28 +97,59 @@ def read_capture(path: Path) -> tuple[int, int, bytes]:
 
 def padded_rgb(path: Path) -> tuple[int, int, bytes]:
     width, height, data = read_capture(path)
-    pixels = [data[i : i + 4] for i in range(0, len(data), 4)]
-    rgb = bytearray(width * height * 3)
-    covered = [any(pixel) for pixel in pixels]
-    colors: list[bytes | None] = [None] * (width * height)
-    queue: deque[int] = deque()
-    for i, pixel in enumerate(pixels):
-        if covered[i]:
-            colors[i] = pixel[:3]
-            queue.append(i)
-    if not queue:
-        return width, height, bytes(rgb)
+    return padded_pixels(width, height, data)
+
+
+def _fill_rgba(width: int, height: int, data: bytes) -> bytearray:
+    """Keep preparation available with just the standard library."""
+    filled = bytearray(data)
+    colors = memoryview(filled).cast("I")
+    queue = deque(i for i, color in enumerate(colors) if color)
     while queue:
         index = queue.popleft()
         x, y = index % width, index // width
         for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
-            if 0 <= nx < width and 0 <= ny < height:
-                ni = ny * width + nx
-                if colors[ni] is None:
-                    colors[ni] = colors[index]
-                    queue.append(ni)
-    for i, color in enumerate(colors):
-        rgb[i * 3 : i * 3 + 3] = color if color is not None else b"\0\0\0"
+            if not (0 <= nx < width and 0 <= ny < height):
+                continue
+            ni = ny * width + nx
+            if not colors[ni]:
+                colors[ni] = colors[index]
+                queue.append(ni)
+    colors.release()
+    return filled
+
+
+def _nearest_rgba(width: int, height: int, data: bytes) -> bytearray:
+    try:
+        import numpy as np
+    except ModuleNotFoundError as error:
+        if error.name != "numpy":
+            raise
+        return _fill_rgba(width, height, data)
+
+    pixels = np.frombuffer(data, dtype=np.uint32)
+    if pixels.all() or not pixels.any():
+        return bytearray(data)
+
+    # Rank by Manhattan distance, then row-major source index, matching the
+    # multi-source queue even on ties. Each axis needs two prefix minima.
+    count = pixels.size
+    source = np.arange(count, dtype=np.int64)
+    ranks = np.where(pixels, source, (width + height) * count).reshape(height, width)
+    for length in (width, height):
+        offset = np.arange(length, dtype=np.int64) * count
+        left = np.minimum.accumulate(ranks - offset, axis=1) + offset
+        right = np.minimum.accumulate((ranks + offset)[:, ::-1], axis=1)
+        ranks = np.minimum(left, right[:, ::-1] - offset).T
+    return bytearray(pixels[ranks % count])
+
+
+def padded_pixels(width: int, height: int, data: bytes) -> tuple[int, int, bytes]:
+    """Carry nearest nonzero RGBA through empty texels before resampling."""
+    if width < 0 or height < 0 or len(data) != width * height * 4:
+        raise ValueError(f"Expected {width}x{height} RGBA, got {len(data)} bytes")
+    rgb = _nearest_rgba(width, height, data)
+    del rgb[3::4]
     return width, height, bytes(rgb)
 
 

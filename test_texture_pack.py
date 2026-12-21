@@ -5,8 +5,9 @@ import tomllib
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
-from texture_pack import main, write_rgb_png
+from texture_pack import main, padded_pixels, write_rgb_png
 
 
 def capture(
@@ -17,6 +18,32 @@ def capture(
 
 
 class TexturePackTest(unittest.TestCase):
+    def test_padding_uses_row_major_ties_across_both_axes(self):
+        def nearest(colors, seeds, width, i):
+            if not seeds:
+                return bytes(3)
+
+            def distance(j):
+                return abs(i % width - j % width) + abs(i // width - j // width)
+
+            return colors[min(seeds, key=distance)][:3]
+
+        for width, height in ((3, 3), (2, 4), (5, 1), (1, 5)):
+            cells = range(width * height)
+            colors = [bytes((i, 2 * i, 3 * i, 255 - 51 * (i % 6))) for i in cells]
+            for mask in range(1 << len(cells)):
+                seeds = [i for i in cells if mask & (1 << i)]
+                data = b"".join(colors[i] if i in seeds else bytes(4) for i in cells)
+                rgb = b"".join(nearest(colors, seeds, width, i) for i in cells)
+                expected = (width, height, rgb)
+                self.assertEqual(padded_pixels(width, height, data), expected)
+                with patch.dict("sys.modules", numpy=None):
+                    self.assertEqual(padded_pixels(width, height, data), expected)
+
+    def test_padding_validates_rgba_extent(self):
+        with self.assertRaisesRegex(ValueError, "2x3 RGBA"):
+            padded_pixels(2, 3, bytes(23))
+
     def test_prepare_and_build(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from texture_pack import capture_key
+
 
 def read_area(directory):
     entries = json.loads((directory / "emi.json").read_text())["entries"]
@@ -38,11 +40,8 @@ def rgba(words):
 
 def capture(directory, pixels, x, row):
     raw = pixels.tobytes()
-    digest = 14695981039346656037
-    for byte in raw:
-        digest = ((digest ^ byte) * 1099511628211) & 0xFFFFFFFFFFFFFFFF
     height, width = pixels.shape[:2]
-    key = f"{width}x{height}-{digest:016x}"
+    key = capture_key(width, height, raw)
     info = {
         "id": key,
         "width": width,
