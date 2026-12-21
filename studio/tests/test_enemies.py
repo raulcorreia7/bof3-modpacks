@@ -8,6 +8,7 @@ from studio.actors.enemies import (
     battle_entries,
     bounds,
     draw,
+    enemy_record,
     lookup,
     myria,
     render,
@@ -19,6 +20,15 @@ class EnemyTests(unittest.TestCase):
     record = struct.pack(
         "<BBBBBBBBHBBbbBB", 1, 3, 3, 0, 2, 0, 128, 1, 2, 1, 128, -1, -2, 255, 255
     )
+
+    def test_raw_enemy_comparison_ignores_neighbors_but_requires_every_byte(self):
+        block = bytes(0x48) + bytes([1]) * 0x88 + bytes([2]) * 0x88
+        self.assertEqual(enemy_record(block, 1), bytes([2]) * 0x88)
+        self.assertNotEqual(enemy_record(block, 0), enemy_record(block, 1))
+        with self.assertRaises(ValueError):
+            enemy_record(block[:-1], 1)
+        with self.assertRaises(ValueError):
+            enemy_record(block, -1)
 
     def test_animation_timing_and_invalid_loop(self):
         frames, steps, loop = animation(self.record, [(2, 2)])
