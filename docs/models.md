@@ -16,9 +16,9 @@ preview.
    A shows **Legacy 1×** using the extracted texture, original vertex colors and
    nearest sampling. B shows the selection. Both panes follow one camera.
 3. Drag to orbit. Right-drag or enable **Pan** to move. Scroll over a detail to
-   zoom towards it. Use **Top**, **Isometric** and **Fit view** to orient the
-   scene. During movement the viewer reduces the render size when needed and
-   restores detail once the camera settles.
+   zoom towards it. Maps opens in isometric view; use **Top**, **Isometric** and
+   **Fit view** to reorient the scene. During movement the viewer reduces the
+   render size when needed and restores detail once the camera settles.
 4. Toggle **Wireframe**, **Nearest** or **Bilinear**, and **PBR light**. Turn
    **Sun** to see how normals respond. A stays fixed. To experiment with the
    original by itself, choose **Legacy 1×** and opt in with **Apply to Legacy**.
