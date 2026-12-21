@@ -47,8 +47,6 @@ Import, backup and checksum verification keep asset bytes on the device. Choosin
 
 Use desktop Studio for ZIP64 or projects exceeding the browser's 256 MiB import limit. Desktop and browser Studio read older `.bof3.json.gz` backups. These backups lack full processing ancestry, so each stored revision becomes an independent input.
 
-To test both checksum paths after building the web pages, run `python3 studio/tests/browser/projects_lan.py` from `mods` using the [browser test environment](../studio/tests/browser/README.md). It intercepts every page request locally and checks that changing bytes while recomputing the ZIP CRC still causes import to fail.
-
 ## Command line
 
 Run from the `mods` directory with Studio's Python environment. Choose unused ZIP filenames. Replace `$ROOT`, `$DEST` and the example files with your paths. The CLI writes JSON to standard output. The local list includes absolute paths for previews. The source archive stores portable names.
