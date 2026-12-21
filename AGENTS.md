@@ -10,11 +10,7 @@ shared `main` or `enhanced` checkout as a workspace.
 - Mods target Enhanced, not Classic. Base hook/script work on the `enhanced` branch patterns and
   validate packs with `python3 build.py`, `test_packs.py`, `test_locales.py`, and the relevant
   tests.
-- Keep pack boundaries explicit and packs composable and replaceable: one concern per pack,
-  validated manifests, deterministic generated files, and plain domain-facing names without
-  unnecessary `Bof3`/`BOF3_` prefixes.
-- Model pack options and profiles with explicit data/schemas instead of ad-hoc flags; keep
-  compatibility checks and failure messages plain.
 - Retail game fixes belong in `bof3-decomp` `main` via pull request first, then sync through
   `bof3-decomp` `enhanced` into the ports.
+- Follow [CONTRIBUTING.md](CONTRIBUTING.md) for pack and engineering rules.
 - Never commit game data, retail assets, local paths, or generated build output.
