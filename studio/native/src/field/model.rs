@@ -259,6 +259,10 @@ impl Area {
         self.actors.as_deref().unwrap_or_default()
     }
 
+    pub(in crate::field) fn vram(&self) -> &Vram {
+        &self.stage.vram
+    }
+
     pub fn battle_value(&self, cell: usize) -> Option<u8> {
         self.battle
             .cells(self.bundle.width, self.bundle.height)
