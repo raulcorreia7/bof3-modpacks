@@ -19,6 +19,10 @@ with or endorsement from Capcom. *Breath of Fire* is a Capcom trademark.
 [Mod Packs releases](https://github.com/raulcorreia7/bof3-mods/releases) ·
 [Changelog](CHANGELOG.md)
 
+This repository is the pack source and build tree. Published pack archives and the public
+`catalog.toml` live in the [bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases);
+legacy preview tags and the `v0.3.0` source tag here are kept for history.
+
 The [full pipeline](docs/pipeline.md) prepares 20 interchangeable 4× editions.
 A complete USA build has 236 texture archives and three display presets per
 edition. [Mix & play](docs/play.md) can narrow that selection to the exact
