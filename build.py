@@ -69,7 +69,11 @@ SCRIPT_PACKS = (
     "shared-training",
     "tactical-hard",
 )
-DATA_PACKS = ("modern-atmosphere",)
+DATA_PACKS = ("modern-atmosphere", "brightmaps")
+DATA_PACK_INDEXES = {
+    "modern-atmosphere": "atmosphere.toml",
+    "brightmaps": "brightmaps.toml",
+}
 
 DESCRIPTIONS = {
     "languages": "Menu languages: English, Portuguese, German, French, Italian, Spanish, Russian, Polish, Japanese, Chinese and Korean.",
@@ -190,11 +194,17 @@ def validate_data_entry(path: str) -> None:
         or entry.as_posix() != path
     ):
         raise ValueError(f"Invalid archive path: {path}")
-    if path in ("mod.toml", "README.md", "atmosphere.toml"):
+    if path in (
+        "mod.toml",
+        "README.md",
+        "atmosphere.toml",
+        "brightmaps.toml",
+        "mapping.toml",
+    ):
         return
     if (
         len(entry.parts) == 2
-        and entry.parts[0] == "presets"
+        and entry.parts[0] in ("presets", "rules")
         and entry.suffix == ".toml"
     ):
         return
@@ -208,8 +218,9 @@ def data_entries(key: str) -> dict[str, bytes]:
         rel = file_path.relative_to(root).as_posix()
         validate_data_entry(rel)
         entries[rel] = file_path.read_bytes()
-    if "mod.toml" not in entries or "atmosphere.toml" not in entries:
-        raise ValueError(f"Data pack {key} is missing mod.toml or atmosphere.toml")
+    index_name = DATA_PACK_INDEXES.get(key)
+    if "mod.toml" not in entries or index_name is None or index_name not in entries:
+        raise ValueError(f"Data pack {key} is missing mod.toml or {index_name}")
     return entries
 
 

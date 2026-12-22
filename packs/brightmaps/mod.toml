@@ -1,0 +1,9 @@
+schema = 1
+id = "brightmaps"
+name = "Brightmaps"
+version = "1.0.0"
+author = "BOF3"
+category = "brightmaps"
+description = "Declarative spectral brightmap rules and legacy-to-modern lighting mappings."
+brightmaps = "brightmaps.toml"
+mapping = "mapping.toml"

@@ -1,0 +1,35 @@
+schema = 1
+id = "beacons-and-windows"
+name = "Beacons and Windows"
+category = "world"
+description = "Rhapala lighthouse beacon and warm glowing windows."
+
+[[rules]]
+id = "lighthouse-beacon"
+name = "Rhapala Lighthouse Beacon"
+profile = "warm_flame"
+description = "Golden harbor lighthouse lens and beam core, keyword-gated to protect neutral UI whites."
+keywords = ["lighthouse", "beacon", "rhapala", "harbor_light", "signal_lamp"]
+hue_ranges = [[28.0, 62.0]]
+min_saturation = 0.24
+min_luma = 0.55
+min_alpha = 64
+gain = 1.85
+tint_rgb = "#FFD78B"
+softness = 0.35
+auto_spectral = false
+
+[[rules]]
+id = "glowing-window"
+name = "Glowing Window"
+profile = "warm_flame"
+description = "Warm lit cottage and town window panes without triggering neutral borders or UI frames."
+keywords = ["window", "lit_window", "glow_window", "stained_glass", "pane"]
+hue_ranges = [[24.0, 58.0]]
+min_saturation = 0.28
+min_luma = 0.52
+min_alpha = 64
+gain = 1.40
+tint_rgb = "#FFE099"
+softness = 0.40
+auto_spectral = false

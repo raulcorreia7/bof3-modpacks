@@ -1,0 +1,715 @@
+#!/usr/bin/env python3
+"""Deterministic companion brightmap generator driven by schema = 1 TOML rules.
+
+Generates linear emissive companion PNGs (`<stem>_e.png` or `<stem>_brightmap.png`)
+from user-extracted or artist-authored PNG directories, optional side-by-side preview
+contact sheets (`source | brightmap | additive preview`), and optional deterministic
+`schema = 1` `.pk4` archives via `pack_writer.write_pack`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import re
+import sys
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from pack_writer import write_pack
+from tools.modernize_assets import (
+    FORBIDDEN_MOVIE_RE,
+    clamp01,
+    clamp_byte,
+    encode_png,
+    load_rgba,
+    luma_grid,
+    rgb_to_hsv,
+    rgba_sha256,
+    toml_str,
+)
+
+DEFAULT_RULES_INDEX = ROOT / "packs" / "brightmaps" / "brightmaps.toml"
+SUPPORTED_SUFFIXES = ("_e", "_brightmap")
+TOKEN_SEP_RE = re.compile(r"[^a-z0-9]+")
+
+
+@dataclass(frozen=True)
+class BrightmapProtection:
+    alpha_cutoff: int = 64
+    ui_flat_white_luma: float = 0.85
+    ui_flat_white_max_sat: float = 0.14
+    ui_neutral_region_sat: float = 0.12
+    ui_neutral_coverage: float = 0.90
+    ui_bright_neutral_coverage: float = 0.15
+    hdr_gain_min: float = 0.0
+    hdr_gain_max: float = 4.0
+    default_hdr_gain: float = 1.0
+    excluded_keywords: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class BrightmapRule:
+    id: str
+    name: str
+    profile: str
+    keywords: tuple[str, ...]
+    hue_ranges: tuple[tuple[float, float], ...]
+    min_saturation: float
+    min_luma: float
+    min_alpha: int
+    gain: float
+    tint_rgb: str
+    softness: float
+    auto_spectral: bool
+
+
+@dataclass(frozen=True)
+class BrightmapConfig:
+    index_path: Path
+    rule_files: tuple[Path, ...]
+    mapping_path: Path | None
+    protection: BrightmapProtection
+    rules: tuple[BrightmapRule, ...]
+    excluded_spells: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class BrightmapResult:
+    source: str
+    output: str
+    key: str
+    sha256: str
+    width: int
+    height: int
+    status: str
+    matched_rules: tuple[str, ...]
+    effective_gain: float
+    lit_pixels: int
+    total_pixels: int
+
+
+def _normalize_token_text(text: str) -> str:
+    return TOKEN_SEP_RE.sub("_", text.lower()).strip("_")
+
+
+def _matches_keyword(normalized_stem: str, keyword: str) -> bool:
+    norm_kw = _normalize_token_text(keyword)
+    if not norm_kw:
+        return False
+    return (
+        re.search(rf"(?:^|_){re.escape(norm_kw)}(?:_|$)", normalized_stem) is not None
+    )
+
+
+def clamp_hdr_gain(value: float, protection: BrightmapProtection) -> float:
+    if not math.isfinite(value):
+        raise ValueError(f"HDR emissive gain must be finite, got {value!r}")
+    return max(protection.hdr_gain_min, min(protection.hdr_gain_max, value))
+
+
+def load_brightmap_config(index_path: Path = DEFAULT_RULES_INDEX) -> BrightmapConfig:
+    if not index_path.is_file():
+        raise FileNotFoundError(f"Brightmap rules index not found: {index_path}")
+    data = tomllib.loads(index_path.read_text(encoding="utf-8"))
+    if data.get("schema") != 1:
+        raise ValueError(f"Expected schema = 1 in {index_path}")
+
+    prot_raw = data.get("protection", {})
+    protection = BrightmapProtection(
+        alpha_cutoff=int(prot_raw.get("alpha_cutoff", 64)),
+        ui_flat_white_luma=float(prot_raw.get("ui_flat_white_luma", 0.85)),
+        ui_flat_white_max_sat=float(prot_raw.get("ui_flat_white_max_sat", 0.14)),
+        ui_neutral_region_sat=float(prot_raw.get("ui_neutral_region_sat", 0.12)),
+        ui_neutral_coverage=float(prot_raw.get("ui_neutral_coverage", 0.90)),
+        ui_bright_neutral_coverage=float(
+            prot_raw.get("ui_bright_neutral_coverage", 0.15)
+        ),
+        hdr_gain_min=float(prot_raw.get("hdr_gain_min", 0.0)),
+        hdr_gain_max=float(prot_raw.get("hdr_gain_max", 4.0)),
+        default_hdr_gain=float(prot_raw.get("default_hdr_gain", 1.0)),
+        excluded_keywords=tuple(prot_raw.get("excluded_keywords", ())),
+    )
+
+    rules: list[BrightmapRule] = []
+    rule_files: list[Path] = []
+    excluded_spells: list[str] = []
+    base_dir = index_path.parent
+    for entry in data.get("rule_files", ()):
+        rel = entry["file"]
+        rule_path = base_dir / rel
+        rule_files.append(rule_path)
+        doc = tomllib.loads(rule_path.read_text(encoding="utf-8"))
+        if doc.get("schema") != 1:
+            raise ValueError(f"Expected schema = 1 in {rule_path}")
+        for raw in doc.get("rules", ()):
+            hue_ranges = tuple(
+                (float(lo), float(hi)) for lo, hi in raw.get("hue_ranges", ())
+            )
+            rules.append(
+                BrightmapRule(
+                    id=str(raw["id"]),
+                    name=str(raw["name"]),
+                    profile=str(raw.get("profile", "default")),
+                    keywords=tuple(str(k) for k in raw.get("keywords", ())),
+                    hue_ranges=hue_ranges,
+                    min_saturation=float(raw["min_saturation"]),
+                    min_luma=float(raw["min_luma"]),
+                    min_alpha=int(raw.get("min_alpha", protection.alpha_cutoff)),
+                    gain=float(raw.get("gain", 1.0)),
+                    tint_rgb=str(raw["tint_rgb"]),
+                    softness=float(raw.get("softness", 0.35)),
+                    auto_spectral=bool(raw.get("auto_spectral", False)),
+                )
+            )
+        for excl in doc.get("exclusions", ()):
+            excluded_spells.extend(str(s) for s in excl.get("spells", ()))
+
+    mapping_rel = data.get("mapping")
+    mapping_path = (base_dir / str(mapping_rel)) if mapping_rel else None
+    if mapping_path is not None and not mapping_path.is_file():
+        mapping_path = None
+
+    return BrightmapConfig(
+        index_path=index_path,
+        rule_files=tuple(rule_files),
+        mapping_path=mapping_path,
+        protection=protection,
+        rules=tuple(rules),
+        excluded_spells=tuple(excluded_spells),
+    )
+
+
+def select_rules(
+    rel_path: str, config: BrightmapConfig
+) -> tuple[str, tuple[BrightmapRule, ...]]:
+    stem = Path(rel_path).with_suffix("").as_posix()
+    normalized = _normalize_token_text(stem)
+
+    for kw in config.protection.excluded_keywords:
+        if _matches_keyword(normalized, kw):
+            return "excluded", ()
+    for spell in config.excluded_spells:
+        if _matches_keyword(normalized, spell):
+            return "excluded", ()
+
+    matched: list[tuple[int, BrightmapRule]] = []
+    for rule in config.rules:
+        lengths = [
+            len(_normalize_token_text(kw))
+            for kw in rule.keywords
+            if _matches_keyword(normalized, kw)
+        ]
+        if lengths:
+            matched.append((max(lengths), rule))
+
+    if matched:
+        max_len = max(length for length, _ in matched)
+        # Prefer compound matches (e.g. dragon_shrine over bare dragon).
+        max_is_compound = any(
+            "_" in _normalize_token_text(kw)
+            for rule in (r for lng, r in matched if lng == max_len)
+            for kw in rule.keywords
+            if _matches_keyword(normalized, kw)
+        )
+        if max_is_compound:
+            chosen = [rule for length, rule in matched if length == max_len]
+        else:
+            chosen = [rule for _, rule in matched]
+        return "matched", tuple(chosen)
+
+    auto_rules = tuple(rule for rule in config.rules if rule.auto_spectral)
+    return "auto", auto_rules
+
+
+def _hue_in_ranges(hue: float, ranges: tuple[tuple[float, float], ...]) -> bool:
+    for lo, hi in ranges:
+        if lo <= hue <= hi:
+            return True
+    return False
+
+
+def generate_brightmap(
+    width: int,
+    height: int,
+    rgba: bytes | bytearray,
+    *,
+    rel_path: str = "",
+    config: BrightmapConfig | None = None,
+    hdr_gain: float = 1.0,
+) -> tuple[bytearray, str, tuple[str, ...], float, int]:
+    """Generate a linear RGB brightmap buffer for decoded RGBA pixels."""
+    cfg = config if config is not None else load_brightmap_config()
+    prot = cfg.protection
+    clamped_global = clamp_hdr_gain(hdr_gain, prot)
+
+    mode, active_rules = select_rules(rel_path, cfg)
+    total = width * height
+    out_rgb = bytearray(total * 3)
+    if mode == "excluded" or not active_rules:
+        return out_rgb, mode, (), clamped_global, 0
+
+    luma = luma_grid(width, height, rgba)
+    opaque = 0
+    neutral_opaque = 0
+    bright_neutral = 0
+    for i in range(total):
+        p = i * 4
+        if rgba[p + 3] < prot.alpha_cutoff:
+            continue
+        opaque += 1
+        r = rgba[p] / 255.0
+        g = rgba[p + 1] / 255.0
+        b = rgba[p + 2] / 255.0
+        _, sat, _ = rgb_to_hsv(r, g, b)
+        if sat <= prot.ui_neutral_region_sat:
+            neutral_opaque += 1
+            if luma[i] >= prot.ui_flat_white_luma - 0.05:
+                bright_neutral += 1
+
+    if (
+        mode == "auto"
+        and opaque > 0
+        and neutral_opaque / opaque >= prot.ui_neutral_coverage
+        and bright_neutral / opaque >= prot.ui_bright_neutral_coverage
+    ):
+        return out_rgb, "ui_suppressed", (), clamped_global, 0
+
+    rule_gains = [
+        (rule, clamp_hdr_gain(rule.gain * clamped_global, prot))
+        for rule in active_rules
+    ]
+    used_ids: set[str] = set()
+    peak_gain = max((eff for _, eff in rule_gains), default=clamped_global)
+    lit_pixels = 0
+
+    for i in range(total):
+        p = i * 4
+        alpha = rgba[p + 3]
+        if alpha < prot.alpha_cutoff:
+            continue
+        r = rgba[p] / 255.0
+        g = rgba[p + 1] / 255.0
+        b = rgba[p + 2] / 255.0
+        hue, sat, _ = rgb_to_hsv(r, g, b)
+        lum = luma[i]
+        if lum >= prot.ui_flat_white_luma and sat <= prot.ui_flat_white_max_sat:
+            continue
+
+        best_r = 0
+        best_g = 0
+        best_b = 0
+        for rule, eff_gain in rule_gains:
+            if alpha < rule.min_alpha:
+                continue
+            if lum < rule.min_luma or sat < rule.min_saturation:
+                continue
+            if rule.hue_ranges and not _hue_in_ranges(hue, rule.hue_ranges):
+                continue
+            lum_t = clamp01((lum - rule.min_luma) / max(1e-5, 1.0 - rule.min_luma))
+            sat_t = clamp01(
+                (sat - rule.min_saturation) / max(1e-5, 1.0 - rule.min_saturation)
+            )
+            soft = clamp01(rule.softness)
+            gate = (soft + (1.0 - soft) * lum_t) * (soft + (1.0 - soft) * sat_t)
+            intensity = gate * eff_gain
+            if intensity <= 0.0:
+                continue
+            cr = clamp_byte(r * intensity * 255.0)
+            cg = clamp_byte(g * intensity * 255.0)
+            cb = clamp_byte(b * intensity * 255.0)
+            if cr or cg or cb:
+                used_ids.add(rule.id)
+                best_r = max(best_r, cr)
+                best_g = max(best_g, cg)
+                best_b = max(best_b, cb)
+
+        if best_r or best_g or best_b:
+            out = i * 3
+            out_rgb[out] = best_r
+            out_rgb[out + 1] = best_g
+            out_rgb[out + 2] = best_b
+            lit_pixels += 1
+
+    status = mode if lit_pixels > 0 else f"{mode}_unlit"
+    ordered_ids = tuple(rule.id for rule, _ in rule_gains if rule.id in used_ids)
+    return out_rgb, status, ordered_ids, peak_gain, lit_pixels
+
+
+def _blit_scaled_panel(
+    canvas: bytearray,
+    canvas_w: int,
+    ox: int,
+    oy: int,
+    panel_w: int,
+    panel_h: int,
+    src_w: int,
+    src_h: int,
+    pixels: bytes | bytearray,
+    *,
+    channels: int,
+    bg_rgb: tuple[int, int, int] = (18, 22, 30),
+    additive: bytes | bytearray | None = None,
+) -> None:
+    for py in range(panel_h):
+        sy = min(src_h - 1, (py * src_h) // panel_h)
+        for px in range(panel_w):
+            sx = min(src_w - 1, (px * src_w) // panel_w)
+            si = sy * src_w + sx
+            sp = si * channels
+            if channels == 4:
+                a = pixels[sp + 3] / 255.0
+                r = pixels[sp] * a + bg_rgb[0] * (1.0 - a)
+                g = pixels[sp + 1] * a + bg_rgb[1] * (1.0 - a)
+                b = pixels[sp + 2] * a + bg_rgb[2] * (1.0 - a)
+            else:
+                r = float(pixels[sp])
+                g = float(pixels[sp + 1])
+                b = float(pixels[sp + 2])
+            if additive is not None:
+                ap = si * 3
+                r += additive[ap]
+                g += additive[ap + 1]
+                b += additive[ap + 2]
+            dp = ((oy + py) * canvas_w + (ox + px)) * 3
+            canvas[dp] = clamp_byte(r)
+            canvas[dp + 1] = clamp_byte(g)
+            canvas[dp + 2] = clamp_byte(b)
+
+
+def build_preview_sheet(
+    rows: list[tuple[int, int, bytes | bytearray, bytes | bytearray]],
+    *,
+    min_tile: int = 64,
+    max_tile: int = 160,
+    pad: int = 6,
+    divider: int = 2,
+) -> tuple[int, int, bytearray]:
+    """Render a side-by-side RGB contact sheet: source | brightmap | additive preview."""
+    if not rows:
+        return 1, 1, bytearray((18, 22, 30))
+
+    panel_dims: list[tuple[int, int]] = []
+    for w, h, _, _ in rows:
+        longest = max(w, h, 1)
+        if longest < min_tile:
+            scale = min_tile / longest
+        elif longest > max_tile:
+            scale = max_tile / longest
+        else:
+            scale = 1.0
+        panel_dims.append((max(1, round(w * scale)), max(1, round(h * scale))))
+
+    col_w = max(pw for pw, _ in panel_dims)
+    canvas_w = pad * 2 + col_w * 3 + (pad + divider) * 2
+    canvas_h = pad + sum(ph + pad for _, ph in panel_dims)
+
+    bg = (18, 22, 30)
+    sep = (42, 50, 66)
+    canvas = bytearray(canvas_w * canvas_h * 3)
+    for i in range(0, len(canvas), 3):
+        canvas[i : i + 3] = bytes(bg)
+
+    y = pad
+    col_stride = col_w + pad + divider
+    div1_x = col_w + pad + (pad // 2) - 1
+    div2_x = col_w * 2 + pad * 2 + divider + (pad // 2) - 1
+    for (w, h, src_rgba, em_rgb), (pw, ph) in zip(rows, panel_dims, strict=True):
+        dx = (col_w - pw) // 2
+        _blit_scaled_panel(
+            canvas, canvas_w, pad + dx, y, pw, ph, w, h, src_rgba, channels=4, bg_rgb=bg
+        )
+        _blit_scaled_panel(
+            canvas,
+            canvas_w,
+            pad + col_stride + dx,
+            y,
+            pw,
+            ph,
+            w,
+            h,
+            em_rgb,
+            channels=3,
+            bg_rgb=bg,
+        )
+        _blit_scaled_panel(
+            canvas,
+            canvas_w,
+            pad + col_stride * 2 + dx,
+            y,
+            pw,
+            ph,
+            w,
+            h,
+            src_rgba,
+            channels=4,
+            bg_rgb=bg,
+            additive=em_rgb,
+        )
+        for ry in range(y, y + ph):
+            for sep_x in (div1_x, div2_x):
+                for sx in range(divider):
+                    cx = sep_x + sx
+                    if 0 <= cx < canvas_w:
+                        dp = (ry * canvas_w + cx) * 3
+                        canvas[dp : dp + 3] = bytes(sep)
+        y += ph + pad
+    return canvas_w, canvas_h, canvas
+
+
+def _format_manifest_toml(
+    *,
+    pack_id: str,
+    name: str,
+    version: str,
+    suffix: str,
+    hdr_gain: float,
+    results: list[BrightmapResult],
+    unique_count: int,
+) -> str:
+    lines = [
+        "schema = 1",
+        f"id = {toml_str(pack_id)}",
+        f"name = {toml_str(name)}",
+        f"version = {toml_str(version)}",
+        'category = "brightmaps"',
+        "brightmaps = true",
+        f"suffix = {toml_str(suffix)}",
+        f"hdr_gain = {hdr_gain:.2f}",
+        f"source_files = {len(results)}",
+        f"unique_maps = {unique_count}",
+        "",
+    ]
+    for item in results:
+        rules_toml = ", ".join(toml_str(r) for r in item.matched_rules)
+        lines.extend(
+            [
+                "[[maps]]",
+                f"source = {toml_str(item.source)}",
+                f"output = {toml_str(item.output)}",
+                f"key = {toml_str(item.key)}",
+                f"sha256 = {toml_str(item.sha256)}",
+                f"width = {item.width}",
+                f"height = {item.height}",
+                f"status = {toml_str(item.status)}",
+                f"effective_gain = {item.effective_gain:.2f}",
+                f"lit_pixels = {item.lit_pixels}",
+                f"total_pixels = {item.total_pixels}",
+                f"rules = [{rules_toml}]",
+                "",
+            ]
+        )
+    return "\n".join(lines)
+
+
+def generate_directory(
+    input_dir: Path,
+    output_dir: Path,
+    *,
+    rules_index: Path = DEFAULT_RULES_INDEX,
+    suffix: str = "_e",
+    hdr_gain: float = 1.0,
+    pack_out: Path | None = None,
+    pack_id: str = "brightmaps-generated",
+    name: str = "Generated Brightmaps",
+    version: str = "1.0.0",
+    preview: bool = False,
+    preview_path: Path | None = None,
+    pure_python: bool = False,
+) -> list[BrightmapResult]:
+    if suffix not in SUPPORTED_SUFFIXES:
+        raise ValueError(
+            f"Unsupported suffix {suffix!r}; use one of {SUPPORTED_SUFFIXES}"
+        )
+    if not input_dir.is_dir():
+        raise FileNotFoundError(f"Input directory not found: {input_dir}")
+
+    config = load_brightmap_config(rules_index)
+    clamped_gain = clamp_hdr_gain(hdr_gain, config.protection)
+
+    all_files = sorted(p for p in input_dir.rglob("*") if p.is_file())
+    for file_path in all_files:
+        rel = file_path.relative_to(input_dir).as_posix()
+        if FORBIDDEN_MOVIE_RE.search(rel):
+            raise ValueError(f"Forbidden movie asset in input directory: {rel}")
+
+    png_files = [p for p in all_files if p.suffix.lower() == ".png"]
+    output_dir.mkdir(parents=True, exist_ok=True)
+    results: list[BrightmapResult] = []
+    preview_rows: list[tuple[int, int, bytes | bytearray, bytes | bytearray]] = []
+    unique_blobs: dict[str, bytes] = {}
+
+    for png_path in png_files:
+        rel_path = png_path.relative_to(input_dir)
+        rel_posix = rel_path.as_posix()
+        width, height, rgba = load_rgba(png_path, pure_python=pure_python)
+        digest = rgba_sha256(width, height, rgba)
+        key = digest[:16]
+        em_rgb, status, matched_rules, effective_gain, lit_pixels = generate_brightmap(
+            width,
+            height,
+            rgba,
+            rel_path=rel_posix,
+            config=config,
+            hdr_gain=clamped_gain,
+        )
+        blob = encode_png(width, height, em_rgb, rgba=False, pure_python=pure_python)
+        out_rel = rel_path.with_name(f"{rel_path.stem}{suffix}.png")
+        out_file = output_dir / out_rel
+        out_file.parent.mkdir(parents=True, exist_ok=True)
+        out_file.write_bytes(blob)
+
+        pack_media_rel = f"media/emissive/{key}{suffix}.png"
+        unique_blobs.setdefault(pack_media_rel, blob)
+
+        results.append(
+            BrightmapResult(
+                source=rel_posix,
+                output=out_rel.as_posix(),
+                key=key,
+                sha256=digest,
+                width=width,
+                height=height,
+                status=status,
+                matched_rules=matched_rules,
+                effective_gain=effective_gain,
+                lit_pixels=lit_pixels,
+                total_pixels=width * height,
+            )
+        )
+        if preview or preview_path is not None:
+            preview_rows.append((width, height, rgba, em_rgb))
+
+    manifest_bytes = _format_manifest_toml(
+        pack_id=pack_id,
+        name=name,
+        version=version,
+        suffix=suffix,
+        hdr_gain=clamped_gain,
+        results=results,
+        unique_count=len(unique_blobs),
+    ).encode("utf-8")
+    (output_dir / "brightmaps-manifest.toml").write_bytes(manifest_bytes)
+
+    if preview or preview_path is not None:
+        sheet_w, sheet_h, sheet_rgb = build_preview_sheet(preview_rows)
+        sheet_bytes = encode_png(
+            sheet_w, sheet_h, sheet_rgb, rgba=False, pure_python=pure_python
+        )
+        dest_preview = (
+            preview_path
+            if preview_path is not None
+            else output_dir / "brightmaps_preview.png"
+        )
+        dest_preview.parent.mkdir(parents=True, exist_ok=True)
+        dest_preview.write_bytes(sheet_bytes)
+
+    if pack_out is not None:
+        entries: dict[str, bytes] = dict(unique_blobs)
+        entries["brightmaps.toml"] = config.index_path.read_bytes()
+        entries["brightmaps-manifest.toml"] = manifest_bytes
+        if config.mapping_path is not None:
+            entries["mapping.toml"] = config.mapping_path.read_bytes()
+        for rule_file in config.rule_files:
+            entries[f"rules/{rule_file.name}"] = rule_file.read_bytes()
+        entries["mod.toml"] = (
+            "schema = 1\n"
+            f"id = {toml_str(pack_id)}\n"
+            f"name = {toml_str(name)}\n"
+            f"version = {toml_str(version)}\n"
+            'category = "brightmaps"\n'
+            'description = "Generated companion brightmaps with schema 1 rules and UI protection."\n'
+            "brightmaps = true\n"
+        ).encode()
+        pack_out.parent.mkdir(parents=True, exist_ok=True)
+        write_pack(pack_out, entries)
+
+    return results
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input_dir", type=Path, help="Directory of source PNG textures")
+    parser.add_argument(
+        "output_dir", type=Path, help="Output directory for companion brightmap PNGs"
+    )
+    parser.add_argument(
+        "--rules",
+        type=Path,
+        default=DEFAULT_RULES_INDEX,
+        help="Path to schema = 1 brightmaps.toml index",
+    )
+    parser.add_argument(
+        "--suffix",
+        choices=SUPPORTED_SUFFIXES,
+        default="_e",
+        help="Companion filename suffix (_e or _brightmap)",
+    )
+    parser.add_argument(
+        "--gain",
+        type=float,
+        default=1.0,
+        help="Global HDR emissive gain multiplier (clamped by rule bounds)",
+    )
+    parser.add_argument(
+        "--preview",
+        action="store_true",
+        help="Write side-by-side contact sheet (source | brightmap | additive preview)",
+    )
+    parser.add_argument(
+        "--preview-out",
+        type=Path,
+        help="Optional custom output path for the preview PNG",
+    )
+    parser.add_argument(
+        "--pack",
+        type=Path,
+        help="Optional output path for deterministic schema = 1 .pk4 archive",
+    )
+    parser.add_argument("--id", dest="pack_id", default="brightmaps-generated")
+    parser.add_argument("--name", default="Generated Brightmaps")
+    parser.add_argument("--version", default="1.0.0")
+    parser.add_argument(
+        "--pure-python",
+        action="store_true",
+        help="Force pure-Python PNG codec fallback",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    results = generate_directory(
+        args.input_dir,
+        args.output_dir,
+        rules_index=args.rules,
+        suffix=args.suffix,
+        hdr_gain=args.gain,
+        pack_out=args.pack,
+        pack_id=args.pack_id,
+        name=args.name,
+        version=args.version,
+        preview=args.preview,
+        preview_path=args.preview_out,
+        pure_python=args.pure_python,
+    )
+    print(f"Generated {len(results)} brightmap companion files in {args.output_dir}")
+    if args.preview or args.preview_out is not None:
+        dest = (
+            args.preview_out
+            if args.preview_out is not None
+            else args.output_dir / "brightmaps_preview.png"
+        )
+        print(f"Wrote preview contact sheet {dest}")
+    if args.pack is not None:
+        print(f"Wrote deterministic pack {args.pack}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

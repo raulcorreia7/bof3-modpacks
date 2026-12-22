@@ -56,6 +56,18 @@ The tool writes:
 It uses Pillow and NumPy when installed and falls back to a deterministic pure-Python PNG codec
 otherwise. Identical input textures are deduplicated by SHA-256 automatically.
 
+For standalone companion brightmaps (`_e.png` or `_brightmap.png`) with spectral gating, flat-white
+UI/text protection, and an optional side-by-side contact sheet, run `tools/generate_brightmaps.py`
+against the declarative `schema = 1` rules in [`packs/brightmaps/`](../packs/brightmaps/README.md):
+
+```sh
+make brightmaps INPUT=my-textures OUT=build/brightmaps
+python3 tools/generate_brightmaps.py my-textures build/brightmaps --suffix _e --preview --pack mods/my-brightmaps.pk4
+```
+
+See [`packs/brightmaps/mapping.toml`](../packs/brightmaps/mapping.toml) for the full
+legacy-to-modern lighting mapping cross-referenced with `packs/modern-atmosphere/`.
+
 ## 4. Tune area lighting, weather, and particles
 
 Edit the plain `schema = 1` TOML files under `packs/modern-atmosphere/presets/` to adjust mood,
