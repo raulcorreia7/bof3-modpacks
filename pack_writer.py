@@ -1,8 +1,41 @@
 """Write reproducible ZIP and PK4 archives."""
 
+import os
+import subprocess
+import time
 import zipfile
+from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parent
+
+
+def _zip_date_time() -> tuple[int, int, int, int, int, int]:
+    raw = os.environ.get("SOURCE_DATE_EPOCH")
+    seconds = None
+    if raw:
+        try:
+            seconds = int(raw)
+        except ValueError:
+            seconds = None
+    if seconds is None:
+        try:
+            output = subprocess.check_output(
+                ["git", "-C", str(_REPO_ROOT), "log", "-1", "--format=%ct"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+            seconds = int(output)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            seconds = None
+    if seconds is None:
+        seconds = int(time.time())
+    moment = datetime.fromtimestamp(seconds, tz=timezone.utc)
+    if moment.year < 1980:
+        moment = moment.replace(year=1980, month=1, day=1, hour=0, minute=0, second=0)
+    return (moment.year, moment.month, moment.day, moment.hour, moment.minute, moment.second)
+
 
 _STORED_SUFFIXES = (
     ".png",
@@ -19,11 +52,12 @@ _STORED_SUFFIXES = (
 
 
 def write_pack(pack: Path | BytesIO, entries: dict[str, bytes]) -> None:
+    date_time = _zip_date_time()
     with zipfile.ZipFile(
         pack, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
     ) as archive:
         for path, content in sorted(entries.items()):
-            info = zipfile.ZipInfo(path)
+            info = zipfile.ZipInfo(path, date_time=date_time)
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             info.compress_type = (
