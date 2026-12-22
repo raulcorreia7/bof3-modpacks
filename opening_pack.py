@@ -10,6 +10,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 from pack_writer import write_pack
@@ -33,7 +36,9 @@ def build_opening_pack(
 ) -> tuple[Path, str, int]:
     """Write a deterministic standalone movie PK4 and return `(path, sha256, bytes)`."""
     if not sources:
-        raise ValueError("Provide at least one opening movie stream (720, 1080, or 1440)")
+        raise ValueError(
+            "Provide at least one opening movie stream (720, 1080, or 1440)"
+        )
     entries: dict[str, bytes] = {}
     total = 0
     for tier, source in sorted(sources.items()):
@@ -92,9 +97,47 @@ def format_catalog_entry(
     )
 
 
+def _transcode_to_mpg(source: Path, dest: Path, tier: str) -> None:
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        raise RuntimeError(
+            "ffmpeg is required to transcode non-MPEG-1 video inputs to 60fps MPEG-1"
+        )
+    height = int(tier)
+    cmd = [
+        ffmpeg,
+        "-y",
+        "-i",
+        str(source),
+        "-vf",
+        f"fps=60,scale=-2:{height}",
+        "-c:v",
+        "mpeg1video",
+        "-q:v",
+        "2",
+        "-an",
+        str(dest),
+    ]
+    proc = subprocess.run(cmd, check=False)
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffmpeg failed with exit code {proc.returncode}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="Output .pk4 path")
+    parser.add_argument(
+        "--input",
+        dest="input_video",
+        type=Path,
+        help="Single input video (.mpg used directly; other formats transcoded via ffmpeg)",
+    )
+    parser.add_argument(
+        "--tier",
+        choices=tuple(ALLOWED_TIERS),
+        default="1080",
+        help="Target tier for --input (default: 1080)",
+    )
     parser.add_argument("--mpg-720", type=Path, help="Path to opening-720.mpg")
     parser.add_argument("--mpg-1080", type=Path, help="Path to opening-1080.mpg")
     parser.add_argument("--mpg-1440", type=Path, help="Path to opening-1440.mpg")
@@ -114,13 +157,30 @@ def main(argv: list[str] | None = None) -> int:
         sources["1080"] = args.mpg_1080
     if args.mpg_1440:
         sources["1440"] = args.mpg_1440
-    path, digest, size_bytes = build_opening_pack(
-        sources,
-        args.output,
-        pack_id=args.pack_id,
-        name=args.name,
-        version=args.version,
-    )
+
+    temp_dir: tempfile.TemporaryDirectory[str] | None = None
+    try:
+        if args.input_video is not None:
+            if not args.input_video.is_file():
+                raise FileNotFoundError(f"Input video not found: {args.input_video}")
+            if args.input_video.suffix.lower() in {".mpg", ".mpeg"}:
+                sources[args.tier] = args.input_video
+            else:
+                temp_dir = tempfile.TemporaryDirectory(prefix="opening-60fps-")
+                transcoded = Path(temp_dir.name) / f"opening-{args.tier}.mpg"
+                _transcode_to_mpg(args.input_video, transcoded, args.tier)
+                sources[args.tier] = transcoded
+
+        path, digest, size_bytes = build_opening_pack(
+            sources,
+            args.output,
+            pack_id=args.pack_id,
+            name=args.name,
+            version=args.version,
+        )
+    finally:
+        if temp_dir is not None:
+            temp_dir.cleanup()
     print(f"Wrote {path} ({size_bytes} bytes)")
     print(
         format_catalog_entry(

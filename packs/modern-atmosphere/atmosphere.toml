@@ -1,0 +1,31 @@
+schema = 1
+name = "Modern Atmosphere Presets"
+description = "Artist-editable lighting, weather, and particle profiles. Zero retail data included."
+
+[[presets]]
+id = "dauna-mine"
+file = "presets/dauna-mine.toml"
+
+[[presets]]
+id = "cedar-woods"
+file = "presets/cedar-woods.toml"
+
+[[presets]]
+id = "rhapala"
+file = "presets/rhapala.toml"
+
+[[presets]]
+id = "desert"
+file = "presets/desert.toml"
+
+[[presets]]
+id = "volcano"
+file = "presets/volcano.toml"
+
+[[presets]]
+id = "caer-xhan"
+file = "presets/caer-xhan.toml"
+
+[[presets]]
+id = "camp-night"
+file = "presets/camp-night.toml"

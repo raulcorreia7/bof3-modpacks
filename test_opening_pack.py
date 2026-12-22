@@ -9,7 +9,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from opening_pack import build_opening_pack, format_catalog_entry
+from opening_pack import build_opening_pack, format_catalog_entry, main
 
 
 class OpeningPackTests(unittest.TestCase):
@@ -51,6 +51,22 @@ class OpeningPackTests(unittest.TestCase):
     def test_rejects_empty_sources(self) -> None:
         with tempfile.TemporaryDirectory() as folder, self.assertRaises(ValueError):
             build_opening_pack({}, Path(folder) / "empty.pk4")
+
+    def test_cli_input_mpg_and_missing_file(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            src = root / "clip.mpg"
+            src.write_bytes(b"\x00\x00\x01\xb3stub-mpeg1")
+            out = root / "opening-60fps.pk4"
+            rc = main([str(out), "--input", str(src), "--tier", "720"])
+            self.assertEqual(rc, 0)
+            with zipfile.ZipFile(out) as archive:
+                self.assertEqual(
+                    archive.namelist(),
+                    ["media/movies/opening-720.mpg", "mod.toml"],
+                )
+            with self.assertRaises(FileNotFoundError):
+                main([str(out), "--input", str(root / "missing.mpg")])
 
 
 if __name__ == "__main__":
