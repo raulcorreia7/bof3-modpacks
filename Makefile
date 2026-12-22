@@ -9,7 +9,7 @@ REPEAT ?= build/packs-repeat
 TIER ?= 1080
 OPENING_OUT ?= build/opening-60fps.pk4
 PYTHON := $(shell if command -v python3 >/dev/null 2>&1; then echo python3; elif command -v python >/dev/null 2>&1; then echo python; else echo python3; fi)
-UNIT_TESTS := test_locales.py test_remaster.py test_texture_pack.py test_catalog.py test_feedback.py test_gameplay.py test_opening_pack.py test_modernize_assets.py tools/test_brightmaps.py
+UNIT_TESTS := test_locales.py test_remaster.py test_texture_pack.py test_catalog.py test_feedback.py test_gameplay.py test_opening_pack.py test_modernize_assets.py tools/test_brightmaps.py test_single_schema.py
 
 .PHONY: help doctor setup build opening-60fps brightmaps test format lint check-fast check clean
 
