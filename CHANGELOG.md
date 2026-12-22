@@ -2,32 +2,48 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0-rc.1] - 2026-12-22
+
 ### Added
 
-- Address area animations in the shared Rune editor: compare against the original by step or
-  elapsed time, export an indexed PNG with timing JSON and import pose or timing changes as a
-  single undo step.
-- Check field drafts in Enhanced from desktop or the CLI; keep both 1× captures in Scenes for
+- Added the default-enabled `widescreen-hud.pk4` pack and enabled `brightmaps.pk4` by default.
+- Added the `brightmaps.pk4` generator, lighting mapping, and expanded full-coverage rules across 13
+  categories (`--all-categories`).
+- Added `modern-atmosphere.pk4` presets, `modernize_assets.py`, an optional 60fps opening pack
+  recipe, and an artist guide.
+- Added transport-agnostic catalog tooling, separated example mods, a deduplicated `schema = 1`
+  Studio workspace, and a chaiNNer template bridge.
+- Added a cross-OS `Makefile`, `justfile`, PR template, and single-schema guard.
+- Address area animations in the shared Rune editor: compare against the original by step or elapsed
+  time, export an indexed PNG with timing JSON and import pose or timing changes as a single undo
+  step.
+- Check field drafts in Enhanced from desktop or the CLI; keep both 1x captures in Scenes for
   comparison and composition.
 - Find identical enemy records while keeping uncertain sprite assignments visible.
 - Share sprite playback and export code between Game files and the Field editor. Skip an extra
   background draw under the web map.
-- Added the Faithful 4× toolchain: capture replay, ComfyUI upscaling, 122 independently selectable
-  texture packs plus an optional 4× display preset, editable GLB exports for all 200 USA maps,
-  and an offline pack browser and comparison pages. See `docs/faithful.md`.
+- Added the Faithful 4x toolchain: capture replay, ComfyUI upscaling, 122 independently selectable
+  texture packs plus an optional 4x display preset, editable GLB exports for all 200 USA maps, and
+  an offline pack browser and comparison pages. See `docs/faithful.md`.
 
 ### Changed
 
+- Unified pack manifests and templates on `schema = 1`.
+- Made pack builds incremental and deterministic.
 - Maps opens in its isometric view by default.
 - Private LAN Studio binds serve HTTPS with a generated certificate so browsers expose WebGPU
   instead of falling back to CPU rendering.
 - `build.py` now builds `languages.pk4`, the nine script packs, and the optional `remaster.zip`
   without theme entries.
+
+### Fixed
+
+- Fixed the vacuous schema guard, dropped dead aliases, and formatted repository files.
 
 ### Removed
 
@@ -48,12 +64,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   skills at once and improves Examine odds.
 - Added `seeded-remix`: seeded area omens, deterministic per-seed shop price swings and 200-item
   stacks.
-- Added `tactical-hard`: tougher foes, higher damage caps, sharper enemy strikes, stronger
-  Reprisal counters and bonus tactical victory loot.
+- Added `tactical-hard`: tougher foes, higher damage caps, sharper enemy strikes, stronger Reprisal
+  counters and bonus tactical victory loot.
 - Added the 4× texture pack builder `texture_pack.py`: `prepare` turns `--dump-textures` captures
-  into padded 1× RGB PNGs and a selection manifest; `build` packs upscaled 4× PNGs into a
-  selectable texture mod with a `schema_version = 2` profile (4× texture scaling for all textures,
-  nearest texture filtering, bicubic output, precise geometry, debanding, 24-bit color and chroma
+  into padded 1× RGB PNGs and a selection manifest; `build` packs upscaled 4× PNGs into a selectable
+  texture mod with a `schema_version = 2` profile (4× texture scaling for all textures, nearest
+  texture filtering, bicubic output, precise geometry, debanding, 24-bit color and chroma
   smoothing). See `README.md`.
 
 ### Changed
@@ -98,19 +114,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Languages now ship as one `languages.pk4` and themes as one `themes.pk4`, replacing the 13
-  language and 6 theme archives. Entry IDs are unchanged, so saved language and theme choices
-  carry over. Neither bundle is a Mod Store pack.
-- All 13 languages cover the current menu: 395 keys, up from 369. New: the Play tab (Quick
-  Save, Quick Load, Save to Card, Return to Title, Soft Reset, Screenshot), Startup & Title,
-  Search and Unbind hints, Sound Character and the Adaptive texture scaler.
-- The Game tab is now **Gameplay**, and Textures is now **Rendering & Textures**. Language and
-  Mods are under **Gameplay**.
-- Clearer filter names: the texture scaler reads **MMPX (Pixel Art)**, distinct from the
-  **Pixel Art AA** filter, and the sharpening filters read **Sharpen (CAS)** and **AMD FSR 1**.
+  language and 6 theme archives. Entry IDs are unchanged, so saved language and theme choices carry
+  over. Neither bundle is a Mod Store pack.
+- All 13 languages cover the current menu: 395 keys, up from 369. New: the Play tab (Quick Save,
+  Quick Load, Save to Card, Return to Title, Soft Reset, Screenshot), Startup & Title, Search and
+  Unbind hints, Sound Character and the Adaptive texture scaler.
+- The Game tab is now **Gameplay**, and Textures is now **Rendering & Textures**. Language and Mods
+  are under **Gameplay**.
+- Clearer filter names: the texture scaler reads **MMPX (Pixel Art)**, distinct from the **Pixel Art
+  AA** filter, and the sharpening filters read **Sharpen (CAS)** and **AMD FSR 1**.
 - Japanese, Chinese and Korean bitmap fonts gain the glyphs the new text uses.
-- Delete the old per-language `locale-*.pk4` and per-theme `.pk4` files from `mods/` before
-  adding `languages.pk4` and `themes.pk4`. Enhanced skips every copy of a duplicated ID, so
-  leaving both hides that language or theme.
+- Delete the old per-language `locale-*.pk4` and per-theme `.pk4` files from `mods/` before adding
+  `languages.pk4` and `themes.pk4`. Enhanced skips every copy of a duplicated ID, so leaving both
+  hides that language or theme.
 
 ## [0.1.0] - 2026-12-13
 
@@ -118,8 +134,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The 32 archives include 19 optional packs and 13 menu languages. Enhanced 0.1.0 already includes
   the language set. Choose **Game → Language** to switch offline.
-- Each language covers the full Enhanced settings catalog at the time, synced with the current
-  menu labels. Dialogue still comes from the original disc.
+- Each language covers the full Enhanced settings catalog at the time, synced with the current menu
+  labels. Dialogue still comes from the original disc.
 - All runtime scripts pass strict Luau analysis and reproducible pack builds.
 
 ## [0.1.0-rc.3] - 2026-12-13
@@ -135,8 +151,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ember HD and Aurora use brightmaps for selected colors in upscaled textures. HD, Comfort and
   Aurora scale sprites and scenery. Light keeps the original camera width.
 - Nightfall can turn eligible random encounters into elite fights. Bounty and Wildcard raise their
-  stakes as you progress. Shared Training, Second Wind and Field Triage add seeded rewards.
-  Auto Battle and Teepo Scout pay more for drills later in the story.
+  stakes as you progress. Shared Training, Second Wind and Field Triage add seeded rewards. Auto
+  Battle and Teepo Scout pay more for drills later in the story.
 - Added Nightfall's Black Lantern omen: it puts your pact reward at stake. End the fight with
   everyone healthy for Zenny or one ally wounded and nobody fallen for EXP. More injuries cost the
   pact bonus. You keep the normal battle rewards. The Echo event cannot duplicate this wager.
@@ -147,15 +163,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Enhanced desktop can browse the public catalog in **Game → Mod Store**. Confirm installs there
-  and enable downloaded packs separately in **Game → Mods**.
-- Enhanced now ships with 13 regional menu catalogs. Each covers 337 keys. Choose **Game → Language**
-  or follow the system setting. Six archives include extra bitmap glyphs and font licenses.
+- Enhanced desktop can browse the public catalog in **Game → Mod Store**. Confirm installs there and
+  enable downloaded packs separately in **Game → Mods**.
+- Enhanced now ships with 13 regional menu catalogs. Each covers 337 keys. Choose **Game →
+  Language** or follow the system setting. Six archives include extra bitmap glyphs and font
+  licenses.
 - Polish and Russian use narrower bitmap cells so longer labels fit the Game menu.
 - The European and Brazilian Portuguese catalogs use distinct controller and menu terminology.
-- Added Shared Training, which offsets part of the group EXP split, and Field Triage, which
-  restores HP and AP after difficult victories. The release includes 18 optional packs and 13
-  language PK4s.
+- Added Shared Training, which offsets part of the group EXP split, and Field Triage, which restores
+  HP and AP after difficult victories. The release includes 18 optional packs and 13 language PK4s.
 - Manual save states record enabled pack fingerprints and the seed in a sibling `.mods` file.
   Enhanced warns when they differ from the current run.
 - Pack checks now require strict Luau analysis against the frozen v1 hook context, including
@@ -166,8 +182,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Six portable scripts can run together. Nightfall adds six vows, shrines, escalating challenges
-  and seeded events. Teepo Scout, Bounty, Wildcard, Auto Battle and Second Wind work independently.
+- Six portable scripts can run together. Nightfall adds six vows, shrines, escalating challenges and
+  seeded events. Teepo Scout, Bounty, Wildcard, Auto Battle and Second Wind work independently.
 - Five selectable Ember profiles cover 2× and 4× rendering, selective glow, flash reduction and
   contrast-adaptive sharpening. Profiles restore previous settings when disabled.
 - Five overlay themes include Christmas and 30th Anniversary with separate pixel textures inside
@@ -198,13 +214,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Both packs include strict Luau source and generated TOML settings. The native Enhanced runtime
   applies the effects. Use a separate save directory for Nightfall.
 
-[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.3.0
-[0.2.1]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.2.1
-[0.2.0]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.2.0
 [0.1.0]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.1.0
-[0.1.0-rc.3]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.1.0-rc.3
-[0.1.0-rc.2]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.1.0-rc.2
-[0.1.0-rc.1]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.1.0-rc.1
-[0.1.0-preview.2]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.1.0-preview.2
 [0.1.0-preview.1]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.1.0-preview.1
+[0.1.0-preview.2]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.1.0-preview.2
+[0.1.0-rc.1]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.1.0-rc.1
+[0.1.0-rc.2]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.1.0-rc.2
+[0.1.0-rc.3]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.1.0-rc.3
+[0.2.0]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.2.0
+[0.2.1]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.2.1
+[0.3.0]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.3.0
+[0.4.0-rc.1]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.3.0...v0.4.0-rc.1
+[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0-rc.1...HEAD
