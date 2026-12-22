@@ -1,0 +1,33 @@
+schema = 1
+id = "camp-night"
+name = "Camp Night"
+region = "camp"
+description = "Indigo twilight camp warmed by a flickering orange hearth and drifting fireflies."
+
+[lighting]
+day_phase = "night"
+sun_azimuth = 285.0
+radiance_gain = 1.22
+shadow_strength = 0.76
+ao_strength = 0.60
+rim_strength = 0.44
+shaft_strength = 0.12
+ambient_rgb = "#1D2640"
+key_rgb = "#FF9E44"
+glow_colors = ["#FF8A2B", "#C5F57A"]
+
+[weather]
+kind = "clear_night"
+density = 0.18
+fog_density = 0.24
+fog_rgb = "#1A223A"
+wind_x = 0.15
+wind_y = -0.12
+
+[particles]
+kind = "fireflies"
+rate = 22.0
+size = 1.9
+opacity = 0.85
+color_rgb = "#D8FF82"
+drift_speed = 0.40

@@ -1,0 +1,178 @@
+"""Unit tests for tools/modernize_assets.py companion PBR generation and deduplication."""
+
+from __future__ import annotations
+
+import struct
+import tempfile
+import tomllib
+import unittest
+import zipfile
+import zlib
+from pathlib import Path
+
+from tools.modernize_assets import (
+    classify_material,
+    encode_png_pure,
+    generate_pbr_maps,
+    modernize_directory,
+    read_png_pure,
+)
+
+
+def _filtered_png(width: int, height: int, rgba: bytes, filt_type: int) -> bytes:
+    """Build a valid PNG using a specific row filter (0..4) to verify decoder parity."""
+    stride = width * 4
+    raw = bytearray()
+    prev = bytearray(stride)
+    for y in range(height):
+        row = bytearray(rgba[y * stride : (y + 1) * stride])
+        raw.append(filt_type)
+        for i in range(stride):
+            a = row[i - 4] if i >= 4 else 0
+            b = prev[i]
+            c = prev[i - 4] if i >= 4 else 0
+            if filt_type == 0:
+                pred = 0
+            elif filt_type == 1:
+                pred = a
+            elif filt_type == 2:
+                pred = b
+            elif filt_type == 3:
+                pred = (a + b) >> 1
+            else:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pred = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+            raw.append((row[i] - pred) & 0xFF)
+        prev = row
+
+    def chunk(ctype: bytes, payload: bytes) -> bytes:
+        crc = zlib.crc32(payload, zlib.crc32(ctype)) & 0xFFFFFFFF
+        return (
+            struct.pack(">I", len(payload)) + ctype + payload + struct.pack(">I", crc)
+        )
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(bytes(raw), level=6))
+        + chunk(b"IEND", b"")
+    )
+
+
+def _solid_rgba(width: int, height: int, r: int, g: int, b: int, a: int = 255) -> bytes:
+    return bytes([r, g, b, a]) * (width * height)
+
+
+class ModernizeAssetsTests(unittest.TestCase):
+    def test_pure_python_png_roundtrip_all_filters(self) -> None:
+        width, height = 6, 4
+        pixels = bytearray()
+        for y in range(height):
+            for x in range(width):
+                pixels.extend(
+                    ((x * 40) & 0xFF, (y * 60) & 0xFF, ((x + y) * 30) & 0xFF, 255)
+                )
+        with tempfile.TemporaryDirectory() as folder:
+            for filt in range(5):
+                path = Path(folder) / f"filt_{filt}.png"
+                path.write_bytes(_filtered_png(width, height, bytes(pixels), filt))
+                w, h, decoded = read_png_pure(path)
+                self.assertEqual((w, h), (width, height))
+                self.assertEqual(bytes(decoded), bytes(pixels))
+
+    def test_normal_map_flat_and_edge(self) -> None:
+        flat = _solid_rgba(8, 8, 128, 128, 128)
+        normal, _, _ = generate_pbr_maps(8, 8, flat, material_class="stone")
+        self.assertEqual(tuple(normal[:3]), (128, 128, 255))
+
+        step = bytearray()
+        for _y in range(8):
+            for x in range(8):
+                val = 20 if x < 4 else 240
+                step.extend((val, val, val, 255))
+        edge_normal, _, _ = generate_pbr_maps(8, 8, step, material_class="stone")
+        center = (4 * 8 + 4) * 3
+        self.assertNotEqual(edge_normal[center], 128)
+        self.assertGreater(edge_normal[center + 2], 128)
+
+    def test_material_classification_and_orm(self) -> None:
+        metal_px = _solid_rgba(8, 8, 190, 192, 198)
+        stone_px = _solid_rgba(8, 8, 95, 92, 88)
+        self.assertEqual(classify_material("sword_metal.png", metal_px), "metal")
+        self.assertEqual(classify_material("stone_wall.png", stone_px), "stone")
+        self.assertEqual(classify_material("forest_leaf.png", stone_px), "foliage")
+        _, metal_orm, _ = generate_pbr_maps(8, 8, metal_px, material_class="metal")
+        _, stone_orm, _ = generate_pbr_maps(8, 8, stone_px, material_class="stone")
+        self.assertGreater(metal_orm[2], stone_orm[2])  # metallic channel
+        self.assertLess(metal_orm[1], stone_orm[1])  # smoother roughness
+
+    def test_emissive_chroma_and_alpha_gate(self) -> None:
+        px = bytearray()
+        px.extend((255, 160, 10, 255))  # bright saturated orange -> emits
+        px.extend((250, 250, 250, 255))  # bright neutral white -> blocked
+        px.extend((25, 25, 25, 255))  # dark neutral -> blocked
+        px.extend((255, 160, 10, 0))  # transparent -> blocked
+        _, _, emissive = generate_pbr_maps(4, 1, px, material_class="emissive")
+        self.assertGreater(emissive[0], 0)
+        self.assertEqual(tuple(emissive[3:6]), (0, 0, 0))
+        self.assertEqual(tuple(emissive[6:9]), (0, 0, 0))
+        self.assertEqual(tuple(emissive[9:12]), (0, 0, 0))
+
+    def test_deduplication_schema1_and_deterministic_pk4(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            src = root / "src"
+            src.mkdir()
+            png_bytes = encode_png_pure(
+                4, 4, _solid_rgba(4, 4, 255, 140, 20), rgba=True
+            )
+            (src / "lantern_a.png").write_bytes(png_bytes)
+            (src / "lantern_b.png").write_bytes(png_bytes)
+
+            pk4_a = root / "a.pk4"
+            pk4_b = root / "b.pk4"
+            res_a = modernize_directory(
+                src, root / "out_a", pack_id="test-pbr", pk4_out=pk4_a, pure_python=True
+            )
+            res_b = modernize_directory(
+                src, root / "out_b", pack_id="test-pbr", pk4_out=pk4_b, pure_python=True
+            )
+            self.assertEqual(len(res_a), 1)
+            self.assertEqual(res_a, res_b)
+            self.assertEqual(pk4_a.read_bytes(), pk4_b.read_bytes())
+
+            pack_meta = tomllib.loads((root / "out_a" / "pack.toml").read_text("utf-8"))
+            mat_meta = tomllib.loads(
+                (root / "out_a" / "materials.toml").read_text("utf-8")
+            )
+            self.assertEqual(pack_meta["schema"], 1)
+            self.assertIs(pack_meta["textures"], True)
+            self.assertEqual(pack_meta["source_files"], 2)
+            self.assertEqual(pack_meta["unique_assets"], 1)
+            self.assertEqual(pack_meta["deduplicated_duplicates"], 1)
+            self.assertEqual(mat_meta["schema"], 1)
+            self.assertEqual(mat_meta["materials"][0]["class"], "emissive")
+
+            with zipfile.ZipFile(pk4_a) as zf:
+                names = set(zf.namelist())
+                self.assertIn("mod.toml", names)
+                self.assertIn("pack.toml", names)
+                self.assertIn("materials.toml", names)
+                self.assertIn(res_a[0].normal_path, names)
+                self.assertIn(res_a[0].orm_path, names)
+                self.assertIn(res_a[0].emissive_path, names)
+
+    def test_rejects_forbidden_movie_assets(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            src = root / "src"
+            src.mkdir()
+            (src / "opening-1080.mpg").write_bytes(b"video")
+            with self.assertRaises(ValueError):
+                modernize_directory(src, root / "out")
+
+
+if __name__ == "__main__":
+    unittest.main()

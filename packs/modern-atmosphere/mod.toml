@@ -1,0 +1,8 @@
+schema = 1
+id = "modern-atmosphere"
+name = "Modern Atmosphere"
+version = "1.0.0"
+author = "BOF3"
+category = "atmosphere"
+description = "Data-driven lighting, weather, and particle presets for seven iconic areas."
+atmosphere = "atmosphere.toml"

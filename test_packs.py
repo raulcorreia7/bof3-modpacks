@@ -9,6 +9,7 @@ from pathlib import Path
 
 from build import (
     BUNDLE_DIR,
+    DATA_PACKS,
     DESCRIPTIONS,
     FONT_LOCALES,
     LOCALE_NAMES,
@@ -16,6 +17,7 @@ from build import (
     PACKS,
     ROOT,
     SCRIPT_PACKS,
+    validate_data_entry,
     validate_entry,
     validate_script_entry,
 )
@@ -37,11 +39,15 @@ def check_archive_layout() -> None:
 
 
 check_archive_layout()
-assert {p.name for p in (ROOT / "packs").iterdir() if p.is_dir()} == set(SCRIPT_PACKS)
+assert {p.name for p in (ROOT / "packs").iterdir() if p.is_dir()} == set(
+    SCRIPT_PACKS
+) | set(DATA_PACKS)
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist"
-expected_pk4s = {filename for _, filename in PACKS.values()} | {
-    f"{key}.pk4" for key in SCRIPT_PACKS
-}
+expected_pk4s = (
+    {filename for _, filename in PACKS.values()}
+    | {f"{key}.pk4" for key in SCRIPT_PACKS}
+    | {f"{key}.pk4" for key in DATA_PACKS}
+)
 assert {path.name for path in output.glob("*.pk4")} == expected_pk4s
 for key, (name, filename) in PACKS.items():
     root = ROOT / "locales"
@@ -267,6 +273,49 @@ for key in SCRIPT_PACKS:
             assert flt in VERIFIED_FILTERS, f"{key}: unverified filter {flt}"
         for cap in re.findall(r'mods\.cap\(\s*"([^"]+)"', script):
             assert cap in VERIFIED_CAPS, f"{key}: unverified cap {cap}"
+
+EXPECTED_ATMOSPHERE_PRESETS = {
+    "dauna-mine",
+    "cedar-woods",
+    "rhapala",
+    "desert",
+    "volcano",
+    "caer-xhan",
+    "camp-night",
+}
+HEX_RGB_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+for key in DATA_PACKS:
+    with zipfile.ZipFile(output / f"{key}.pk4") as pack:
+        assert pack.testzip() is None
+        names = pack.namelist()
+        for path in names:
+            validate_data_entry(path)
+        manifest = tomllib.loads(pack.read("mod.toml").decode())
+        assert manifest["schema"] == 1
+        assert manifest["id"] == key
+        assert manifest["category"] == "atmosphere"
+        assert manifest["atmosphere"] == "atmosphere.toml"
+        assert 0 < len(manifest["description"].encode()) <= 128
+
+        index = tomllib.loads(pack.read("atmosphere.toml").decode())
+        assert index["schema"] == 1
+        preset_rows = index["presets"]
+        assert {row["id"] for row in preset_rows} == EXPECTED_ATMOSPHERE_PRESETS
+        for row in preset_rows:
+            preset = tomllib.loads(pack.read(row["file"]).decode())
+            assert preset["schema"] == 1
+            assert preset["id"] == row["id"]
+            lighting = preset["lighting"]
+            weather = preset["weather"]
+            particles = preset["particles"]
+            assert HEX_RGB_RE.match(lighting["ambient_rgb"])
+            assert HEX_RGB_RE.match(lighting["key_rgb"])
+            assert all(HEX_RGB_RE.match(c) for c in lighting["glow_colors"])
+            assert 0.0 <= weather["fog_density"] <= 1.0
+            assert HEX_RGB_RE.match(weather["fog_rgb"])
+            assert particles["rate"] >= 0.0
+            assert HEX_RGB_RE.match(particles["color_rgb"])
 
 luau_check = subprocess.run(
     [sys.executable, str(ROOT / "tools" / "check_luau.py"), "--allow-missing-tools"],
