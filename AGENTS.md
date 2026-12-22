@@ -24,6 +24,10 @@ shared `main` or `enhanced` checkout as a workspace.
 - **Optional 60fps opening movie packs:** `opening_pack.py` packages user-supplied
   `opening-{720,1080,1440}.mpg` streams into a standalone `movie = true` `.pk4` (256 MiB limit)
   and prints its `catalog.toml` entry. See `docs/opening-movie.md`. Never commit video binaries.
+- **Separated catalog tooling and examples:** `catalog.py` packs mods, generates unified schema `1`
+  catalogs, and validates HTTPS, SFTP, `file://`, loopback HTTP, or relative sources (see
+  `docs/hosting-a-catalog.md`). Minimal sample mods live in `examples/`, separate from official
+  `packs/`.
 - **Public cross-project links:** Pack runtime and loader live in
   [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced), published archives and
   `catalog.toml` live in [bof3-mods](https://github.com/raulcorreia7/bof3-mods), and retail fixes
