@@ -14,3 +14,20 @@ shared `main` or `enhanced` checkout as a workspace.
   `bof3-decomp` `enhanced` into the ports.
 - Follow [CONTRIBUTING.md](CONTRIBUTING.md) for pack and engineering rules.
 - Never commit game data, retail assets, local paths, or generated build output.
+
+## Current architecture and breadcrumbs
+
+- **Unified base version:** Pack manifests in `build.py`, `packs/*/mod.toml`, `remaster/mod.toml`,
+  `texture_pack.py`, and `faithful.py` use `schema = 1` (with `scripts = true` on script packs,
+  `category` and `version` metadata); display profiles in `remaster/{profile,light}.toml`,
+  `texture_pack.py`, and `faithful.py` use `schema_version = 1`.
+- **Optional 60fps opening movie packs:** `opening_pack.py` packages user-supplied
+  `opening-{720,1080,1440}.mpg` streams into a standalone `movie = true` `.pk4` (256 MiB limit)
+  and prints its `catalog.toml` entry. See `docs/opening-movie.md`. Never commit video binaries.
+- **Public cross-project links:** Pack runtime and loader live in
+  [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced), published archives and
+  `catalog.toml` live in [bof3-mods](https://github.com/raulcorreia7/bof3-mods), and retail fixes
+  go through [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp).
+- **Limitations:** Selectable packs are capped at 256 MiB and 1,024 entries; `themes.pk4` is
+  retired from builds. Publishing rebuilt `schema = 1` packs must be coordinated with the
+  matching Enhanced release.
