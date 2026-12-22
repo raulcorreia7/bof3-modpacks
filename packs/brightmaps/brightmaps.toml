@@ -1,0 +1,82 @@
+schema = 1
+name = "Brightmaps Rules"
+description = "Declarative spectral brightmap extraction rules and lighting mappings. Zero retail data included."
+mapping = "mapping.toml"
+
+[companions]
+suffixes = ["_e.png", "_brightmap.png"]
+default_suffix = "_e"
+color_space = "linear"
+deduplicate = "sha256"
+
+[protection]
+alpha_cutoff = 64
+ui_flat_white_luma = 0.85
+ui_flat_white_max_sat = 0.14
+ui_neutral_region_sat = 0.12
+ui_neutral_coverage = 0.90
+ui_bright_neutral_coverage = 0.15
+hdr_gain_min = 0.0
+hdr_gain_max = 4.0
+default_hdr_gain = 1.0
+excluded_keywords = [
+    "ui",
+    "hud",
+    "menu",
+    "font",
+    "glyph",
+    "text",
+    "textbox",
+    "dialog",
+    "dialogue",
+    "window_frame",
+    "border",
+    "cursor",
+    "influence",
+    "sleep",
+    "silence",
+    "blind",
+    "confuse",
+    "poison",
+    "paralyze",
+    "stun",
+    "weaken",
+    "slow",
+    "dispel",
+    "protect",
+    "barrier",
+    "focus",
+    "war_cry",
+    "steal",
+    "mug",
+    "identify",
+    "smoke",
+]
+
+[[rule_files]]
+id = "chrysm-crystals"
+file = "rules/chrysm-crystals.toml"
+
+[[rule_files]]
+id = "flames-and-lanterns"
+file = "rules/flames-and-lanterns.toml"
+
+[[rule_files]]
+id = "lava-and-embers"
+file = "rules/lava-and-embers.toml"
+
+[[rule_files]]
+id = "beacons-and-windows"
+file = "rules/beacons-and-windows.toml"
+
+[[rule_files]]
+id = "scifi-consoles"
+file = "rules/scifi-consoles.toml"
+
+[[rule_files]]
+id = "shrines-and-springs"
+file = "rules/shrines-and-springs.toml"
+
+[[rule_files]]
+id = "battle-spells"
+file = "rules/battle-spells.toml"

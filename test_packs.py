@@ -285,6 +285,57 @@ EXPECTED_ATMOSPHERE_PRESETS = {
 }
 HEX_RGB_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
+EXPECTED_BRIGHTMAP_RULE_FILES = {
+    "chrysm-crystals",
+    "flames-and-lanterns",
+    "lava-and-embers",
+    "beacons-and-windows",
+    "scifi-consoles",
+    "shrines-and-springs",
+    "battle-spells",
+}
+EXPECTED_BRIGHTMAP_RULES = {
+    "chrysm-crystal",
+    "chrysm-shard",
+    "warm-flame",
+    "lava-magma",
+    "volcano-ember",
+    "lighthouse-beacon",
+    "glowing-window",
+    "console-cyan",
+    "console-emerald",
+    "console-alert",
+    "save-diary",
+    "healing-spring",
+    "dragon-shrine",
+    "teleporter",
+    "spell-fire",
+    "spell-frost",
+    "spell-thunder",
+    "spell-holy",
+    "spell-earth",
+    "spell-wind",
+    "spell-dragon",
+}
+EXPECTED_EXCLUDED_SPELLS = {"Influence", "Sleep", "Silence"}
+EXPECTED_REFLECTION_ZONES = {
+    "rhapala",
+    "windia-fountains",
+    "cedar-woods-streams",
+    "healing-springs",
+    "caer-xhan-myria-glass",
+    "dauna-wet-rock",
+}
+EXPECTED_WEATHER_PARTICLES = {
+    "fireflies",
+    "embers",
+    "dust_motes",
+    "chrysm_sparkles",
+    "rain",
+    "snow",
+    "desert_sand",
+}
+
 for key in DATA_PACKS:
     with zipfile.ZipFile(output / f"{key}.pk4") as pack:
         assert pack.testzip() is None
@@ -294,28 +345,92 @@ for key in DATA_PACKS:
         manifest = tomllib.loads(pack.read("mod.toml").decode())
         assert manifest["schema"] == 1
         assert manifest["id"] == key
-        assert manifest["category"] == "atmosphere"
-        assert manifest["atmosphere"] == "atmosphere.toml"
         assert 0 < len(manifest["description"].encode()) <= 128
 
-        index = tomllib.loads(pack.read("atmosphere.toml").decode())
-        assert index["schema"] == 1
-        preset_rows = index["presets"]
-        assert {row["id"] for row in preset_rows} == EXPECTED_ATMOSPHERE_PRESETS
-        for row in preset_rows:
-            preset = tomllib.loads(pack.read(row["file"]).decode())
-            assert preset["schema"] == 1
-            assert preset["id"] == row["id"]
-            lighting = preset["lighting"]
-            weather = preset["weather"]
-            particles = preset["particles"]
-            assert HEX_RGB_RE.match(lighting["ambient_rgb"])
-            assert HEX_RGB_RE.match(lighting["key_rgb"])
-            assert all(HEX_RGB_RE.match(c) for c in lighting["glow_colors"])
-            assert 0.0 <= weather["fog_density"] <= 1.0
-            assert HEX_RGB_RE.match(weather["fog_rgb"])
-            assert particles["rate"] >= 0.0
-            assert HEX_RGB_RE.match(particles["color_rgb"])
+        if manifest["category"] == "atmosphere":
+            assert manifest["atmosphere"] == "atmosphere.toml"
+            index = tomllib.loads(pack.read("atmosphere.toml").decode())
+            assert index["schema"] == 1
+            preset_rows = index["presets"]
+            assert {row["id"] for row in preset_rows} == EXPECTED_ATMOSPHERE_PRESETS
+            for row in preset_rows:
+                preset = tomllib.loads(pack.read(row["file"]).decode())
+                assert preset["schema"] == 1
+                assert preset["id"] == row["id"]
+                lighting = preset["lighting"]
+                weather = preset["weather"]
+                particles = preset["particles"]
+                assert HEX_RGB_RE.match(lighting["ambient_rgb"])
+                assert HEX_RGB_RE.match(lighting["key_rgb"])
+                assert all(HEX_RGB_RE.match(c) for c in lighting["glow_colors"])
+                assert 0.0 <= weather["fog_density"] <= 1.0
+                assert HEX_RGB_RE.match(weather["fog_rgb"])
+                assert particles["rate"] >= 0.0
+                assert HEX_RGB_RE.match(particles["color_rgb"])
+        elif manifest["category"] == "brightmaps":
+            assert manifest["brightmaps"] == "brightmaps.toml"
+            assert manifest["mapping"] == "mapping.toml"
+            index = tomllib.loads(pack.read("brightmaps.toml").decode())
+            assert index["schema"] == 1
+            assert index["mapping"] == "mapping.toml"
+            rule_rows = index["rule_files"]
+            assert {row["id"] for row in rule_rows} == EXPECTED_BRIGHTMAP_RULE_FILES
+
+            seen_rules: set[str] = set()
+            excluded_spells: set[str] = set()
+            for row in rule_rows:
+                doc = tomllib.loads(pack.read(row["file"]).decode())
+                assert doc["schema"] == 1
+                assert doc["id"] == row["id"]
+                for rule in doc["rules"]:
+                    seen_rules.add(rule["id"])
+                    assert HEX_RGB_RE.match(rule["tint_rgb"])
+                    assert 0.0 <= rule["min_saturation"] <= 1.0
+                    assert 0.0 <= rule["min_luma"] <= 1.0
+                    assert 0.0 <= rule["gain"] <= index["protection"]["hdr_gain_max"]
+                    for lo, hi in rule["hue_ranges"]:
+                        assert 0.0 <= lo <= hi <= 360.0
+                for excl in doc.get("exclusions", ()):
+                    excluded_spells.update(excl["spells"])
+
+            assert seen_rules == EXPECTED_BRIGHTMAP_RULES
+            assert EXPECTED_EXCLUDED_SPELLS <= excluded_spells
+
+            mapping = tomllib.loads(pack.read("mapping.toml").decode())
+            assert mapping["schema"] == 1
+            assert mapping["atmosphere_pack"] == "modern-atmosphere"
+            assert mapping["brightmaps_index"] == "brightmaps.toml"
+            assert mapping["ui_isolation"]["max_emissive_bleed"] == 0.0
+            assert mapping["hdr_budgets"]["ui_max"] == 0.0
+            assert set(mapping["companions"]["emissive_suffixes"]) == {
+                "_e.png",
+                "_brightmap.png",
+            }
+            for area in mapping["areas"]:
+                assert area["atmosphere_preset"] in EXPECTED_ATMOSPHERE_PRESETS
+                assert (ROOT / area["atmosphere_file"]).is_file()
+                assert set(area["brightmap_rules"]) <= seen_rules
+                assert 0.0 <= area["shadow_strength"] <= 1.0
+                assert 0.0 <= area["shadow_softness"] <= 1.0
+                assert 0.0 <= area["reflection_strength"] <= 1.0
+                assert 0.0 <= area["reflection_ripple"] <= 1.0
+                assert all(HEX_RGB_RE.match(c) for c in area["emitter_colors"])
+            assert {
+                z["id"] for z in mapping["reflection_zones"]
+            } == EXPECTED_REFLECTION_ZONES
+            for zone in mapping["reflection_zones"]:
+                assert 0.0 <= zone["reflection_strength"] <= 1.0
+                assert 0.0 <= zone["reflection_ripple"] <= 1.0
+            assert {
+                wp["id"] for wp in mapping["weather_particles"]
+            } == EXPECTED_WEATHER_PARTICLES
+            for wp in mapping["weather_particles"]:
+                assert HEX_RGB_RE.match(wp["color_rgb"])
+                assert wp["rate"] >= 0.0
+        else:
+            raise AssertionError(
+                f"Unsupported data pack category: {manifest['category']}"
+            )
 
 luau_check = subprocess.run(
     [sys.executable, str(ROOT / "tools" / "check_luau.py"), "--allow-missing-tools"],

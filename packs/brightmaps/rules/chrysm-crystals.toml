@@ -1,0 +1,35 @@
+schema = 1
+id = "chrysm-crystals"
+name = "Chrysm Crystals"
+category = "world"
+description = "Dauna Mine chrysm crystals and glowing mineral shards."
+
+[[rules]]
+id = "chrysm-crystal"
+name = "Dauna Mine Chrysm Crystal"
+profile = "cool_chrysm"
+description = "Teal, aqua, and cyan chrysm veins and clusters."
+keywords = ["chrysm", "crystal", "dauna", "mineral", "prism", "mana_crystal"]
+hue_ranges = [[165.0, 220.0]]
+min_saturation = 0.34
+min_luma = 0.40
+min_alpha = 64
+gain = 1.65
+tint_rgb = "#5BD6E8"
+softness = 0.35
+auto_spectral = true
+
+[[rules]]
+id = "chrysm-shard"
+name = "Chrysm Shard"
+profile = "cool_chrysm"
+description = "High-energy blue-violet chrysm shards and refracted facets."
+keywords = ["shard", "chrysm_shard", "gem", "crystal_shard"]
+hue_ranges = [[210.0, 285.0]]
+min_saturation = 0.38
+min_luma = 0.42
+min_alpha = 64
+gain = 1.55
+tint_rgb = "#8DA8FF"
+softness = 0.35
+auto_spectral = false

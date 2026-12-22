@@ -1,0 +1,50 @@
+schema = 1
+id = "scifi-consoles"
+name = "Sci-Fi Consoles and Conduits"
+category = "scifi"
+description = "Caer Xhan and Myria Station consoles, power conduits, and indicator LEDs."
+
+[[rules]]
+id = "console-cyan"
+name = "Console Cyan Conduit"
+profile = "electric_cyan"
+description = "Electric cyan and blue conduits, holopanels, and status strips."
+keywords = ["caer", "xhan", "myria", "console", "conduit", "holopanel", "console_panel", "indicator", "led", "terminal", "station", "power"]
+hue_ranges = [[175.0, 238.0]]
+min_saturation = 0.40
+min_luma = 0.42
+min_alpha = 64
+gain = 1.75
+tint_rgb = "#58D6FF"
+softness = 0.30
+auto_spectral = true
+
+[[rules]]
+id = "console-emerald"
+name = "Console Emerald Indicator"
+profile = "emerald_holy"
+description = "Ready-state emerald and lime indicator LEDs on industrial consoles."
+keywords = ["caer", "xhan", "myria", "console", "indicator", "led", "terminal", "station", "ready_light"]
+hue_ranges = [[95.0, 162.0]]
+min_saturation = 0.42
+min_luma = 0.40
+min_alpha = 64
+gain = 1.55
+tint_rgb = "#4EF29B"
+softness = 0.30
+auto_spectral = false
+
+[[rules]]
+id = "console-alert"
+name = "Console Alert Indicator"
+profile = "console_led"
+description = "Warning red and magenta indicator LEDs on Caer Xhan and Myria Station machinery."
+keywords = ["caer", "xhan", "myria", "console", "indicator", "led", "alert", "alarm", "warning", "terminal"]
+hue_ranges = [[295.0, 360.0], [0.0, 15.0]]
+min_saturation = 0.50
+min_luma = 0.24
+min_alpha = 64
+gain = 1.65
+tint_rgb = "#FF4D88"
+softness = 0.30
+auto_spectral = false

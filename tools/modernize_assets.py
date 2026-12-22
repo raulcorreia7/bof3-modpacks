@@ -124,12 +124,38 @@ class AssetResult:
     emissive_path: str
 
 
-def _clamp_byte(value: float) -> int:
+def clamp_byte(value: float) -> int:
     return max(0, min(255, round(value)))
 
 
-def _clamp01(value: float) -> float:
+def clamp01(value: float) -> float:
     return max(0.0, min(1.0, value))
+
+
+def rgb_to_hsv(r: float, g: float, b: float) -> tuple[float, float, float]:
+    """Convert normalized sRGB (0..1) to (hue_degrees [0..360), saturation, value)."""
+    mx = max(r, g, b)
+    mn = min(r, g, b)
+    delta = mx - mn
+    if delta == 0.0:
+        return 0.0, 0.0, mx
+    sat = delta / mx
+    if mx == r:
+        hue = 60.0 * (((g - b) / delta) % 6.0)
+    elif mx == g:
+        hue = 60.0 * (((b - r) / delta) + 2.0)
+    else:
+        hue = 60.0 * (((r - g) / delta) + 4.0)
+    return hue, sat, mx
+
+
+def rgba_sha256(width: int, height: int, rgba: bytes | bytearray) -> str:
+    """Compute canonical SHA-256 digest of decoded RGBA pixels and dimensions."""
+    return hashlib.sha256(struct.pack(">II", width, height) + bytes(rgba)).hexdigest()
+
+
+_clamp_byte = clamp_byte
+_clamp01 = clamp01
 
 
 def _paeth(a: int, b: int, c: int) -> int:
@@ -331,7 +357,7 @@ def encode_png(
     return encode_png_pure(width, height, pixels, rgba=rgba)
 
 
-def _luma_grid(width: int, height: int, rgba: bytes | bytearray) -> list[float]:
+def luma_grid(width: int, height: int, rgba: bytes | bytearray) -> list[float]:
     luma = [0.0] * (width * height)
     for i in range(width * height):
         base = i * 4
@@ -340,6 +366,9 @@ def _luma_grid(width: int, height: int, rgba: bytes | bytearray) -> list[float]:
         b = rgba[base + 2] / 255.0
         luma[i] = 0.2126 * r + 0.7152 * g + 0.0722 * b
     return luma
+
+
+_luma_grid = luma_grid
 
 
 def _sample_clamped(
@@ -489,9 +518,12 @@ def generate_pbr_maps(
     return normal_rgb, orm_rgb, emissive_rgb
 
 
-def _toml_str(value: str) -> str:
+def toml_str(value: str) -> str:
     escaped = value.replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"'
+
+
+_toml_str = toml_str
 
 
 def _format_pack_toml(
@@ -586,9 +618,7 @@ def modernize_directory(
     for png_path in png_files:
         rel = png_path.relative_to(input_dir).as_posix()
         width, height, rgba = load_rgba(png_path, pure_python=pure_python)
-        digest = hashlib.sha256(
-            struct.pack(">II", width, height) + bytes(rgba)
-        ).hexdigest()
+        digest = rgba_sha256(width, height, rgba)
         if digest not in by_digest:
             mat_class = classify_material(rel, rgba)
             by_digest[digest] = (width, height, rgba, mat_class, [rel])
