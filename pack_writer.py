@@ -4,12 +4,24 @@ import zipfile
 from io import BytesIO
 from pathlib import Path
 
-
-_STORED_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".zip", ".gz", ".pk4", ".mp3", ".ogg")
+_STORED_SUFFIXES = (
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".gif",
+    ".zip",
+    ".gz",
+    ".pk4",
+    ".mp3",
+    ".ogg",
+)
 
 
 def write_pack(pack: Path | BytesIO, entries: dict[str, bytes]) -> None:
-    with zipfile.ZipFile(pack, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+    with zipfile.ZipFile(
+        pack, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
+    ) as archive:
         for path, content in sorted(entries.items()):
             info = zipfile.ZipInfo(path)
             info.create_system = 3
