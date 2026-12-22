@@ -6,9 +6,9 @@ import re
 import unittest
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent
 
-SCAN_DIRS = ("docs", "packs", "examples")
+SCAN_DIRS = ("docs", "packs", "examples", "tools")
 SCAN_FILES = ("README.md", "AGENTS.md")
 
 SKIP_RELATIVE = {
@@ -91,6 +91,8 @@ class SingleSchemaGuardTest(unittest.TestCase):
         )
 
     def test_repo_has_no_non_one_schema_or_mod_api_drift(self) -> None:
+        self.assertTrue((REPO_ROOT / "README.md").is_file())
+        self.assertTrue((REPO_ROOT / "packs").is_dir())
         violations = scan_repo(REPO_ROOT)
         self.assertEqual(
             violations,

@@ -31,7 +31,13 @@ def _toml_string(value: str) -> str:
 
 def _has_traversal(path: str) -> bool:
     lower = path.lower()
-    return ".." in path or "%2e" in lower or "%2f" in lower or "%5c" in lower or "%00" in lower
+    return (
+        ".." in path
+        or "%2e" in lower
+        or "%2f" in lower
+        or "%5c" in lower
+        or "%00" in lower
+    )
 
 
 def is_valid_catalog_url(url: str, *, allow_relative: bool = True) -> bool:
@@ -39,13 +45,22 @@ def is_valid_catalog_url(url: str, *, allow_relative: bool = True) -> bool:
     if not url or any(ord(ch) < 0x21 or ord(ch) > 0x7E or ch == "\\" for ch in url):
         return False
     if "://" not in url:
-        return allow_relative and not _has_traversal(url) and "#" not in url and "?" not in url
+        return (
+            allow_relative
+            and not _has_traversal(url)
+            and "#" not in url
+            and "?" not in url
+        )
     parsed = urlparse(url)
     if parsed.fragment or _has_traversal(parsed.path):
         return False
     scheme = parsed.scheme.lower()
     if scheme == "https":
-        return bool(parsed.hostname) and parsed.username is None and parsed.password is None
+        return (
+            bool(parsed.hostname)
+            and parsed.username is None
+            and parsed.password is None
+        )
     if scheme == "http":
         return (
             parsed.hostname in LOOPBACK_HOSTS
@@ -145,7 +160,9 @@ def generate_catalog(
         relative = True
     if base_url and not base_url.endswith("/"):
         base_url = base_url + "/"
-    if base_url and not is_valid_catalog_url(base_url + "check.pk4", allow_relative=False):
+    if base_url and not is_valid_catalog_url(
+        base_url + "check.pk4", allow_relative=False
+    ):
         raise ValueError(f"unsupported or unsafe base URL: {base_url}")
 
     pk4s = sorted(path for path in packs_dir.glob("*.pk4") if path.is_file())
@@ -244,16 +261,26 @@ def main(argv: list[str] | None = None) -> int:
     p_pack.add_argument("source_dir", type=Path)
     p_pack.add_argument("output", type=Path)
 
-    p_gen = sub.add_parser("generate", help="Generate catalog.toml from a folder of .pk4 packs")
+    p_gen = sub.add_parser(
+        "generate", help="Generate catalog.toml from a folder of .pk4 packs"
+    )
     p_gen.add_argument("packs_dir", type=Path)
     group = p_gen.add_mutually_exclusive_group()
-    group.add_argument("--base-url", help="Base URI (https://, sftp://, file://, loopback http://)")
-    group.add_argument("--relative", action="store_true", help="Emit relative pack filenames")
-    p_gen.add_argument("--output", type=Path, help="Output catalog.toml path (default: stdout)")
+    group.add_argument(
+        "--base-url", help="Base URI (https://, sftp://, file://, loopback http://)"
+    )
+    group.add_argument(
+        "--relative", action="store_true", help="Emit relative pack filenames"
+    )
+    p_gen.add_argument(
+        "--output", type=Path, help="Output catalog.toml path (default: stdout)"
+    )
 
     p_val = sub.add_parser("validate", help="Validate a catalog.toml file")
     p_val.add_argument("catalog", type=Path)
-    p_val.add_argument("--packs-dir", type=Path, help="Verify relative pack files in this folder")
+    p_val.add_argument(
+        "--packs-dir", type=Path, help="Verify relative pack files in this folder"
+    )
 
     args = parser.parse_args(argv)
     if args.command == "pack":
@@ -261,7 +288,9 @@ def main(argv: list[str] | None = None) -> int:
         print(out)
         return 0
     if args.command == "generate":
-        text = generate_catalog(args.packs_dir, base_url=args.base_url, relative=args.relative)
+        text = generate_catalog(
+            args.packs_dir, base_url=args.base_url, relative=args.relative
+        )
         if args.output is not None:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(text, encoding="utf-8")
