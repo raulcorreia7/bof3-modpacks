@@ -62,7 +62,6 @@ SCRIPT_PACKS = (
     "battle-chain",
     "elite-affixes",
     "field-triage",
-    "haptic-feedback",
     "master-guard",
     "second-wind",
     "seeded-remix",

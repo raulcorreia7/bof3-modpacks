@@ -38,8 +38,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Maps opens in its isometric view by default.
 - Private LAN Studio binds serve HTTPS with a generated certificate so browsers expose WebGPU
   instead of falling back to CPU rendering.
-- `build.py` now builds `languages.pk4`, the nine script packs, and the optional `remaster.zip`
-  without theme entries.
+- `build.py` now builds `languages.pk4`, the eight script packs, and the optional `remaster.zip`
+  without theme or haptic-feedback entries.
 
 ### Fixed
 
@@ -49,6 +49,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Removed the six overlay theme packs and `themes.pk4` from the pack build. Enhanced keeps support
   for existing theme archives.
+- Retired `haptic-feedback.pk4`; controller haptics are now handled directly by Enhanced's native
+  multi-phase haptics engine, `schema = 1` TOML profiles, and the `haptics.play` scripting API.
 
 ## [0.3.0] - 2026-12-20
 
