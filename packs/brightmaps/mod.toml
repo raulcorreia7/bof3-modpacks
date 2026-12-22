@@ -5,5 +5,6 @@ version = "1.0.0"
 author = "BOF3"
 category = "brightmaps"
 description = "Declarative spectral brightmap rules and legacy-to-modern lighting mappings."
+default_enabled = true
 brightmaps = "brightmaps.toml"
 mapping = "mapping.toml"
