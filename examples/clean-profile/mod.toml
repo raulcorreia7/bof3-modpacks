@@ -1,0 +1,8 @@
+schema = 1
+id = "clean-profile"
+name = "Clean Profile"
+version = "1.0.0"
+author = "BOF3"
+category = "example"
+description = "Minimal display profile example using unified schema 1."
+profile = "profile.toml"

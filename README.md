@@ -1,7 +1,16 @@
 # Breath of Fire III Enhanced packs and Studio
 
-**BOF3 projects:** [Workspace](https://github.com/raulcorreia7/bof3) · [Decompilation](https://github.com/raulcorreia7/bof3-decomp) · [Classic](https://github.com/raulcorreia7/bof3-classic) · [Enhanced](https://github.com/raulcorreia7/bof3-enhanced) · [Downloads](https://github.com/raulcorreia7/bof3-downloads)
-[Tools](https://github.com/raulcorreia7/bof3-tools) · [Player](https://github.com/raulcorreia7/bof3-player) · [Studio](https://github.com/raulcorreia7/bof3-studio) · [Mod packs](https://github.com/raulcorreia7/bof3-modpacks) · [Mod releases](https://github.com/raulcorreia7/bof3-mods) · [OpenBOF](https://github.com/raulcorreia7/openbof3) · [Wiki](https://github.com/raulcorreia7/bof3-wiki) · [Status](https://github.com/raulcorreia7/bof3-status) · [Remaster toolkit](https://github.com/raulcorreia7/bof3/tree/main/remaster-assets)
+**BOF3 projects:**
+[Decompilation](https://github.com/raulcorreia7/bof3-decomp) ·
+[Classic](https://github.com/raulcorreia7/bof3-classic) ·
+[Enhanced](https://github.com/raulcorreia7/bof3-enhanced) ·
+[Downloads](https://github.com/raulcorreia7/bof3-downloads) ·
+[Tools](https://github.com/raulcorreia7/bof3-tools) ·
+[Player](https://github.com/raulcorreia7/bof3-player) ·
+[Mod packs](https://github.com/raulcorreia7/bof3-modpacks) ·
+[Mod releases](https://github.com/raulcorreia7/bof3-mods) ·
+[Wiki](https://github.com/raulcorreia7/bof3-wiki) ·
+[Status](https://github.com/raulcorreia7/bof3-status)
 
 [BOF3 Studio](docs/studio.md) is a Rust editor for desktop and browser.
 [Create a project](docs/pipeline.md) from your own USA disc. Inspect raw
@@ -39,6 +48,8 @@ for the shared workspace, hot reload and local network access.
 | [Faithful base 4×](docs/faithful.md)      | 122 independently selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports                                  |
 | Texture pack builder (`texture_pack.py`)  | Tooling to turn custom `--dump-textures` captures and upscaled PNGs into selectable texture `.pk4` packs                                                    |
 | [Opening movie pack](docs/opening-movie.md) | `opening_pack.py` packages user-supplied 60fps MPEG-1 opening streams into an optional `movie = true` `.pk4` (no video data stored or bundled)              |
+| [Catalog tooling](docs/hosting-a-catalog.md) | `catalog.py` packs mods, generates schema 1 `catalog.toml` files, and validates HTTPS, SFTP, `file://`, loopback HTTP, or relative catalogs                |
+| [Example mods](examples/README.md)          | Minimal template mods (`hello-toast`, `clean-profile`), kept separate from official `packs/` and catalog tooling                                           |
 
 The language packs cover 397 menu strings. New 0.6 settings may fall back to
 English. [Play with the optional Remaster](docs/remaster.md) for 2× graphics, clearer text and
@@ -54,7 +65,7 @@ python3 test_packs.py dist
 python3 test_locales.py
 python3 test_remaster.py
 python3 test_texture_pack.py
-python3 -m unittest test_faithful test_opening_pack
+python3 -m unittest test_faithful test_opening_pack test_catalog
 ```
 
 [Build and verify the packs](docs/building.md) explains each check.
