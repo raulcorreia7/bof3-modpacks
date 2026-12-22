@@ -17,7 +17,7 @@ in the output directory and skips packs whose inputs and existing archive bytes
 are unchanged; pass `--force` to rebuild every pack. `test_packs.py` inspects
 the manifests and archive entries.
 `test_locales.py` checks catalog keys, configuration tokens and glyph coverage.
-`test_texture_pack.py` checks 4× capture preparation, the canonical `schema_version = 2` texture
+`test_texture_pack.py` checks 4× capture preparation, the canonical `schema_version = 1` texture
 profile and selectable pack building. The workflow builds twice and compares the resulting bytes.
 
 Use `python3 build.py dist --remaster` to also create the standalone `remaster.zip`. The archive

@@ -1,6 +1,6 @@
 # Remaster for Enhanced
 
-Use an Enhanced desktop build that supports `schema_version = 2` display profiles, Sound
+Use an Enhanced desktop build that supports `schema_version = 1` display profiles, Sound
 Character and `--asset-pack`. You need your own US disc. Extract `remaster.zip` first.
 
 ## Play with the picture and sound profile
