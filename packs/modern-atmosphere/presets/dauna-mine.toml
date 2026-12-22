@@ -1,0 +1,33 @@
+schema = 1
+id = "dauna-mine"
+name = "Dauna Mine"
+region = "dauna"
+description = "Cool slate mine tunnels punctuated by warm lantern glow and drifting mineral dust."
+
+[lighting]
+day_phase = "underground"
+sun_azimuth = 140.0
+radiance_gain = 1.25
+shadow_strength = 0.72
+ao_strength = 0.65
+rim_strength = 0.35
+shaft_strength = 0.18
+ambient_rgb = "#26313E"
+key_rgb = "#F4B462"
+glow_colors = ["#FFAA44", "#5BD6E8"]
+
+[weather]
+kind = "underground_mist"
+density = 0.25
+fog_density = 0.38
+fog_rgb = "#1D2630"
+wind_x = 0.10
+wind_y = 0.02
+
+[particles]
+kind = "dust_motes"
+rate = 24.0
+size = 1.6
+opacity = 0.55
+color_rgb = "#D8C69A"
+drift_speed = 0.35

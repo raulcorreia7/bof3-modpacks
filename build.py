@@ -69,6 +69,7 @@ SCRIPT_PACKS = (
     "shared-training",
     "tactical-hard",
 )
+DATA_PACKS = ("modern-atmosphere",)
 
 DESCRIPTIONS = {
     "languages": "Menu languages: English, Portuguese, German, French, Italian, Spanish, Russian, Polish, Japanese, Chinese and Korean.",
@@ -179,6 +180,43 @@ def build_script_pack(output: Path, key: str) -> Path:
     return _write_entries(output, f"{key}.pk4", script_entries(key), announce=True)
 
 
+def validate_data_entry(path: str) -> None:
+    entry = PurePosixPath(path)
+    if (
+        not entry.parts
+        or entry.is_absolute()
+        or ".." in entry.parts
+        or "\\" in path
+        or entry.as_posix() != path
+    ):
+        raise ValueError(f"Invalid archive path: {path}")
+    if path in ("mod.toml", "README.md", "atmosphere.toml"):
+        return
+    if (
+        len(entry.parts) == 2
+        and entry.parts[0] == "presets"
+        and entry.suffix == ".toml"
+    ):
+        return
+    raise ValueError(f"Unexpected data pack entry: {path}")
+
+
+def data_entries(key: str) -> dict[str, bytes]:
+    root = ROOT / "packs" / key
+    entries: dict[str, bytes] = {}
+    for file_path in sorted(p for p in root.rglob("*") if p.is_file()):
+        rel = file_path.relative_to(root).as_posix()
+        validate_data_entry(rel)
+        entries[rel] = file_path.read_bytes()
+    if "mod.toml" not in entries or "atmosphere.toml" not in entries:
+        raise ValueError(f"Data pack {key} is missing mod.toml or atmosphere.toml")
+    return entries
+
+
+def build_data_pack(output: Path, key: str) -> Path:
+    return _write_entries(output, f"{key}.pk4", data_entries(key), announce=True)
+
+
 def remaster_entries() -> dict[str, bytes]:
     profile = BytesIO()
     write_pack(profile, profile_entries(light=False))
@@ -282,6 +320,9 @@ def _build_pack(
     elif kind == "script":
         filename = f"{key}.pk4"
         entries = script_entries(key)
+    elif kind == "data":
+        filename = f"{key}.pk4"
+        entries = data_entries(key)
     else:
         filename = "remaster.zip"
         entries = remaster_entries()
@@ -301,6 +342,7 @@ def _build_pack(
 def _jobs(remaster: bool) -> list[tuple[str, str]]:
     jobs = [("language", key) for key in PACKS]
     jobs.extend(("script", key) for key in SCRIPT_PACKS)
+    jobs.extend(("data", key) for key in DATA_PACKS)
     if remaster:
         jobs.append(("remaster", ""))
     return jobs

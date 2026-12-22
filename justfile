@@ -26,10 +26,14 @@ setup: doctor
 build dest=out:
     {{py}} build.py "{{dest}}" --remaster --force
 
+# Build optional 60fps opening movie pack from a user-supplied video (never committed).
+opening-60fps input tier="1080" output="build/opening-60fps.pk4":
+    {{py}} opening_pack.py "{{output}}" --input "{{input}}" --tier "{{tier}}"
+
 # Run pack, locale, remaster, and standalone unit tests.
 test dest=out: (build dest)
     {{py}} test_packs.py "{{dest}}"
-    @{{py}} -c "import subprocess, sys; tests = ['test_locales.py', 'test_remaster.py', 'test_texture_pack.py', 'test_catalog.py', 'test_feedback.py', 'test_gameplay.py', 'test_opening_pack.py']; [sys.exit(rc) for t in tests if (rc := subprocess.call([sys.executable, t])) != 0]; sys.exit(subprocess.call([sys.executable, '-m', 'unittest', 'test_faithful']))"
+    @{{py}} -c "import subprocess, sys; tests = ['test_locales.py', 'test_remaster.py', 'test_texture_pack.py', 'test_catalog.py', 'test_feedback.py', 'test_gameplay.py', 'test_opening_pack.py', 'test_modernize_assets.py']; [sys.exit(rc) for t in tests if (rc := subprocess.call([sys.executable, t])) != 0]; sys.exit(subprocess.call([sys.executable, '-m', 'unittest', 'test_faithful']))"
 
 # Format Python with ruff (and Luau with stylua if installed); pass --check to verify only.
 format *args:
@@ -44,7 +48,7 @@ lint:
 # Run Luau policy checks and fast standalone unit tests (no remaster rebuild).
 check-fast:
     {{py}} tools/check_luau.py --allow-missing-tools
-    @{{py}} -c "import subprocess, sys; tests = ['test_locales.py', 'test_remaster.py', 'test_texture_pack.py', 'test_catalog.py', 'test_feedback.py', 'test_gameplay.py', 'test_opening_pack.py']; [sys.exit(rc) for t in tests if (rc := subprocess.call([sys.executable, t])) != 0]; sys.exit(subprocess.call([sys.executable, '-m', 'unittest', 'test_faithful']))"
+    @{{py}} -c "import subprocess, sys; tests = ['test_locales.py', 'test_remaster.py', 'test_texture_pack.py', 'test_catalog.py', 'test_feedback.py', 'test_gameplay.py', 'test_opening_pack.py', 'test_modernize_assets.py']; [sys.exit(rc) for t in tests if (rc := subprocess.call([sys.executable, t])) != 0]; sys.exit(subprocess.call([sys.executable, '-m', 'unittest', 'test_faithful']))"
 
 # Verify reproducible dual-build packs and run all tests.
 check dest=out repeat_dest=repeat:
@@ -52,7 +56,7 @@ check dest=out repeat_dest=repeat:
     {{py}} build.py "{{repeat_dest}}" --remaster --force
     @{{py}} -c "import hashlib, sys; from pathlib import Path; a, b = Path(sys.argv[1]), Path(sys.argv[2]); fa = {p.relative_to(a).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(a.rglob('*')) if p.is_file()}; fb = {p.relative_to(b).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(b.rglob('*')) if p.is_file()}; sys.exit(0 if fa == fb else (print(f'check: pack outputs differ: {sorted(set(fa)^set(fb))}', file=sys.stderr) or 1))" "{{dest}}" "{{repeat_dest}}"
     {{py}} test_packs.py "{{dest}}"
-    @{{py}} -c "import subprocess, sys; tests = ['test_locales.py', 'test_remaster.py', 'test_texture_pack.py', 'test_catalog.py', 'test_feedback.py', 'test_gameplay.py', 'test_opening_pack.py']; [sys.exit(rc) for t in tests if (rc := subprocess.call([sys.executable, t])) != 0]; sys.exit(subprocess.call([sys.executable, '-m', 'unittest', 'test_faithful']))"
+    @{{py}} -c "import subprocess, sys; tests = ['test_locales.py', 'test_remaster.py', 'test_texture_pack.py', 'test_catalog.py', 'test_feedback.py', 'test_gameplay.py', 'test_opening_pack.py', 'test_modernize_assets.py']; [sys.exit(rc) for t in tests if (rc := subprocess.call([sys.executable, t])) != 0]; sys.exit(subprocess.call([sys.executable, '-m', 'unittest', 'test_faithful']))"
 
 # Remove generated build outputs and caches.
 clean:
