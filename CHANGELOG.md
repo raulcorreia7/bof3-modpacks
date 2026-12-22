@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0-rc.2] - 2026-12-22
+
+### Fixed
+
+- Run the pure-Python `.github/workflows/packs.yml` verification job directly on `ubuntu-24.04` so
+  pack releases do not wait on self-hosted C++ runner slots (#30).
+
 ## [0.4.0-rc.1] - 2026-12-22
 
 ### Added
@@ -226,4 +233,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [0.2.1]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.2.1
 [0.3.0]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.3.0
 [0.4.0-rc.1]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.3.0...v0.4.0-rc.1
-[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0-rc.1...HEAD
+[0.4.0-rc.2]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0-rc.1...v0.4.0-rc.2
+[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0-rc.2...HEAD
