@@ -61,16 +61,10 @@ PACKS = {
 SCRIPT_PACKS = (
     "battle-chain",
     "elite-affixes",
-    "field-triage",
-    "master-guard",
-    "second-wind",
     "seeded-remix",
-    "shared-training",
-    "tactical-hard",
 )
-DATA_PACKS = ("modern-atmosphere", "brightmaps", "widescreen-hud")
+DATA_PACKS = ("brightmaps", "widescreen-hud")
 DATA_PACK_INDEXES = {
-    "modern-atmosphere": "atmosphere.toml",
     "brightmaps": "brightmaps.toml",
     "widescreen-hud": "hud_layout.toml",
 }

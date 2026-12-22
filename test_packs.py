@@ -39,7 +39,16 @@ def check_archive_layout() -> None:
 
 
 check_archive_layout()
-RETIRED_PACKS = {"themes", "haptic-feedback"}
+RETIRED_PACKS = {
+    "themes",
+    "haptic-feedback",
+    "second-wind",
+    "shared-training",
+    "field-triage",
+    "master-guard",
+    "tactical-hard",
+    "modern-atmosphere",
+}
 pack_dirs = {p.name for p in (ROOT / "packs").iterdir() if p.is_dir()}
 assert pack_dirs == set(SCRIPT_PACKS) | set(DATA_PACKS)
 assert RETIRED_PACKS.isdisjoint(set(PACKS) | set(SCRIPT_PACKS) | set(DATA_PACKS))
@@ -50,7 +59,7 @@ expected_pk4s = (
     | {f"{key}.pk4" for key in SCRIPT_PACKS}
     | {f"{key}.pk4" for key in DATA_PACKS}
 )
-assert len(expected_pk4s) == 12
+assert len(expected_pk4s) == 6
 actual_pk4s = {path.name for path in output.glob("*.pk4")}
 assert actual_pk4s == expected_pk4s
 assert RETIRED_PACKS.isdisjoint({path.stem for path in output.glob("*.pk4")})
@@ -386,27 +395,7 @@ for key in DATA_PACKS:
         assert manifest["id"] == key
         assert 0 < len(manifest["description"].encode()) <= 128
 
-        if manifest["category"] == "atmosphere":
-            assert manifest["atmosphere"] == "atmosphere.toml"
-            index = tomllib.loads(pack.read("atmosphere.toml").decode())
-            assert index["schema"] == 1
-            preset_rows = index["presets"]
-            assert {row["id"] for row in preset_rows} == EXPECTED_ATMOSPHERE_PRESETS
-            for row in preset_rows:
-                preset = tomllib.loads(pack.read(row["file"]).decode())
-                assert preset["schema"] == 1
-                assert preset["id"] == row["id"]
-                lighting = preset["lighting"]
-                weather = preset["weather"]
-                particles = preset["particles"]
-                assert HEX_RGB_RE.match(lighting["ambient_rgb"])
-                assert HEX_RGB_RE.match(lighting["key_rgb"])
-                assert all(HEX_RGB_RE.match(c) for c in lighting["glow_colors"])
-                assert 0.0 <= weather["fog_density"] <= 1.0
-                assert HEX_RGB_RE.match(weather["fog_rgb"])
-                assert particles["rate"] >= 0.0
-                assert HEX_RGB_RE.match(particles["color_rgb"])
-        elif manifest["category"] == "brightmaps":
+        if manifest["category"] == "brightmaps":
             assert manifest["default_enabled"] is True
             assert manifest["brightmaps"] == "brightmaps.toml"
             assert manifest["mapping"] == "mapping.toml"
@@ -442,7 +431,7 @@ for key in DATA_PACKS:
 
             mapping = tomllib.loads(pack.read("mapping.toml").decode())
             assert mapping["schema"] == 1
-            assert mapping["atmosphere_pack"] == "modern-atmosphere"
+            assert "atmosphere_pack" not in mapping
             assert mapping["brightmaps_index"] == "brightmaps.toml"
             assert mapping["ui_isolation"]["max_emissive_bleed"] == 0.0
             assert mapping["hdr_budgets"]["ui_max"] == 0.0
@@ -452,7 +441,7 @@ for key in DATA_PACKS:
             }
             for area in mapping["areas"]:
                 assert area["atmosphere_preset"] in EXPECTED_ATMOSPHERE_PRESETS
-                assert (ROOT / area["atmosphere_file"]).is_file()
+                assert "atmosphere_file" not in area
                 assert set(area["brightmap_rules"]) <= seen_rules
                 assert 0.0 <= area["shadow_strength"] <= 1.0
                 assert 0.0 <= area["shadow_softness"] <= 1.0

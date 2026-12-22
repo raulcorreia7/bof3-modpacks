@@ -69,7 +69,7 @@ python3 tools/generate_brightmaps.py my-textures build/brightmaps --all-categori
 Passing `--all-categories` outputs companion `_e.png`, `_n.png`, and `_orm.png` maps plus a
 deterministic `brightmaps-report.json` across all 13 rule categories. See
 [`packs/brightmaps/mapping.toml`](../packs/brightmaps/mapping.toml) for the full legacy-to-modern
-lighting mapping cross-referenced with `packs/modern-atmosphere/`.
+lighting mapping cross-referenced with the built-in area atmosphere presets.
 
 For original widescreen HUD 9-slice skins and Hor+ anchor layouts (`16:10` through `32:9`), edit
 [`packs/widescreen-hud/`](../packs/widescreen-hud/README.md) or regenerate standalone PNGs with:
@@ -81,20 +81,21 @@ python3 tools/generate_widescreen_hud.py build/widescreen-hud --pack mods/widesc
 
 Both `brightmaps` and `widescreen-hud` ship with `default_enabled = true`.
 
-## 4. Tune area lighting, weather, and particles
+## 4. Area lighting, weather, and particles
 
-Edit the plain `schema = 1` TOML files under `packs/modern-atmosphere/presets/` to adjust mood,
-fog, sunlight, and particles without touching code:
+The seven area atmosphere presets are built natively into Enhanced, so no separate
+`modern-atmosphere` pack is required:
 
-- `dauna-mine.toml`
-- `cedar-woods.toml`
-- `rhapala.toml`
-- `desert.toml`
-- `volcano.toml`
-- `caer-xhan.toml`
-- `camp-night.toml`
+- `dauna-mine`
+- `cedar-woods`
+- `rhapala`
+- `desert`
+- `volcano`
+- `caer-xhan`
+- `camp-night`
 
-Rebuild the pack with `make build` (`build/packs/modern-atmosphere.pk4`).
+[`packs/brightmaps/mapping.toml`](../packs/brightmaps/mapping.toml) cross-references these preset
+IDs when pairing brightmaps, reflections, and weather profiles.
 
 ## 5. Preview live in Enhanced
 
@@ -102,7 +103,7 @@ Launch Enhanced with `--dev-mode` pointing at your local `mods/` folder:
 
 ```sh
 bof3-enhanced "Breath of Fire III (USA).cue" \
-  --dev-mode --mods-dir ./mods --mod my-modern-pbr --mod modern-atmosphere
+  --dev-mode --mods-dir ./mods --mod my-modern-pbr
 ```
 
 Press `F9` to open the Dev Room workbench and jump to the **Visual Lab** to inspect lighting,

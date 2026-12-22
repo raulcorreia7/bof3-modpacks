@@ -1,8 +1,0 @@
-schema = 1
-scripts = true
-category = "gameplay"
-id = "shared-training"
-name = "Shared Training"
-version = "1.0.0"
-author = "BOF3"
-description = "Increase each survivor's battle EXP based on the number of survivors, up to 1,000 extra EXP per member."

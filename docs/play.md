@@ -135,28 +135,21 @@ settings for individual options such as difficulty, notices and intensity.
 | ID | Effect and interactions |
 | --- | --- |
 | `battle-chain` | Wins build an EXP and Zenny bonus up to 50%. Rest or a non-victory breaks the chain. Drop, steal and Examine attempts build separate pity counters. |
-| `elite-affixes` | By default 12% of random encounters promote one enemy. Bosses and scripted formations are excluded. Tactical Hard can scale that enemy again. |
-| `field-triage` | Restores HP and AP after a win with a fallen ally or at least half the party wounded over four or more turns. Three-turn wins with wounds can grant supplies. |
-| `master-guard` | Protects apprenticed stat growth, speeds lessons and improves Examine odds. The Examine benefit combines with Battle Chain and Scholar Eye. |
-| `second-wind` | Restores HP and AP after every victory. Quick clean wins against multiple enemies can grant supplies. |
+| `elite-affixes` | By default 12% of random encounters promote one enemy. Bosses and scripted formations are excluded. |
 | `seeded-remix` | Adds area effects, shop price changes and a 200-item stack cap. Swift Stride speeds eligible free walking. Scholar Eye boosts EXP and Examine. |
-| `shared-training` | Increases each member’s battle EXP according to the survivor count, adding up to 1,000 per recipient before later filters. |
-| `tactical-hard` | Boosts enemies, raises caps and changes damage, escape and rewards. Disable Tactical Victory Rewards to keep the difficulty without the bonuses. |
 
 For a replay recorded at normal speed, turn off **Seeded Remix → Swift Stride Speed**
 in Enhanced’s mod settings. This keeps the encounter bonus and other omens active.
 The speed boost is on by default and can carry the party past a scripted exit.
 
-Controller haptics are built natively into Enhanced, so no separate haptic pack is required.
-Choose one recovery pack to avoid two recovery messages after a hard fight.
-When both trigger, HP and AP stop at their maximums. EXP bonuses compound.
-With three surviving members, an incoming share of 100, a three-win chain,
-Scholar Eye, Shared Training and default Tactical Hard rewards, the filters
-produce 130, 156, 468 and finally 538 EXP. Leave Enhanced’s own shared training
-and EXP multiplier off when comparing the script alone.
+Controller haptics, post-battle recovery, shared training, master guard, tactical hard mode,
+and the seven area atmosphere presets are built natively into Enhanced, so no separate packs
+are required. EXP bonuses compound. With an incoming share of 100, a three-win chain and
+Scholar Eye, the filters produce 130 and then 156 EXP. Leave Enhanced’s own shared training
+and EXP multiplier off when comparing the scripts alone.
 
 ```sh
-python3 -m studio launch --edition revamp --addon second-wind --addon battle-chain
+python3 -m studio launch --edition revamp --addon elite-affixes --addon battle-chain
 ```
 
 To inspect your own builds, run the following in the mods workspace with the
