@@ -1,0 +1,8 @@
+schema = 1
+scripts = true
+id = "hello-toast"
+name = "Hello Toast"
+version = "1.0.0"
+author = "BOF3"
+category = "example"
+description = "Minimal script mod example that shows a toast on battle start."
