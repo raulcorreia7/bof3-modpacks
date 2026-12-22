@@ -8,8 +8,8 @@ copyrighted retail data, textures, or videos are included.
 - `brightmaps.toml`: Master rule index for all 13 rule files, global flat-white UI/text protection
   defaults, HDR gain clamping bounds, companion map suffixes (`_e.png`, `_brightmap.png`, `_n.png`,
   `_orm.png`), and non-emissive exclusions.
-- `mapping.toml`: Legacy-to-modern full-lighting mapping cross-referenced with
-  `packs/modern-atmosphere/presets/`, binding Radiance Cascades emitters, occluder shadow profiles,
+- `mapping.toml`: Legacy-to-modern full-lighting mapping cross-referenced with the built-in
+  `bof3-enhanced` area atmosphere presets, binding Radiance Cascades emitters, occluder shadow profiles,
   water and wet-stone reflection zones, weather and particle effects, all 13 rule categories,
   companion brightmap suffixes, HDR emissive gain budgets, and UI paper-white isolation notes.
 - `rules/chrysm-crystals.toml`: Dauna Mine chrysm crystals and shards.
