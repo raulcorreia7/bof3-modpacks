@@ -7,6 +7,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- `build.py` now builds `languages.pk4`, the three optional script packs (`battle-chain`,
+  `elite-affixes`, `seeded-remix`), the two declarative data packs (`brightmaps`, `widescreen-hud`),
+  and the optional `remaster.zip`.
+- `packs/brightmaps/mapping.toml` retains built-in `atmosphere_preset` IDs and drops references to
+  the retired `modern-atmosphere` pack files.
+
+### Removed
+
+- Retired `second-wind`, `shared-training`, `field-triage`, `master-guard`, `tactical-hard`, and
+  `modern-atmosphere`; those gameplay features and the seven area atmosphere presets are now built
+  natively into `bof3-enhanced`.
+
 ## [0.4.0-rc.2] - 2026-12-22
 
 ### Fixed

@@ -78,7 +78,7 @@ class DesktopInstall(unittest.TestCase):
         for options, prefix in [
             ([], default),
             (
-                ["--binary", "game", "--disc", "disc.cue", "--addon", "master-guard"],
+                ["--binary", "game", "--disc", "disc.cue", "--addon", "battle-chain"],
                 default,
             ),
             (["--profile", "radiant", "--", "--frames", "10"], default),

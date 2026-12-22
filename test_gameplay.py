@@ -33,23 +33,12 @@ local function filter(name, value, ...)
 end
 
 local state = { active = true, party_count = 3, enemy_count = 0, formation = 0, boss = 0 }
-local win = { party_count = 3, fallen = 0, wounded = 0, turns = 4, battle_count = 40, enemy_count = 2 }
-local restores, items = 0, {}
-local party = { restore = function(hp, ap)
-    assert(hp == 100 and ap == 100)
-    restores += 1
-end }
-local inventory = { grant = function(category, id, n)
-    assert(category == 0 and n == 1)
-    table.insert(items, id)
-end }
-local input = { rumble = function() end }
 local stats = { hp = 100, max_hp = 100, agility = 80, power = 30, defense = 30,
     intelligence = 30, critical = 3, reprisal = 2, exp = 20, zenny = 30, drop = 0, steal = 0 }
 local slots = {}
 for i = 0, 4 do slots[i] = table.clone(stats) end
 local game = {
-    message = function() end, victory = function() return win end,
+    message = function() end,
     battle = {
         state = function() return state end,
         get = function(slot)
@@ -81,13 +70,14 @@ class GameplayTests(unittest.TestCase):
 for _ = 1, 3 do emit("battle.end", 1) end
 local remix = packs["seeded-remix"]
 remix.storage.omen = 5
-assert(filter("reward.exp", 100, 0) == 538)
+assert(filter("reward.exp", 100, 0) == 156)
 assert(filter("reward.exp", 100, 4) == 100)
-assert(filter("reward.zenny", 100, 0) == 163)
-assert(filter("battle.learn_chance", 40) == 10)
+assert(filter("reward.zenny", 100, 0) == 130)
+assert(filter("battle.learn_chance", 40) == 20)
 emit("party.skill_learned")
 assert(packs["battle-chain"].storage.learn_pity == 0)
 emit("party.rest")
+assert(packs["battle-chain"].storage.chain == 0)
 remix.storage.omen = 4
 assert(filter("field.walk_speed", 3, 0, 1) == 4)
 assert(filter("field.walk_speed", 3, 0, 0) == 3)
@@ -96,28 +86,9 @@ assert(filter("field.walk_speed", 3, 0, 1) == 3)
 assert(filter("field.encounter", 100) == 135)
 remix.settings.swift_stride_speed = true
 assert(filter("field.walk_speed", 3, 0, 1) == 4)
-packs["tactical-hard"].settings.tactical_rewards = false
-assert(filter("reward.exp", 3000, 0) == 4000)
-win.fallen = 2
-assert(filter("reward.exp", 3000, 0) == 3000)
 """)
 
-    def test_recovery_and_consumables(self):
-        replay("""
-win.wounded = 3
-emit("battle.end", 2)
-assert(restores == 0 and #items == 0)
-emit("battle.end", 1)
-assert(restores == 2 and #items == 0)
-win.turns = 3
-emit("battle.end", 1)
-assert(restores == 3 and #items == 1 and items[1] == 4)
-win.wounded, win.turns = 0, 2
-emit("battle.end", 1)
-assert(restores == 4 and #items == 2 and items[2] == 13)
-""")
-
-    def test_elite_then_tactical_scaling(self):
+    def test_elite_promotion(self):
         replay("""
 emit("battle.before", 0)
 for i = 0, 1 do
@@ -126,17 +97,12 @@ for i = 0, 1 do
 end
 emit("battle.enemies_ready", 0)
 assert(slots[3].max_hp == 100 and slots[4].max_hp == 145)
-emit("battle.start")
-assert(slots[3].max_hp == 130 and slots[4].max_hp == 189)
 assert(slots[4].exp == 30)
-assert(filter("battle.damage", 100, 4, 0) == 120)
-assert(filter("battle.damage", 100, 0, 4) == 90)
-assert(filter("battle.damage", -20, 0, 4) == -20)
 emit("battle.before", 1)
 state.formation = 1
 emit("battle.enemy_spawn", 0)
 emit("battle.enemies_ready", 1)
-assert(slots[3].max_hp == 130)
+assert(slots[3].max_hp == 100)
 """)
 
 

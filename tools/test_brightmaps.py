@@ -432,12 +432,13 @@ class BrightmapsTests(unittest.TestCase):
         mapping_path = ROOT / "packs" / "brightmaps" / "mapping.toml"
         mapping = tomllib.loads(mapping_path.read_text(encoding="utf-8"))
         self.assertEqual(mapping["schema"], 1)
-        self.assertEqual(mapping["atmosphere_pack"], "modern-atmosphere")
+        self.assertNotIn("atmosphere_pack", mapping)
         self.assertEqual(mapping["ui_isolation"]["max_emissive_bleed"], 0.0)
         self.assertEqual(mapping["hdr_budgets"]["ui_max"], 0.0)
         known_rules = {r.id for r in self.config.rules}
         for area in mapping["areas"]:
-            self.assertTrue((ROOT / area["atmosphere_file"]).is_file())
+            self.assertNotIn("atmosphere_file", area)
+            self.assertTrue(area["atmosphere_preset"])
             self.assertTrue(set(area["brightmap_rules"]) <= known_rules)
             self.assertGreaterEqual(area["shadow_strength"], 0.0)
             self.assertLessEqual(area["shadow_strength"], 1.0)

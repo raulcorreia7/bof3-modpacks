@@ -1,9 +1,0 @@
-schema = 1
-scripts = true
-category = "gameplay"
-id = "second-wind"
-name = "Second Wind"
-version = "1.0.0"
-author = "BOF3"
-description = "Restore party HP and AP after victory, with a chance of a consumable on clean quick wins."
-capabilities = ["party.write", "inventory.write"]
