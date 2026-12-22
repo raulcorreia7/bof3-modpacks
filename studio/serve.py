@@ -749,7 +749,9 @@ def local_certificate(root, hosts):
             str(new_cert),
         ]
         try:
-            result = subprocess.run(command, capture_output=True, text=True)
+            result = subprocess.run(
+                command, check=False, capture_output=True, text=True
+            )
         except FileNotFoundError as error:
             raise RuntimeError(
                 "Install openssl or pass --cert and --key to serve LAN HTTPS"
