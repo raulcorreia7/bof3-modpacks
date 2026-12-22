@@ -41,7 +41,7 @@ uses its own saved mod selection and skips this Studio mix.
 ```sh
 "$HOME/bof3-studio/desktop/run-play"
 "$HOME/bof3-studio/desktop/run-play" --profile radiant
-"$HOME/bof3-studio/desktop/run-play" --edition bicubic --addon haptic-feedback
+"$HOME/bof3-studio/desktop/run-play" --edition bicubic --addon battle-chain
 "$HOME/bof3-studio/desktop/run-play" --control original
 ```
 
@@ -137,7 +137,6 @@ settings for individual options such as difficulty, notices and intensity.
 | `battle-chain` | Wins build an EXP and Zenny bonus up to 50%. Rest or a non-victory breaks the chain. Drop, steal and Examine attempts build separate pity counters. |
 | `elite-affixes` | By default 12% of random encounters promote one enemy. Bosses and scripted formations are excluded. Tactical Hard can scale that enemy again. |
 | `field-triage` | Restores HP and AP after a win with a fallen ally or at least half the party wounded over four or more turns. Three-turn wins with wounds can grant supplies. |
-| `haptic-feedback` | Adds controller feedback for combat, low HP, fishing and chests. Requires a rumble-capable controller. |
 | `master-guard` | Protects apprenticed stat growth, speeds lessons and improves Examine odds. The Examine benefit combines with Battle Chain and Scholar Eye. |
 | `second-wind` | Restores HP and AP after every victory. Quick clean wins against multiple enemies can grant supplies. |
 | `seeded-remix` | Adds area effects, shop price changes and a 200-item stack cap. Swift Stride speeds eligible free walking. Scholar Eye boosts EXP and Examine. |
@@ -148,7 +147,7 @@ For a replay recorded at normal speed, turn off **Seeded Remix → Swift Stride 
 in Enhanced’s mod settings. This keeps the encounter bonus and other omens active.
 The speed boost is on by default and can carry the party past a scripted exit.
 
-For a closer match to original difficulty, start with Haptic Feedback alone.
+Controller haptics are built natively into Enhanced, so no separate haptic pack is required.
 Choose one recovery pack to avoid two recovery messages after a hard fight.
 When both trigger, HP and AP stop at their maximums. EXP bonuses compound.
 With three surviving members, an incoming share of 100, a three-win chain,
@@ -157,7 +156,7 @@ produce 130, 156, 468 and finally 538 EXP. Leave Enhanced’s own shared trainin
 and EXP multiplier off when comparing the script alone.
 
 ```sh
-python3 -m studio launch --edition revamp --addon haptic-feedback --addon battle-chain
+python3 -m studio launch --edition revamp --addon second-wind --addon battle-chain
 ```
 
 To inspect your own builds, run the following in the mods workspace with the

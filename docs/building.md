@@ -11,7 +11,7 @@ python3 test_texture_pack.py
 python3 -m unittest test_faithful
 ```
 
-`build.py` writes `languages.pk4` and the nine script packs in parallel with a
+`build.py` writes `languages.pk4` and the eight script packs in parallel with a
 stable print order and fixed ZIP timestamps. It records a `.build-stamp.json`
 in the output directory and skips packs whose inputs and existing archive bytes
 are unchanged; pass `--force` to rebuild every pack. `test_packs.py` inspects

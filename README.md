@@ -17,9 +17,9 @@
 files, edit working copies, compare them with the original and choose
 individual assets or whole packs for Enhanced.
 
-The repository also builds 13 menu languages, nine Mod API v1 Luau packs,
+The repository also builds 13 menu languages, eight Mod API v1 Luau packs,
 the Remaster kit and custom texture replacements. `build.py` produces
-`languages.pk4` and the nine script packs. Add `--remaster` for `remaster.zip`.
+`languages.pk4` and the eight script packs. Add `--remaster` for `remaster.zip`.
 
 **No game data is included.** This independent fan project has no affiliation
 with or endorsement from Capcom. *Breath of Fire* is a Capcom trademark.
@@ -43,7 +43,7 @@ for the shared workspace, hot reload and local network access.
 | Source                                    | What it holds                                                                                                                                                |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [Overlay languages](locales/README.md)    | 13 catalogs in Gameplay → Language, with regional fonts where needed                                                                                         |
-| Mod API v1 script packs (`packs/`)        | Nine Luau v1 packs: Battle Chain, Elite Affixes, Field Triage, Haptic Feedback, Master Guard, Second Wind, Seeded Remix, Shared Training, Tactical Hard Mode |
+| Mod API v1 script packs (`packs/`)        | Eight Luau v1 packs: Battle Chain, Elite Affixes, Field Triage, Master Guard, Second Wind, Seeded Remix, Shared Training, Tactical Hard Mode |
 | Remaster kit (`remaster/`, `remaster.py`) | `remaster.zip` with the Remaster profile, light profile and offline generator for a private font page                                                        |
 | [Faithful base 4×](docs/faithful.md)      | 122 independently selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports                                  |
 | Texture pack builder (`texture_pack.py`)  | Tooling to turn custom `--dump-textures` captures and upscaled PNGs into selectable texture `.pk4` packs                                                    |

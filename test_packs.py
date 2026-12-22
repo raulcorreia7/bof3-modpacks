@@ -39,16 +39,21 @@ def check_archive_layout() -> None:
 
 
 check_archive_layout()
-assert {p.name for p in (ROOT / "packs").iterdir() if p.is_dir()} == set(
-    SCRIPT_PACKS
-) | set(DATA_PACKS)
+RETIRED_PACKS = {"themes", "haptic-feedback"}
+pack_dirs = {p.name for p in (ROOT / "packs").iterdir() if p.is_dir()}
+assert pack_dirs == set(SCRIPT_PACKS) | set(DATA_PACKS)
+assert RETIRED_PACKS.isdisjoint(set(PACKS) | set(SCRIPT_PACKS) | set(DATA_PACKS))
+assert RETIRED_PACKS.isdisjoint(pack_dirs)
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist"
 expected_pk4s = (
     {filename for _, filename in PACKS.values()}
     | {f"{key}.pk4" for key in SCRIPT_PACKS}
     | {f"{key}.pk4" for key in DATA_PACKS}
 )
-assert {path.name for path in output.glob("*.pk4")} == expected_pk4s
+assert len(expected_pk4s) == 12
+actual_pk4s = {path.name for path in output.glob("*.pk4")}
+assert actual_pk4s == expected_pk4s
+assert RETIRED_PACKS.isdisjoint({path.stem for path in output.glob("*.pk4")})
 for key, (name, filename) in PACKS.items():
     root = ROOT / "locales"
     with zipfile.ZipFile(output / filename) as pack:
