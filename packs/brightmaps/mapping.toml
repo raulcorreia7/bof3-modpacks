@@ -29,6 +29,12 @@ beacon_and_window_max = 2.10
 scifi_console_max = 2.20
 shrine_and_spring_max = 2.25
 battle_spell_max = 3.00
+dragon_form_and_breath_max = 2.40
+boss_core_and_aura_max = 2.50
+world_map_and_camp_max = 1.90
+hud_icon_accent_max = 1.55
+fairies_and_minigames_max = 1.75
+water_caustics_and_portals_max = 2.15
 ui_max = 0.00
 
 [[areas]]
@@ -36,7 +42,7 @@ id = "dauna-mine"
 name = "Dauna Mine"
 atmosphere_preset = "dauna-mine"
 atmosphere_file = "packs/modern-atmosphere/presets/dauna-mine.toml"
-brightmap_rules = ["chrysm-crystal", "chrysm-shard", "warm-flame"]
+brightmap_rules = ["chrysm-crystal", "chrysm-shard", "warm-flame", "water-bioluminescent"]
 companion_suffix = "_e.png"
 hdr_gain_budget = 2.10
 emitter_colors = ["#FFAA44", "#5BD6E8"]
@@ -56,7 +62,7 @@ id = "cedar-woods"
 name = "Cedar Woods"
 atmosphere_preset = "cedar-woods"
 atmosphere_file = "packs/modern-atmosphere/presets/cedar-woods.toml"
-brightmap_rules = ["healing-spring", "warm-flame"]
+brightmap_rules = ["healing-spring", "warm-flame", "faerie-wings-and-dust", "water-caustic-shimmer"]
 companion_suffix = "_e.png"
 hdr_gain_budget = 1.60
 emitter_colors = ["#F6F09E", "#7AD48F"]
@@ -76,7 +82,7 @@ id = "rhapala"
 name = "Rhapala Harbor"
 atmosphere_preset = "rhapala"
 atmosphere_file = "packs/modern-atmosphere/presets/rhapala.toml"
-brightmap_rules = ["lighthouse-beacon", "glowing-window", "warm-flame"]
+brightmap_rules = ["lighthouse-beacon", "glowing-window", "warm-flame", "water-caustic-shimmer", "fishing-lure-and-splash"]
 companion_suffix = "_e.png"
 hdr_gain_budget = 2.10
 emitter_colors = ["#8EE0FF", "#FFD78B"]
@@ -116,7 +122,7 @@ id = "desert"
 name = "Desert of Death"
 atmosphere_preset = "desert"
 atmosphere_file = "packs/modern-atmosphere/presets/desert.toml"
-brightmap_rules = ["warm-flame", "save-diary"]
+brightmap_rules = ["warm-flame", "save-diary", "camp-hearth-and-tent", "dragon-gene-gem", "world-beacon-town"]
 companion_suffix = "_e.png"
 hdr_gain_budget = 1.85
 emitter_colors = ["#FFD070", "#FFA04A"]
@@ -156,7 +162,7 @@ id = "caer-xhan"
 name = "Caer Xhan and Myria Station"
 atmosphere_preset = "caer-xhan"
 atmosphere_file = "packs/modern-atmosphere/presets/caer-xhan.toml"
-brightmap_rules = ["console-cyan", "console-emerald", "console-alert", "teleporter"]
+brightmap_rules = ["console-cyan", "console-emerald", "console-alert", "teleporter", "boss-energy-core", "planar-portal-rift"]
 companion_suffix = "_e.png"
 hdr_gain_budget = 2.20
 emitter_colors = ["#58D6FF", "#B884FF"]
@@ -176,7 +182,7 @@ id = "camp-night"
 name = "Camp Night"
 atmosphere_preset = "camp-night"
 atmosphere_file = "packs/modern-atmosphere/presets/camp-night.toml"
-brightmap_rules = ["warm-flame", "save-diary"]
+brightmap_rules = ["warm-flame", "save-diary", "camp-hearth-and-tent", "dragon-gene-gem", "world-beacon-town"]
 companion_suffix = "_e.png"
 hdr_gain_budget = 2.00
 emitter_colors = ["#FF8A2B", "#C5F57A"]
@@ -287,3 +293,94 @@ label = "Desert Sand"
 areas = ["desert"]
 color_rgb = "#EED29E"
 rate = 64.0
+
+[[categories]]
+id = "chrysm-crystals"
+rule_file = "rules/chrysm-crystals.toml"
+atmosphere_presets = ["dauna-mine"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 2.10
+
+[[categories]]
+id = "flames-and-lanterns"
+rule_file = "rules/flames-and-lanterns.toml"
+atmosphere_presets = ["dauna-mine", "camp-night", "volcano", "rhapala"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 2.00
+
+[[categories]]
+id = "lava-and-embers"
+rule_file = "rules/lava-and-embers.toml"
+atmosphere_presets = ["volcano"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 2.40
+
+[[categories]]
+id = "beacons-and-windows"
+rule_file = "rules/beacons-and-windows.toml"
+atmosphere_presets = ["rhapala"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 2.10
+
+[[categories]]
+id = "scifi-consoles"
+rule_file = "rules/scifi-consoles.toml"
+atmosphere_presets = ["caer-xhan"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 2.20
+
+[[categories]]
+id = "shrines-and-springs"
+rule_file = "rules/shrines-and-springs.toml"
+atmosphere_presets = ["cedar-woods", "camp-night", "desert", "caer-xhan"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 2.25
+
+[[categories]]
+id = "battle-spells"
+rule_file = "rules/battle-spells.toml"
+atmosphere_presets = ["volcano", "caer-xhan", "camp-night"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 3.00
+
+[[categories]]
+id = "dragon-forms-and-breath"
+rule_file = "rules/dragon-forms-and-breath.toml"
+atmosphere_presets = ["volcano", "caer-xhan", "camp-night"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 2.40
+
+[[categories]]
+id = "boss-cores-and-auras"
+rule_file = "rules/boss-cores-and-auras.toml"
+atmosphere_presets = ["caer-xhan", "volcano"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 2.50
+
+[[categories]]
+id = "world-map-and-camp"
+rule_file = "rules/world-map-and-camp.toml"
+atmosphere_presets = ["camp-night", "rhapala", "desert"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 1.90
+
+[[categories]]
+id = "hud-ui-and-icons"
+rule_file = "rules/hud-ui-and-icons.toml"
+atmosphere_presets = ["camp-night", "rhapala", "caer-xhan"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 1.55
+
+[[categories]]
+id = "fairies-and-minigames"
+rule_file = "rules/fairies-and-minigames.toml"
+atmosphere_presets = ["cedar-woods", "rhapala"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 1.75
+
+[[categories]]
+id = "water-caustics-and-portals"
+rule_file = "rules/water-caustics-and-portals.toml"
+atmosphere_presets = ["rhapala", "cedar-woods", "dauna-mine", "caer-xhan"]
+companion_maps = ["_e.png", "_n.png", "_orm.png"]
+hdr_gain_budget = 2.15
