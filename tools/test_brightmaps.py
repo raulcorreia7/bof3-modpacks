@@ -1,0 +1,359 @@
+"""Unit tests for tools/generate_brightmaps.py and packs/brightmaps/ declarative rules."""
+
+from __future__ import annotations
+
+import hashlib
+import math
+import sys
+import tempfile
+import tomllib
+import unittest
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.generate_brightmaps import (
+    DEFAULT_RULES_INDEX,
+    clamp_hdr_gain,
+    generate_brightmap,
+    generate_directory,
+    load_brightmap_config,
+    select_rules,
+)
+from tools.modernize_assets import encode_png_pure, read_png_pure
+
+
+def _solid_rgba(width: int, height: int, r: int, g: int, b: int, a: int = 255) -> bytes:
+    return bytes([r, g, b, a]) * (width * height)
+
+
+def _any_lit(rgb: bytes | bytearray) -> bool:
+    return any(rgb)
+
+
+def _make_sprite(
+    width: int,
+    height: int,
+    bg: tuple[int, int, int, int],
+    spots: list[tuple[int, int, int, int, tuple[int, int, int, int]]],
+) -> bytearray:
+    buf = bytearray(bytes(bg) * (width * height))
+    for x0, y0, x1, y1, color in spots:
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                p = (y * width + x) * 4
+                buf[p : p + 4] = bytes(color)
+    return buf
+
+
+class BrightmapsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.config = load_brightmap_config(DEFAULT_RULES_INDEX)
+
+    def test_all_rule_classes_emit_on_target_colors(self) -> None:
+        cases = [
+            ("dauna_chrysm.png", (64, 220, 240, 255), "chrysm-crystal"),
+            ("chrysm_shard.png", (120, 110, 255, 255), "chrysm-shard"),
+            ("campfire.png", (255, 160, 40, 255), "warm-flame"),
+            ("torch_sconce.png", (255, 140, 30, 255), "warm-flame"),
+            ("brazier.png", (255, 180, 50, 255), "warm-flame"),
+            ("volcano_lava.png", (255, 70, 20, 255), "lava-magma"),
+            ("magma_ember.png", (255, 190, 45, 255), "volcano-ember"),
+            ("rhapala_lighthouse.png", (255, 222, 130, 255), "lighthouse-beacon"),
+            ("glowing_window.png", (255, 215, 125, 255), "glowing-window"),
+            ("caer_xhan_console.png", (60, 220, 255, 255), "console-cyan"),
+            ("myria_ready_light.png", (70, 245, 145, 255), "console-emerald"),
+            ("myria_alert_led.png", (255, 60, 140, 255), "console-alert"),
+            ("save_diary.png", (255, 220, 100, 255), "save-diary"),
+            ("healing_spring.png", (80, 240, 195, 255), "healing-spring"),
+            ("dragon_shrine.png", (250, 225, 110, 255), "dragon-shrine"),
+            ("teleporter_pad.png", (175, 120, 255, 255), "teleporter"),
+            ("spell_fire.png", (255, 110, 25, 255), "spell-fire"),
+            ("spell_frost.png", (120, 225, 255, 255), "spell-frost"),
+            ("spell_thunder.png", (130, 210, 255, 255), "spell-thunder"),
+            ("spell_holy.png", (255, 240, 145, 255), "spell-holy"),
+            ("spell_earth.png", (235, 155, 55, 255), "spell-earth"),
+            ("spell_wind.png", (110, 240, 210, 255), "spell-wind"),
+            ("spell_dragon.png", (190, 120, 255, 255), "spell-dragon"),
+        ]
+        for filename, rgba_color, expected_rule in cases:
+            with self.subTest(filename=filename, rule=expected_rule):
+                px = _solid_rgba(4, 4, *rgba_color)
+                out, status, matched, _, lit = generate_brightmap(
+                    4, 4, px, rel_path=filename, config=self.config
+                )
+                self.assertEqual(status, "matched")
+                self.assertIn(expected_rule, matched)
+                self.assertEqual(lit, 16)
+                self.assertTrue(_any_lit(out))
+
+    def test_compound_specificity_and_token_boundaries(self) -> None:
+        mode, rules = select_rules("dragon_shrine.png", self.config)
+        self.assertEqual(mode, "matched")
+        self.assertEqual([r.id for r in rules], ["dragon-shrine"])
+
+        mode_tex, _ = select_rules("texture_01.png", self.config)
+        self.assertEqual(mode_tex, "auto")
+
+        mode_ruin, _ = select_rules("ruin_wall.png", self.config)
+        self.assertEqual(mode_ruin, "auto")
+
+        mode_win, win_rules = select_rules("rhapala_window.png", self.config)
+        self.assertEqual(mode_win, "matched")
+        self.assertIn("glowing-window", [r.id for r in win_rules])
+
+    def test_non_emissive_spells_excluded(self) -> None:
+        for spell in (
+            "Influence",
+            "Sleep",
+            "Silence",
+            "Blind",
+            "Confuse",
+            "Poison",
+            "Smoke",
+        ):
+            with self.subTest(spell=spell):
+                filename = f"spell_{spell.lower()}.png"
+                px = _solid_rgba(4, 4, 255, 160, 40, 255)
+                out, status, matched, _, lit = generate_brightmap(
+                    4, 4, px, rel_path=filename, config=self.config
+                )
+                self.assertEqual(status, "excluded")
+                self.assertEqual(matched, ())
+                self.assertEqual(lit, 0)
+                self.assertFalse(_any_lit(out))
+
+    def test_ui_and_flat_white_never_emit(self) -> None:
+        # Pure flat white UI box (unnamed)
+        white = _solid_rgba(8, 8, 252, 252, 252, 255)
+        out_white, status_white, _, _, lit_white = generate_brightmap(
+            8, 8, white, rel_path="panel_01.png", config=self.config
+        )
+        self.assertEqual(status_white, "ui_suppressed")
+        self.assertEqual(lit_white, 0)
+        self.assertFalse(_any_lit(out_white))
+
+        # Classic white text on dark blue dialog box
+        dialog = _make_sprite(
+            8,
+            8,
+            (22, 48, 128, 255),
+            [(1, 2, 7, 6, (250, 250, 250, 255))],
+        )
+        out_dlg, _, _, _, lit_dlg = generate_brightmap(
+            8, 8, dialog, rel_path="scene_09.png", config=self.config
+        )
+        self.assertEqual(lit_dlg, 0)
+        self.assertFalse(_any_lit(out_dlg))
+
+        # Explicit UI filenames blocked even with saturated orange pixels
+        for name in ("ui_dialog.png", "font_atlas.png", "hud_bar.png", "textbox.png"):
+            px = _solid_rgba(4, 4, 255, 170, 30, 255)
+            out_ui, status_ui, _, _, lit_ui = generate_brightmap(
+                4, 4, px, rel_path=name, config=self.config
+            )
+            self.assertEqual(status_ui, "excluded")
+            self.assertEqual(lit_ui, 0)
+            self.assertFalse(_any_lit(out_ui))
+
+        # Transparent saturated pixels blocked
+        transparent = _solid_rgba(4, 4, 255, 170, 30, 0)
+        out_tr, _, _, _, lit_tr = generate_brightmap(
+            4, 4, transparent, rel_path="campfire.png", config=self.config
+        )
+        self.assertEqual(lit_tr, 0)
+        self.assertFalse(_any_lit(out_tr))
+
+        # Even inside a matched lighthouse beacon, pure flat-white center stays blocked
+        beacon = _make_sprite(
+            4,
+            1,
+            (255, 255, 255, 255),
+            [(0, 0, 2, 1, (255, 210, 110, 255))],
+        )
+        out_beacon, _, _, _, lit_beacon = generate_brightmap(
+            4, 1, beacon, rel_path="rhapala_lighthouse.png", config=self.config
+        )
+        self.assertEqual(lit_beacon, 2)
+        self.assertGreater(out_beacon[0], 0)
+        self.assertEqual(tuple(out_beacon[6:12]), (0, 0, 0, 0, 0, 0))
+
+    def test_dark_console_small_leds_still_emit(self) -> None:
+        # 80%+ dark neutral steel with bright cyan LEDs in center
+        console = _make_sprite(
+            8,
+            8,
+            (28, 32, 38, 255),
+            [(3, 3, 5, 5, (50, 225, 255, 255))],
+        )
+        out, status, matched, _, lit = generate_brightmap(
+            8, 8, console, rel_path="unnamed_panel_77.png", config=self.config
+        )
+        self.assertEqual(status, "auto")
+        self.assertEqual(lit, 4)
+        self.assertTrue(matched)
+        self.assertTrue(_any_lit(out))
+
+    def test_hdr_gain_clamping_and_non_finite_rejection(self) -> None:
+        prot = self.config.protection
+        self.assertEqual(clamp_hdr_gain(-3.0, prot), prot.hdr_gain_min)
+        self.assertEqual(clamp_hdr_gain(99.0, prot), prot.hdr_gain_max)
+        with self.assertRaises(ValueError):
+            clamp_hdr_gain(math.nan, prot)
+        with self.assertRaises(ValueError):
+            clamp_hdr_gain(math.inf, prot)
+
+        px = _solid_rgba(2, 2, 240, 140, 30, 255)
+        out_zero, _, _, eff_zero, lit_zero = generate_brightmap(
+            2, 2, px, rel_path="campfire.png", config=self.config, hdr_gain=0.0
+        )
+        self.assertEqual(eff_zero, 0.0)
+        self.assertEqual(lit_zero, 0)
+        self.assertFalse(_any_lit(out_zero))
+
+        out_low, _, _, eff_low, _ = generate_brightmap(
+            2, 2, px, rel_path="campfire.png", config=self.config, hdr_gain=0.5
+        )
+        out_high, _, _, eff_high, _ = generate_brightmap(
+            2, 2, px, rel_path="campfire.png", config=self.config, hdr_gain=100.0
+        )
+        self.assertEqual(eff_high, prot.hdr_gain_max)
+        self.assertGreater(eff_high, eff_low)
+        self.assertGreater(out_high[0], out_low[0])
+        self.assertLessEqual(max(out_high), 255)
+
+    def test_cli_suffixes_preview_dedup_and_deterministic_pk4(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            src = root / "src"
+            src.mkdir()
+            flame = _make_sprite(
+                8, 8, (30, 22, 18, 255), [(2, 2, 6, 6, (255, 145, 30, 255))]
+            )
+            chrysm = _make_sprite(
+                8, 8, (24, 32, 42, 255), [(2, 1, 6, 7, (60, 225, 245, 255))]
+            )
+            ui = _solid_rgba(8, 8, 250, 250, 250, 255)
+            flame_png = encode_png_pure(8, 8, flame, rgba=True)
+            (src / "campfire_a.png").write_bytes(flame_png)
+            (src / "campfire_b.png").write_bytes(flame_png)  # duplicate pixels
+            (src / "dauna_chrysm.png").write_bytes(
+                encode_png_pure(8, 8, chrysm, rgba=True)
+            )
+            (src / "ui_dialog.png").write_bytes(encode_png_pure(8, 8, ui, rgba=True))
+
+            pk4_a = root / "a.pk4"
+            pk4_b = root / "b.pk4"
+            res_a = generate_directory(
+                src,
+                root / "out_a",
+                suffix="_e",
+                preview=True,
+                pack_out=pk4_a,
+                pure_python=True,
+            )
+            res_b = generate_directory(
+                src,
+                root / "out_b",
+                suffix="_e",
+                preview=True,
+                pack_out=pk4_b,
+                pure_python=True,
+            )
+            self.assertEqual(res_a, res_b)
+            self.assertEqual(
+                hashlib.sha256(pk4_a.read_bytes()).hexdigest(),
+                hashlib.sha256(pk4_b.read_bytes()).hexdigest(),
+            )
+            self.assertTrue((root / "out_a" / "campfire_a_e.png").is_file())
+            self.assertTrue((root / "out_a" / "dauna_chrysm_e.png").is_file())
+            preview_path = root / "out_a" / "brightmaps_preview.png"
+            self.assertTrue(preview_path.is_file())
+            pw, ph, p_rgba = read_png_pure(preview_path)
+            # 3 columns >= 64*3 wide, 4 rows >= 64*4 tall
+            self.assertGreaterEqual(pw, 192)
+            self.assertGreaterEqual(ph, 256)
+            self.assertTrue(_any_lit(p_rgba))
+
+            # Verify _brightmap suffix mode
+            generate_directory(
+                src, root / "out_bm", suffix="_brightmap", pure_python=True
+            )
+            self.assertTrue((root / "out_bm" / "campfire_a_brightmap.png").is_file())
+
+            with zipfile.ZipFile(pk4_a) as zf:
+                names = set(zf.namelist())
+                self.assertIn("mod.toml", names)
+                self.assertIn("brightmaps.toml", names)
+                self.assertIn("mapping.toml", names)
+                self.assertIn("brightmaps-manifest.toml", names)
+                media = sorted(n for n in names if n.startswith("media/emissive/"))
+                # campfire_a and campfire_b deduplicate to one map + chrysm + ui = 3
+                self.assertEqual(len(media), 3)
+                manifest = tomllib.loads(zf.read("brightmaps-manifest.toml").decode())
+                self.assertEqual(manifest["schema"], 1)
+                self.assertEqual(manifest["source_files"], 4)
+                self.assertEqual(manifest["unique_maps"], 3)
+
+    def test_rejects_forbidden_movie_assets(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            src = root / "src"
+            src.mkdir()
+            (src / "opening-1080.mpg").write_bytes(b"video")
+            with self.assertRaises(ValueError):
+                generate_directory(src, root / "out")
+
+    def test_mapping_toml_cross_references_and_ui_isolation(self) -> None:
+        mapping_path = ROOT / "packs" / "brightmaps" / "mapping.toml"
+        mapping = tomllib.loads(mapping_path.read_text(encoding="utf-8"))
+        self.assertEqual(mapping["schema"], 1)
+        self.assertEqual(mapping["atmosphere_pack"], "modern-atmosphere")
+        self.assertEqual(mapping["ui_isolation"]["max_emissive_bleed"], 0.0)
+        self.assertEqual(mapping["hdr_budgets"]["ui_max"], 0.0)
+        known_rules = {r.id for r in self.config.rules}
+        for area in mapping["areas"]:
+            self.assertTrue((ROOT / area["atmosphere_file"]).is_file())
+            self.assertTrue(set(area["brightmap_rules"]) <= known_rules)
+            self.assertGreaterEqual(area["shadow_strength"], 0.0)
+            self.assertLessEqual(area["shadow_strength"], 1.0)
+            self.assertGreaterEqual(area["shadow_softness"], 0.0)
+            self.assertLessEqual(area["shadow_softness"], 1.0)
+            self.assertGreaterEqual(area["reflection_strength"], 0.0)
+            self.assertLessEqual(area["reflection_strength"], 1.0)
+            self.assertGreaterEqual(area["reflection_ripple"], 0.0)
+            self.assertLessEqual(area["reflection_ripple"], 1.0)
+
+        zone_ids = {z["id"] for z in mapping["reflection_zones"]}
+        self.assertEqual(
+            zone_ids,
+            {
+                "rhapala",
+                "windia-fountains",
+                "cedar-woods-streams",
+                "healing-springs",
+                "caer-xhan-myria-glass",
+                "dauna-wet-rock",
+            },
+        )
+        particle_ids = {p["id"] for p in mapping["weather_particles"]}
+        self.assertEqual(
+            particle_ids,
+            {
+                "fireflies",
+                "embers",
+                "dust_motes",
+                "chrysm_sparkles",
+                "rain",
+                "snow",
+                "desert_sand",
+            },
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

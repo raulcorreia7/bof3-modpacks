@@ -1,0 +1,35 @@
+schema = 1
+id = "lava-and-embers"
+name = "Lava and Embers"
+category = "world"
+description = "Molten lava pools, magma fissures, and volcano embers."
+
+[[rules]]
+id = "lava-magma"
+name = "Lava and Magma"
+profile = "warm_flame"
+description = "Incandescent crimson, orange, and molten yellow magma veins."
+keywords = ["lava", "magma", "volcano", "zublo", "molten", "crater"]
+hue_ranges = [[0.0, 52.0], [340.0, 360.0]]
+min_saturation = 0.45
+min_luma = 0.36
+min_alpha = 64
+gain = 1.90
+tint_rgb = "#FF5522"
+softness = 0.30
+auto_spectral = true
+
+[[rules]]
+id = "volcano-ember"
+name = "Volcano Ember"
+profile = "warm_flame"
+description = "Bright drifting sparks and glowing coal flecks around volcanic vents."
+keywords = ["ember", "cinder", "spark", "coal", "ash_glow"]
+hue_ranges = [[8.0, 55.0]]
+min_saturation = 0.42
+min_luma = 0.50
+min_alpha = 64
+gain = 1.75
+tint_rgb = "#FFB833"
+softness = 0.30
+auto_spectral = false

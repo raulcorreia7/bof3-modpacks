@@ -1,0 +1,65 @@
+schema = 1
+id = "shrines-and-springs"
+name = "Shrines, Springs, and Teleporters"
+category = "world"
+description = "Save diaries, healing springs, dragon shrines, and teleporters."
+
+[[rules]]
+id = "save-diary"
+name = "Save Diary"
+profile = "emerald_holy"
+description = "Soft golden-amber glow around save diaries and rest pedestals."
+keywords = ["diary", "save", "save_diary", "save_point", "pedestal"]
+hue_ranges = [[34.0, 62.0]]
+min_saturation = 0.34
+min_luma = 0.48
+min_alpha = 64
+gain = 1.45
+tint_rgb = "#FFD978"
+softness = 0.40
+auto_spectral = false
+
+[[rules]]
+id = "healing-spring"
+name = "Healing Spring"
+profile = "emerald_holy"
+description = "Restorative emerald and aqua water shimmer inside healing springs."
+keywords = ["healing", "spring", "fountain", "restore", "heal_pool"]
+hue_ranges = [[115.0, 188.0]]
+min_saturation = 0.34
+min_luma = 0.42
+min_alpha = 64
+gain = 1.55
+tint_rgb = "#58F0C4"
+softness = 0.35
+auto_spectral = true
+
+[[rules]]
+id = "dragon-shrine"
+name = "Dragon Shrine"
+profile = "emerald_holy"
+description = "Radiant holy-gold and pale cyan energy inscribed on dragon shrines."
+keywords = ["dragon_shrine", "shrine", "altar", "sigil", "statue_glow"]
+hue_ranges = [[36.0, 65.0], [175.0, 215.0]]
+min_saturation = 0.32
+min_luma = 0.46
+min_alpha = 64
+gain = 1.70
+tint_rgb = "#F6E28A"
+softness = 0.35
+auto_spectral = false
+
+[[rules]]
+id = "teleporter"
+name = "Teleporter"
+profile = "electric_cyan"
+description = "Arcane violet and cyan ring emitters on dungeon and station teleporters."
+keywords = ["teleporter", "teleport", "warp", "portal", "pad"]
+hue_ranges = [[180.0, 295.0]]
+min_saturation = 0.38
+min_luma = 0.42
+min_alpha = 64
+gain = 1.85
+tint_rgb = "#B884FF"
+softness = 0.30
+auto_spectral = false

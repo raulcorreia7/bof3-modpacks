@@ -4,13 +4,14 @@
 .DEFAULT_GOAL := help
 
 OUT ?= build/packs
+BRIGHTMAPS_OUT := $(if $(filter command line environment,$(origin OUT)),$(OUT),build/brightmaps)
 REPEAT ?= build/packs-repeat
 TIER ?= 1080
 OPENING_OUT ?= build/opening-60fps.pk4
 PYTHON := $(shell if command -v python3 >/dev/null 2>&1; then echo python3; elif command -v python >/dev/null 2>&1; then echo python; else echo python3; fi)
-UNIT_TESTS := test_locales.py test_remaster.py test_texture_pack.py test_catalog.py test_feedback.py test_gameplay.py test_opening_pack.py test_modernize_assets.py
+UNIT_TESTS := test_locales.py test_remaster.py test_texture_pack.py test_catalog.py test_feedback.py test_gameplay.py test_opening_pack.py test_modernize_assets.py tools/test_brightmaps.py
 
-.PHONY: help doctor setup build opening-60fps test format lint check-fast check clean
+.PHONY: help doctor setup build opening-60fps brightmaps test format lint check-fast check clean
 
 help: ## List the targets (default).
 	@echo "bof3-modpacks: pack sources, localization, and verification scripts"
@@ -30,6 +31,10 @@ build: ## Build all mod packs and remaster archive into OUT.
 opening-60fps: ## Build optional 60fps opening movie pack: make opening-60fps INPUT=<video>.
 	@if [ -z "$(INPUT)" ]; then echo "usage: make opening-60fps INPUT=<video> [TIER=1080] [OPENING_OUT=build/opening-60fps.pk4]" >&2; exit 2; fi
 	$(PYTHON) opening_pack.py "$(OPENING_OUT)" --input "$(INPUT)" --tier "$(TIER)"
+
+brightmaps: ## Generate companion brightmaps: make brightmaps INPUT=<png-dir> [OUT=build/brightmaps].
+	@if [ -z "$(INPUT)" ]; then echo "usage: make brightmaps INPUT=<png-dir> [OUT=build/brightmaps] [GAIN=1.0] [SUFFIX=_e] [PREVIEW=1]" >&2; exit 2; fi
+	$(PYTHON) tools/generate_brightmaps.py "$(INPUT)" "$(BRIGHTMAPS_OUT)" $(if $(GAIN),--gain "$(GAIN)") $(if $(SUFFIX),--suffix "$(SUFFIX)") $(if $(filter 1,$(PREVIEW)),--preview)
 
 test: build ## Build packs and run pack, locale, remaster, and standalone unit tests.
 	$(PYTHON) test_packs.py "$(OUT)"

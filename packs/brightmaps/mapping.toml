@@ -1,0 +1,289 @@
+schema = 1
+id = "legacy-to-modern-lighting"
+name = "Legacy-to-Modern Full-Lighting Mapping"
+description = "Cross-referenced mapping from iconic legacy scenes to modern lighting, reflections, weather, particles, and HDR brightmaps. Zero retail data included."
+atmosphere_pack = "modern-atmosphere"
+brightmaps_index = "brightmaps.toml"
+
+[ui_isolation]
+strategy = "paper_white_and_token_gate"
+paper_white_nits = 203.0
+max_emissive_bleed = 0.0
+flat_white_luma_cutoff = 0.85
+flat_white_max_sat = 0.14
+notes = "UI layers, dialog frames, menus, and font glyphs render outside the HDR emissive buffer at neutral paper-white luminance so white text and borders never bloom or cast radiance."
+
+[companions]
+emissive_suffixes = ["_e.png", "_brightmap.png"]
+normal_suffix = "_n.png"
+orm_suffix = "_orm.png"
+default_emissive_suffix = "_e.png"
+layout = "media/emissive/<sha16><suffix>"
+
+[hdr_budgets]
+world_ambient_max = 1.60
+lantern_and_torch_max = 2.00
+chrysm_crystal_max = 2.10
+lava_and_magma_max = 2.40
+beacon_and_window_max = 2.10
+scifi_console_max = 2.20
+shrine_and_spring_max = 2.25
+battle_spell_max = 3.00
+ui_max = 0.00
+
+[[areas]]
+id = "dauna-mine"
+name = "Dauna Mine"
+atmosphere_preset = "dauna-mine"
+atmosphere_file = "packs/modern-atmosphere/presets/dauna-mine.toml"
+brightmap_rules = ["chrysm-crystal", "chrysm-shard", "warm-flame"]
+companion_suffix = "_e.png"
+hdr_gain_budget = 2.10
+emitter_colors = ["#FFAA44", "#5BD6E8"]
+emitter_profile = "mixed_mine_lantern_and_chrysm"
+shadow_strength = 0.72
+shadow_softness = 0.42
+occluder_profile = "rock_tunnels_and_supports"
+reflection_strength = 0.34
+reflection_ripple = 0.06
+reflection_surface = "dauna_wet_rock"
+weather_kind = "underground_mist"
+particles_kind = "chrysm_sparkles"
+secondary_particles = ["dust_motes"]
+
+[[areas]]
+id = "cedar-woods"
+name = "Cedar Woods"
+atmosphere_preset = "cedar-woods"
+atmosphere_file = "packs/modern-atmosphere/presets/cedar-woods.toml"
+brightmap_rules = ["healing-spring", "warm-flame"]
+companion_suffix = "_e.png"
+hdr_gain_budget = 1.60
+emitter_colors = ["#F6F09E", "#7AD48F"]
+emitter_profile = "filtered_canopy_and_springs"
+shadow_strength = 0.55
+shadow_softness = 0.68
+occluder_profile = "dappled_forest_canopy"
+reflection_strength = 0.48
+reflection_ripple = 0.24
+reflection_surface = "cedar_woods_streams"
+weather_kind = "sunbeams"
+particles_kind = "pollen"
+secondary_particles = ["fireflies"]
+
+[[areas]]
+id = "rhapala"
+name = "Rhapala Harbor"
+atmosphere_preset = "rhapala"
+atmosphere_file = "packs/modern-atmosphere/presets/rhapala.toml"
+brightmap_rules = ["lighthouse-beacon", "glowing-window", "warm-flame"]
+companion_suffix = "_e.png"
+hdr_gain_budget = 2.10
+emitter_colors = ["#8EE0FF", "#FFD78B"]
+emitter_profile = "coastal_lighthouse_and_windows"
+shadow_strength = 0.46
+shadow_softness = 0.54
+occluder_profile = "harbor_piers_and_cottages"
+reflection_strength = 0.72
+reflection_ripple = 0.42
+reflection_surface = "rhapala_harbor_water"
+weather_kind = "sea_breeze"
+particles_kind = "sea_spray"
+secondary_particles = ["rain"]
+
+[[areas]]
+id = "windia"
+name = "Windia Courtyard"
+atmosphere_preset = "rhapala"
+atmosphere_file = "packs/modern-atmosphere/presets/rhapala.toml"
+brightmap_rules = ["glowing-window", "healing-spring", "save-diary"]
+companion_suffix = "_e.png"
+hdr_gain_budget = 1.75
+emitter_colors = ["#FFF0B8", "#88E2FF"]
+emitter_profile = "courtyard_fountains_and_lanterns"
+shadow_strength = 0.48
+shadow_softness = 0.60
+occluder_profile = "stone_archways_and_arches"
+reflection_strength = 0.68
+reflection_ripple = 0.30
+reflection_surface = "windia_fountains"
+weather_kind = "clear_breeze"
+particles_kind = "dust_motes"
+secondary_particles = ["rain"]
+
+[[areas]]
+id = "desert"
+name = "Desert of Death"
+atmosphere_preset = "desert"
+atmosphere_file = "packs/modern-atmosphere/presets/desert.toml"
+brightmap_rules = ["warm-flame", "save-diary"]
+companion_suffix = "_e.png"
+hdr_gain_budget = 1.85
+emitter_colors = ["#FFD070", "#FFA04A"]
+emitter_profile = "high_noon_sun_and_campfires"
+shadow_strength = 0.62
+shadow_softness = 0.28
+occluder_profile = "dunes_and_ruin_pillars"
+reflection_strength = 0.08
+reflection_ripple = 0.00
+reflection_surface = "dry_sand_and_mirage"
+weather_kind = "sand_haze"
+particles_kind = "desert_sand"
+secondary_particles = ["dust_motes"]
+
+[[areas]]
+id = "volcano"
+name = "Mt. Zublo Volcano"
+atmosphere_preset = "volcano"
+atmosphere_file = "packs/modern-atmosphere/presets/volcano.toml"
+brightmap_rules = ["lava-magma", "volcano-ember", "warm-flame"]
+companion_suffix = "_e.png"
+hdr_gain_budget = 2.40
+emitter_colors = ["#FF5522", "#FFB833"]
+emitter_profile = "molten_lava_underlighting"
+shadow_strength = 0.78
+shadow_softness = 0.36
+occluder_profile = "basalt_ledges_and_bridges"
+reflection_strength = 0.22
+reflection_ripple = 0.14
+reflection_surface = "obsidian_crust_heat_sheen"
+weather_kind = "heat_shimmer"
+particles_kind = "embers"
+secondary_particles = ["dust_motes"]
+
+[[areas]]
+id = "caer-xhan"
+name = "Caer Xhan and Myria Station"
+atmosphere_preset = "caer-xhan"
+atmosphere_file = "packs/modern-atmosphere/presets/caer-xhan.toml"
+brightmap_rules = ["console-cyan", "console-emerald", "console-alert", "teleporter"]
+companion_suffix = "_e.png"
+hdr_gain_budget = 2.20
+emitter_colors = ["#58D6FF", "#B884FF"]
+emitter_profile = "scifi_consoles_and_conduits"
+shadow_strength = 0.66
+shadow_softness = 0.24
+occluder_profile = "steel_bulkheads_and_catwalks"
+reflection_strength = 0.76
+reflection_ripple = 0.02
+reflection_surface = "caer_xhan_myria_glass_floors"
+weather_kind = "high_altitude_mist"
+particles_kind = "snow"
+secondary_particles = ["chrysm_sparkles"]
+
+[[areas]]
+id = "camp-night"
+name = "Camp Night"
+atmosphere_preset = "camp-night"
+atmosphere_file = "packs/modern-atmosphere/presets/camp-night.toml"
+brightmap_rules = ["warm-flame", "save-diary"]
+companion_suffix = "_e.png"
+hdr_gain_budget = 2.00
+emitter_colors = ["#FF8A2B", "#C5F57A"]
+emitter_profile = "flickering_campfire_hearth"
+shadow_strength = 0.76
+shadow_softness = 0.50
+occluder_profile = "tents_and_tree_ring"
+reflection_strength = 0.16
+reflection_ripple = 0.04
+reflection_surface = "damp_evening_earth"
+weather_kind = "clear_night"
+particles_kind = "fireflies"
+secondary_particles = ["embers"]
+
+[[reflection_zones]]
+id = "rhapala"
+name = "Rhapala Harbor Water"
+area = "rhapala"
+reflection_strength = 0.72
+reflection_ripple = 0.42
+surface_kind = "open_water"
+
+[[reflection_zones]]
+id = "windia-fountains"
+name = "Windia Fountains"
+area = "windia"
+reflection_strength = 0.68
+reflection_ripple = 0.30
+surface_kind = "fountain_water"
+
+[[reflection_zones]]
+id = "cedar-woods-streams"
+name = "Cedar Woods Streams"
+area = "cedar-woods"
+reflection_strength = 0.48
+reflection_ripple = 0.24
+surface_kind = "forest_stream"
+
+[[reflection_zones]]
+id = "healing-springs"
+name = "Healing Springs"
+area = "cedar-woods"
+reflection_strength = 0.64
+reflection_ripple = 0.18
+surface_kind = "spring_pool"
+
+[[reflection_zones]]
+id = "caer-xhan-myria-glass"
+name = "Caer Xhan and Myria Station Glass Floors"
+area = "caer-xhan"
+reflection_strength = 0.76
+reflection_ripple = 0.02
+surface_kind = "glass_floor"
+
+[[reflection_zones]]
+id = "dauna-wet-rock"
+name = "Dauna Mine Wet Rock"
+area = "dauna-mine"
+reflection_strength = 0.34
+reflection_ripple = 0.06
+surface_kind = "wet_stone"
+
+[[weather_particles]]
+id = "fireflies"
+label = "Fireflies"
+areas = ["camp-night", "cedar-woods"]
+color_rgb = "#D8FF82"
+rate = 22.0
+
+[[weather_particles]]
+id = "embers"
+label = "Volcano and Camp Embers"
+areas = ["volcano", "camp-night"]
+color_rgb = "#FF9B38"
+rate = 56.0
+
+[[weather_particles]]
+id = "dust_motes"
+label = "Mine and Courtyard Dust Motes"
+areas = ["dauna-mine", "windia", "desert", "volcano"]
+color_rgb = "#D8C69A"
+rate = 24.0
+
+[[weather_particles]]
+id = "chrysm_sparkles"
+label = "Chrysm and Conduit Sparkles"
+areas = ["dauna-mine", "caer-xhan"]
+color_rgb = "#5BD6E8"
+rate = 30.0
+
+[[weather_particles]]
+id = "rain"
+label = "Coastal and Courtyard Rain"
+areas = ["rhapala", "windia"]
+color_rgb = "#C9E4F5"
+rate = 72.0
+
+[[weather_particles]]
+id = "snow"
+label = "High-Altitude Frost and Snow"
+areas = ["caer-xhan"]
+color_rgb = "#E8F4FF"
+rate = 40.0
+
+[[weather_particles]]
+id = "desert_sand"
+label = "Desert Sand"
+areas = ["desert"]
+color_rgb = "#EED29E"
+rate = 64.0

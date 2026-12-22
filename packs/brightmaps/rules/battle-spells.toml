@@ -1,0 +1,135 @@
+schema = 1
+id = "battle-spells"
+name = "Elemental Battle Spells"
+category = "spells"
+description = "Emissive rules for elemental battle spells, excluding non-emissive status and utility spells."
+
+[[rules]]
+id = "spell-fire"
+name = "Fire Spells"
+profile = "warm_flame"
+description = "Fire, Flare, Flame, Inferno, and related thermal bursts."
+keywords = ["spell_fire", "fire_spell", "flare", "inferno", "simoon", "burn", "fireball"]
+hue_ranges = [[0.0, 56.0], [342.0, 360.0]]
+min_saturation = 0.40
+min_luma = 0.42
+min_alpha = 48
+gain = 2.10
+tint_rgb = "#FF7A2F"
+softness = 0.30
+auto_spectral = false
+
+[[rules]]
+id = "spell-frost"
+name = "Frost Spells"
+profile = "cool_chrysm"
+description = "Frost, Iceblast, Blizzard, and glacial shard effects."
+keywords = ["spell_frost", "spell_ice", "frost", "iceblast", "blizzard", "glacier", "ice_spell"]
+hue_ranges = [[175.0, 232.0]]
+min_saturation = 0.30
+min_luma = 0.46
+min_alpha = 48
+gain = 1.85
+tint_rgb = "#7CE4FF"
+softness = 0.35
+auto_spectral = false
+
+[[rules]]
+id = "spell-thunder"
+name = "Thunder Spells"
+profile = "electric_cyan"
+description = "Jolt, Lightning, Thunder, and high-voltage arc strikes."
+keywords = ["spell_thunder", "thunder", "lightning", "jolt", "myollnir", "volt", "spark_bolt"]
+hue_ranges = [[185.0, 255.0], [44.0, 62.0]]
+min_saturation = 0.32
+min_luma = 0.50
+min_alpha = 48
+gain = 2.25
+tint_rgb = "#8FE8FF"
+softness = 0.25
+auto_spectral = false
+
+[[rules]]
+id = "spell-holy"
+name = "Holy Spells"
+profile = "emerald_holy"
+description = "Heal, Cure, Rejuvenate, Kyrie, and radiant restoration halos."
+keywords = ["spell_holy", "holy", "kyrie", "heal", "cure", "rejuvenate", "sanctuary", "radiant"]
+hue_ranges = [[36.0, 66.0], [115.0, 165.0]]
+min_saturation = 0.28
+min_luma = 0.48
+min_alpha = 48
+gain = 1.80
+tint_rgb = "#FFF2A6"
+softness = 0.40
+auto_spectral = false
+
+[[rules]]
+id = "spell-earth"
+name = "Earth Spells"
+profile = "warm_flame"
+description = "Quake, Rockblast, and magma-veined seismic impacts."
+keywords = ["spell_earth", "earth", "quake", "rockblast", "seismic", "tremor"]
+hue_ranges = [[16.0, 50.0]]
+min_saturation = 0.38
+min_luma = 0.40
+min_alpha = 48
+gain = 1.55
+tint_rgb = "#E89B42"
+softness = 0.35
+auto_spectral = false
+
+[[rules]]
+id = "spell-wind"
+name = "Wind Spells"
+profile = "emerald_holy"
+description = "Cyclone, Typhoon, Sever, and luminous gale arcs."
+keywords = ["spell_wind", "wind", "cyclone", "typhoon", "sever", "gale", "tempest"]
+hue_ranges = [[135.0, 196.0]]
+min_saturation = 0.30
+min_luma = 0.46
+min_alpha = 48
+gain = 1.60
+tint_rgb = "#7BF2D6"
+softness = 0.40
+auto_spectral = false
+
+[[rules]]
+id = "spell-dragon"
+name = "Dragon Spells"
+profile = "electric_cyan"
+description = "Dragon breath, Aura, Kaiser, and prismatic transformation bursts."
+keywords = ["spell_dragon", "dragon", "breath", "kaiser", "shadowwalk", "aura_beam", "myria_beam"]
+hue_ranges = [[170.0, 305.0], [34.0, 60.0]]
+min_saturation = 0.36
+min_luma = 0.44
+min_alpha = 48
+gain = 2.35
+tint_rgb = "#B884FF"
+softness = 0.30
+auto_spectral = false
+
+[[exclusions]]
+id = "non-emissive-spells"
+reason = "Status, mental, and non-elemental utility spells must remain non-emissive with zero brightmap output."
+spells = [
+    "Influence",
+    "Sleep",
+    "Silence",
+    "Blind",
+    "Confuse",
+    "Poison",
+    "Paralyze",
+    "Stun",
+    "Weaken",
+    "Slow",
+    "Dispel",
+    "Protect",
+    "Barrier",
+    "Focus",
+    "War Cry",
+    "Steal",
+    "Mug",
+    "Identify",
+    "Smoke",
+]
