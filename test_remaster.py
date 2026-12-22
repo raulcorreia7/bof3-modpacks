@@ -87,7 +87,7 @@ class RemasterTest(unittest.TestCase):
         for name, scale, texture in (("profile", 2, "2x"), ("light", 1, "off")):
             recipe = ROOT / "remaster" / f"{name}.toml"
             config = tomllib.loads(recipe.read_text(encoding="utf-8"))
-            self.assertEqual(config["schema_version"], 2)
+            self.assertEqual(config["schema_version"], 1)
             resolution = config["display"]["resolution"]
             rendering = config["display"]["rendering"]
             self.assertEqual(resolution["internal_res"], scale)

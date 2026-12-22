@@ -18,9 +18,9 @@ from pathlib import Path
 from pack_writer import write_pack
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-MAX_PACK_BYTES = 64 * 1024 * 1024
+MAX_PACK_BYTES = 256 * 1024 * 1024
 
-PROFILE = """schema_version = 2
+PROFILE = """schema_version = 1
 
 [display.resolution]
 internal_res = 2
@@ -207,10 +207,11 @@ def build(args: argparse.Namespace) -> int:
         raise ValueError("no captures selected")
     profile = args.profile.read_text(encoding="utf-8") if args.profile else PROFILE
     manifest = (
-        "api_version = 1\n"
+        "schema = 1\n"
         f'id = "{args.mod_id}"\n'
         f'name = "{args.name}"\n'
         f'description = "{args.description}"\n'
+        'category = "textures"\n'
         'profile = "profile.toml"\n'
         "textures = true\n"
     )

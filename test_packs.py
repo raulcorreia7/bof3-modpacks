@@ -51,9 +51,11 @@ for key, (name, filename) in PACKS.items():
             validate_entry(path)
         manifest = tomllib.loads(pack.read("mod.toml").decode())
         expected_manifest = {
-            "api_version": 1,
+            "schema": 1,
             "id": key,
             "name": name,
+            "version": "1.0.0",
+            "category": "language",
             "description": DESCRIPTIONS[key],
         }
         expected_manifest["languages"] = [
@@ -66,7 +68,7 @@ for key, (name, filename) in PACKS.items():
         ]
         assert manifest == expected_manifest
         assert 0 < len(manifest["description"].encode()) <= 128
-        assert type(manifest["api_version"]) is int
+        assert type(manifest["schema"]) is int
 
         expected = {"mod.toml", "README.md"}
         # Entry set only; source bytes and glyphs are checked in test_locales.py.
@@ -93,6 +95,8 @@ ALLOWED_CAPABILITIES = {
     "data.write",
 }
 ALLOWED_SCRIPT_KEYS = {
+    "schema",
+    "scripts",
     "api_version",
     "api",
     "id",
@@ -100,6 +104,7 @@ ALLOWED_SCRIPT_KEYS = {
     "description",
     "version",
     "author",
+    "category",
     "capabilities",
     "dependencies",
     "internals",
@@ -242,7 +247,7 @@ for key in SCRIPT_PACKS:
         assert "mod.toml" in names and "scripts/control.luau" in names
         manifest = tomllib.loads(pack.read("mod.toml").decode())
         assert set(manifest) <= ALLOWED_SCRIPT_KEYS
-        assert manifest["api_version"] == 1 and manifest["api"] == 1
+        assert manifest["schema"] == 1 and manifest["scripts"] is True
         assert manifest["id"] == key
         assert isinstance(manifest["name"], str) and manifest["name"]
         assert isinstance(manifest["version"], str) and manifest["version"]

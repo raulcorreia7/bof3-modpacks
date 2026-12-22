@@ -38,6 +38,7 @@ for the shared workspace, hot reload and local network access.
 | Remaster kit (`remaster/`, `remaster.py`) | `remaster.zip` with the Remaster profile, light profile and offline generator for a private font page                                                        |
 | [Faithful base 4×](docs/faithful.md)      | 122 independently selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports                                  |
 | Texture pack builder (`texture_pack.py`)  | Tooling to turn custom `--dump-textures` captures and upscaled PNGs into selectable texture `.pk4` packs                                                    |
+| [Opening movie pack](docs/opening-movie.md) | `opening_pack.py` packages user-supplied 60fps MPEG-1 opening streams into an optional `movie = true` `.pk4` (no video data stored or bundled)              |
 
 The language packs cover 397 menu strings. New 0.6 settings may fall back to
 English. [Play with the optional Remaster](docs/remaster.md) for 2× graphics, clearer text and
@@ -53,7 +54,7 @@ python3 test_packs.py dist
 python3 test_locales.py
 python3 test_remaster.py
 python3 test_texture_pack.py
-python3 -m unittest test_faithful
+python3 -m unittest test_faithful test_opening_pack
 ```
 
 [Build and verify the packs](docs/building.md) explains each check.
@@ -73,8 +74,8 @@ python3 texture_pack.py build CAPTURES UPSCALED out/ui-fonts-upscale.pk4 \
   --selection INPUTS/selection.json
 ```
 
-The built pack declares `textures = true` and writes a `profile.toml` in the canonical
-`schema_version = 2` nested format: 4x texture scaling for all textures, nearest texture
+The built pack declares `schema = 1`, `textures = true`, and writes a `profile.toml` in the
+unified `schema_version = 1` nested format: 4x texture scaling for all textures, nearest texture
 filtering, bicubic output, precise geometry, debanding, 24-bit color and chroma smoothing. Copy
 it to the game's `mods/` folder and toggle it under Gameplay → Mods.
 

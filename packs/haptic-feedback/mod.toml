@@ -1,5 +1,6 @@
-api_version = 1
-api = 1
+schema = 1
+scripts = true
+category = "feedback"
 id = "haptic-feedback"
 name = "Haptic Feedback"
 version = "1.0.0"
