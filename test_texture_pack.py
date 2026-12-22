@@ -82,7 +82,7 @@ class TexturePackTest(unittest.TestCase):
                 self.assertEqual(manifest["id"], "test-textures")
                 self.assertIs(manifest["textures"], True)
                 profile = tomllib.loads(archive.read("profile.toml").decode())
-                self.assertEqual(profile["schema_version"], 2)
+                self.assertEqual(profile["schema_version"], 1)
                 self.assertNotIn("video", profile)
                 self.assertEqual(
                     profile["display"]["resolution"],

@@ -1,5 +1,6 @@
-api_version = 1
-api = 1
+schema = 1
+scripts = true
+category = "gameplay"
 id = "battle-chain"
 name = "Battle Chain"
 version = "1.0.0"

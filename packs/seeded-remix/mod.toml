@@ -1,5 +1,6 @@
-api_version = 1
-api = 1
+schema = 1
+scripts = true
+category = "gameplay"
 id = "seeded-remix"
 name = "Seeded Remix"
 version = "1.1.0"

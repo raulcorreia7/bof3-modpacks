@@ -96,7 +96,10 @@ def validate_entry(path: str) -> None:
 def language_entries(key: str) -> dict[str, bytes]:
     name, _ = PACKS[key]
     root = ROOT / "locales"
-    manifest = f'api_version = 1\nid = "{key}"\nname = "{name}"\n'
+    manifest = (
+        f'schema = 1\nid = "{key}"\nname = "{name}"\n'
+        'version = "1.0.0"\ncategory = "language"\n'
+    )
     # Description must precede the array, or TOML puts it in the last entry.
     manifest += f'description = "{DESCRIPTIONS[key]}"\n'
     # Entries sort by entry ID, matching the order the separate packs
