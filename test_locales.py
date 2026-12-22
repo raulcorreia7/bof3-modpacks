@@ -136,7 +136,9 @@ class LocalePacks(unittest.TestCase):
                     )
                     if locale in FONT_LOCALES:
                         bitmap = pack.read(f"{BUNDLE_DIR}/{code}.hex")
-                        self.assertEqual(bitmap, (root / LOCALIZATION_FONT).read_bytes())
+                        self.assertEqual(
+                            bitmap, (root / LOCALIZATION_FONT).read_bytes()
+                        )
                         self.assertEqual(
                             pack.read(f"{BUNDLE_DIR}/{code}-font-license.txt"),
                             (root / LOCALIZATION_FONT_LICENSE).read_bytes(),

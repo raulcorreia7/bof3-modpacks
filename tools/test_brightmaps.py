@@ -31,10 +31,6 @@ def _solid_rgba(width: int, height: int, r: int, g: int, b: int, a: int = 255) -
     return bytes([r, g, b, a]) * (width * height)
 
 
-def _any_lit(rgb: bytes | bytearray) -> bool:
-    return any(rgb)
-
-
 def _make_sprite(
     width: int,
     height: int,
@@ -130,7 +126,7 @@ class BrightmapsTests(unittest.TestCase):
                 self.assertEqual(status, "matched")
                 self.assertIn(expected_rule, matched)
                 self.assertEqual(lit, 16)
-                self.assertTrue(_any_lit(out))
+                self.assertTrue(any(out))
 
     def test_compound_specificity_and_token_boundaries(self) -> None:
         mode, rules = select_rules("dragon_shrine.png", self.config)
@@ -166,7 +162,7 @@ class BrightmapsTests(unittest.TestCase):
                 self.assertEqual(status, "excluded")
                 self.assertEqual(matched, ())
                 self.assertEqual(lit, 0)
-                self.assertFalse(_any_lit(out))
+                self.assertFalse(any(out))
 
     def test_ui_and_flat_white_never_emit(self) -> None:
         # Pure flat white UI box (unnamed)
@@ -176,7 +172,7 @@ class BrightmapsTests(unittest.TestCase):
         )
         self.assertEqual(status_white, "ui_suppressed")
         self.assertEqual(lit_white, 0)
-        self.assertFalse(_any_lit(out_white))
+        self.assertFalse(any(out_white))
 
         # Classic white text on dark blue dialog box
         dialog = _make_sprite(
@@ -189,7 +185,7 @@ class BrightmapsTests(unittest.TestCase):
             8, 8, dialog, rel_path="scene_09.png", config=self.config
         )
         self.assertEqual(lit_dlg, 0)
-        self.assertFalse(_any_lit(out_dlg))
+        self.assertFalse(any(out_dlg))
 
         # Explicit UI filenames blocked even with saturated orange pixels
         for name in ("ui_dialog.png", "font_atlas.png", "hud_bar.png", "textbox.png"):
@@ -199,7 +195,7 @@ class BrightmapsTests(unittest.TestCase):
             )
             self.assertEqual(status_ui, "excluded")
             self.assertEqual(lit_ui, 0)
-            self.assertFalse(_any_lit(out_ui))
+            self.assertFalse(any(out_ui))
 
         # Transparent saturated pixels blocked
         transparent = _solid_rgba(4, 4, 255, 170, 30, 0)
@@ -207,7 +203,7 @@ class BrightmapsTests(unittest.TestCase):
             4, 4, transparent, rel_path="campfire.png", config=self.config
         )
         self.assertEqual(lit_tr, 0)
-        self.assertFalse(_any_lit(out_tr))
+        self.assertFalse(any(out_tr))
 
         # Even inside a matched lighthouse beacon, pure flat-white center stays blocked
         beacon = _make_sprite(
@@ -237,7 +233,7 @@ class BrightmapsTests(unittest.TestCase):
         self.assertEqual(status, "auto")
         self.assertEqual(lit, 4)
         self.assertTrue(matched)
-        self.assertTrue(_any_lit(out))
+        self.assertTrue(any(out))
 
     def test_hdr_gain_clamping_and_non_finite_rejection(self) -> None:
         prot = self.config.protection
@@ -254,7 +250,7 @@ class BrightmapsTests(unittest.TestCase):
         )
         self.assertEqual(eff_zero, 0.0)
         self.assertEqual(lit_zero, 0)
-        self.assertFalse(_any_lit(out_zero))
+        self.assertFalse(any(out_zero))
 
         out_low, _, _, eff_low, _ = generate_brightmap(
             2, 2, px, rel_path="campfire.png", config=self.config, hdr_gain=0.5
@@ -318,7 +314,7 @@ class BrightmapsTests(unittest.TestCase):
             # 3 columns >= 64*3 wide, 4 rows >= 64*4 tall
             self.assertGreaterEqual(pw, 192)
             self.assertGreaterEqual(ph, 256)
-            self.assertTrue(_any_lit(p_rgba))
+            self.assertTrue(any(p_rgba))
 
             # Verify _brightmap suffix mode
             generate_directory(

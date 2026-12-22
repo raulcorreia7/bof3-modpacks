@@ -58,14 +58,19 @@ entry = 3
 sha256 = "{hashlib.sha256(page).hexdigest()}"
 file = "assets/font.img"
 '''
-    return {"assets/entries.toml": manifest.encode(), "assets/font.img": sharpen_font(page)}
+    return {
+        "assets/entries.toml": manifest.encode(),
+        "assets/font.img": sharpen_font(page),
+    }
 
 
 def profile_entries(light: bool) -> dict[str, bytes]:
     recipe = ROOT / "remaster"
     return {
         "mod.toml": (recipe / "mod.toml").read_bytes(),
-        "profile.toml": (recipe / ("light.toml" if light else "profile.toml")).read_bytes(),
+        "profile.toml": (
+            recipe / ("light.toml" if light else "profile.toml")
+        ).read_bytes(),
     }
 
 
@@ -83,14 +88,20 @@ def generate(disc: Path, output: Path, light: bool) -> None:
     write_pack(output / "private-font.pk4", assets)
     write_pack(mods / "remaster.pk4", profile)
     print(f"Keep {output} private. Start Enhanced with")
-    print(f'--mods-dir "{mods}" --mod remaster --asset-pack "{output / "private-font.pk4"}"')
+    print(
+        f'--mods-dir "{mods}" --mod remaster --asset-pack "{output / "private-font.pk4"}"'
+    )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("disc", type=Path, help="Extracted US disc folder")
-    parser.add_argument("output", type=Path, help="New private folder outside any repository")
-    parser.add_argument("--light", action="store_true", help="Render at 1x without texture scaling")
+    parser.add_argument(
+        "output", type=Path, help="New private folder outside any repository"
+    )
+    parser.add_argument(
+        "--light", action="store_true", help="Render at 1x without texture scaling"
+    )
     args = parser.parse_args()
     try:
         generate(args.disc, args.output, args.light)
