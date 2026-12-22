@@ -1,5 +1,7 @@
-api_version = 1
+schema = 1
 id = "remaster"
 name = "Remaster"
+version = "1.0.0"
+category = "profile"
 description = "Crisp pixel art, 24-bit color and clearer treble."
 profile = "profile.toml"

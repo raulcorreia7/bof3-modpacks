@@ -12,7 +12,7 @@ from pack_writer import write_pack
 from texture_pack import capture_key, padded_rgb, write_rgb_png
 
 MODEL = "RealESRGAN_x4plus_anime_6B.safetensors"
-PRESET = b"""schema_version = 2
+PRESET = b"""schema_version = 1
 
 [display.resolution]
 internal_res = 2
@@ -98,7 +98,7 @@ def package(output, label, entries):
     payload = (
         'profile = "profile.toml"' if "profile.toml" in entries else "textures = true"
     )
-    manifest = f'api_version = 1\nid = "{mod_id}"\nname = "{name}"\n{payload}\n'
+    manifest = f'schema = 1\nid = "{mod_id}"\nname = "{name}"\ncategory = "textures"\n{payload}\n'
     path = output / f"{mod_id}.pk4"
     write_pack(path, {"mod.toml": manifest.encode(), **entries})
     print(path, len(entries), flush=True)

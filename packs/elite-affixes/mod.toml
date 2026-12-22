@@ -1,5 +1,6 @@
-api_version = 1
-api = 1
+schema = 1
+scripts = true
+category = "gameplay"
 id = "elite-affixes"
 name = "Elite Affixes"
 version = "1.0.0"
