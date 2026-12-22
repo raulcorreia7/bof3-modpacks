@@ -1,0 +1,127 @@
+schema = 1
+id = "widescreen-hud"
+name = "Widescreen UI & HUD Layout"
+scaling = "hor_plus"
+base_aspect = "4:3"
+base_width = 320
+base_height = 240
+
+[ui_isolation]
+max_emissive_bleed = 0.0
+protect_elements = ["ui_dialog", "font_atlas", "battle_hud", "camp_menu", "title_logo"]
+
+[hor_plus]
+enabled = true
+mode = "continuous"
+min_aspect = 1.3333
+max_aspect = 4.0
+edge_anchor_weight = 1.0
+dialog_max_width_px = 760
+dialog_min_width_px = 320
+menu_max_width_px = 960
+safe_margin_pct_x = 0.03
+safe_margin_pct_y = 0.04
+vignette_strength = 0.16
+
+[skins]
+panel_9slice = "assets/ui/panel_9slice.png"
+dialog_frame_9slice = "assets/ui/dialog_frame_9slice.png"
+gauge_bar_9slice = "assets/ui/gauge_bar_9slice.png"
+cursor_accent = "assets/ui/cursor_accent.png"
+safe_vignette = "assets/ui/safe_vignette.png"
+
+[skins.borders]
+panel = [12, 12, 12, 12]
+dialog_frame = [16, 16, 16, 16]
+gauge_bar = [6, 4, 6, 4]
+
+[anchors.battle]
+party_status = { anchor = "bottom_left", offset_x = 16, offset_y = -14, width_pct = 0.36, clamp_to_safe_zone = true }
+turn_bar = { anchor = "top_center", offset_x = 0, offset_y = 12, max_width_px = 420, clamp_to_safe_zone = true }
+command_ring = { anchor = "bottom_right", offset_x = -20, offset_y = -18, scale = 1.0, clamp_to_safe_zone = true }
+enemy_banner = { anchor = "top_left", offset_x = 16, offset_y = 12, max_width_px = 360, clamp_to_safe_zone = true }
+action_feed = { anchor = "top_right", offset_x = -16, offset_y = 12, max_width_px = 320, clamp_to_safe_zone = true }
+
+[anchors.field]
+ui_dialog = { anchor = "bottom_center", offset_x = 0, offset_y = -16, max_width_px = 760, readable_chars = 56, clamp_to_safe_zone = true }
+area_banner = { anchor = "top_left", offset_x = 18, offset_y = 14, max_width_px = 340, clamp_to_safe_zone = true }
+desert_compass = { anchor = "top_right", offset_x = -18, offset_y = 14, size_px = 76, clamp_to_safe_zone = true }
+info_panel = { anchor = "top_right", offset_x = -18, offset_y = 98, max_width_px = 280, clamp_to_safe_zone = true }
+
+[anchors.menus]
+camp_menu = { anchor = "center", offset_x = 0, offset_y = 0, max_width_px = 960, clamp_to_safe_zone = true }
+title_screen = { anchor = "center", offset_x = 0, offset_y = 0, preserve_logo_aspect = true, fill_wallpaper = true }
+save_screen = { anchor = "center", offset_x = 0, offset_y = 0, max_width_px = 860, clamp_to_safe_zone = true }
+overlay_settings = { anchor = "center", offset_x = 0, offset_y = 0, max_width_px = 1040, clamp_to_safe_zone = true }
+
+[safe_zones]
+default_inset_x_pct = 0.03
+default_inset_y_pct = 0.04
+notch_extra_x_pct = 0.035
+ultrawide_dialog_cap_px = 760
+ultrawide_hud_spread_max = 1.65
+
+[[profiles]]
+id = "16:10"
+label = "16:10 Widescreen"
+aspect = 1.6
+safe_inset_x_pct = 0.025
+safe_inset_y_pct = 0.035
+hud_spread = 1.15
+dialog_width_px = 520
+menu_max_width_px = 760
+battle_status_anchor = "bottom_left"
+battle_command_anchor = "bottom_right"
+vignette_strength = 0.08
+
+[[profiles]]
+id = "16:9"
+label = "16:9 Standard Widescreen"
+aspect = 1.7778
+safe_inset_x_pct = 0.03
+safe_inset_y_pct = 0.04
+hud_spread = 1.25
+dialog_width_px = 600
+menu_max_width_px = 840
+battle_status_anchor = "bottom_left"
+battle_command_anchor = "bottom_right"
+vignette_strength = 0.12
+
+[[profiles]]
+id = "18:9"
+label = "18:9 Mobile & Notch-Safe"
+aspect = 2.0
+safe_inset_x_pct = 0.045
+safe_inset_y_pct = 0.04
+hud_spread = 1.32
+dialog_width_px = 640
+menu_max_width_px = 880
+battle_status_anchor = "bottom_left"
+battle_command_anchor = "bottom_right"
+vignette_strength = 0.14
+
+[[profiles]]
+id = "21:9"
+label = "21:9 Ultrawide"
+aspect = 2.3333
+safe_inset_x_pct = 0.04
+safe_inset_y_pct = 0.04
+hud_spread = 1.48
+dialog_width_px = 700
+menu_max_width_px = 920
+battle_status_anchor = "bottom_left"
+battle_command_anchor = "bottom_right"
+vignette_strength = 0.16
+
+[[profiles]]
+id = "32:9"
+label = "32:9 Super Ultrawide"
+aspect = 3.5556
+safe_inset_x_pct = 0.055
+safe_inset_y_pct = 0.045
+hud_spread = 1.65
+dialog_width_px = 760
+menu_max_width_px = 960
+battle_status_anchor = "bottom_left"
+battle_command_anchor = "bottom_right"
+vignette_strength = 0.22

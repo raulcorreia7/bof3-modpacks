@@ -1,0 +1,10 @@
+schema = 1
+id = "widescreen-hud"
+name = "Widescreen UI & HUD"
+version = "1.0.0"
+author = "BOF3"
+category = "ui"
+description = "Aspect-aware Hor+ HUD layouts, azure and gold 9-slice UI skins, and safe zones."
+default_enabled = true
+ui_layout = "hud_layout.toml"
+theme = "theme.toml"

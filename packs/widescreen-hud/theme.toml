@@ -1,0 +1,41 @@
+schema = 1
+id = "widescreen-hud"
+name = "Azure Brass Classic"
+mode = "dark"
+
+[palette]
+surface = "#0E1F3A"
+surface_alt = "#13294A"
+surface_sunken = "#081326"
+border = "#D8B45A"
+border_highlight = "#F0D98A"
+border_shadow = "#7A5C22"
+accent = "#E7C36A"
+accent_soft = "#3A6EA5"
+text = "#F4F6FA"
+text_muted = "#B6C6DF"
+text_shadow = "#050B16"
+hp_high = "#4FD08A"
+hp_mid = "#E9C44D"
+hp_low = "#E05A5A"
+ap_bar = "#5AB1F5"
+ex_bar = "#F2A649"
+warning = "#F08C4B"
+
+[skins]
+panel_9slice = "assets/ui/panel_9slice.png"
+dialog_frame_9slice = "assets/ui/dialog_frame_9slice.png"
+gauge_bar_9slice = "assets/ui/gauge_bar_9slice.png"
+cursor_accent = "assets/ui/cursor_accent.png"
+safe_vignette = "assets/ui/safe_vignette.png"
+
+[opacity]
+panel_fill = 0.88
+dialog_fill = 0.92
+banner_fill = 0.84
+vignette_max = 0.16
+
+[typography]
+line_height = 1.25
+dialog_max_chars = 56
+shadow_offset_px = 1
