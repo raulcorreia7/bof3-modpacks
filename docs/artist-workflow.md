@@ -71,6 +71,16 @@ deterministic `brightmaps-report.json` across all 13 rule categories. See
 [`packs/brightmaps/mapping.toml`](../packs/brightmaps/mapping.toml) for the full legacy-to-modern
 lighting mapping cross-referenced with `packs/modern-atmosphere/`.
 
+For original widescreen HUD 9-slice skins and Hor+ anchor layouts (`16:10` through `32:9`), edit
+[`packs/widescreen-hud/`](../packs/widescreen-hud/README.md) or regenerate standalone PNGs with:
+
+```sh
+python3 tools/generate_widescreen_hud.py build/widescreen-hud
+python3 tools/generate_widescreen_hud.py build/widescreen-hud --pack mods/widescreen-hud.pk4
+```
+
+Both `brightmaps` and `widescreen-hud` ship with `default_enabled = true`.
+
 ## 4. Tune area lighting, weather, and particles
 
 Edit the plain `schema = 1` TOML files under `packs/modern-atmosphere/presets/` to adjust mood,

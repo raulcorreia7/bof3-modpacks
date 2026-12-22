@@ -361,6 +361,14 @@ EXPECTED_WEATHER_PARTICLES = {
     "snow",
     "desert_sand",
 }
+EXPECTED_WIDESCREEN_PROFILES = {"16:10", "16:9", "18:9", "21:9", "32:9"}
+EXPECTED_WIDESCREEN_SKINS = {
+    "assets/ui/panel_9slice.png",
+    "assets/ui/dialog_frame_9slice.png",
+    "assets/ui/gauge_bar_9slice.png",
+    "assets/ui/cursor_accent.png",
+    "assets/ui/safe_vignette.png",
+}
 
 for key in DATA_PACKS:
     with zipfile.ZipFile(output / f"{key}.pk4") as pack:
@@ -394,6 +402,7 @@ for key in DATA_PACKS:
                 assert particles["rate"] >= 0.0
                 assert HEX_RGB_RE.match(particles["color_rgb"])
         elif manifest["category"] == "brightmaps":
+            assert manifest["default_enabled"] is True
             assert manifest["brightmaps"] == "brightmaps.toml"
             assert manifest["mapping"] == "mapping.toml"
             index = tomllib.loads(pack.read("brightmaps.toml").decode())
@@ -465,6 +474,26 @@ for key in DATA_PACKS:
                 assert set(cat["atmosphere_presets"]) <= EXPECTED_ATMOSPHERE_PRESETS
                 assert set(cat["companion_maps"]) == {"_e.png", "_n.png", "_orm.png"}
                 assert cat["hdr_gain_budget"] > 0.0
+        elif manifest["category"] == "ui":
+            assert manifest["default_enabled"] is True
+            assert manifest["ui_layout"] == "hud_layout.toml"
+            assert manifest["theme"] == "theme.toml"
+            layout = tomllib.loads(pack.read("hud_layout.toml").decode())
+            assert layout["schema"] == 1
+            assert layout["scaling"] == "hor_plus"
+            assert layout["hor_plus"]["enabled"] is True
+            assert layout["hor_plus"]["mode"] == "continuous"
+            assert layout["ui_isolation"]["max_emissive_bleed"] == 0.0
+            assert {p["id"] for p in layout["profiles"]} == EXPECTED_WIDESCREEN_PROFILES
+            skin_paths = {v for v in layout["skins"].values() if isinstance(v, str)}
+            assert skin_paths >= EXPECTED_WIDESCREEN_SKINS
+            for skin_path in EXPECTED_WIDESCREEN_SKINS:
+                assert skin_path in names
+                assert pack.read(skin_path).startswith(b"\x89PNG\r\n\x1a\n")
+            theme = tomllib.loads(pack.read("theme.toml").decode())
+            assert theme["schema"] == 1
+            for field in ("surface", "border", "accent", "text"):
+                assert HEX_RGB_RE.match(theme["palette"][field])
         else:
             raise AssertionError(
                 f"Unsupported data pack category: {manifest['category']}"
