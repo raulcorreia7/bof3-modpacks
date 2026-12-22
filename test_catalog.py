@@ -21,14 +21,20 @@ EXAMPLES = ROOT / "examples"
 class CatalogToolingTests(unittest.TestCase):
     def test_url_policy(self) -> None:
         self.assertTrue(is_valid_catalog_url("https://mods.example.org/bof3/demo.pk4"))
-        self.assertTrue(is_valid_catalog_url("sftp://alice@mods.example.org/bof3/demo.pk4"))
+        self.assertTrue(
+            is_valid_catalog_url("sftp://alice@mods.example.org/bof3/demo.pk4")
+        )
         self.assertTrue(is_valid_catalog_url("file:///tmp/bof3/demo.pk4"))
         self.assertTrue(is_valid_catalog_url("http://127.0.0.1:8080/demo.pk4"))
         self.assertTrue(is_valid_catalog_url("packs/demo.pk4"))
         self.assertFalse(is_valid_catalog_url("http://mods.example.org/demo.pk4"))
-        self.assertFalse(is_valid_catalog_url("sftp://alice:secret@mods.example.org/demo.pk4"))
+        self.assertFalse(
+            is_valid_catalog_url("sftp://alice:secret@mods.example.org/demo.pk4")
+        )
         self.assertFalse(is_valid_catalog_url("file:///tmp/../secret.pk4"))
-        self.assertFalse(is_valid_catalog_url("https://mods.example.org/%2e%2e/demo.pk4"))
+        self.assertFalse(
+            is_valid_catalog_url("https://mods.example.org/%2e%2e/demo.pk4")
+        )
 
     def test_pack_generate_and_validate_examples(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
@@ -56,7 +62,9 @@ class CatalogToolingTests(unittest.TestCase):
 
             # Reject tampered digest
             bad = out / "bad.toml"
-            bad_text = re.sub(r'sha256 = "[0-9a-f]{64}"', f'sha256 = "{"0" * 64}"', rel_text, count=1)
+            bad_text = re.sub(
+                r'sha256 = "[0-9a-f]{64}"', f'sha256 = "{"0" * 64}"', rel_text, count=1
+            )
             bad.write_text(bad_text, encoding="utf-8")
             self.assertTrue(validate_catalog(bad, packs_dir=out))
 

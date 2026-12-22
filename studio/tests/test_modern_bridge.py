@@ -12,10 +12,19 @@ class ModernBridgeTest(unittest.TestCase):
     def test_dedup_roundtrip_and_savings(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            index: dict[str, object] = {"schema": modern_bridge.WORKSPACE_SCHEMA, "assets": {}}
-            modern_bridge.put_asset(root, index, "textures/a.png", "texture", b"same-bytes")
-            modern_bridge.put_asset(root, index, "textures/b.png", "texture", b"same-bytes")
-            modern_bridge.put_asset(root, index, "textures/c.png", "texture", b"other-bytes")
+            index: dict[str, object] = {
+                "schema": modern_bridge.WORKSPACE_SCHEMA,
+                "assets": {},
+            }
+            modern_bridge.put_asset(
+                root, index, "textures/a.png", "texture", b"same-bytes"
+            )
+            modern_bridge.put_asset(
+                root, index, "textures/b.png", "texture", b"same-bytes"
+            )
+            modern_bridge.put_asset(
+                root, index, "textures/c.png", "texture", b"other-bytes"
+            )
             out = modern_bridge.write_dedup_index(root, index)
 
             reloaded = json.loads(out.read_text(encoding="utf-8"))

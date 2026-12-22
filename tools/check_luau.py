@@ -24,7 +24,9 @@ STRIP_RE = re.compile(
 ANY_RE = re.compile(r"\bany\b")
 FUNC_RE = re.compile(r"\bfunction\b(?:\s+([A-Za-z_][\w.:]*))?(?:\s*<[^>]*>)?\s*\(")
 DECL_TYPE_RE = re.compile(r"(?:^|;)\s*(declare|local|for)\b([^\n=]*?):", re.MULTILINE)
-TYPE_ALIAS_RE = re.compile(r"(?:^|[;\n])\s*(?:export\s+)?type\s+([A-Za-z_]\w*)(?:\s*<[^>]*>)?\s*=")
+TYPE_ALIAS_RE = re.compile(
+    r"(?:^|[;\n])\s*(?:export\s+)?type\s+([A-Za-z_]\w*)(?:\s*<[^>]*>)?\s*="
+)
 CAST_RE = re.compile(r"::\s*\{")
 ANALYZE_LINE_RE = re.compile(r"^(.+?)\((\d+),(\d+)\)(.*)$")
 
@@ -75,16 +77,22 @@ def check_functions(code: str, path: Path, errors: list[str]) -> None:
             if is_method and idx == 0 and param == "self":
                 continue
             if ":" not in param:
-                errors.append(f"{path}:{line_of(code, match.end())}: untyped parameter `{param}`")
+                errors.append(
+                    f"{path}:{line_of(code, match.end())}: untyped parameter `{param}`"
+                )
             elif "{" in param.split(":", 1)[1]:
                 errors.append(
                     f"{path}:{line_of(code, match.end())}: anonymous table type in parameter `{param}`"
                 )
         tail = code[close + 1 :].lstrip()
         if not tail.startswith(":"):
-            errors.append(f"{path}:{line_of(code, close)}: missing return type annotation")
+            errors.append(
+                f"{path}:{line_of(code, close)}: missing return type annotation"
+            )
         elif "{" in tail.splitlines()[0].split("=", 1)[0]:
-            errors.append(f"{path}:{line_of(code, close)}: anonymous table type in return type")
+            errors.append(
+                f"{path}:{line_of(code, close)}: anonymous table type in return type"
+            )
 
 
 def check_type_aliases(code: str, path: Path, errors: list[str]) -> None:
@@ -123,13 +131,17 @@ def check_policy(path: Path) -> list[str]:
     """Check strict-mode header, `any` prohibition, and named-type annotations for one file."""
     text = path.read_text(encoding="utf-8")
     errors: list[str] = []
-    if not path.name.endswith(".d.luau") and (not text or text.splitlines()[0] != "--!strict"):
+    if not path.name.endswith(".d.luau") and (
+        not text or text.splitlines()[0] != "--!strict"
+    ):
         errors.append(f"{path}:1: file must start with `--!strict`")
     code = strip_literals(text)
     for m in ANY_RE.finditer(code):
         errors.append(f"{path}:{line_of(code, m.start())}: forbidden `any` type")
     for m in CAST_RE.finditer(code):
-        errors.append(f"{path}:{line_of(code, m.start())}: anonymous table type in `::` cast")
+        errors.append(
+            f"{path}:{line_of(code, m.start())}: anonymous table type in `::` cast"
+        )
     for m in DECL_TYPE_RE.finditer(code):
         if m.group(1) == "local" and m.group(2).lstrip().startswith("function"):
             continue
@@ -152,10 +164,14 @@ def build_prelude(defs_path: Path) -> str:
             lines.append(line.removeprefix("export "))
         elif m := re.match(r"^declare function ([A-Za-z_]\w*)(\(.*\)):\s*(.+)$", line):
             fn_type = f"{m.group(2)} -> {m.group(3)}"
-            lines.append(f"local {m.group(1)}: {fn_type} = (nil :: unknown) :: {fn_type}")
+            lines.append(
+                f"local {m.group(1)}: {fn_type} = (nil :: unknown) :: {fn_type}"
+            )
             declared.append(m.group(1))
         elif m := re.match(r"^declare ([A-Za-z_]\w*):\s*(.+)$", line):
-            lines.append(f"local {m.group(1)}: {m.group(2)} = (nil :: unknown) :: {m.group(2)}")
+            lines.append(
+                f"local {m.group(1)}: {m.group(2)} = (nil :: unknown) :: {m.group(2)}"
+            )
             declared.append(m.group(1))
         else:
             lines.append(line)
@@ -167,17 +183,23 @@ def build_prelude(defs_path: Path) -> str:
 def which(name: str) -> str | None:
     local_bin = str(Path.home() / ".local" / "bin")
     path_env = os.environ.get("PATH", "")
-    return shutil.which(name, path=f"{local_bin}{os.pathsep}{path_env}" if path_env else local_bin)
+    return shutil.which(
+        name, path=f"{local_bin}{os.pathsep}{path_env}" if path_env else local_bin
+    )
 
 
 def run_cmd(label: str, cmd: list[str], cwd: Path) -> list[str]:
     proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
     if proc.returncode == 0:
         return []
-    return [f"{label} failed (exit {proc.returncode}):\n{(proc.stdout + proc.stderr).strip()}"]
+    return [
+        f"{label} failed (exit {proc.returncode}):\n{(proc.stdout + proc.stderr).strip()}"
+    ]
 
 
-def run_luau_analyze(tool: str, defs: Path | None, scripts: list[Path], root: Path) -> list[str]:
+def run_luau_analyze(
+    tool: str, defs: Path | None, scripts: list[Path], root: Path
+) -> list[str]:
     """Run `luau-analyze --mode=strict` against temporary wrappers carrying the `.d.luau` prelude."""
     prelude = build_prelude(defs) if defs is not None else "--!strict\n"
     offset_base = prelude.count("\n")
@@ -206,7 +228,9 @@ def run_luau_analyze(tool: str, defs: Path | None, scripts: list[Path], root: Pa
             m = ANALYZE_LINE_RE.match(entry)
             if m and m.group(1) in origins:
                 orig, off = origins[m.group(1)]
-                out.append(f"{orig}:{max(1, int(m.group(2)) - off)}:{m.group(3)}{m.group(4)}")
+                out.append(
+                    f"{orig}:{max(1, int(m.group(2)) - off)}:{m.group(3)}{m.group(4)}"
+                )
             else:
                 out.append(entry)
         return [f"luau-analyze failed (exit {proc.returncode}):\n" + "\n".join(out)]
@@ -233,12 +257,16 @@ def main(argv: list[str] | None = None) -> int:
         and docs_defs.is_file()
         and docs_defs.read_bytes() != sdk_defs.read_bytes()
     ):
-        errors.append("docs/bof3-mod-api.d.luau is out of sync with sdk/luau/bof3.d.luau")
+        errors.append(
+            "docs/bof3-mod-api.d.luau is out of sync with sdk/luau/bof3.d.luau"
+        )
 
     files: list[Path] = []
     for item in args.paths:
         p = Path(item) if Path(item).is_absolute() else root / item
-        files.extend(sorted(p.rglob("*.luau")) if p.is_dir() else [p] if p.is_file() else [])
+        files.extend(
+            sorted(p.rglob("*.luau")) if p.is_dir() else [p] if p.is_file() else []
+        )
     if not args.paths:
         if sdk_defs.is_file():
             files.extend(sorted((root / "sdk" / "luau").rglob("*.luau")))
@@ -263,13 +291,20 @@ def main(argv: list[str] | None = None) -> int:
         *str_scripts,
     ]
     stylua_cfg = (
-        ["--config-path", str(root / "stylua.toml")] if (root / "stylua.toml").is_file() else []
+        ["--config-path", str(root / "stylua.toml")]
+        if (root / "stylua.toml").is_file()
+        else []
     )
     tools = [
         ("luau-lsp", lambda t: run_cmd("luau-lsp", [t, *lsp_cmd], root)),
         ("luau-analyze", lambda t: run_luau_analyze(t, defs, scripts, root)),
         ("selene", lambda t: run_cmd("selene", [t, *str_scripts], root)),
-        ("stylua", lambda t: run_cmd("stylua", [t, "--check", *stylua_cfg, *str_scripts], root)),
+        (
+            "stylua",
+            lambda t: run_cmd(
+                "stylua", [t, "--check", *stylua_cfg, *str_scripts], root
+            ),
+        ),
     ]
     if scripts:
         for name, invoke in tools:
@@ -277,7 +312,9 @@ def main(argv: list[str] | None = None) -> int:
             if binary is not None:
                 errors.extend(invoke(binary))
             elif not args.allow_missing_tools:
-                errors.append(f"required tool not found in PATH or ~/.local/bin: {name}")
+                errors.append(
+                    f"required tool not found in PATH or ~/.local/bin: {name}"
+                )
 
     if errors:
         print("\n".join(errors), file=sys.stderr)

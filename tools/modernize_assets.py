@@ -154,10 +154,6 @@ def rgba_sha256(width: int, height: int, rgba: bytes | bytearray) -> str:
     return hashlib.sha256(struct.pack(">II", width, height) + bytes(rgba)).hexdigest()
 
 
-_clamp_byte = clamp_byte
-_clamp01 = clamp01
-
-
 def _paeth(a: int, b: int, c: int) -> int:
     p = a + b - c
     pa = abs(p - a)
@@ -368,9 +364,6 @@ def luma_grid(width: int, height: int, rgba: bytes | bytearray) -> list[float]:
     return luma
 
 
-_luma_grid = luma_grid
-
-
 def _sample_clamped(
     grid: list[float], width: int, height: int, x: int, y: int
 ) -> float:
@@ -452,7 +445,7 @@ def generate_pbr_maps(
         material_class, MATERIAL_PROFILES["default"]
     )
     strength = prof_normal if normal_strength is None else normal_strength
-    luma = _luma_grid(width, height, rgba)
+    luma = luma_grid(width, height, rgba)
     total = width * height
     normal_rgb = bytearray(total * 3)
     orm_rgb = bytearray(total * 3)
@@ -474,9 +467,9 @@ def generate_pbr_maps(
             ny = dy * strength
             nz = 1.0
             inv_len = 1.0 / math.sqrt(nx * nx + ny * ny + nz * nz)
-            normal_rgb[out] = _clamp_byte((nx * inv_len * 0.5 + 0.5) * 255.0)
-            normal_rgb[out + 1] = _clamp_byte((ny * inv_len * 0.5 + 0.5) * 255.0)
-            normal_rgb[out + 2] = _clamp_byte((nz * inv_len * 0.5 + 0.5) * 255.0)
+            normal_rgb[out] = clamp_byte((nx * inv_len * 0.5 + 0.5) * 255.0)
+            normal_rgb[out + 1] = clamp_byte((ny * inv_len * 0.5 + 0.5) * 255.0)
+            normal_rgb[out + 2] = clamp_byte((nz * inv_len * 0.5 + 0.5) * 255.0)
 
             local_avg = (
                 _sample_clamped(luma, width, height, x - 1, y)
@@ -486,12 +479,12 @@ def generate_pbr_maps(
             ) * 0.25
             cavity = max(0.0, local_avg - luma[idx])
             grad_mag = math.sqrt(dx * dx + dy * dy)
-            ao = _clamp01(ao_base - cavity * 1.8)
-            rough = _clamp01(rough_base + grad_mag * 0.25)
-            metal = _clamp01(metal_base)
-            orm_rgb[out] = _clamp_byte(ao * 255.0)
-            orm_rgb[out + 1] = _clamp_byte(rough * 255.0)
-            orm_rgb[out + 2] = _clamp_byte(metal * 255.0)
+            ao = clamp01(ao_base - cavity * 1.8)
+            rough = clamp01(rough_base + grad_mag * 0.25)
+            metal = clamp01(metal_base)
+            orm_rgb[out] = clamp_byte(ao * 255.0)
+            orm_rgb[out + 1] = clamp_byte(rough * 255.0)
+            orm_rgb[out + 2] = clamp_byte(metal * 255.0)
 
             alpha = rgba[p + 3]
             if alpha >= 64 and emissive_gain > 0.0:
@@ -503,27 +496,24 @@ def generate_pbr_maps(
                 sat = 0.0 if mx == 0.0 else (mx - mn) / mx
                 lum = luma[idx]
                 if lum >= luma_threshold and sat >= chroma_threshold:
-                    lum_t = _clamp01(
+                    lum_t = clamp01(
                         (lum - luma_threshold) / max(1e-5, 1.0 - luma_threshold)
                     )
-                    sat_t = _clamp01(
+                    sat_t = clamp01(
                         (sat - chroma_threshold) / max(1e-5, 1.0 - chroma_threshold)
                     )
-                    gate = _clamp01(
+                    gate = clamp01(
                         (0.35 + 0.65 * lum_t) * (0.35 + 0.65 * sat_t) * emissive_gain
                     )
-                    emissive_rgb[out] = _clamp_byte(r * gate * 255.0)
-                    emissive_rgb[out + 1] = _clamp_byte(g * gate * 255.0)
-                    emissive_rgb[out + 2] = _clamp_byte(b * gate * 255.0)
+                    emissive_rgb[out] = clamp_byte(r * gate * 255.0)
+                    emissive_rgb[out + 1] = clamp_byte(g * gate * 255.0)
+                    emissive_rgb[out + 2] = clamp_byte(b * gate * 255.0)
     return normal_rgb, orm_rgb, emissive_rgb
 
 
 def toml_str(value: str) -> str:
     escaped = value.replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"'
-
-
-_toml_str = toml_str
 
 
 def _format_pack_toml(
@@ -536,9 +526,9 @@ def _format_pack_toml(
 ) -> str:
     lines = [
         "schema = 1",
-        f"id = {_toml_str(pack_id)}",
-        f"name = {_toml_str(name)}",
-        f"version = {_toml_str(version)}",
+        f"id = {toml_str(pack_id)}",
+        f"name = {toml_str(name)}",
+        f"version = {toml_str(version)}",
         'category = "textures"',
         "textures = true",
         f"source_files = {source_count}",
@@ -547,19 +537,19 @@ def _format_pack_toml(
         "",
     ]
     for item in results:
-        sources_toml = ", ".join(_toml_str(s) for s in item.sources)
+        sources_toml = ", ".join(toml_str(s) for s in item.sources)
         lines.extend(
             [
                 "[[assets]]",
-                f"key = {_toml_str(item.key)}",
-                f"sha256 = {_toml_str(item.sha256)}",
+                f"key = {toml_str(item.key)}",
+                f"sha256 = {toml_str(item.sha256)}",
                 f"width = {item.width}",
                 f"height = {item.height}",
-                f"material = {_toml_str(item.material_class)}",
-                f"render = {_toml_str(item.render_path)}",
-                f"normal = {_toml_str(item.normal_path)}",
-                f"orm = {_toml_str(item.orm_path)}",
-                f"emissive = {_toml_str(item.emissive_path)}",
+                f"material = {toml_str(item.material_class)}",
+                f"render = {toml_str(item.render_path)}",
+                f"normal = {toml_str(item.normal_path)}",
+                f"orm = {toml_str(item.orm_path)}",
+                f"emissive = {toml_str(item.emissive_path)}",
                 f"sources = [{sources_toml}]",
                 "",
             ]
@@ -576,11 +566,11 @@ def _format_materials_toml(results: list[AssetResult]) -> str:
         lines.extend(
             [
                 "[[materials]]",
-                f"key = {_toml_str(item.key)}",
-                f"class = {_toml_str(item.material_class)}",
-                f"normal = {_toml_str(item.normal_path)}",
-                f"orm = {_toml_str(item.orm_path)}",
-                f"emissive = {_toml_str(item.emissive_path)}",
+                f"key = {toml_str(item.key)}",
+                f"class = {toml_str(item.material_class)}",
+                f"normal = {toml_str(item.normal_path)}",
+                f"orm = {toml_str(item.orm_path)}",
+                f"emissive = {toml_str(item.emissive_path)}",
                 f"roughness = {rough_base:.2f}",
                 f"metallic = {metal_base:.2f}",
                 f"normal_strength = {norm_strength:.2f}",
@@ -697,9 +687,9 @@ def modernize_directory(
     if pk4_out is not None:
         manifest = (
             "schema = 1\n"
-            f"id = {_toml_str(pack_id)}\n"
-            f"name = {_toml_str(name)}\n"
-            f"version = {_toml_str(version)}\n"
+            f"id = {toml_str(pack_id)}\n"
+            f"name = {toml_str(name)}\n"
+            f"version = {toml_str(version)}\n"
             'category = "textures"\n'
             'description = "Companion PBR textures with normals, ORM, and emissive brightmaps."\n'
             "textures = true\n"

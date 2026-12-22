@@ -143,6 +143,8 @@ def write_dedup_index(workspace: Path, index: dict[str, object]) -> Path:
     workspace.mkdir(parents=True, exist_ok=True)
     target = workspace / "dedup_index.json"
     tmp = workspace / "dedup_index.json.tmp"
-    tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    tmp.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     tmp.replace(target)
     return target
