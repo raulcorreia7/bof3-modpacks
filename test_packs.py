@@ -293,6 +293,12 @@ EXPECTED_BRIGHTMAP_RULE_FILES = {
     "scifi-consoles",
     "shrines-and-springs",
     "battle-spells",
+    "dragon-forms-and-breath",
+    "boss-cores-and-auras",
+    "world-map-and-camp",
+    "hud-ui-and-icons",
+    "fairies-and-minigames",
+    "water-caustics-and-portals",
 }
 EXPECTED_BRIGHTMAP_RULES = {
     "chrysm-crystal",
@@ -316,6 +322,26 @@ EXPECTED_BRIGHTMAP_RULES = {
     "spell-earth",
     "spell-wind",
     "spell-dragon",
+    "dragon-scales-aura",
+    "dragon-breath-flame",
+    "dragon-breath-frost",
+    "dragon-breath-thunder",
+    "dragon-gene-gem",
+    "boss-energy-core",
+    "boss-aura-phase",
+    "boss-weakpoint-sigil",
+    "world-beacon-town",
+    "world-shrine-marker",
+    "camp-hearth-and-tent",
+    "icon-elemental-orb",
+    "icon-rare-glint",
+    "icon-warning-pulse",
+    "faerie-wings-and-dust",
+    "fishing-lure-and-splash",
+    "minigame-marker-light",
+    "water-caustic-shimmer",
+    "water-bioluminescent",
+    "planar-portal-rift",
 }
 EXPECTED_EXCLUDED_SPELLS = {"Influence", "Sleep", "Silence"}
 EXPECTED_REFLECTION_ZONES = {
@@ -391,7 +417,11 @@ for key in DATA_PACKS:
                     for lo, hi in rule["hue_ranges"]:
                         assert 0.0 <= lo <= hi <= 360.0
                 for excl in doc.get("exclusions", ()):
-                    excluded_spells.update(excl["spells"])
+                    if "spells" in excl:
+                        excluded_spells.update(excl["spells"])
+                    if "ui_elements" in excl:
+                        assert "ui_dialog" in excl["ui_elements"]
+                        assert "font_atlas" in excl["ui_elements"]
 
             assert seen_rules == EXPECTED_BRIGHTMAP_RULES
             assert EXPECTED_EXCLUDED_SPELLS <= excluded_spells
@@ -427,6 +457,14 @@ for key in DATA_PACKS:
             for wp in mapping["weather_particles"]:
                 assert HEX_RGB_RE.match(wp["color_rgb"])
                 assert wp["rate"] >= 0.0
+            assert {
+                cat["id"] for cat in mapping["categories"]
+            } == EXPECTED_BRIGHTMAP_RULE_FILES
+            for cat in mapping["categories"]:
+                assert cat["rule_file"] in names
+                assert set(cat["atmosphere_presets"]) <= EXPECTED_ATMOSPHERE_PRESETS
+                assert set(cat["companion_maps"]) == {"_e.png", "_n.png", "_orm.png"}
+                assert cat["hdr_gain_budget"] > 0.0
         else:
             raise AssertionError(
                 f"Unsupported data pack category: {manifest['category']}"

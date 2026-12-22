@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import sys
 import tempfile
@@ -54,6 +55,26 @@ class BrightmapsTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.config = load_brightmap_config(DEFAULT_RULES_INDEX)
 
+    def test_all_13_rule_files_loaded(self) -> None:
+        self.assertEqual(len(self.config.rule_files), 13)
+        self.assertEqual(len(self.config.rules), 41)
+        expected_ids = {
+            "chrysm-crystals",
+            "flames-and-lanterns",
+            "lava-and-embers",
+            "beacons-and-windows",
+            "scifi-consoles",
+            "shrines-and-springs",
+            "battle-spells",
+            "dragon-forms-and-breath",
+            "boss-cores-and-auras",
+            "world-map-and-camp",
+            "hud-ui-and-icons",
+            "fairies-and-minigames",
+            "water-caustics-and-portals",
+        }
+        self.assertEqual({p.stem for p in self.config.rule_files}, expected_ids)
+
     def test_all_rule_classes_emit_on_target_colors(self) -> None:
         cases = [
             ("dauna_chrysm.png", (64, 220, 240, 255), "chrysm-crystal"),
@@ -79,6 +100,26 @@ class BrightmapsTests(unittest.TestCase):
             ("spell_earth.png", (235, 155, 55, 255), "spell-earth"),
             ("spell_wind.png", (110, 240, 210, 255), "spell-wind"),
             ("spell_dragon.png", (190, 120, 255, 255), "spell-dragon"),
+            ("dragon_form.png", (185, 130, 255, 255), "dragon-scales-aura"),
+            ("flame_breath.png", (255, 105, 30, 255), "dragon-breath-flame"),
+            ("frost_breath.png", (110, 230, 255, 255), "dragon-breath-frost"),
+            ("thunder_breath.png", (120, 215, 255, 255), "dragon-breath-thunder"),
+            ("dragon_gene.png", (95, 240, 255, 255), "dragon-gene-gem"),
+            ("boss_core.png", (255, 95, 190, 255), "boss-energy-core"),
+            ("boss_aura.png", (255, 120, 45, 255), "boss-aura-phase"),
+            ("weakpoint.png", (255, 220, 75, 255), "boss-weakpoint-sigil"),
+            ("world_town.png", (255, 212, 118, 255), "world-beacon-town"),
+            ("map_shrine.png", (90, 220, 255, 255), "world-shrine-marker"),
+            ("camp_hearth.png", (255, 145, 45, 255), "camp-hearth-and-tent"),
+            ("element_icon.png", (80, 220, 255, 255), "icon-elemental-orb"),
+            ("rare_icon.png", (255, 225, 105, 255), "icon-rare-glint"),
+            ("hp_warning.png", (255, 55, 70, 255), "icon-warning-pulse"),
+            ("faerie_wing.png", (175, 250, 140, 255), "faerie-wings-and-dust"),
+            ("fishing_lure.png", (105, 240, 220, 255), "fishing-lure-and-splash"),
+            ("minigame_light.png", (255, 200, 75, 255), "minigame-marker-light"),
+            ("water_caustic.png", (130, 225, 255, 255), "water-caustic-shimmer"),
+            ("glow_pool.png", (70, 240, 195, 255), "water-bioluminescent"),
+            ("portal_rift.png", (170, 115, 255, 255), "planar-portal-rift"),
         ]
         for filename, rgba_color, expected_rule in cases:
             with self.subTest(filename=filename, rule=expected_rule):
@@ -299,6 +340,89 @@ class BrightmapsTests(unittest.TestCase):
                 self.assertEqual(manifest["source_files"], 4)
                 self.assertEqual(manifest["unique_maps"], 3)
 
+    def test_all_categories_generates_pbr_companions_and_report(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            src = root / "src"
+            src.mkdir()
+            (src / "dragon_form.png").write_bytes(
+                encode_png_pure(
+                    8,
+                    8,
+                    _make_sprite(
+                        8, 8, (28, 22, 42, 255), [(2, 2, 6, 6, (185, 130, 255, 255))]
+                    ),
+                    rgba=True,
+                )
+            )
+            (src / "portal_rift.png").write_bytes(
+                encode_png_pure(
+                    8,
+                    8,
+                    _make_sprite(
+                        8, 8, (18, 24, 38, 255), [(1, 1, 7, 7, (170, 115, 255, 255))]
+                    ),
+                    rgba=True,
+                )
+            )
+            (src / "ui_dialog.png").write_bytes(
+                encode_png_pure(8, 8, _solid_rgba(8, 8, 250, 250, 250, 255), rgba=True)
+            )
+
+            pk4_a = root / "all_a.pk4"
+            pk4_b = root / "all_b.pk4"
+            res_a = generate_directory(
+                src,
+                root / "out_a",
+                all_categories=True,
+                pack_out=pk4_a,
+                pure_python=True,
+            )
+            res_b = generate_directory(
+                src,
+                root / "out_b",
+                all_categories=True,
+                pack_out=pk4_b,
+                pure_python=True,
+            )
+            self.assertEqual(res_a, res_b)
+            self.assertEqual(
+                hashlib.sha256(pk4_a.read_bytes()).hexdigest(),
+                hashlib.sha256(pk4_b.read_bytes()).hexdigest(),
+            )
+            for stem in ("dragon_form", "portal_rift", "ui_dialog"):
+                self.assertTrue((root / "out_a" / f"{stem}_e.png").is_file())
+                self.assertTrue((root / "out_a" / f"{stem}_n.png").is_file())
+                self.assertTrue((root / "out_a" / f"{stem}_orm.png").is_file())
+
+            report_a = (root / "out_a" / "brightmaps-report.json").read_bytes()
+            report_b = (root / "out_b" / "brightmaps-report.json").read_bytes()
+            self.assertEqual(report_a, report_b)
+            report = json.loads(report_a.decode())
+            self.assertEqual(report["schema"], 1)
+            self.assertIs(report["all_categories"], True)
+            self.assertEqual(report["rule_files_count"], 13)
+            self.assertEqual(report["rules_count"], 41)
+            self.assertEqual(report["total_files"], 3)
+            self.assertEqual(report["unique_maps"], 3)
+            self.assertEqual(report["category_counts"]["dragon-forms-and-breath"], 1)
+            self.assertEqual(report["category_counts"]["water-caustics-and-portals"], 1)
+            self.assertEqual(report["status_counts"]["excluded"], 1)
+
+            with zipfile.ZipFile(pk4_a) as zf:
+                names = set(zf.namelist())
+                self.assertIn("brightmaps-report.json", names)
+                self.assertEqual(len([n for n in names if n.startswith("rules/")]), 13)
+                self.assertEqual(
+                    len([n for n in names if n.startswith("media/emissive/")]), 3
+                )
+                self.assertEqual(
+                    len([n for n in names if n.startswith("media/normals/")]), 3
+                )
+                self.assertEqual(
+                    len([n for n in names if n.startswith("media/orm/")]), 3
+                )
+
     def test_rejects_forbidden_movie_assets(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -353,6 +477,19 @@ class BrightmapsTests(unittest.TestCase):
                 "desert_sand",
             },
         )
+
+        self.assertEqual(
+            {cat["id"] for cat in mapping["categories"]},
+            {p.stem for p in self.config.rule_files},
+        )
+        for cat in mapping["categories"]:
+            self.assertTrue(
+                (ROOT / "packs" / "brightmaps" / cat["rule_file"]).is_file()
+            )
+            self.assertEqual(
+                set(cat["companion_maps"]), {"_e.png", "_n.png", "_orm.png"}
+            )
+            self.assertGreater(cat["hdr_gain_budget"], 0.0)
 
 
 if __name__ == "__main__":

@@ -63,10 +63,13 @@ against the declarative `schema = 1` rules in [`packs/brightmaps/`](../packs/bri
 ```sh
 make brightmaps INPUT=my-textures OUT=build/brightmaps
 python3 tools/generate_brightmaps.py my-textures build/brightmaps --suffix _e --preview --pack mods/my-brightmaps.pk4
+python3 tools/generate_brightmaps.py my-textures build/brightmaps --all-categories --pack mods/brightmaps-all.pk4
 ```
 
-See [`packs/brightmaps/mapping.toml`](../packs/brightmaps/mapping.toml) for the full
-legacy-to-modern lighting mapping cross-referenced with `packs/modern-atmosphere/`.
+Passing `--all-categories` outputs companion `_e.png`, `_n.png`, and `_orm.png` maps plus a
+deterministic `brightmaps-report.json` across all 13 rule categories. See
+[`packs/brightmaps/mapping.toml`](../packs/brightmaps/mapping.toml) for the full legacy-to-modern
+lighting mapping cross-referenced with `packs/modern-atmosphere/`.
 
 ## 4. Tune area lighting, weather, and particles
 
