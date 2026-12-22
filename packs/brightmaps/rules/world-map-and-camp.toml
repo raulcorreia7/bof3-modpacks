@@ -1,0 +1,71 @@
+schema = 1
+id = "world-map-and-camp"
+name = "World Map and Camp"
+category = "world"
+description = "Overworld town beacons, shrine markers, camp hearths, and warm evening tent spill."
+
+[[rules]]
+id = "world-beacon-town"
+name = "World Map Town Beacon"
+profile = "warm_flame"
+description = "Warm amber harbor lights, lighthouse pips, and town glow nodes on the world map."
+keywords = [
+    "world_town",
+    "map_beacon",
+    "map_lighthouse",
+    "map_lantern",
+    "overworld_light",
+    "town_glow",
+]
+hue_ranges = [[24.0, 62.0]]
+min_saturation = 0.32
+min_luma = 0.46
+min_alpha = 64
+gain = 1.55
+tint_rgb = "#FFD27A"
+softness = 0.38
+auto_spectral = false
+
+[[rules]]
+id = "world-shrine-marker"
+name = "World Map Shrine Marker"
+profile = "cool_chrysm"
+description = "Cyan and pale gold overworld markers for dragon shrines, ruins, and ley nodes."
+keywords = [
+    "map_shrine",
+    "map_ruin",
+    "map_portal",
+    "ley_node",
+    "world_sigil",
+    "overworld_shrine",
+]
+hue_ranges = [[36.0, 65.0], [170.0, 232.0]]
+min_saturation = 0.34
+min_luma = 0.44
+min_alpha = 64
+gain = 1.70
+tint_rgb = "#6CE4FF"
+softness = 0.35
+auto_spectral = false
+
+[[rules]]
+id = "camp-hearth-and-tent"
+name = "Camp Hearth and Tent Spill"
+profile = "warm_flame"
+description = "Flickering camp hearth, warm tent canvas light spill, and cooking embers at night."
+keywords = [
+    "camp_fire",
+    "camp_hearth",
+    "tent_glow",
+    "camp_lantern",
+    "cooking_ember",
+    "camp_night",
+]
+hue_ranges = [[0.0, 58.0], [344.0, 360.0]]
+min_saturation = 0.36
+min_luma = 0.36
+min_alpha = 64
+gain = 1.75
+tint_rgb = "#FF9E44"
+softness = 0.36
+auto_spectral = false

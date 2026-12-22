@@ -10,6 +10,7 @@ contact sheets (`source | brightmap | additive preview`), and optional determini
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import re
 import sys
@@ -26,7 +27,9 @@ from tools.modernize_assets import (
     FORBIDDEN_MOVIE_RE,
     clamp01,
     clamp_byte,
+    classify_material,
     encode_png,
+    generate_pbr_maps,
     load_rgba,
     luma_grid,
     rgb_to_hsv,
@@ -92,6 +95,9 @@ class BrightmapResult:
     effective_gain: float
     lit_pixels: int
     total_pixels: int
+    normal_output: str | None = None
+    orm_output: str | None = None
+    material_class: str | None = None
 
 
 def _normalize_token_text(text: str) -> str:
@@ -507,6 +513,74 @@ def _format_manifest_toml(
     return "\n".join(lines)
 
 
+def _format_report_json(
+    *,
+    pack_id: str,
+    name: str,
+    version: str,
+    suffix: str,
+    hdr_gain: float,
+    config: BrightmapConfig,
+    results: list[BrightmapResult],
+    unique_count: int,
+    all_categories: bool,
+) -> bytes:
+    rule_to_category: dict[str, str] = {}
+    for rule_file in config.rule_files:
+        doc = tomllib.loads(rule_file.read_text(encoding="utf-8"))
+        file_id = str(doc.get("id", rule_file.stem))
+        for raw in doc.get("rules", ()):
+            rule_to_category[str(raw["id"])] = file_id
+
+    status_counts: dict[str, int] = {}
+    category_counts: dict[str, int] = {}
+    for item in results:
+        status_counts[item.status] = status_counts.get(item.status, 0) + 1
+        seen_cats = {
+            rule_to_category[rid]
+            for rid in item.matched_rules
+            if rid in rule_to_category
+        }
+        for cat in seen_cats:
+            category_counts[cat] = category_counts.get(cat, 0) + 1
+
+    payload = {
+        "schema": 1,
+        "id": pack_id,
+        "name": name,
+        "version": version,
+        "all_categories": all_categories,
+        "rule_files_count": len(config.rule_files),
+        "rules_count": len(config.rules),
+        "suffix": suffix,
+        "hdr_gain": round(hdr_gain, 4),
+        "total_files": len(results),
+        "unique_maps": unique_count,
+        "status_counts": dict(sorted(status_counts.items())),
+        "category_counts": dict(sorted(category_counts.items())),
+        "assets": [
+            {
+                "source": item.source,
+                "emissive": item.output,
+                "normal": item.normal_output,
+                "orm": item.orm_output,
+                "material_class": item.material_class,
+                "key": item.key,
+                "sha256": item.sha256,
+                "width": item.width,
+                "height": item.height,
+                "status": item.status,
+                "rules": list(item.matched_rules),
+                "effective_gain": round(item.effective_gain, 4),
+                "lit_pixels": item.lit_pixels,
+                "total_pixels": item.total_pixels,
+            }
+            for item in results
+        ],
+    }
+    return (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode()
+
+
 def generate_directory(
     input_dir: Path,
     output_dir: Path,
@@ -520,6 +594,8 @@ def generate_directory(
     version: str = "1.0.0",
     preview: bool = False,
     preview_path: Path | None = None,
+    all_categories: bool = False,
+    report_path: Path | None = None,
     pure_python: bool = False,
 ) -> list[BrightmapResult]:
     if suffix not in SUPPORTED_SUFFIXES:
@@ -543,6 +619,8 @@ def generate_directory(
     results: list[BrightmapResult] = []
     preview_rows: list[tuple[int, int, bytes | bytearray, bytes | bytearray]] = []
     unique_blobs: dict[str, bytes] = {}
+    unique_pbr_blobs: dict[str, bytes] = {}
+    unique_keys: set[str] = set()
 
     for png_path in png_files:
         rel_path = png_path.relative_to(input_dir)
@@ -550,6 +628,7 @@ def generate_directory(
         width, height, rgba = load_rgba(png_path, pure_python=pure_python)
         digest = rgba_sha256(width, height, rgba)
         key = digest[:16]
+        unique_keys.add(key)
         em_rgb, status, matched_rules, effective_gain, lit_pixels = generate_brightmap(
             width,
             height,
@@ -567,6 +646,29 @@ def generate_directory(
         pack_media_rel = f"media/emissive/{key}{suffix}.png"
         unique_blobs.setdefault(pack_media_rel, blob)
 
+        normal_out_posix: str | None = None
+        orm_out_posix: str | None = None
+        mat_class: str | None = None
+        if all_categories:
+            mat_class = classify_material(rel_posix, rgba)
+            normal_rgb, orm_rgb, _ = generate_pbr_maps(
+                width, height, rgba, material_class=mat_class
+            )
+            normal_blob = encode_png(
+                width, height, normal_rgb, rgba=False, pure_python=pure_python
+            )
+            orm_blob = encode_png(
+                width, height, orm_rgb, rgba=False, pure_python=pure_python
+            )
+            normal_rel = rel_path.with_name(f"{rel_path.stem}_n.png")
+            orm_rel = rel_path.with_name(f"{rel_path.stem}_orm.png")
+            (output_dir / normal_rel).write_bytes(normal_blob)
+            (output_dir / orm_rel).write_bytes(orm_blob)
+            normal_out_posix = normal_rel.as_posix()
+            orm_out_posix = orm_rel.as_posix()
+            unique_pbr_blobs.setdefault(f"media/normals/{key}_n.png", normal_blob)
+            unique_pbr_blobs.setdefault(f"media/orm/{key}_orm.png", orm_blob)
+
         results.append(
             BrightmapResult(
                 source=rel_posix,
@@ -580,6 +682,9 @@ def generate_directory(
                 effective_gain=effective_gain,
                 lit_pixels=lit_pixels,
                 total_pixels=width * height,
+                normal_output=normal_out_posix,
+                orm_output=orm_out_posix,
+                material_class=mat_class,
             )
         )
         if preview or preview_path is not None:
@@ -596,6 +701,27 @@ def generate_directory(
     ).encode("utf-8")
     (output_dir / "brightmaps-manifest.toml").write_bytes(manifest_bytes)
 
+    report_bytes: bytes | None = None
+    if all_categories or report_path is not None:
+        report_bytes = _format_report_json(
+            pack_id=pack_id,
+            name=name,
+            version=version,
+            suffix=suffix,
+            hdr_gain=clamped_gain,
+            config=config,
+            results=results,
+            unique_count=len(unique_keys),
+            all_categories=all_categories,
+        )
+        dest_report = (
+            report_path
+            if report_path is not None
+            else output_dir / "brightmaps-report.json"
+        )
+        dest_report.parent.mkdir(parents=True, exist_ok=True)
+        dest_report.write_bytes(report_bytes)
+
     if preview or preview_path is not None:
         sheet_w, sheet_h, sheet_rgb = build_preview_sheet(preview_rows)
         sheet_bytes = encode_png(
@@ -611,8 +737,11 @@ def generate_directory(
 
     if pack_out is not None:
         entries: dict[str, bytes] = dict(unique_blobs)
+        entries.update(unique_pbr_blobs)
         entries["brightmaps.toml"] = config.index_path.read_bytes()
         entries["brightmaps-manifest.toml"] = manifest_bytes
+        if report_bytes is not None:
+            entries["brightmaps-report.json"] = report_bytes
         if config.mapping_path is not None:
             entries["mapping.toml"] = config.mapping_path.read_bytes()
         for rule_file in config.rule_files:
@@ -675,6 +804,16 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--name", default="Generated Brightmaps")
     parser.add_argument("--version", default="1.0.0")
     parser.add_argument(
+        "--all-categories",
+        action="store_true",
+        help="Generate companion _e/_n/_orm maps and deterministic brightmaps-report.json",
+    )
+    parser.add_argument(
+        "--report",
+        type=Path,
+        help="Optional custom output path for the deterministic JSON summary report",
+    )
+    parser.add_argument(
         "--pure-python",
         action="store_true",
         help="Force pure-Python PNG codec fallback",
@@ -696,9 +835,18 @@ def main(argv: list[str] | None = None) -> int:
         version=args.version,
         preview=args.preview,
         preview_path=args.preview_out,
+        all_categories=args.all_categories,
+        report_path=args.report,
         pure_python=args.pure_python,
     )
     print(f"Generated {len(results)} brightmap companion files in {args.output_dir}")
+    if args.all_categories or args.report is not None:
+        dest_report = (
+            args.report
+            if args.report is not None
+            else args.output_dir / "brightmaps-report.json"
+        )
+        print(f"Wrote JSON summary report {dest_report}")
     if args.preview or args.preview_out is not None:
         dest = (
             args.preview_out

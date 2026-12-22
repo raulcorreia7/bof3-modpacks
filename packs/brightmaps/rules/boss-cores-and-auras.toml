@@ -1,0 +1,66 @@
+schema = 1
+id = "boss-cores-and-auras"
+name = "Boss Cores and Auras"
+category = "combat"
+description = "Glowing boss cores, guardian eyes, phase-transition auras, and weakpoint runes."
+
+[[rules]]
+id = "boss-energy-core"
+name = "Boss Energy Core"
+profile = "electric_cyan"
+description = "Exposed glowing reactor cores, crystalline hearts, and luminous boss eyes."
+keywords = [
+    "boss_core",
+    "core_glow",
+    "reactor_core",
+    "goddess_core",
+    "myria_core",
+    "sentinel_eye",
+    "guardian_eye",
+    "archmage_orb",
+]
+hue_ranges = [[0.0, 60.0], [170.0, 360.0]]
+min_saturation = 0.44
+min_luma = 0.36
+min_alpha = 48
+gain = 2.35
+tint_rgb = "#FF6EC7"
+softness = 0.28
+auto_spectral = false
+
+[[rules]]
+id = "boss-aura-phase"
+name = "Boss Phase Aura"
+profile = "console_led"
+description = "Chromatic rage, arcane, and radiant auras signaling boss phase transitions."
+keywords = [
+    "boss_aura",
+    "phase_aura",
+    "rage_aura",
+    "berserk_glow",
+    "arcane_aura",
+    "radiant_aura",
+]
+hue_ranges = [[0.0, 64.0], [175.0, 360.0]]
+min_saturation = 0.40
+min_luma = 0.38
+min_alpha = 48
+gain = 2.10
+tint_rgb = "#FF8C42"
+softness = 0.34
+auto_spectral = false
+
+[[rules]]
+id = "boss-weakpoint-sigil"
+name = "Boss Weakpoint Sigil"
+profile = "emerald_holy"
+description = "High-contrast glowing runes, barrier seals, and targetable weakpoint sigils."
+keywords = ["weakpoint", "boss_sigil", "seal_rune", "barrier_rune", "hex_seal"]
+hue_ranges = [[30.0, 68.0], [115.0, 210.0], [265.0, 315.0]]
+min_saturation = 0.42
+min_luma = 0.42
+min_alpha = 48
+gain = 1.90
+tint_rgb = "#FFE066"
+softness = 0.30
+auto_spectral = false

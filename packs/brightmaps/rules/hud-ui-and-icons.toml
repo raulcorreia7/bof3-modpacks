@@ -1,0 +1,82 @@
+schema = 1
+id = "hud-ui-and-icons"
+name = "HUD Icons and Accent Pips"
+category = "ui"
+description = "Selective emissive accents for elemental, rare, and warning icons while keeping UI chrome strictly non-emissive."
+
+[[rules]]
+id = "icon-elemental-orb"
+name = "Elemental Icon Orb"
+profile = "electric_cyan"
+description = "High-saturation elemental icon gems without blooming surrounding neutral frames."
+keywords = [
+    "element_icon",
+    "fire_icon",
+    "ice_icon",
+    "frost_icon",
+    "thunder_icon",
+    "holy_icon",
+    "wind_icon",
+    "earth_icon",
+    "magic_orb",
+]
+hue_ranges = [[0.0, 68.0], [115.0, 300.0], [340.0, 360.0]]
+min_saturation = 0.48
+min_luma = 0.42
+min_alpha = 96
+gain = 1.35
+tint_rgb = "#7EE6FF"
+softness = 0.38
+auto_spectral = false
+
+[[rules]]
+id = "icon-rare-glint"
+name = "Rare Gear and Chrysm Icon Glint"
+profile = "emerald_holy"
+description = "Subtle emissive glints for rare relic stars, save badges, and AP crystal pips."
+keywords = [
+    "rare_icon",
+    "relic_icon",
+    "chrysm_icon",
+    "save_icon",
+    "badge_glow",
+    "ap_crystal",
+    "item_sparkle",
+]
+hue_ranges = [[34.0, 66.0], [150.0, 225.0]]
+min_saturation = 0.46
+min_luma = 0.45
+min_alpha = 96
+gain = 1.45
+tint_rgb = "#FFE48A"
+softness = 0.40
+auto_spectral = false
+
+[[rules]]
+id = "icon-warning-pulse"
+name = "Critical Warning Pip"
+profile = "console_led"
+description = "Saturated red or amber pulse accents on critical HP badges and gauge tips."
+keywords = ["hp_warning", "critical_pip", "danger_badge", "low_hp_glow", "gauge_spark"]
+hue_ranges = [[0.0, 28.0], [335.0, 360.0]]
+min_saturation = 0.56
+min_luma = 0.28
+min_alpha = 96
+gain = 1.50
+tint_rgb = "#FF4D5E"
+softness = 0.30
+auto_spectral = false
+
+[[exclusions]]
+id = "flat-ui-chrome"
+reason = "Paper-white UI panels, menus, dialog frames, borders, and font glyphs must remain strictly non-emissive (ui_max = 0.0)."
+ui_elements = [
+    "ui_dialog",
+    "font_atlas",
+    "textbox",
+    "hud_bar",
+    "menu_frame",
+    "window_frame",
+    "neutral_border",
+    "paper_white_panel",
+]

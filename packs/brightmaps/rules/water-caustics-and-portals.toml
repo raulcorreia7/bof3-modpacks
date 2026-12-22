@@ -1,0 +1,72 @@
+schema = 1
+id = "water-caustics-and-portals"
+name = "Water Caustics and Portals"
+category = "environment"
+description = "Sunlit water caustics, bioluminescent cave pools, and dimensional portal rifts."
+
+[[rules]]
+id = "water-caustic-shimmer"
+name = "Water Caustic Shimmer"
+profile = "cool_chrysm"
+description = "Crisp aqua and cyan caustic ribbons across streams, fountains, and coastal shallows."
+keywords = [
+    "caustic",
+    "water_caustic",
+    "sun_caustic",
+    "stream_glint",
+    "harbor_shimmer",
+    "fountain_caustic",
+]
+hue_ranges = [[165.0, 222.0]]
+min_saturation = 0.30
+min_luma = 0.52
+min_alpha = 48
+gain = 1.35
+tint_rgb = "#8EE8FF"
+softness = 0.42
+auto_spectral = false
+
+[[rules]]
+id = "water-bioluminescent"
+name = "Bioluminescent Pool"
+profile = "emerald_holy"
+description = "Restorative blue-emerald shimmer in cave pools, night tides, and healing springs."
+keywords = [
+    "biolum",
+    "glow_pool",
+    "cave_pool",
+    "night_tide",
+    "luminous_water",
+    "spring_glow",
+]
+hue_ranges = [[130.0, 212.0]]
+min_saturation = 0.38
+min_luma = 0.38
+min_alpha = 48
+gain = 1.60
+tint_rgb = "#4EF2C8"
+softness = 0.36
+auto_spectral = false
+
+[[rules]]
+id = "planar-portal-rift"
+name = "Planar Portal Rift"
+profile = "electric_cyan"
+description = "Arcane violet and cyan dimensional rifts, station airlock fields, and mirror gates."
+keywords = [
+    "portal_rift",
+    "rift_glow",
+    "dimension_gate",
+    "airlock_field",
+    "mirror_gate",
+    "warp_ring",
+    "station_portal",
+]
+hue_ranges = [[180.0, 308.0]]
+min_saturation = 0.42
+min_luma = 0.40
+min_alpha = 48
+gain = 2.05
+tint_rgb = "#B47BFF"
+softness = 0.28
+auto_spectral = false

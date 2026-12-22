@@ -5,6 +5,8 @@ mapping = "mapping.toml"
 
 [companions]
 suffixes = ["_e.png", "_brightmap.png"]
+normal_suffix = "_n.png"
+orm_suffix = "_orm.png"
 default_suffix = "_e"
 color_space = "linear"
 deduplicate = "sha256"
@@ -80,3 +82,27 @@ file = "rules/shrines-and-springs.toml"
 [[rule_files]]
 id = "battle-spells"
 file = "rules/battle-spells.toml"
+
+[[rule_files]]
+id = "dragon-forms-and-breath"
+file = "rules/dragon-forms-and-breath.toml"
+
+[[rule_files]]
+id = "boss-cores-and-auras"
+file = "rules/boss-cores-and-auras.toml"
+
+[[rule_files]]
+id = "world-map-and-camp"
+file = "rules/world-map-and-camp.toml"
+
+[[rule_files]]
+id = "hud-ui-and-icons"
+file = "rules/hud-ui-and-icons.toml"
+
+[[rule_files]]
+id = "fairies-and-minigames"
+file = "rules/fairies-and-minigames.toml"
+
+[[rule_files]]
+id = "water-caustics-and-portals"
+file = "rules/water-caustics-and-portals.toml"

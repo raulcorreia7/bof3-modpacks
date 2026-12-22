@@ -1,0 +1,98 @@
+schema = 1
+id = "dragon-forms-and-breath"
+name = "Dragon Forms and Breath"
+category = "characters"
+description = "Dragon transformation auras, elemental breath attacks, and glowing dragon gene gems."
+
+[[rules]]
+id = "dragon-scales-aura"
+name = "Dragon Form Scales and Aura"
+profile = "electric_cyan"
+description = "Iridescent gold, cyan, and violet aura across Whelp, Warrior, Pygmy, Behemoth, and Kaiser dragon forms."
+keywords = [
+    "dragon_form",
+    "whelp",
+    "kaiser_form",
+    "warrior_dragon",
+    "pygmy_dragon",
+    "behemoth",
+    "trygon",
+    "myrmidon",
+    "mammoth",
+    "dragon_aura",
+]
+hue_ranges = [[32.0, 66.0], [168.0, 302.0]]
+min_saturation = 0.34
+min_luma = 0.42
+min_alpha = 48
+gain = 2.00
+tint_rgb = "#C9A6FF"
+softness = 0.32
+auto_spectral = false
+
+[[rules]]
+id = "dragon-breath-flame"
+name = "Dragon Flame Breath"
+profile = "warm_flame"
+description = "Molten crimson, orange, and gold thermal breath plumes."
+keywords = ["flame_breath", "fire_breath", "inferno_breath", "trinity_fire", "kaiser_breath"]
+hue_ranges = [[0.0, 56.0], [340.0, 360.0]]
+min_saturation = 0.40
+min_luma = 0.38
+min_alpha = 48
+gain = 2.30
+tint_rgb = "#FF6A2B"
+softness = 0.28
+auto_spectral = false
+
+[[rules]]
+id = "dragon-breath-frost"
+name = "Dragon Frost Breath"
+profile = "cool_chrysm"
+description = "Glacial aqua and cyan frost breath ribbons."
+keywords = ["frost_breath", "ice_breath", "blizzard_breath", "trinity_ice"]
+hue_ranges = [[172.0, 232.0]]
+min_saturation = 0.30
+min_luma = 0.44
+min_alpha = 48
+gain = 2.05
+tint_rgb = "#7AE8FF"
+softness = 0.32
+auto_spectral = false
+
+[[rules]]
+id = "dragon-breath-thunder"
+name = "Dragon Thunder Breath"
+profile = "electric_cyan"
+description = "High-voltage electric cyan and violet breath arcs."
+keywords = ["thunder_breath", "bolt_breath", "lightning_breath", "trinity_bolt", "shadow_breath"]
+hue_ranges = [[185.0, 275.0], [42.0, 62.0]]
+min_saturation = 0.34
+min_luma = 0.46
+min_alpha = 48
+gain = 2.25
+tint_rgb = "#90E6FF"
+softness = 0.25
+auto_spectral = false
+
+[[rules]]
+id = "dragon-gene-gem"
+name = "Dragon Gene Gem"
+profile = "cool_chrysm"
+description = "Luminous chrysm gene orbs used during dragon gene fusion and camp selection."
+keywords = [
+    "dragon_gene",
+    "gene_gem",
+    "gene_orb",
+    "ascension_gene",
+    "infinity_gene",
+    "radiance_gene",
+]
+hue_ranges = [[34.0, 66.0], [120.0, 305.0]]
+min_saturation = 0.38
+min_luma = 0.42
+min_alpha = 64
+gain = 1.85
+tint_rgb = "#72F0FF"
+softness = 0.35
+auto_spectral = false
