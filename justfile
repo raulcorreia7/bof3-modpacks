@@ -22,9 +22,9 @@ doctor:
 setup: doctor
     @{{py}} -c "import shutil; hints = {'ruff': 'pip install ruff', 'stylua': 'cargo install stylua', 'selene': 'cargo install selene', 'luau-analyze': 'install luau-analyze release binary', 'just': 'cargo install just'}; miss = [f'  hint: {k}: {v}' for k, v in hints.items() if shutil.which(k) is None]; print('\n'.join(miss) if miss else 'All optional tools are installed.')"
 
-# Build all mod packs and remaster archive.
+# Build all mod packs.
 build dest=out:
-    {{py}} build.py "{{dest}}" --remaster --force
+    {{py}} build.py "{{dest}}" --force
 
 # Build optional 60fps opening movie pack from a user-supplied video (never committed).
 opening-60fps input tier="1080" output="build/opening-60fps.pk4":
@@ -34,7 +34,7 @@ opening-60fps input tier="1080" output="build/opening-60fps.pk4":
 brightmaps input out="build/brightmaps" *args:
     {{py}} tools/generate_brightmaps.py "{{input}}" "{{out}}" {{args}}
 
-# Run pack, locale, remaster, and standalone unit tests.
+# Run pack, locale, and standalone unit tests.
 test dest=out: (build dest)
     {{py}} tests/test_packs.py "{{dest}}"
     {{py}} -m unittest discover -s tests
@@ -49,15 +49,15 @@ lint:
     ruff check .
     {{py}} tools/check_luau.py --allow-missing-tools
 
-# Run Luau policy checks and fast standalone unit tests (no remaster rebuild).
+# Run Luau policy checks and fast standalone unit tests.
 check-fast:
     {{py}} tools/check_luau.py --allow-missing-tools
     {{py}} -m unittest discover -s tests
 
 # Verify reproducible dual-build packs and run all tests.
 check dest=out repeat_dest=repeat:
-    {{py}} build.py "{{dest}}" --remaster --force
-    {{py}} build.py "{{repeat_dest}}" --remaster --force
+    {{py}} build.py "{{dest}}" --force
+    {{py}} build.py "{{repeat_dest}}" --force
     @{{py}} -c "import hashlib, sys; from pathlib import Path; a, b = Path(sys.argv[1]), Path(sys.argv[2]); fa = {p.relative_to(a).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(a.rglob('*')) if p.is_file()}; fb = {p.relative_to(b).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(b.rglob('*')) if p.is_file()}; sys.exit(0 if fa == fb else (print(f'check: pack outputs differ: {sorted(set(fa)^set(fb))}', file=sys.stderr) or 1))" "{{dest}}" "{{repeat_dest}}"
     {{py}} tests/test_packs.py "{{dest}}"
     {{py}} -m unittest discover -s tests

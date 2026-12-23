@@ -17,9 +17,9 @@
 files, edit working copies, compare them with the original and choose
 individual assets or whole packs for Enhanced.
 
-The repository also builds 13 menu languages, three Mod API v1 Luau packs,
-the Remaster kit and custom texture replacements. `build.py` produces
-`languages.pk4` and the three script packs. Add `--remaster` for `remaster.zip`.
+The repository also builds 13 menu languages and two declarative `schema = 1` data packs
+(`brightmaps.pk4` and `widescreen-hud.pk4`), plus custom texture replacement tooling.
+`build.py` produces `languages.pk4`, `brightmaps.pk4`, and `widescreen-hud.pk4`.
 
 **No game data is included.** This independent fan project has no affiliation
 with or endorsement from Capcom. *Breath of Fire* is a Capcom trademark.
@@ -42,21 +42,17 @@ for the shared workspace, hot reload and local network access.
 
 | Source                                    | What it holds                                                                                                                                                |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Overlay languages](locales/README.md)    | 13 catalogs in Gameplay → Language, with regional fonts where needed                                                                                         |
-| Mod API v1 script packs (`packs/`)        | Three Luau v1 packs: Battle Chain, Elite Affixes, Seeded Remix                                                                                               |
-| Remaster kit (`remaster/`, `remaster.py`) | `remaster.zip` with the Remaster profile, light profile and offline generator for a private font page                                                        |
+| [Overlay languages](locales/README.md)    | 13 catalogs in Gameplay -> Language, with regional fonts where needed                                                                                        |
 | [Faithful base 4×](docs/faithful.md)      | 122 independently selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports                                  |
 | Texture pack builder (`texture_pack.py`)  | Tooling to turn custom `--dump-textures` captures and upscaled PNGs into selectable texture `.pk4` packs                                                    |
 | [Opening movie pack](docs/opening-movie.md) | `opening_pack.py` packages user-supplied 60fps MPEG-1 opening streams into an optional `movie = true` `.pk4` (no video data stored or bundled)              |
 | [Brightmaps](packs/brightmaps/README.md) | 13 declarative `schema = 1` spectral brightmap rule files, legacy-to-modern `mapping.toml`, and `tools/generate_brightmaps.py` (`--all-categories` for `_e`, `_n`, `_orm`, and JSON report; enabled by default) |
-| [Widescreen UI & HUD](packs/widescreen-hud/README.md) | Default-enabled `schema = 1` Hor+ layout profiles (`16:10` to `32:9`), azure and gold theme palette, and deterministic 9-slice RGBA UI skins built by `tools/generate_widescreen_hud.py` |
+| [Widescreen UI & HUD](packs/widescreen-hud/README.md) | Default-enabled `schema = 1` `WidescreenHUDLayout` profiles (`4:3` to `32:9`), Azure Brass Classic theme palette, and deterministic 9-slice RGBA UI skins built by `tools/generate_widescreen_hud.py` |
 | [Artist workflow](docs/artist-workflow.md) | Zero-code guide: BOF3 Studio, ComfyUI/chaiNNer, `tools/modernize_assets.py` companion PBR generator, `tools/generate_brightmaps.py` brightmaps, `--dev-mode` preview, and `.pk4` sharing |
 | [Catalog tooling](docs/hosting-a-catalog.md) | `catalog.py` packs mods, generates schema 1 `catalog.toml` files, and validates HTTPS, SFTP, `file://`, loopback HTTP, or relative catalogs                |
 | [Example mods](examples/README.md)          | Minimal template mods (`hello-toast`, `clean-profile`), kept separate from official `packs/` and catalog tooling                                           |
 
-The language packs cover 397 menu strings. New 0.6 settings may fall back to
-English. [Play with the optional Remaster](docs/remaster.md) for 2× graphics, clearer text and
-playback filters. Build the kit with `python3 build.py dist --remaster`.
+The language packs ship 494 UI strings and 758 game-data entries per locale across all 13 languages.
 
 ## Build
 
@@ -64,11 +60,8 @@ Python 3.11 or newer builds the bundles and script packs and runs the checks:
 
 ```sh
 python3 build.py dist
-python3 test_packs.py dist
-python3 test_locales.py
-python3 test_remaster.py
-python3 test_texture_pack.py
-python3 -m unittest test_faithful test_opening_pack test_catalog
+python3 tests/test_packs.py dist
+python3 -m unittest discover -s tests
 ```
 
 [Build and verify the packs](docs/building.md) explains each check.

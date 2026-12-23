@@ -23,7 +23,51 @@ from tools.generate_widescreen_hud import (
 )
 from tools.modernize_assets import PNG_SIGNATURE
 
-EXPECTED_PROFILES = {"16:10", "16:9", "18:9", "21:9", "32:9"}
+EXPECTED_PROFILES = {"4:3", "16:10", "16:9", "18:9", "21:9", "32:9"}
+EXPECTED_LAYOUT_KEYS = {
+    "aspect",
+    "safe_inset_x",
+    "safe_inset_y",
+    "battle_anchor_margin_x",
+    "battle_anchor_margin_y",
+    "dialog_max_width",
+    "dialog_bottom_margin",
+    "menu_frame_width",
+    "menu_frame_height",
+    "title_frame_width",
+    "save_frame_width",
+}
+EXPECTED_THEME_UI_KEYS = {
+    "style",
+    "backdrop",
+    "rail",
+    "card",
+    "card_active",
+    "border",
+    "accent",
+    "text_primary",
+    "text_secondary",
+    "text_muted",
+    "danger",
+}
+EXPECTED_THEME_TOKEN_KEYS = {
+    "surface_elevated",
+    "shadow",
+    "radius_sm",
+    "radius_md",
+    "radius_lg",
+    "space_xs",
+    "space_sm",
+    "space_md",
+    "space_lg",
+}
+EXPECTED_THEME_TONE_KEYS = {"info", "success", "warning", "error"}
+EXPECTED_THEME_SPRITES = {
+    "assets/ui/panel_9slice.png",
+    "assets/ui/dialog_frame_9slice.png",
+    "assets/ui/gauge_bar_9slice.png",
+    "assets/ui/safe_vignette.png",
+}
 
 
 def _read_png_ihdr(data: bytes) -> tuple[int, int, int, int]:
@@ -55,46 +99,78 @@ class WidescreenHudPackTest(unittest.TestCase):
         self.assertEqual(bm_mod["schema"], 1)
         self.assertIs(bm_mod["default_enabled"], True)
 
-    def test_hud_layout_covers_all_aspects_and_continuous_hor_plus(self) -> None:
+    def test_hud_layout_matches_enhanced_schema(self) -> None:
         layout = tomllib.loads(
             (ROOT / "packs" / "widescreen-hud" / "hud_layout.toml").read_text(
                 encoding="utf-8"
             )
         )
+        self.assertEqual(set(layout), {"schema", "defaults", "profiles"})
         self.assertEqual(layout["schema"], 1)
-        self.assertEqual(layout["scaling"], "hor_plus")
-        self.assertTrue(layout["hor_plus"]["enabled"])
-        self.assertEqual(layout["hor_plus"]["mode"], "continuous")
-        self.assertEqual(layout["ui_isolation"]["max_emissive_bleed"], 0.0)
-        self.assertIn("ui_dialog", layout["ui_isolation"]["protect_elements"])
-        self.assertEqual(
-            {p["id"] for p in layout["profiles"]},
-            EXPECTED_PROFILES,
-        )
-        for key in ("battle", "field", "menus"):
-            self.assertIn(key, layout["anchors"])
-        self.assertIn("ui_dialog", layout["anchors"]["field"])
-        self.assertIn("desert_compass", layout["anchors"]["field"])
-        self.assertIn("party_status", layout["anchors"]["battle"])
-        self.assertIn("command_ring", layout["anchors"]["battle"])
-        self.assertIn("camp_menu", layout["anchors"]["menus"])
-        self.assertIn("title_screen", layout["anchors"]["menus"])
-        self.assertIn("save_screen", layout["anchors"]["menus"])
-        for asset_path in layout["skins"].values():
-            if isinstance(asset_path, str):
-                self.assertIn(asset_path, ASSET_SPECS)
+        defaults = layout["defaults"]
+        self.assertEqual(set(defaults), EXPECTED_LAYOUT_KEYS - {"aspect"})
+        self.assertEqual(set(layout["profiles"]), EXPECTED_PROFILES)
+        for name, profile in layout["profiles"].items():
+            self.assertEqual(set(profile), EXPECTED_LAYOUT_KEYS, name)
+            self.assertGreater(float(profile["aspect"]), 0.0, name)
+            for key in (
+                "safe_inset_x",
+                "safe_inset_y",
+                "battle_anchor_margin_x",
+                "battle_anchor_margin_y",
+                "dialog_bottom_margin",
+            ):
+                self.assertTrue(0.0 <= float(profile[key]) <= 0.45, f"{name}.{key}")
+            for key in (
+                "dialog_max_width",
+                "menu_frame_width",
+                "menu_frame_height",
+                "title_frame_width",
+                "save_frame_width",
+            ):
+                self.assertTrue(0.1 <= float(profile[key]) <= 1.0, f"{name}.{key}")
 
-    def test_theme_palette_and_skins(self) -> None:
+    def test_theme_matches_enhanced_schema1(self) -> None:
         theme = tomllib.loads(
             (ROOT / "packs" / "widescreen-hud" / "theme.toml").read_text(
                 encoding="utf-8"
             )
         )
+        self.assertEqual(
+            set(theme), {"schema", "ui", "tokens", "tones", "textures"}
+        )
         self.assertEqual(theme["schema"], 1)
-        self.assertEqual(theme["mode"], "dark")
-        for field in ("surface", "border", "accent", "text", "hp_high", "ap_bar"):
-            self.assertRegex(theme["palette"][field], r"^#[0-9A-Fa-f]{6}$")
-        self.assertEqual(set(theme["skins"].values()), set(ASSET_SPECS))
+        ui = theme["ui"]
+        self.assertEqual(set(ui), EXPECTED_THEME_UI_KEYS)
+        self.assertEqual(ui["style"], "modern")
+        for key in EXPECTED_THEME_UI_KEYS - {"style"}:
+            self.assertIs(type(ui[key]), int, key)
+            self.assertTrue(0 <= ui[key] <= 0xFFFFFF, key)
+        tokens = theme["tokens"]
+        self.assertEqual(set(tokens), EXPECTED_THEME_TOKEN_KEYS)
+        for key in ("surface_elevated", "shadow"):
+            self.assertIs(type(tokens[key]), int, key)
+            self.assertTrue(0 <= tokens[key] <= 0xFFFFFF, key)
+        tones = theme["tones"]
+        self.assertEqual(set(tones), EXPECTED_THEME_TONE_KEYS)
+        for key in EXPECTED_THEME_TONE_KEYS:
+            self.assertIs(type(tones[key]), int, key)
+            self.assertTrue(0 <= tones[key] <= 0xFFFFFF, key)
+        textures = theme["textures"]
+        self.assertEqual(set(textures), {"panel", "card", "button", "banner"})
+        for key in ("panel", "card", "button"):
+            entry = textures[key]
+            self.assertIsInstance(entry, dict, key)
+            self.assertIn(entry["sprite"], ASSET_SPECS)
+            self.assertTrue(0.0 <= float(entry["border"]) <= 256.0)
+        self.assertIn(textures["banner"], ASSET_SPECS)
+        bound = {
+            textures["panel"]["sprite"],
+            textures["card"]["sprite"],
+            textures["button"]["sprite"],
+            textures["banner"],
+        }
+        self.assertEqual(bound, EXPECTED_THEME_SPRITES)
 
     def test_generated_pngs_are_valid_rgba_and_deterministic(self) -> None:
         first = generate_hud_assets()
