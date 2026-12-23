@@ -11,8 +11,8 @@ command installs the current release and exits. Add `--build` to compile the
 locked release first, or use `--binary FILE` to supply a built Studio editor.
 
 ```sh
-python3 -m studio desktop --install --root "$HOME/bof3-studio"
-"$HOME/bof3-studio/desktop/run-studio"
+python3 -m studio desktop --install --root "$HOME/bof3-tools"
+"$HOME/bof3-tools/desktop/run-studio"
 ```
 
 Launch `desktop/run-studio` from any directory or open `desktop/Studio.desktop`
@@ -39,10 +39,10 @@ item replacements, audio packs and movies are opt-in. Opening Enhanced itself
 uses its own saved mod selection and skips this Studio mix.
 
 ```sh
-"$HOME/bof3-studio/desktop/run-play"
-"$HOME/bof3-studio/desktop/run-play" --profile radiant
-"$HOME/bof3-studio/desktop/run-play" --edition bicubic
-"$HOME/bof3-studio/desktop/run-play" --control original
+"$HOME/bof3-tools/desktop/run-play"
+"$HOME/bof3-tools/desktop/run-play" --profile radiant
+"$HOME/bof3-tools/desktop/run-play" --edition bicubic
+"$HOME/bof3-tools/desktop/run-play" --control original
 ```
 
 All Studio launch options work here. An explicit edition, pack directory,
@@ -210,7 +210,7 @@ environment variables. Use absolute paths when running from multiple directories
 
 | Variable | What it selects | Default |
 | --- | --- | --- |
-| `BOF3_STUDIO_ROOT` | Studio library and edits | `~/bof3-studio` |
+| `BOF3_MODPACKS_ROOT` | Studio library and edits | `~/bof3-tools` |
 | `BOF3_ENHANCED_ROOT` | Enhanced source checkout containing `tools/route.py` | `../enhanced` |
 | `BOF3_BINARY` | Enhanced executable for your platform | `build/linux-x64/bin/bof3-enhanced` under the checkout |
 | `BOF3_DISC` | USA disc image, typically the cue file | A unique `*USA*.cue` in the local decomp project's `inputs/external` |

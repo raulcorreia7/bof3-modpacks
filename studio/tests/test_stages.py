@@ -210,7 +210,7 @@ class StageTests(unittest.TestCase):
         route = SimpleNamespace(flat="fresh")
         tool = {"load": lambda path: route, "ROUTES_DIR": old}
         with (
-            patch.dict(os.environ, {"BOF3_STUDIO_ROOT": str(self.root)}, clear=True),
+            patch.dict(os.environ, {"BOF3_MODPACKS_ROOT": str(self.root)}, clear=True),
             patch.object(routes, "ROUTES", old),
             patch.object(routes, "_route_tool", return_value=tool),
         ):
@@ -416,7 +416,7 @@ class StageTests(unittest.TestCase):
         )
         for call in calls:
             self.assertTrue(call.kwargs["check"])
-            self.assertEqual(call.kwargs["env"]["BOF3_STUDIO_ROOT"], str(self.root))
+            self.assertEqual(call.kwargs["env"]["BOF3_MODPACKS_ROOT"], str(self.root))
 
     def test_faithful_model_base_uses_configured_python_and_keeps_supplement(self):
         with patch.dict(os.environ, {"COMFY_PYTHON": "render-python"}):

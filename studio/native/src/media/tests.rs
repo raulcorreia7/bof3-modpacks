@@ -322,7 +322,7 @@ fn compact_switch_drops_tail_without_restarting_an_in_range_seek() {
 }
 
 #[test]
-#[ignore = "requires BOF3_STUDIO_ROOT with published Inferno masters and previews"]
+#[ignore = "requires BOF3_MODPACKS_ROOT with published Inferno masters and previews"]
 fn inferno_pair_seeks_both_formats() {
     let root = crate::test_root().join("casts");
     let index: serde_json::Value =
@@ -365,7 +365,7 @@ fn inferno_pair_seeks_both_formats() {
 }
 
 #[test]
-#[ignore = "requires BOF3_STUDIO_ROOT opening movies"]
+#[ignore = "requires BOF3_MODPACKS_ROOT opening movies"]
 fn opening_can_compare_every_preview_and_master_through_last_frame() {
     let root = crate::test_root();
     for (original, extension) in [

@@ -136,9 +136,7 @@ class WidescreenHudPackTest(unittest.TestCase):
                 encoding="utf-8"
             )
         )
-        self.assertEqual(
-            set(theme), {"schema", "ui", "tokens", "tones", "textures"}
-        )
+        self.assertEqual(set(theme), {"schema", "ui", "tokens", "tones", "textures"})
         self.assertEqual(theme["schema"], 1)
         ui = theme["ui"]
         self.assertEqual(set(ui), EXPECTED_THEME_UI_KEYS)

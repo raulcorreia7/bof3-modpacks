@@ -112,7 +112,7 @@ fn cast_requires_recorded_timing_and_a_reachable_still() {
 }
 
 #[test]
-#[ignore = "requires a complete Studio project at BOF3_STUDIO_ROOT"]
+#[ignore = "requires a complete Studio project at BOF3_MODPACKS_ROOT"]
 fn verify_installed_tour() {
     let root = Project::locate().root;
     let read =

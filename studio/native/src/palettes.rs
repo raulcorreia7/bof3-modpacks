@@ -843,7 +843,7 @@ fn open_spell_bank_checks_bounds_and_preserves_drafts() {
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 #[test]
-#[ignore = "requires BOF3_STUDIO_ROOT with exported palette records"]
+#[ignore = "requires BOF3_MODPACKS_ROOT with exported palette records"]
 fn every_swatch_matches_the_source_and_late_loads_cannot_switch_the_active_palette() {
     use std::{fs, time::Instant};
     let project = Project::fixture(crate::test_root());

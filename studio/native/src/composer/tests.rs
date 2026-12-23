@@ -392,7 +392,7 @@ fn desktop_webm_contains_mixed_audio_and_the_composited_frame() {
 
 #[test]
 fn prepared_catalog_starter_and_bookmark() {
-    let Some(path) = std::env::var_os("BOF3_STUDIO_ROOT") else {
+    let Some(path) = std::env::var_os("BOF3_MODPACKS_ROOT") else {
         return;
     };
     let root = Path::new(&path);

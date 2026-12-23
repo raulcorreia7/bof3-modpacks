@@ -16,8 +16,8 @@ and set `DISC` to your disc image or extracted game folder. Run these commands
 from the repository root with Python 3.11 or newer, Pillow and NumPy.
 
 ```sh
-ROOT="$HOME/bof3-studio-new"
-export BOF3_STUDIO_ROOT="$ROOT"
+ROOT="$HOME/bof3-tools-new"
+export BOF3_MODPACKS_ROOT="$ROOT"
 python3 -m studio project create "$ROOT" --disc "$DISC"
 python3 -m studio project verify "$ROOT"
 python3 -m studio pipeline status
@@ -70,8 +70,8 @@ python3 -m studio serve --root "$ROOT" --bind 127.0.0.1 --bind "$LAN_IP" --watch
 ```
 
 From the checkout, `./serve.py` runs the same server on `127.0.0.1` and the
-detected private LAN address with HTTPS, using `$BOF3_STUDIO_ROOT` or
-`~/bof3-studio`. Pass extra options such as `--watch`, `--port` or `--bind`.
+detected private LAN address with HTTPS, using `$BOF3_MODPACKS_ROOT` or
+`~/bof3-tools`. Pass extra options such as `--watch`, `--port` or `--bind`.
 
 WebGPU draws Studio in the browser and needs a secure context: loopback
 works over HTTP, while LAN addresses are served over HTTPS automatically.

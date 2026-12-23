@@ -15,11 +15,11 @@ uses `rsvg-convert` and the recordings use FFmpeg and ffprobe.
 Create a managed project from a USA disc image or an extracted disc folder.
 For an image, the import uses the compatible `bof3` executable. To import
 later, omit `--disc` when creating the project and run
-`python3 -m studio project import "$BOF3_STUDIO_ROOT" --disc "$DISC"` once.
+`python3 -m studio project import "$BOF3_MODPACKS_ROOT" --disc "$DISC"` once.
 
 ```sh
-export BOF3_STUDIO_ROOT="$HOME/bof3-studio-new"
-python3 -m studio project create "$BOF3_STUDIO_ROOT" --disc "$DISC"
+export BOF3_MODPACKS_ROOT="$HOME/bof3-tools-new"
+python3 -m studio project create "$BOF3_MODPACKS_ROOT" --disc "$DISC"
 python3 -m studio pipeline status --json
 python3 -m studio pipeline extract --dry-run
 ```
@@ -29,7 +29,7 @@ before any machine default. The other paths can be set for the whole session.
 
 | Pipeline option | Environment | Use |
 | --- | --- | --- |
-| `--root` | `BOF3_STUDIO_ROOT` | Select a Studio project. |
+| `--root` | `BOF3_MODPACKS_ROOT` | Select a Studio project. |
 | `--disc` | `BOF3_DISC` or `BOF3_TREE` | Select a local image or extracted game folder for a run. |
 | `--enhanced-root` | `BOF3_ENHANCED_ROOT` | Locate the Enhanced checkout with its replay routes. |
 | `--binary` | `BOF3_BINARY` | Select the Enhanced executable. |
@@ -41,10 +41,10 @@ before any machine default. The other paths can be set for the whole session.
 | `--comfy-python` | `COMFY_PYTHON` | Run the render commands with Python and ComfyUI's dependencies. |
 
 The [desktop and browser editor](studio.md) share one Rust application.
-Use `python3 -m studio app --root "$BOF3_STUDIO_ROOT"` to install the browser
+Use `python3 -m studio app --root "$BOF3_MODPACKS_ROOT"` to install the browser
 build. You can run the pipeline before installing either client. For a later
 index change outside the pipeline, run `python3 -m studio app --catalog-only
---root "$BOF3_STUDIO_ROOT"` or start the server with `--watch`.
+--root "$BOF3_MODPACKS_ROOT"` or start the server with `--watch`.
 
 Neural editions need the selected
 [local models](model-selection.md). All 20 editions together use eight model
@@ -224,6 +224,6 @@ measurement. A missing preview can be regenerated. Move hand edits out of
 the generated group to unblock a refresh. Replay checks still run.
 
 Use `status --json` for current counts and missing indexes. Use `verify` for
-pixel and timing checks. Run `python3 -m studio app --root "$BOF3_STUDIO_ROOT"`
+pixel and timing checks. Run `python3 -m studio app --root "$BOF3_MODPACKS_ROOT"`
 once to build the Rune browser editor. Subsequent refreshes run
 `app --catalog-only` for that installation.

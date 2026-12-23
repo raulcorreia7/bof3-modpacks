@@ -15,7 +15,7 @@ completed previews after interruptions. Use a new stage after changing a
 recipe. Generated PNG aliases share storage, so keep edits in separate files.
 
     python -m studio character_stage verify
-    python -m studio character_stage publish --root ~/bof3-studio
+    python -m studio character_stage publish --root ~/bof3-tools
 
 Only publish updates the project. It checks all editions, then delegates the
 merge and rollback to studio.extend.publish. Rebuild dependent gallery data

@@ -141,7 +141,7 @@ impl Local {
 fn base(project: &Project, root: &Path) -> Command {
     let mut cmd = Command::new(&project.python);
     cmd.current_dir(&project.mods)
-        .env("BOF3_STUDIO_ROOT", root)
+        .env("BOF3_MODPACKS_ROOT", root)
         .args(["-Bu", "-m", "studio"]);
     cmd
 }

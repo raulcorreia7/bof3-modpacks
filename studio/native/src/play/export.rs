@@ -325,7 +325,7 @@ mod tests {
     use super::*;
 
     #[test]
-    #[ignore = "requires BOF3_STUDIO_ROOT with installed packs and the Studio CLI"]
+    #[ignore = "requires BOF3_MODPACKS_ROOT with installed packs and the Studio CLI"]
     fn installed_draw_pins_keep_all_keys_and_their_frozen_editions() -> Result<(), String> {
         let project = Project {
             root: crate::test_root(),

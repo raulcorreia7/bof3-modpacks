@@ -196,7 +196,7 @@ class Workspace(unittest.TestCase):
             self.assertEqual(desktop.launch(self.art, self.root, "effects"), 0)
             env = run.call_args.kwargs["env"]
             self.assertEqual(env["BOF3_STUDIO_TAB"], "effects")
-            self.assertEqual(env["BOF3_STUDIO_ROOT"], str(self.root))
+            self.assertEqual(env["BOF3_MODPACKS_ROOT"], str(self.root))
             self.assertEqual(run.call_args.kwargs["cwd"], desktop.TOOLS)
 
     def test_imported_link_survives_processing_without_an_edition(self):

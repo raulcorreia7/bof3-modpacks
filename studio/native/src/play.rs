@@ -823,7 +823,7 @@ mod tests {
                 .any(|arg| arg == "--binary" || arg == "--disc")
         );
         assert!(auto.get_envs().any(|(key, value)| {
-            key == "BOF3_STUDIO_ROOT" && value == Some(project.root.as_os_str())
+            key == "BOF3_MODPACKS_ROOT" && value == Some(project.root.as_os_str())
         }));
         play.binary = temp.path().join("missing");
         assert!(play.command(&project).is_err());
