@@ -1,0 +1,54 @@
+version = 1
+
+# Starter template for full-game Breath of Fire III translations.
+# Copy this file to your local Enhanced settings folder as localization/game_terms.toml
+# (or split it into items.toml, equipment.toml, abilities.toml, characters.toml,
+# enemies.toml, masters.toml, areas.toml, battle_messages.toml, credits.toml,
+# and dialogue/<area>.toml).
+#
+# Legal note: keep retail disc text and extracted regional dumps private.
+# Do not commit copyrighted game dialogue or scripts into this repository.
+#
+# Control-code rule: preserve {WAIT}, {PAUSE}, {NL}, {COLOR:xx}, {NAME},
+# {PAGE}, and {END} markers in the exact same order when translating dialogue
+# or shared messages. Plain item/equipment/ability/character/enemy names may
+# omit trailing {END} padding.
+
+[game.item]
+# "0" = "Local name for item slot 0"
+
+[game.vital_item]
+# "0" = "Local name for key item slot 0"
+
+[game.weapon]
+# "0" = "Local name for weapon slot 0"
+
+[game.armor]
+# "0" = "Local name for armor slot 0"
+
+[game.accessory]
+# "0" = "Local name for accessory slot 0"
+
+[game.ability]
+# "0" = "Local name for skill or spell slot 0"
+
+[game.character]
+# "0" = "Local display name for party member slot 0"
+
+[game.enemy]
+# "0" = "Local display name for enemy slot 0"
+
+[game.shared.0]
+# "0" = "Local battle or system message with matching {END} marker"
+
+[game.dialogue.area001]
+# "0" = "Local dialogue line keeping all {WAIT}, {PAGE}, and {END} markers"
+
+[game.credits]
+# "0" = "Local credits line keeping {TAB}, {NEWLINE}, and {END} markers"
+
+[master]
+# "0" = "Local master display name for master ID 0"
+
+[area]
+# "0" = "Local area display name for area ID 0"
