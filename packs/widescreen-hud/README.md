@@ -6,11 +6,11 @@ default (`default_enabled = true`). Zero copyrighted retail data, textures, or r
 ## Contents
 
 - `mod.toml`: Pack manifest (`schema = 1`, `category = "ui"`, `default_enabled = true`).
-- `hud_layout.toml`: Continuous Hor+ anchor rules plus explicit profiles for `16:10`, `16:9`,
-  `18:9`, `21:9`, and `32:9` covering Battle HUD (party HP/AP/EX, turn bar, command ring),
-  Field/Exploration HUD (readable-width `ui_dialog`, area banner, desert compass, info panel),
-  Menu/Camp/Title/Save screens, and notch or ultrawide safe zones.
-- `theme.toml`: Cohesive azure, gold, and brass overlay palette paired with the 9-slice UI skins.
+- `hud_layout.toml`: `WidescreenHUDLayout` (`schema = 1`) profiles for `4:3`, `16:10`, `16:9`,
+  `18:9`, `21:9`, and `32:9` defining safe insets, battle anchor margins, dialog width and bottom
+  margin, and menu, title, and save frame widths.
+- `theme.toml`: Azure Brass Classic `schema = 1` theme palette using integer `0xRRGGBB` colors,
+  design tokens, semantic tones, and 9-slice sprite bindings matching `bof3-enhanced`.
 - `assets/ui/`: Deterministically generated original 9-slice RGBA PNG skins built by
   `tools/generate_widescreen_hud.py`:
   - `panel_9slice.png`: 64x64 sapphire panel with double gold bevel and brass corner rivets.

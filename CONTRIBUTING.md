@@ -1,6 +1,6 @@
 # Contributing to Mod Packs
 
-This repository holds the pack sources, build scripts, and Studio/remaster tooling; public pack
+This repository holds the pack sources, build scripts, and Studio tooling; public pack
 archives and `catalog.toml` are released from `bof3-mods`.
 
 ## Workspace and branches
@@ -14,8 +14,8 @@ archives and `catalog.toml` are released from `bof3-mods`.
 
 - Base mod and hook work on Enhanced (`enhanced` branch patterns / Enhanced worktree), not
   Classic. Keep pack scripts and generated files deterministic and reproducible.
-- Run the relevant checks before reporting done: `python3 build.py dist`, `test_packs.py`,
-  `test_locales.py`, `test_remaster.py`, `test_texture_pack.py`, and the other affected test file.
+- Run the relevant checks before reporting done: `python3 build.py dist`,
+  `python3 tests/test_packs.py dist`, and `python3 -m unittest discover -s tests`.
 - Retail game fixes belong in `bof3-decomp` `main` via pull request first, then sync through
   `bof3-decomp` `enhanced` into the ports.
 
