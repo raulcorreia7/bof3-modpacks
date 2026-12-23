@@ -29,7 +29,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - Polished the scaling curve help text across all 13 locales so each formula reads clearly in
     plain language.
 - **For Developers**
-  - Updated the locale key-count test in `test_locales.py` from 397 to 438.
+  - Updated the locale key-count test in `tests/test_locales.py` from 397 to 438.
+  - Moved all 11 root-level `test_*.py` scripts plus `tools/test_brightmaps.py` and
+    `tools/test_widescreen_hud.py` into `tests/`, and updated `Makefile`, `justfile`, and
+    `.github/workflows/packs.yml` to run `python3 tests/test_packs.py` and
+    `python3 -m unittest discover -s tests`.
 
 ## [0.4.0] - 2026-12-23
 

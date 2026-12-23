@@ -1,9 +1,14 @@
 """Replay shared Enhanced hooks in Luau with isolated per-pack state."""
 
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 from build import ROOT, SCRIPT_PACKS
 

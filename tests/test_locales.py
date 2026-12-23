@@ -1,12 +1,17 @@
 """Validate complete v1 language catalogs and data-only release archives."""
 
 import re
+import sys
 import tempfile
 import tomllib
 import unicodedata
 import unittest
 import zipfile
 from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 from build import (
     BUNDLE_DIR,

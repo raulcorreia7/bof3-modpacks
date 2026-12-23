@@ -7,7 +7,9 @@ from pathlib import Path
 
 
 def replay(pack, steps):
-    script = Path(__file__).parent / "packs" / pack / "scripts/control.luau"
+    script = (
+        Path(__file__).resolve().parent.parent / "packs" / pack / "scripts/control.luau"
+    )
     host = """
 local events, filters, messages = {}, {}, {}
 local mods = {
