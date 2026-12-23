@@ -6,14 +6,14 @@ import re
 import unittest
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 SCAN_DIRS = ("docs", "packs", "examples", "tools")
 SCAN_FILES = ("README.md", "AGENTS.md")
 
 SKIP_RELATIVE = {
     "CHANGELOG.md",
-    "test_single_schema.py",
+    "tests/test_single_schema.py",
 }
 
 FORBIDDEN_PATTERNS = (

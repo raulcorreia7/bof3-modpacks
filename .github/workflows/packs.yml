@@ -27,11 +27,8 @@ jobs:
           python3 build.py "$packs" --remaster --force
           python3 build.py "$repeat" --remaster --force
           diff -r "$packs" "$repeat"
-          python3 test_packs.py "$packs"
-          python3 test_locales.py
-          python3 test_remaster.py
-          python3 test_texture_pack.py
-          python3 -m unittest test_faithful
+          python3 tests/test_packs.py "$packs"
+          python3 -m unittest discover -s tests
           cd "$packs"
           sha256sum -- *.pk4 remaster.zip > SHA256SUMS.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
