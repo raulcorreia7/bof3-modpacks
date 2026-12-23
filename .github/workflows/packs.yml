@@ -26,7 +26,7 @@ jobs:
           repeat="$RUNNER_TEMP/bof3-packs-repeat"
           python3 build.py "$packs" --force
           python3 build.py "$repeat" --force
-          diff -r "$packs" "$repeat"
+          diff -r -x .build-stamp.json "$packs" "$repeat"
           python3 tests/test_packs.py "$packs"
           python3 -m unittest discover -s tests
           cd "$packs"

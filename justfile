@@ -36,8 +36,7 @@ brightmaps input out="build/brightmaps" *args:
 
 # Run pack, locale, and standalone unit tests.
 test dest=out: (build dest)
-    {{py}} tests/test_packs.py "{{dest}}"
-    {{py}} -m unittest discover -s tests
+    {{py}} tools/run_tests.py --packs-dir "{{dest}}"
 
 # Format Python with ruff (and Luau with stylua if installed); pass --check to verify only.
 format *args:
@@ -52,15 +51,13 @@ lint:
 # Run Luau policy checks and fast standalone unit tests.
 check-fast:
     {{py}} tools/check_luau.py --allow-missing-tools
-    {{py}} -m unittest discover -s tests
+    {{py}} tools/run_tests.py
 
 # Verify reproducible dual-build packs and run all tests.
 check dest=out repeat_dest=repeat:
-    {{py}} build.py "{{dest}}" --force
-    {{py}} build.py "{{repeat_dest}}" --force
-    @{{py}} -c "import hashlib, sys; from pathlib import Path; a, b = Path(sys.argv[1]), Path(sys.argv[2]); fa = {p.relative_to(a).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(a.rglob('*')) if p.is_file()}; fb = {p.relative_to(b).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(b.rglob('*')) if p.is_file()}; sys.exit(0 if fa == fb else (print(f'check: pack outputs differ: {sorted(set(fa)^set(fb))}', file=sys.stderr) or 1))" "{{dest}}" "{{repeat_dest}}"
-    {{py}} tests/test_packs.py "{{dest}}"
-    {{py}} -m unittest discover -s tests
+    {{py}} build.py "{{dest}}" --force & p1=$!; {{py}} build.py "{{repeat_dest}}" --force & p2=$!; rc1=0; rc2=0; wait "$p1" || rc1=$?; wait "$p2" || rc2=$?; if [ "$rc1" -ne 0 ]; then exit "$rc1"; fi; if [ "$rc2" -ne 0 ]; then exit "$rc2"; fi
+    @{{py}} -c "import hashlib, sys; from pathlib import Path; a, b = Path(sys.argv[1]), Path(sys.argv[2]); fa = {p.relative_to(a).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(a.rglob('*')) if p.is_file() and p.name != '.build-stamp.json'}; fb = {p.relative_to(b).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(b.rglob('*')) if p.is_file() and p.name != '.build-stamp.json'}; sys.exit(0 if fa == fb else (print(f'check: pack outputs differ: {sorted(k for k in set(fa)|set(fb) if fa.get(k) != fb.get(k))}', file=sys.stderr) or 1))" "{{dest}}" "{{repeat_dest}}"
+    {{py}} tools/run_tests.py --packs-dir "{{dest}}"
 
 # Remove generated build outputs and caches.
 clean:

@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 STRIP_RE = re.compile(
@@ -307,14 +308,26 @@ def main(argv: list[str] | None = None) -> int:
         ),
     ]
     if scripts:
-        for name, invoke in tools:
+        available: list[tuple[int, str]] = []
+        tool_errors: dict[int, list[str]] = {}
+        for idx, (name, _) in enumerate(tools):
             binary = which(name)
             if binary is not None:
-                errors.extend(invoke(binary))
+                available.append((idx, binary))
             elif not args.allow_missing_tools:
-                errors.append(
+                tool_errors[idx] = [
                     f"required tool not found in PATH or ~/.local/bin: {name}"
-                )
+                ]
+        if available:
+            with ThreadPoolExecutor(max_workers=len(available)) as pool:
+                futures = [
+                    (idx, pool.submit(tools[idx][1], binary))
+                    for idx, binary in available
+                ]
+                for idx, future in futures:
+                    tool_errors[idx] = future.result()
+        for idx in range(len(tools)):
+            errors.extend(tool_errors.get(idx, ()))
 
     if errors:
         print("\n".join(errors), file=sys.stderr)

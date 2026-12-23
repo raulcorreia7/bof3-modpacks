@@ -36,8 +36,7 @@ brightmaps: ## Generate companion brightmaps: make brightmaps INPUT=<png-dir> [O
 	$(PYTHON) tools/generate_brightmaps.py "$(INPUT)" "$(BRIGHTMAPS_OUT)" $(if $(GAIN),--gain "$(GAIN)") $(if $(SUFFIX),--suffix "$(SUFFIX)") $(if $(filter 1,$(PREVIEW)),--preview)
 
 test: build ## Build packs and run pack, locale, and standalone unit tests.
-	$(PYTHON) tests/test_packs.py "$(OUT)"
-	$(PYTHON) -m unittest discover -s tests
+	$(PYTHON) tools/run_tests.py --packs-dir "$(OUT)"
 
 format: ## Format Python with ruff (and Luau with stylua if installed); CHECK=1 verifies only.
 	ruff format $(if $(filter 1,$(CHECK)),--check) .
@@ -49,14 +48,12 @@ lint: ## Run ruff lint and Luau policy checks.
 
 check-fast: ## Run Luau policy checks and fast standalone unit tests.
 	$(PYTHON) tools/check_luau.py --allow-missing-tools
-	$(PYTHON) -m unittest discover -s tests
+	$(PYTHON) tools/run_tests.py
 
 check: ## Verify reproducible dual-build packs and run all tests.
-	$(PYTHON) build.py "$(OUT)" --force
-	$(PYTHON) build.py "$(REPEAT)" --force
-	@$(PYTHON) -c "import hashlib, sys; from pathlib import Path; a, b = Path(sys.argv[1]), Path(sys.argv[2]); fa = {p.relative_to(a).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(a.rglob('*')) if p.is_file()}; fb = {p.relative_to(b).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(b.rglob('*')) if p.is_file()}; sys.exit(0 if fa == fb else (print(f'check: pack outputs differ: {sorted(set(fa)^set(fb))}', file=sys.stderr) or 1))" "$(OUT)" "$(REPEAT)"
-	$(PYTHON) tests/test_packs.py "$(OUT)"
-	$(PYTHON) -m unittest discover -s tests
+	@$(PYTHON) build.py "$(OUT)" --force & p1=$$!; $(PYTHON) build.py "$(REPEAT)" --force & p2=$$!; rc1=0; rc2=0; wait "$$p1" || rc1=$$?; wait "$$p2" || rc2=$$?; if [ "$$rc1" -ne 0 ]; then exit "$$rc1"; fi; if [ "$$rc2" -ne 0 ]; then exit "$$rc2"; fi
+	@$(PYTHON) -c "import hashlib, sys; from pathlib import Path; a, b = Path(sys.argv[1]), Path(sys.argv[2]); fa = {p.relative_to(a).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(a.rglob('*')) if p.is_file() and p.name != '.build-stamp.json'}; fb = {p.relative_to(b).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(b.rglob('*')) if p.is_file() and p.name != '.build-stamp.json'}; sys.exit(0 if fa == fb else (print(f'check: pack outputs differ: {sorted(k for k in set(fa)|set(fb) if fa.get(k) != fb.get(k))}', file=sys.stderr) or 1))" "$(OUT)" "$(REPEAT)"
+	$(PYTHON) tools/run_tests.py --packs-dir "$(OUT)"
 
 clean: ## Remove generated build outputs and caches.
 	@$(PYTHON) -c "import shutil; from pathlib import Path; [shutil.rmtree(p, ignore_errors=True) for p in (Path('build'), Path('.ruff_cache'), Path('.pytest_cache'))]; [shutil.rmtree(p, ignore_errors=True) for p in Path('.').rglob('__pycache__')]"
