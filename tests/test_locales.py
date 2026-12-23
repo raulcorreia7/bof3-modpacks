@@ -21,6 +21,7 @@ from build import (
     LOCALIZATION,
     LOCALIZATION_FONT,
     LOCALIZATION_FONT_LICENSE,
+    LOCALIZATION_GAME_DATA,
     ROOT,
     build,
 )
@@ -41,8 +42,38 @@ def catalog(locale: str) -> dict[str, str]:
     return entries
 
 
+def game_catalog(locale: str) -> dict[str, str]:
+    data = (ROOT / "locales" / locale / LOCALIZATION_GAME_DATA).read_bytes()
+    assert len(data) <= 512 * 1024
+    parsed = tomllib.loads(data.decode("utf-8"))
+    assert type(parsed.get("version")) is int and parsed["version"] == 1
+    entries: dict[str, str] = {}
+
+    def walk(table: dict[str, object], prefix: str) -> None:
+        for key, value in table.items():
+            full = f"{prefix}.{key}" if prefix else key
+            if isinstance(value, dict):
+                walk(value, full)
+            else:
+                assert isinstance(value, str) and 0 < len(value.encode()) <= 1024
+                assert re.fullmatch(r"[a-z0-9._-]{1,128}", full), full
+                assert unicodedata.normalize("NFC", value) == value, full
+                assert all(ord(c) >= 32 and not 127 <= ord(c) <= 159 for c in value), (
+                    full
+                )
+                assert full not in entries, full
+                entries[full] = value
+
+    for section, node in parsed.items():
+        if section == "version":
+            continue
+        assert isinstance(node, dict)
+        walk(node, section)
+    return entries
+
+
 def glyphs(data: bytes) -> set[int]:
-    assert 0 < len(data) <= 256 * 1024
+    assert 0 < len(data) <= 512 * 1024
     points = set()
     for line in data.decode("ascii").splitlines():
         if not line or line.startswith("#"):
@@ -104,6 +135,15 @@ class LocalePacks(unittest.TestCase):
             self.assertIn(f"setting.radial.slot_{slot}.label", reference)
             self.assertIn(f"setting.radial.slot_{slot}.help", reference)
 
+    def test_complete_game_data_keys(self):
+        reference = game_catalog("en")
+        self.assertEqual(len(reference), 758)
+        for locale in LOCALES.values():
+            ui_keys = set(catalog(locale))
+            translated = game_catalog(locale)
+            self.assertEqual(set(translated), set(reference), locale)
+            self.assertTrue(ui_keys.isdisjoint(translated), locale)
+
     def test_bundled_data_only_archive(self):
         # Bundle layout, source bytes and glyph coverage. The exact release
         # manifest is checked generically in test_packs.py.
@@ -119,6 +159,7 @@ class LocalePacks(unittest.TestCase):
                 for locale in LOCALES.values():
                     code = locale.lower()
                     expected.add(f"{BUNDLE_DIR}/{code}.toml")
+                    expected.add(f"{BUNDLE_DIR}/{code}/game_data.toml")
                     if locale in FONT_LOCALES:
                         expected.update(
                             (
@@ -139,6 +180,10 @@ class LocalePacks(unittest.TestCase):
                         pack.read(f"{BUNDLE_DIR}/{code}.toml"),
                         (root / LOCALIZATION).read_bytes(),
                     )
+                    self.assertEqual(
+                        pack.read(f"{BUNDLE_DIR}/{code}/game_data.toml"),
+                        (root / LOCALIZATION_GAME_DATA).read_bytes(),
+                    )
                     if locale in FONT_LOCALES:
                         bitmap = pack.read(f"{BUNDLE_DIR}/{code}.hex")
                         self.assertEqual(
@@ -150,7 +195,10 @@ class LocalePacks(unittest.TestCase):
                         )
                         required = {
                             ord(c)
-                            for text in catalog(locale).values()
+                            for text in (
+                                *catalog(locale).values(),
+                                *game_catalog(locale).values(),
+                            )
                             for c in text
                             if not c.isascii()
                         }

@@ -99,6 +99,7 @@ def main(output: Path) -> None:
             for locale in LOCALES.values():
                 code = locale.lower()
                 expected.add(f"{BUNDLE_DIR}/{code}.toml")
+                expected.add(f"{BUNDLE_DIR}/{code}/game_data.toml")
                 if locale in FONT_LOCALES:
                     expected.update(
                         (
