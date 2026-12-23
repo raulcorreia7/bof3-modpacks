@@ -9,7 +9,7 @@ hardlinked PNG affect every path sharing its inode.
 ## Verify and compact a complete edition
 
 ```sh
-root="$HOME/bof3-studio"
+root="$HOME/bof3-tools"
 python -m studio sprites "$root" faithful --audit
 ```
 
@@ -74,7 +74,7 @@ The animation sheets above and the game’s individual render keys have separate
 checks. To compare the installed game previews against the PK4 archives, run
 
 ```sh
-python -m studio verify "$HOME/bof3-studio" --complete --pixels --jobs 4
+python -m studio verify "$HOME/bof3-tools" --complete --pixels --jobs 4
 ```
 
 This command is read-only. `--complete` requires all supported editions,

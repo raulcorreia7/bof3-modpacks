@@ -44,8 +44,8 @@ The first command publishes `duplicates/` in the project. The second keeps a
 separate report for comparison.
 
 ```sh
-python3 -m studio duplicates "$HOME/bof3-studio"
-python3 -m studio duplicates "$HOME/bof3-studio" --out build/validation/duplicates
+python3 -m studio duplicates "$HOME/bof3-tools"
+python3 -m studio duplicates "$HOME/bof3-tools" --out build/validation/duplicates
 python3 -m unittest studio.tests.test_duplicates
 ```
 

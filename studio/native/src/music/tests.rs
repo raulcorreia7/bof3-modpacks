@@ -369,7 +369,7 @@ fn repeated_exports_keep_both_edits() {
 }
 
 #[test]
-#[ignore = "requires BOF3_STUDIO_ROOT with a prepared music catalog"]
+#[ignore = "requires BOF3_MODPACKS_ROOT with a prepared music catalog"]
 fn prepared_cues_load_and_round_trip_native_events() {
     let root = crate::test_root();
     let Loaded::Catalog(rows) = files::index(&root).take().unwrap().unwrap() else {

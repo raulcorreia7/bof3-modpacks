@@ -57,10 +57,10 @@ struct Project {
 
 #[cfg(test)]
 fn test_root() -> PathBuf {
-    std::env::var_os("BOF3_STUDIO_ROOT")
+    std::env::var_os("BOF3_MODPACKS_ROOT")
         .or_else(|| std::env::var_os("BOF3_STUDIO"))
         .filter(|root| !root.is_empty())
-        .expect("Set BOF3_STUDIO_ROOT to an installed test project")
+        .expect("Set BOF3_MODPACKS_ROOT to an installed test project")
         .into()
 }
 
@@ -95,7 +95,7 @@ impl Project {
     fn locate() -> Self {
         let home = env::home_dir().unwrap_or_else(|| PathBuf::from("."));
         let root =
-            env::var_os("BOF3_STUDIO_ROOT").map_or_else(|| home.join("bof3-studio"), PathBuf::from);
+            env::var_os("BOF3_MODPACKS_ROOT").map_or_else(|| home.join("bof3-tools"), PathBuf::from);
         let root = root.canonicalize().unwrap_or(root);
         let mods = env::var_os("BOF3_STUDIO_MODS")
             .map(PathBuf::from)

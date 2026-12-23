@@ -226,7 +226,7 @@ fn set_zip_resolves_only_the_selected_draws_and_preserves_the_full_mix() -> Resu
 }
 
 #[test]
-#[ignore = "requires BOF3_STUDIO_ROOT with installed packs and the Studio CLI"]
+#[ignore = "requires BOF3_MODPACKS_ROOT with installed packs and the Studio CLI"]
 fn installed_mix_and_single_set_export_verified_non_overwriting_zips() -> Result<(), String> {
     let temp = tempfile::tempdir().unwrap();
     let project = Project {

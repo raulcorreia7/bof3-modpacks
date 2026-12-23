@@ -86,7 +86,7 @@ class PathsTest(unittest.TestCase):
         os.environ.update(
             BOF3_BINARY=str(engine),
             BOF3_TREE=str(self.tree),
-            BOF3_STUDIO_ROOT=str(library),
+            BOF3_MODPACKS_ROOT=str(library),
             BOF3_ENHANCED_ROOT=str(self.enhanced),
         )
         with patch.object(launch, "run") as run:
