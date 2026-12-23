@@ -1,5 +1,6 @@
 """Write reproducible ZIP and PK4 archives."""
 
+import functools
 import os
 import subprocess
 import time
@@ -11,6 +12,19 @@ from pathlib import Path
 _REPO_ROOT = Path(__file__).resolve().parent
 
 
+@functools.lru_cache(maxsize=1)
+def _git_commit_epoch() -> int | None:
+    try:
+        output = subprocess.check_output(
+            ["git", "-C", str(_REPO_ROOT), "log", "-1", "--format=%ct"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        return int(output)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+
+
 def _zip_date_time() -> tuple[int, int, int, int, int, int]:
     raw = os.environ.get("SOURCE_DATE_EPOCH")
     seconds = None
@@ -20,15 +34,7 @@ def _zip_date_time() -> tuple[int, int, int, int, int, int]:
         except ValueError:
             seconds = None
     if seconds is None:
-        try:
-            output = subprocess.check_output(
-                ["git", "-C", str(_REPO_ROOT), "log", "-1", "--format=%ct"],
-                text=True,
-                stderr=subprocess.DEVNULL,
-            ).strip()
-            seconds = int(output)
-        except (OSError, subprocess.SubprocessError, ValueError):
-            seconds = None
+        seconds = _git_commit_epoch()
     if seconds is None:
         seconds = int(time.time())
     moment = datetime.fromtimestamp(seconds, tz=UTC)
