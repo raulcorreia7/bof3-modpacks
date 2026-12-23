@@ -24,13 +24,13 @@ jobs:
         run: |
           packs="$RUNNER_TEMP/bof3-packs"
           repeat="$RUNNER_TEMP/bof3-packs-repeat"
-          python3 build.py "$packs" --remaster --force
-          python3 build.py "$repeat" --remaster --force
+          python3 build.py "$packs" --force
+          python3 build.py "$repeat" --force
           diff -r "$packs" "$repeat"
           python3 tests/test_packs.py "$packs"
           python3 -m unittest discover -s tests
           cd "$packs"
-          sha256sum -- *.pk4 remaster.zip > SHA256SUMS.txt
+          sha256sum -- *.pk4 > SHA256SUMS.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: modpacks
