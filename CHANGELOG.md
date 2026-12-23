@@ -7,20 +7,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-23
+
 ### Added
 
 - **Localization & Text**
   - Expanded all 13 bundled locale packs (`en`, `pt-PT`, `pt-BR`, `es-ES`, `fr-FR`, `de-DE`,
-    `it-IT`, `pl-PL`, `ru-RU`, `ja-JP`, `ko-KR`, `zh-CN`, `zh-TW`) from 397 to 438 UI keys, covering
+    `it-IT`, `pl-PL`, `ru-RU`, `ja-JP`, `ko-KR`, `zh-CN`, `zh-TW`) from 397 to 487 UI keys, covering
     area atmospheres, Overdrive scaling, enemy pack scaling, boss scaling modes, touch control
-    auto-dimming, the five scaling curves (`Classic`, `Balanced`, `Dynamic`, `Tactical`,
-    `Overdrive`), and update menu labels and actions.
+    auto-dimming, scaling curves, update menu labels, pixel art smoothing, character micro FX,
+    transition polish, reactive world lighting, Eye Candy and Yoshikawa rendering options, Sound DSP
+    and Feedback presets, impact audio ducking, change party anywhere, debug no-clip, preset summary
+    pills, and the Master Build Advisor codex entry.
   - Added `assets/game_data.toml` (758 entries across characters, masters, areas, vital items,
     items, weapons, armor, accessories, and abilities) for all 13 locales, bringing each language to
-    1,196 entries while keeping story dialogue user-imported.
-  - Regenerated `.hex` bitmap fallback fonts across UI and game catalogs for Japanese (`549`
-    glyphs), Simplified Chinese (`1,112`), Korean (`614`), Traditional Chinese (`1,118`), Russian
-    (`62`), and Polish (`12`).
+    1,245 entries while keeping story dialogue user-imported.
+  - Regenerated `.hex` bitmap fallback fonts across UI and game catalogs for Japanese, Simplified
+    Chinese, Korean, Traditional Chinese, Russian, and Polish.
   - Added a pure-stdlib localization coverage chart at `docs/assets/localization_coverage.svg`.
 - **Modding & Packs**
   - Added a starter `locales/game_terms.toml` template for colloquial full-game translations and
@@ -43,8 +46,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     `tools/test_widescreen_hud.py` into `tests/`, and updated `Makefile`, `justfile`, and
     `.github/workflows/packs.yml` to run `python3 tests/test_packs.py` and
     `python3 -m unittest discover -s tests`.
-  - Updated the locale key-count checks in `tests/test_locales.py` (438 UI keys and 758 game keys)
+  - Updated the locale key-count checks in `tests/test_locales.py` (487 UI keys and 758 game keys)
     and fixed a `datetime.UTC` lint in `pack_writer.py`.
+  - Skipped Luau replay and feedback tests cleanly when the `luau` CLI is absent in CI.
 
 ## [0.4.0] - 2026-12-23
 
@@ -298,4 +302,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [0.2.1]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.2.1
 [0.3.0]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.3.0
 [0.4.0]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.3.0...v0.4.0
-[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0...HEAD
+[0.5.0]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0...v0.5.0
+[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.5.0...HEAD
