@@ -15,9 +15,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     area atmospheres, Overdrive scaling, enemy pack scaling, boss scaling modes, touch control
     auto-dimming, the five scaling curves (`Classic`, `Balanced`, `Dynamic`, `Tactical`,
     `Overdrive`), and the new update menu labels and actions.
-  - Regenerated `.hex` bitmap fallback fonts for Japanese (`435` glyphs), Simplified Chinese (`548`),
-    Korean (`397`), Traditional Chinese (`532`), Russian (`61`), and Polish (`11`) so the new text
-    renders cleanly without missing glyphs.
+  - Added complete `assets/game_data.toml` translations (758 entries across characters, masters,
+    areas, vital items, items, weapons, armor, accessories, and abilities) for all 13 bundled
+    locales, bringing each language to 1,196 entries while keeping story dialogue user-imported.
+  - Updated `action.language.help` in all 13 locales to explain that switching language translates
+    both menus and in-game tables.
+  - Regenerated `.hex` bitmap fallback fonts across both UI and game catalogs for Japanese (`549`
+    glyphs), Simplified Chinese (`1,112`), Korean (`614`), Traditional Chinese (`1,118`), Russian
+    (`62`), and Polish (`12`).
+  - Added a pure-stdlib localization coverage chart at `docs/assets/localization_coverage.svg`.
 - **For Modders**
   - Added a starter `locales/game_terms.toml` template for colloquial full-game translations and
     updated `locales/README.md` with the workflow for importing text from your own regional discs or
@@ -30,6 +36,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     plain language.
 - **For Developers**
   - Updated the locale key-count test in `tests/test_locales.py` from 397 to 438.
+  - Replaced Pillow and fontTools in `tools/locale_font.py` with pure Python stdlib plus
+    `ctypes.CDLL("libfreetype.so.6")`, scanning both `localization.toml` and `game_data.toml`.
+  - Updated `build.py`, `tests/test_locales.py`, and `tests/test_packs.py` to bundle and validate
+    `assets/localizations/<code>/game_data.toml` and updated the `languages.pk4` description.
   - Moved all 11 root-level `test_*.py` scripts plus `tools/test_brightmaps.py` and
     `tools/test_widescreen_hud.py` into `tests/`, and updated `Makefile`, `justfile`, and
     `.github/workflows/packs.yml` to run `python3 tests/test_packs.py` and

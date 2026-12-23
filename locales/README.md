@@ -5,25 +5,28 @@ region. Install the optional bundle of 13 catalogs as `languages/languages.pk4` 
 executable. A `localization.toml` or modular `localization/` folder beside your settings file
 overrides the selected language entry by entry and hot-reloads while playing.
 
-| Language | Bundle entry | Catalog |
-| --- | --- | --- |
-| English Reference | `locale-en` | [en](en/assets/localization.toml) |
-| PT Portugal | `locale-pt-pt` | [pt-PT](pt-PT/assets/localization.toml) |
-| PT Brasil | `locale-pt-br` | [pt-BR](pt-BR/assets/localization.toml) |
-| Deutsch | `locale-de-de` | [de-DE](de-DE/assets/localization.toml) |
-| Français | `locale-fr-fr` | [fr-FR](fr-FR/assets/localization.toml) |
-| Italiano (Italia) | `locale-it-it` | [it-IT](it-IT/assets/localization.toml) |
-| Español | `locale-es-es` | [es-ES](es-ES/assets/localization.toml) |
-| Русский (Russia) | `locale-ru-ru` | [ru-RU](ru-RU/assets/localization.toml) |
-| Polski (Polska) | `locale-pl-pl` | [pl-PL](pl-PL/assets/localization.toml) |
-| 日本語 (Japan) | `locale-ja-jp` | [ja-JP](ja-JP/assets/localization.toml) |
-| 中文 (简体) | `locale-zh-cn` | [zh-CN](zh-CN/assets/localization.toml) |
-| 中文 (繁體) | `locale-zh-tw` | [zh-TW](zh-TW/assets/localization.toml) |
-| 한국어 | `locale-ko-kr` | [ko-KR](ko-KR/assets/localization.toml) |
+| Language | Bundle entry | UI catalog | Game data catalog |
+| --- | --- | --- | --- |
+| English Reference | `locale-en` | [en](en/assets/localization.toml) | [game_data.toml](en/assets/game_data.toml) |
+| PT Portugal | `locale-pt-pt` | [pt-PT](pt-PT/assets/localization.toml) | [game_data.toml](pt-PT/assets/game_data.toml) |
+| PT Brasil | `locale-pt-br` | [pt-BR](pt-BR/assets/localization.toml) | [game_data.toml](pt-BR/assets/game_data.toml) |
+| Deutsch | `locale-de-de` | [de-DE](de-DE/assets/localization.toml) | [game_data.toml](de-DE/assets/game_data.toml) |
+| Français | `locale-fr-fr` | [fr-FR](fr-FR/assets/localization.toml) | [game_data.toml](fr-FR/assets/game_data.toml) |
+| Italiano (Italia) | `locale-it-it` | [it-IT](it-IT/assets/localization.toml) | [game_data.toml](it-IT/assets/game_data.toml) |
+| Español | `locale-es-es` | [es-ES](es-ES/assets/localization.toml) | [game_data.toml](es-ES/assets/game_data.toml) |
+| Русский (Russia) | `locale-ru-ru` | [ru-RU](ru-RU/assets/localization.toml) | [game_data.toml](ru-RU/assets/game_data.toml) |
+| Polski (Polska) | `locale-pl-pl` | [pl-PL](pl-PL/assets/localization.toml) | [game_data.toml](pl-PL/assets/game_data.toml) |
+| 日本語 (Japan) | `locale-ja-jp` | [ja-JP](ja-JP/assets/localization.toml) | [game_data.toml](ja-JP/assets/game_data.toml) |
+| 中文 (简体) | `locale-zh-cn` | [zh-CN](zh-CN/assets/localization.toml) | [game_data.toml](zh-CN/assets/game_data.toml) |
+| 中文 (繁體) | `locale-zh-tw` | [zh-TW](zh-TW/assets/localization.toml) | [game_data.toml](zh-TW/assets/game_data.toml) |
+| 한국어 | `locale-ko-kr` | [ko-KR](ko-KR/assets/localization.toml) | [game_data.toml](ko-KR/assets/game_data.toml) |
 
 These catalogs cover the title shortcut, settings, scaling presets, touch controls, updater prompts,
-search, and navigation with natural, player-friendly wording. Original game dialogue comes from your
-own disc.
+search, navigation, and all 758 in-game names across characters, masters, areas, vital items, items,
+weapons, armor, accessories, and abilities. Story dialogue stays sourced from your own regional disc
+or local tables.
+
+![BOF3 localization coverage](../docs/assets/localization_coverage.svg)
 
 ## Full-game colloquial translation workflow
 
@@ -65,10 +68,10 @@ repository.
    Use native punctuation, accents, and everyday player terms.
 3. Save the UTF-8 catalog as `locales/<lang>/assets/localization.toml` (the build packs it at
    `assets/localizations/<code>.toml`). When adding characters to `ja-JP`, `zh-CN`, `zh-TW`, `ko-KR`,
-   `ru-RU`, or `pl-PL`, regenerate bitmap glyphs with `uv run --script tools/locale_font.py` and
-   keep the OFL notice in `assets/FONT-LICENSE.txt`.
-4. Run `python3 test_locales.py` to check key parity, config tokens, glyph coverage, and archive
-   reproducibility.
+   `ru-RU`, or `pl-PL`, regenerate bitmap glyphs with `python3 tools/locale_font.py` (pure Python
+   stdlib plus `libfreetype.so.6`, zero Pillow) and keep the OFL notice in `assets/FONT-LICENSE.txt`.
+4. Run `python3 tests/test_locales.py` to check key parity, config tokens, glyph coverage, and
+   archive reproducibility.
 
 ## License
 
