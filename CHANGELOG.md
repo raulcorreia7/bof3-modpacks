@@ -7,19 +7,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0-rc.3] - 2026-12-23
+
 ### Changed
 
 - `build.py` now builds `languages.pk4`, the three optional script packs (`battle-chain`,
   `elite-affixes`, `seeded-remix`), the two declarative data packs (`brightmaps`, `widescreen-hud`),
-  and the optional `remaster.zip`.
+  and the optional `remaster.zip` (`#32`).
 - `packs/brightmaps/mapping.toml` retains built-in `atmosphere_preset` IDs and drops references to
-  the retired `modern-atmosphere` pack files.
+  the retired `modern-atmosphere` pack files (`#32`).
 
 ### Removed
 
 - Retired `second-wind`, `shared-training`, `field-triage`, `master-guard`, `tactical-hard`, and
   `modern-atmosphere`; those gameplay features and the seven area atmosphere presets are now built
-  natively into `bof3-enhanced`.
+  natively into `bof3-enhanced` (`#32`).
 
 ## [0.4.0-rc.2] - 2026-12-22
 
@@ -248,4 +250,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [0.3.0]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.3.0
 [0.4.0-rc.1]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.3.0...v0.4.0-rc.1
 [0.4.0-rc.2]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0-rc.1...v0.4.0-rc.2
-[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0-rc.2...HEAD
+[0.4.0-rc.3]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0-rc.2...v0.4.0-rc.3
+[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0-rc.3...HEAD
