@@ -288,7 +288,7 @@ impl Play {
     ) -> Result<(Command, Option<tempfile::TempPath>), String> {
         let mut cmd = Command::new(&project.python);
         cmd.current_dir(&project.mods)
-            .env("BOF3_STUDIO_ROOT", &self.root)
+            .env("BOF3_MODPACKS_ROOT", &self.root)
             .args(["-m", "studio", "launch"]);
         // Leave automatic discovery to Studio so Play and the CLI share path overrides.
         if !self.binary.as_os_str().is_empty() {

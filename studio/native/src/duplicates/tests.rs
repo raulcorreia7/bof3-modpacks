@@ -82,7 +82,7 @@ fn sprite_routes_and_installed_texture_paths_are_exact() -> Result<(), String> {
 }
 
 #[test]
-#[ignore = "requires BOF3_STUDIO_ROOT with installed duplicate reports"]
+#[ignore = "requires BOF3_MODPACKS_ROOT with installed duplicate reports"]
 fn installed_reports_match_their_counts_and_load_real_pairs() -> Result<(), String> {
     let root = crate::test_root();
     let folder = root.join("duplicates");

@@ -30,7 +30,7 @@ impl Field {
         let mut command = Command::new(&project.python);
         command
             .current_dir(&project.mods)
-            .env("BOF3_STUDIO_ROOT", &project.root)
+            .env("BOF3_MODPACKS_ROOT", &project.root)
             .args(["-Bu", "-m", "studio", "fields", "--json", "--area"])
             .arg(doc.id.to_string())
             .arg("--root")

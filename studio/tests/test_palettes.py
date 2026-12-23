@@ -68,9 +68,9 @@ class BrowserIndex(unittest.TestCase):
         index = {"records": [row, blank], "editions": {"revamp": "Revamp"}}
         self.assertEqual(list(self.details(index)), [row, blank])
 
-    @unittest.skipUnless(os.getenv("BOF3_STUDIO_ROOT"), "requires a Studio library")
+    @unittest.skipUnless(os.getenv("BOF3_MODPACKS_ROOT"), "requires a Studio library")
     def test_real_browser_samples_match_original_keys(self):
-        root = Path(os.environ["BOF3_STUDIO_ROOT"]).expanduser()
+        root = Path(os.environ["BOF3_MODPACKS_ROOT"]).expanduser()
         index = json.loads((root / "palettes/index.json").read_bytes())
         textures = json.loads((root / "originals/textures.json").read_bytes())
         owners = {item["id"]: item for item in textures}

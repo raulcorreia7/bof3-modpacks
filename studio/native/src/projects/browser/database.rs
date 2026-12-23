@@ -10,9 +10,9 @@ const STORE: &str = "drafts";
 fn database_name() -> String {
     let id = crate::web::project_namespace();
     if id.is_empty() {
-        "bof3-studio-projects".into()
+        "bof3-tools-projects".into()
     } else {
-        format!("bof3-studio-projects:{id}")
+        format!("bof3-tools-projects:{id}")
     }
 }
 

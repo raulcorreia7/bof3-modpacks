@@ -41,7 +41,7 @@ def launch(binary, root, tab):
         )
     env = dict(
         os.environ,
-        BOF3_STUDIO_ROOT=str(root),
+        BOF3_MODPACKS_ROOT=str(root),
         BOF3_STUDIO_MODS=str(TOOLS),
         BOF3_STUDIO_PYTHON=sys.executable,
         BOF3_STUDIO_TAB=tab,

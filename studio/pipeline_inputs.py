@@ -32,7 +32,7 @@ def configure(args):
     if args.stage not in ("extract", "disc", "audio", "verify"):
         check_build(args.build, args.project)
 
-    env = {**os.environ, "BOF3_STUDIO_ROOT": str(root)}
+    env = {**os.environ, "BOF3_MODPACKS_ROOT": str(root)}
     for key, value in (
         ("BOF3_TOOL", args.tool),
         ("REMASTER_CLI", args.extractor),

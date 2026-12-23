@@ -14,7 +14,7 @@ Run from the mods workspace. Each output must be new and outside the source
 disc directory.
 
 ```sh
-root="$HOME/bof3-studio"
+root="$HOME/bof3-tools"
 work="$HOME/dialogue-review"
 python3 -m studio dialogue index "$root" "$work/index.json"
 ```

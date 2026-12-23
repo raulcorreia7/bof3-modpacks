@@ -152,7 +152,7 @@ fn category_changes_revalidate_unchanged_stock_only_when_the_slot_is_active() {
 }
 
 #[test]
-#[ignore = "requires BOF3_STUDIO_ROOT with the prepared game tables and Studio CLI"]
+#[ignore = "requires BOF3_MODPACKS_ROOT with the prepared game tables and Studio CLI"]
 fn build_uses_the_installed_game_tables_and_protects_existing_files() {
     let folder = tempfile::tempdir().unwrap();
     let project = Project {

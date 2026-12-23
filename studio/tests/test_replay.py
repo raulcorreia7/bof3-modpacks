@@ -29,7 +29,7 @@ class ReplayTest(unittest.TestCase):
         disc = self.root / "decomp/inputs/external/example-USA.cue"
         disc.parent.mkdir(parents=True)
         disc.touch()
-        packs = self.root / "bof3-studio/editions/faithful/packs"
+        packs = self.root / "bof3-tools/editions/faithful/packs"
         packs.mkdir(parents=True)
         write_pack(
             packs / "faithful-4x.pk4",

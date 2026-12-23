@@ -11,7 +11,7 @@ Run these commands from the tools directory. `TREE` is the folder containing
 and refuses to discard local changes during a refresh.
 
 ```sh
-ROOT="$HOME/bof3-studio"
+ROOT="$HOME/bof3-tools"
 TREE="/path/to/extracted-disc"
 python -m studio disc "$ROOT" --tree "$TREE"
 python -m studio app --root "$ROOT" --catalog-only
@@ -356,7 +356,7 @@ run the following from `studio/native` to test the
 [Game files editor](../studio/native/src/sources.rs) and sprite playback.
 
 ```sh
-BOF3_STUDIO_ROOT="$ROOT" cargo test --locked --lib -- \
+BOF3_MODPACKS_ROOT="$ROOT" cargo test --locked --lib -- \
   --include-ignored --nocapture sources:: sprites::
 ```
 

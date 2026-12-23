@@ -376,10 +376,10 @@ fn original_disc_decodes_and_all_area_changes_round_trip() {
     let tree = std::env::var_os("BOF3_TREE")
         .map(std::path::PathBuf::from)
         .or_else(|| {
-            std::env::var_os("BOF3_STUDIO_ROOT")
+            std::env::var_os("BOF3_MODPACKS_ROOT")
                 .map(|root| std::path::PathBuf::from(root).join("disc"))
         })
-        .expect("Provide BOF3_TREE or a prepared BOF3_STUDIO_ROOT");
+        .expect("Provide BOF3_TREE or a prepared BOF3_MODPACKS_ROOT");
     let exe = std::fs::read(tree.join("SLUS_004.22")).unwrap();
     let mut entries = 0;
     let mut compressed = 0;
