@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 STAMP_FILE = ".build-stamp.json"
 STAMP_VERSION = 1
 LOCALIZATION = "assets/localization.toml"
+LOCALIZATION_GAME_DATA = "assets/game_data.toml"
 LOCALIZATION_FONT = "assets/localization.hex"
 LOCALIZATION_FONT_LICENSE = "assets/FONT-LICENSE.txt"
 BUNDLE_DIR = "assets/localizations"
@@ -70,7 +71,7 @@ DATA_PACK_INDEXES = {
 }
 
 DESCRIPTIONS = {
-    "languages": "Menu languages: English, Portuguese, German, French, Italian, Spanish, Russian, Polish, Japanese, Chinese and Korean.",
+    "languages": "Menu and game languages: EN, PT, DE, FR, IT, ES, RU, PL, JA, ZH, KO.",
 }
 
 
@@ -119,6 +120,9 @@ def language_entries(key: str) -> dict[str, bytes]:
         source = root / LOCALES[locale_key]
         code = LOCALES[locale_key].lower()
         entries[f"{BUNDLE_DIR}/{code}.toml"] = (source / LOCALIZATION).read_bytes()
+        entries[f"{BUNDLE_DIR}/{code}/game_data.toml"] = (
+            source / LOCALIZATION_GAME_DATA
+        ).read_bytes()
         if LOCALES[locale_key] in FONT_LOCALES:
             font = f"{BUNDLE_DIR}/{code}.hex"
             entries[font] = (source / LOCALIZATION_FONT).read_bytes()

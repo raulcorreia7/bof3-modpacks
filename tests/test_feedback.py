@@ -1,5 +1,6 @@
 """Run feedback callbacks in the Luau CLI without loading a save or a controller."""
 
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -7,7 +8,9 @@ from pathlib import Path
 
 
 def replay(pack, steps):
-    script = Path(__file__).parent / "packs" / pack / "scripts/control.luau"
+    script = (
+        Path(__file__).resolve().parent.parent / "packs" / pack / "scripts/control.luau"
+    )
     host = """
 local events, filters, messages = {}, {}, {}
 local mods = {
@@ -28,6 +31,7 @@ local game = {
         subprocess.run(["luau", program], check=True)
 
 
+@unittest.skipUnless(shutil.which("luau"), "luau CLI not installed")
 class FeedbackTests(unittest.TestCase):
     def test_chain_milestones(self):
         replay(

@@ -9,7 +9,6 @@ REPEAT ?= build/packs-repeat
 TIER ?= 1080
 OPENING_OUT ?= build/opening-60fps.pk4
 PYTHON := $(shell if command -v python3 >/dev/null 2>&1; then echo python3; elif command -v python >/dev/null 2>&1; then echo python; else echo python3; fi)
-UNIT_TESTS := test_locales.py test_remaster.py test_texture_pack.py test_catalog.py test_feedback.py test_gameplay.py test_opening_pack.py test_modernize_assets.py tools/test_brightmaps.py tools/test_widescreen_hud.py test_single_schema.py
 
 .PHONY: help doctor setup build opening-60fps brightmaps test format lint check-fast check clean
 
@@ -37,9 +36,8 @@ brightmaps: ## Generate companion brightmaps: make brightmaps INPUT=<png-dir> [O
 	$(PYTHON) tools/generate_brightmaps.py "$(INPUT)" "$(BRIGHTMAPS_OUT)" $(if $(GAIN),--gain "$(GAIN)") $(if $(SUFFIX),--suffix "$(SUFFIX)") $(if $(filter 1,$(PREVIEW)),--preview)
 
 test: build ## Build packs and run pack, locale, remaster, and standalone unit tests.
-	$(PYTHON) test_packs.py "$(OUT)"
-	@set -e; for t in $(UNIT_TESTS); do $(PYTHON) "$$t"; done
-	$(PYTHON) -m unittest test_faithful
+	$(PYTHON) tests/test_packs.py "$(OUT)"
+	$(PYTHON) -m unittest discover -s tests
 
 format: ## Format Python with ruff (and Luau with stylua if installed); CHECK=1 verifies only.
 	ruff format $(if $(filter 1,$(CHECK)),--check) .
@@ -51,16 +49,14 @@ lint: ## Run ruff lint and Luau policy checks.
 
 check-fast: ## Run Luau policy checks and fast standalone unit tests (no remaster rebuild).
 	$(PYTHON) tools/check_luau.py --allow-missing-tools
-	@set -e; for t in $(UNIT_TESTS); do $(PYTHON) "$$t"; done
-	$(PYTHON) -m unittest test_faithful
+	$(PYTHON) -m unittest discover -s tests
 
 check: ## Verify reproducible dual-build packs and run all tests.
 	$(PYTHON) build.py "$(OUT)" --remaster --force
 	$(PYTHON) build.py "$(REPEAT)" --remaster --force
 	@$(PYTHON) -c "import hashlib, sys; from pathlib import Path; a, b = Path(sys.argv[1]), Path(sys.argv[2]); fa = {p.relative_to(a).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(a.rglob('*')) if p.is_file()}; fb = {p.relative_to(b).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(b.rglob('*')) if p.is_file()}; sys.exit(0 if fa == fb else (print(f'check: pack outputs differ: {sorted(set(fa)^set(fb))}', file=sys.stderr) or 1))" "$(OUT)" "$(REPEAT)"
-	$(PYTHON) test_packs.py "$(OUT)"
-	@set -e; for t in $(UNIT_TESTS); do $(PYTHON) "$$t"; done
-	$(PYTHON) -m unittest test_faithful
+	$(PYTHON) tests/test_packs.py "$(OUT)"
+	$(PYTHON) -m unittest discover -s tests
 
 clean: ## Remove generated build outputs and caches.
 	@$(PYTHON) -c "import shutil; from pathlib import Path; [shutil.rmtree(p, ignore_errors=True) for p in (Path('build'), Path('.ruff_cache'), Path('.pytest_cache'))]; [shutil.rmtree(p, ignore_errors=True) for p in Path('.').rglob('__pycache__')]"
