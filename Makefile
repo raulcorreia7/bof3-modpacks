@@ -24,8 +24,8 @@ setup: ## Verify Python 3.11+ and print install hints for missing optional tools
 	@$(MAKE) doctor
 	@$(PYTHON) -c "import shutil; hints = {'ruff': 'pip install ruff', 'stylua': 'cargo install stylua', 'selene': 'cargo install selene', 'luau-analyze': 'install luau-analyze release binary', 'just': 'cargo install just'}; miss = [f'  hint: {k}: {v}' for k, v in hints.items() if shutil.which(k) is None]; print('\n'.join(miss) if miss else 'All optional tools are installed.')"
 
-build: ## Build all mod packs and remaster archive into OUT.
-	$(PYTHON) build.py "$(OUT)" --remaster --force
+build: ## Build all mod packs into OUT.
+	$(PYTHON) build.py "$(OUT)" --force
 
 opening-60fps: ## Build optional 60fps opening movie pack: make opening-60fps INPUT=<video>.
 	@if [ -z "$(INPUT)" ]; then echo "usage: make opening-60fps INPUT=<video> [TIER=1080] [OPENING_OUT=build/opening-60fps.pk4]" >&2; exit 2; fi
@@ -35,7 +35,7 @@ brightmaps: ## Generate companion brightmaps: make brightmaps INPUT=<png-dir> [O
 	@if [ -z "$(INPUT)" ]; then echo "usage: make brightmaps INPUT=<png-dir> [OUT=build/brightmaps] [GAIN=1.0] [SUFFIX=_e] [PREVIEW=1]" >&2; exit 2; fi
 	$(PYTHON) tools/generate_brightmaps.py "$(INPUT)" "$(BRIGHTMAPS_OUT)" $(if $(GAIN),--gain "$(GAIN)") $(if $(SUFFIX),--suffix "$(SUFFIX)") $(if $(filter 1,$(PREVIEW)),--preview)
 
-test: build ## Build packs and run pack, locale, remaster, and standalone unit tests.
+test: build ## Build packs and run pack, locale, and standalone unit tests.
 	$(PYTHON) tests/test_packs.py "$(OUT)"
 	$(PYTHON) -m unittest discover -s tests
 
@@ -47,13 +47,13 @@ lint: ## Run ruff lint and Luau policy checks.
 	ruff check .
 	$(PYTHON) tools/check_luau.py --allow-missing-tools
 
-check-fast: ## Run Luau policy checks and fast standalone unit tests (no remaster rebuild).
+check-fast: ## Run Luau policy checks and fast standalone unit tests.
 	$(PYTHON) tools/check_luau.py --allow-missing-tools
 	$(PYTHON) -m unittest discover -s tests
 
 check: ## Verify reproducible dual-build packs and run all tests.
-	$(PYTHON) build.py "$(OUT)" --remaster --force
-	$(PYTHON) build.py "$(REPEAT)" --remaster --force
+	$(PYTHON) build.py "$(OUT)" --force
+	$(PYTHON) build.py "$(REPEAT)" --force
 	@$(PYTHON) -c "import hashlib, sys; from pathlib import Path; a, b = Path(sys.argv[1]), Path(sys.argv[2]); fa = {p.relative_to(a).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(a.rglob('*')) if p.is_file()}; fb = {p.relative_to(b).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(b.rglob('*')) if p.is_file()}; sys.exit(0 if fa == fb else (print(f'check: pack outputs differ: {sorted(set(fa)^set(fb))}', file=sys.stderr) or 1))" "$(OUT)" "$(REPEAT)"
 	$(PYTHON) tests/test_packs.py "$(OUT)"
 	$(PYTHON) -m unittest discover -s tests

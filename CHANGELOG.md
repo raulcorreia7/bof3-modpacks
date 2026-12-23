@@ -7,6 +7,41 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-23
+
+### Added
+
+- **Localization & Text**
+  - Added 7 UI keys across all 13 locales (487 to 494 UI keys per locale) covering
+    `setting.cheats.party_change_anywhere.choice.{off,joined,all}`, `group.party_progression`, and
+    `party_editor.slot.{1,2,3}`, and aligned English `setting.cheats.party_change_anywhere.label` to
+    `Party Change Anywhere`.
+  - Regenerated `.hex` bitmap fallback fonts for Japanese, Simplified Chinese, and Traditional
+    Chinese.
+
+### Changed
+
+- **Modding & Packs**
+  - Rewrote `packs/widescreen-hud/hud_layout.toml` to match `WidescreenHUDLayout::ParseTOML`
+    (`schema = 1`, `[defaults]`, and `[profiles."4:3"]` through `[profiles."32:9"]`).
+  - Rewrote `packs/widescreen-hud/theme.toml` to match `ParseSchema1Theme` (`schema = 1`, Azure
+    Brass Classic integer `0xRRGGBB` palette under `[ui]`, `[tokens]`, `[tones]`, and `[textures]`
+    pointing to the deterministic 9-slice RGBA PNG skins).
+  - Updated `build.py`, `.github/workflows/packs.yml`, `Makefile`, `justfile`, `README.md`, and
+    docs to ship and verify the 3 clean declarative packs (`languages.pk4`, `brightmaps.pk4`, and
+    `widescreen-hud.pk4`).
+  - Removed the private toolkit mention from `docs/faithful.md` and replaced numeric range en
+    dashes with ASCII hyphens in seven docs files.
+
+### Removed
+
+- **Modding & Packs**
+  - Retired the redundant Luau script packs (`packs/battle-chain`, `packs/elite-affixes`,
+    `packs/seeded-remix`) and their superseded test suites (`tests/test_gameplay.py`,
+    `tests/test_feedback.py`).
+  - Retired the standalone `remaster/` kit (`remaster.py`, `docs/remaster.md`,
+    `tests/test_remaster.py`, and `--remaster` / `remaster.zip` build paths).
+
 ## [0.5.0] - 2026-12-23
 
 ### Added
@@ -303,4 +338,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [0.3.0]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.3.0
 [0.4.0]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.3.0...v0.4.0
 [0.5.0]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0...v0.5.0
-[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.5.0...HEAD
+[0.6.0]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.5.0...v0.6.0
+[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.6.0...HEAD

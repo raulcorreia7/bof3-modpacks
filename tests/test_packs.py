@@ -20,10 +20,8 @@ from build import (
     LOCALES,
     PACKS,
     ROOT,
-    SCRIPT_PACKS,
     validate_data_entry,
     validate_entry,
-    validate_script_entry,
 )
 
 
@@ -53,17 +51,18 @@ def main(output: Path) -> None:
         "master-guard",
         "tactical-hard",
         "modern-atmosphere",
+        "battle-chain",
+        "elite-affixes",
+        "seeded-remix",
     }
     pack_dirs = {p.name for p in (ROOT / "packs").iterdir() if p.is_dir()}
-    assert pack_dirs == set(SCRIPT_PACKS) | set(DATA_PACKS)
-    assert RETIRED_PACKS.isdisjoint(set(PACKS) | set(SCRIPT_PACKS) | set(DATA_PACKS))
+    assert pack_dirs == set(DATA_PACKS)
+    assert RETIRED_PACKS.isdisjoint(set(PACKS) | set(DATA_PACKS))
     assert RETIRED_PACKS.isdisjoint(pack_dirs)
-    expected_pk4s = (
-        {filename for _, filename in PACKS.values()}
-        | {f"{key}.pk4" for key in SCRIPT_PACKS}
-        | {f"{key}.pk4" for key in DATA_PACKS}
-    )
-    assert len(expected_pk4s) == 6
+    expected_pk4s = {filename for _, filename in PACKS.values()} | {
+        f"{key}.pk4" for key in DATA_PACKS
+    }
+    assert len(expected_pk4s) == 3
     actual_pk4s = {path.name for path in output.glob("*.pk4")}
     assert actual_pk4s == expected_pk4s
     assert RETIRED_PACKS.isdisjoint({path.stem for path in output.glob("*.pk4")})
@@ -109,191 +108,6 @@ def main(output: Path) -> None:
                     )
             assert pack.namelist() == sorted(expected)
             assert pack.read("README.md") == (root / "README.md").read_bytes()
-
-    ALLOWED_CAPABILITIES = {
-        "party.write",
-        "battle.write",
-        "wallet.write",
-        "inventory.write",
-        "text.read",
-        "text.write",
-        "data.write",
-    }
-    ALLOWED_SCRIPT_KEYS = {
-        "schema",
-        "scripts",
-        "api_version",
-        "api",
-        "id",
-        "name",
-        "description",
-        "version",
-        "author",
-        "category",
-        "capabilities",
-        "dependencies",
-        "internals",
-        "settings",
-    }
-    VERIFIED_EVENTS = {
-        "battle.before",
-        "battle.start",
-        "battle.round_start",
-        "battle.round_end",
-        "battle.turn_start",
-        "battle.turn_end",
-        "battle.ability_use",
-        "battle.form_change",
-        "battle.enemy_spawn",
-        "battle.enemies_ready",
-        "battle.enemy_defeated",
-        "battle.end",
-        "field.step",
-        "field.area_enter",
-        "field.area_leave",
-        "field.world_map_enter",
-        "field.chest_open",
-        "minigame.fishing_catch",
-        "game.new_game",
-        "game.loaded",
-        "game.saved",
-        "party.skill_learned",
-        "party.rest",
-        "frame",
-        "input",
-        "shop.open",
-        "settings.change",
-        "menu.action",
-    }
-    VERIFIED_FILTERS = {
-        "reward.exp",
-        "reward.zenny",
-        "reward.item_count",
-        "battle.damage",
-        "battle.drop_chance",
-        "battle.steal_chance",
-        "battle.learn_chance",
-        "battle.escape_chance",
-        "battle.hit_chance",
-        "battle.crit_chance",
-        "battle.dragon_ap_cost",
-        "battle.preemptive_turn",
-        "battle.status_recovery",
-        "party.ap_cost",
-        "party.level_up",
-        "party.master_levels",
-        "party.master_teach_again",
-        "party.equipment_regen",
-        "field.encounter",
-        "field.walk_speed",
-        "field.desert_water",
-        "field.floor_damage",
-        "shop.price_buy",
-        "shop.price_sell",
-        "minigame.fishing_lure_keep",
-        "minigame.fishing_tension",
-        "menu.can_camp",
-    }
-    VERIFIED_CAPS = {
-        "hp",
-        "ap",
-        "stat",
-        "damage",
-        "stack",
-        "zenny",
-        "exp",
-        "level",
-        "enemy_level",
-    }
-
-    def check_settings(settings: list[dict]) -> None:
-        seen_keys: set[str] = set()
-        common_optional = {"help", "parent", "visible_when", "enabled_when"}
-        for row in settings:
-            assert isinstance(row, dict)
-            key = row["key"]
-            assert isinstance(key, str) and re.fullmatch(r"[a-z0-9_]{1,64}", key)
-            assert key not in seen_keys
-            seen_keys.add(key)
-            assert (
-                isinstance(row["label"], str) and 0 < len(row["label"].encode()) <= 256
-            )
-            if "help" in row:
-                assert (
-                    isinstance(row["help"], str)
-                    and 0 < len(row["help"].encode()) <= 1024
-                )
-            kind = row["type"]
-            extra = set(row) - {"key", "label", "type"} - common_optional
-            if kind in ("toggle", "bool"):
-                assert extra == {"default"} and type(row["default"]) is bool
-            elif kind in ("slider", "int"):
-                assert (
-                    {"default", "min", "max"}
-                    <= extra
-                    <= {
-                        "default",
-                        "min",
-                        "max",
-                        "step",
-                        "unit",
-                    }
-                )
-                assert type(row["default"]) is int
-                assert type(row["min"]) is int and type(row["max"]) is int
-                assert row["min"] <= row["default"] <= row["max"]
-                step = row.get("step", 1)
-                assert type(step) is int and step >= 1
-                if "unit" in row:
-                    assert (
-                        isinstance(row["unit"], str)
-                        and 0 < len(row["unit"].encode()) <= 64
-                    )
-            elif kind in ("choice", "enum"):
-                opt_key = "options" if "options" in extra else "choices"
-                assert {opt_key, "default"} <= extra <= {opt_key, "default", "labels"}
-                options = row[opt_key]
-                assert isinstance(options, list) and options
-                assert all(isinstance(o, str) and o for o in options)
-                assert len(set(options)) == len(options)
-                assert row["default"] in options
-                if "labels" in row:
-                    labels = row["labels"]
-                    assert isinstance(labels, list) and len(labels) == len(options)
-                    assert all(isinstance(lbl, str) and lbl for lbl in labels)
-                    assert len(set(labels)) == len(labels)
-            else:
-                raise AssertionError(f"Unsupported setting type: {kind}")
-
-    for key in SCRIPT_PACKS:
-        with zipfile.ZipFile(output / f"{key}.pk4") as pack:
-            assert pack.testzip() is None
-            names = pack.namelist()
-            for path in names:
-                validate_script_entry(path)
-            assert "mod.toml" in names and "scripts/control.luau" in names
-            manifest = tomllib.loads(pack.read("mod.toml").decode())
-            assert set(manifest) <= ALLOWED_SCRIPT_KEYS
-            assert manifest["schema"] == 1 and manifest["scripts"] is True
-            assert manifest["id"] == key
-            assert isinstance(manifest["name"], str) and manifest["name"]
-            assert isinstance(manifest["version"], str) and manifest["version"]
-            assert isinstance(manifest["author"], str) and manifest["author"]
-            assert 0 < len(manifest["description"].encode()) <= 128
-            caps = manifest.get("capabilities", [])
-            assert isinstance(caps, list) and set(caps) <= ALLOWED_CAPABILITIES
-            if "settings" in manifest:
-                assert isinstance(manifest["settings"], list)
-                check_settings(manifest["settings"])
-            script = pack.read("scripts/control.luau").decode()
-            assert "mods.on(" in script or "mods.filter(" in script
-            assert "api_version" not in script and "plugin.luau" not in script
-            for event in re.findall(r'mods\.on\(\s*"([^"]+)"', script):
-                assert event in VERIFIED_EVENTS, f"{key}: unverified event {event}"
-            for flt in re.findall(r'mods\.filter\(\s*"([^"]+)"', script):
-                assert flt in VERIFIED_FILTERS, f"{key}: unverified filter {flt}"
-            for cap in re.findall(r'mods\.cap\(\s*"([^"]+)"', script):
-                assert cap in VERIFIED_CAPS, f"{key}: unverified cap {cap}"
 
     EXPECTED_ATMOSPHERE_PRESETS = {
         "dauna-mine",
@@ -382,13 +196,26 @@ def main(output: Path) -> None:
         "snow",
         "desert_sand",
     }
-    EXPECTED_WIDESCREEN_PROFILES = {"16:10", "16:9", "18:9", "21:9", "32:9"}
+    EXPECTED_WIDESCREEN_PROFILES = {"4:3", "16:10", "16:9", "18:9", "21:9", "32:9"}
     EXPECTED_WIDESCREEN_SKINS = {
         "assets/ui/panel_9slice.png",
         "assets/ui/dialog_frame_9slice.png",
         "assets/ui/gauge_bar_9slice.png",
         "assets/ui/cursor_accent.png",
         "assets/ui/safe_vignette.png",
+    }
+    EXPECTED_THEME_UI_KEYS = {
+        "style",
+        "backdrop",
+        "rail",
+        "card",
+        "card_active",
+        "border",
+        "accent",
+        "text_primary",
+        "text_secondary",
+        "text_muted",
+        "danger",
     }
 
     for key in DATA_PACKS:
@@ -486,23 +313,25 @@ def main(output: Path) -> None:
                 assert manifest["ui_layout"] == "hud_layout.toml"
                 assert manifest["theme"] == "theme.toml"
                 layout = tomllib.loads(pack.read("hud_layout.toml").decode())
+                assert set(layout) == {"schema", "defaults", "profiles"}
                 assert layout["schema"] == 1
-                assert layout["scaling"] == "hor_plus"
-                assert layout["hor_plus"]["enabled"] is True
-                assert layout["hor_plus"]["mode"] == "continuous"
-                assert layout["ui_isolation"]["max_emissive_bleed"] == 0.0
-                assert {
-                    p["id"] for p in layout["profiles"]
-                } == EXPECTED_WIDESCREEN_PROFILES
-                skin_paths = {v for v in layout["skins"].values() if isinstance(v, str)}
-                assert skin_paths >= EXPECTED_WIDESCREEN_SKINS
+                assert set(layout["profiles"]) == EXPECTED_WIDESCREEN_PROFILES
                 for skin_path in EXPECTED_WIDESCREEN_SKINS:
                     assert skin_path in names
                     assert pack.read(skin_path).startswith(b"\x89PNG\r\n\x1a\n")
                 theme = tomllib.loads(pack.read("theme.toml").decode())
+                assert set(theme) == {"schema", "ui", "tokens", "tones", "textures"}
                 assert theme["schema"] == 1
-                for field in ("surface", "border", "accent", "text"):
-                    assert HEX_RGB_RE.match(theme["palette"][field])
+                ui = theme["ui"]
+                assert set(ui) == EXPECTED_THEME_UI_KEYS
+                assert ui["style"] == "modern"
+                for field in EXPECTED_THEME_UI_KEYS - {"style"}:
+                    assert type(ui[field]) is int and 0 <= ui[field] <= 0xFFFFFF
+                textures = theme["textures"]
+                assert textures["panel"]["sprite"] == "assets/ui/panel_9slice.png"
+                assert textures["card"]["sprite"] == "assets/ui/dialog_frame_9slice.png"
+                assert textures["button"]["sprite"] == "assets/ui/gauge_bar_9slice.png"
+                assert textures["banner"] == "assets/ui/safe_vignette.png"
             else:
                 raise AssertionError(
                     f"Unsupported data pack category: {manifest['category']}"

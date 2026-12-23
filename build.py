@@ -1,4 +1,4 @@
-"""Build the Enhanced language bundle and optional remaster kit."""
+"""Build the Enhanced language bundle and declarative data packs."""
 
 import argparse
 import hashlib
@@ -6,11 +6,9 @@ import json
 import os
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from io import BytesIO
 from pathlib import Path, PurePosixPath
 
 from pack_writer import write_pack
-from remaster import profile_entries
 
 ROOT = Path(__file__).resolve().parent
 STAMP_FILE = ".build-stamp.json"
@@ -59,11 +57,6 @@ LOCALE_NAMES = {
 PACKS = {
     "languages": ("Languages", BUNDLE_FILE),
 }
-SCRIPT_PACKS = (
-    "battle-chain",
-    "elite-affixes",
-    "seeded-remix",
-)
 DATA_PACKS = ("brightmaps", "widescreen-hud")
 DATA_PACK_INDEXES = {
     "brightmaps": "brightmaps.toml",
@@ -150,38 +143,6 @@ def build(output: Path, key: str) -> Path:
     return _write_entries(output, filename, language_entries(key), announce=True)
 
 
-def validate_script_entry(path: str) -> None:
-    entry = PurePosixPath(path)
-    if (
-        not entry.parts
-        or entry.is_absolute()
-        or ".." in entry.parts
-        or "\\" in path
-        or entry.as_posix() != path
-    ):
-        raise ValueError(f"Invalid archive path: {path}")
-    if path not in ("mod.toml", "scripts/control.luau", "scripts/data.luau"):
-        raise ValueError(f"Unexpected script pack entry: {path}")
-
-
-def script_entries(key: str) -> dict[str, bytes]:
-    root = ROOT / "packs" / key
-    entries = {
-        "mod.toml": (root / "mod.toml").read_bytes(),
-        "scripts/control.luau": (root / "scripts" / "control.luau").read_bytes(),
-    }
-    data_script = root / "scripts" / "data.luau"
-    if data_script.exists():
-        entries["scripts/data.luau"] = data_script.read_bytes()
-    for path in entries:
-        validate_script_entry(path)
-    return entries
-
-
-def build_script_pack(output: Path, key: str) -> Path:
-    return _write_entries(output, f"{key}.pk4", script_entries(key), announce=True)
-
-
 def validate_data_entry(path: str) -> None:
     entry = PurePosixPath(path)
     if (
@@ -239,29 +200,6 @@ def data_entries(key: str) -> dict[str, bytes]:
 
 def build_data_pack(output: Path, key: str) -> Path:
     return _write_entries(output, f"{key}.pk4", data_entries(key), announce=True)
-
-
-def remaster_entries() -> dict[str, bytes]:
-    profile = BytesIO()
-    write_pack(profile, profile_entries(light=False))
-    entries = {
-        "README.md": (ROOT / "docs/remaster.md").read_bytes(),
-        "mods/remaster.pk4": profile.getvalue(),
-    }
-    for path in (
-        "LICENSE",
-        "pack_writer.py",
-        "remaster.py",
-        "remaster/mod.toml",
-        "remaster/profile.toml",
-        "remaster/light.toml",
-    ):
-        entries[path] = (ROOT / path).read_bytes()
-    return entries
-
-
-def build_remaster(output: Path) -> Path:
-    return _write_entries(output, "remaster.zip", remaster_entries(), announce=True)
 
 
 def _sha256_file(path: Path) -> str:
@@ -341,15 +279,9 @@ def _build_pack(
     if kind == "language":
         filename = PACKS[key][1]
         entries = language_entries(key)
-    elif kind == "script":
-        filename = f"{key}.pk4"
-        entries = script_entries(key)
-    elif kind == "data":
+    else:
         filename = f"{key}.pk4"
         entries = data_entries(key)
-    else:
-        filename = "remaster.zip"
-        entries = remaster_entries()
     digest = _pack_digest(filename, entries)
     pack = output / filename
     record = records.get(filename)
@@ -363,12 +295,9 @@ def _build_pack(
     }
 
 
-def _jobs(remaster: bool) -> list[tuple[str, str]]:
+def _jobs() -> list[tuple[str, str]]:
     jobs = [("language", key) for key in PACKS]
-    jobs.extend(("script", key) for key in SCRIPT_PACKS)
     jobs.extend(("data", key) for key in DATA_PACKS)
-    if remaster:
-        jobs.append(("remaster", ""))
     return jobs
 
 
@@ -376,16 +305,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, nargs="?", default=ROOT / "dist")
     parser.add_argument(
-        "--remaster", action="store_true", help="Also build remaster.zip"
-    )
-    parser.add_argument(
         "--force", action="store_true", help="Rebuild every pack even when unchanged"
     )
     args = parser.parse_args(argv)
     output: Path = args.output
     output.mkdir(parents=True, exist_ok=True)
     records = _load_stamp(output)
-    jobs = _jobs(args.remaster)
+    jobs = _jobs()
     workers = min(len(jobs), os.cpu_count() or 1)
     errors: list[BaseException] = []
     outcomes: list[tuple[Path, dict | None]] = []

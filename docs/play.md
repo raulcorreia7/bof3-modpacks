@@ -41,7 +41,7 @@ uses its own saved mod selection and skips this Studio mix.
 ```sh
 "$HOME/bof3-studio/desktop/run-play"
 "$HOME/bof3-studio/desktop/run-play" --profile radiant
-"$HOME/bof3-studio/desktop/run-play" --edition bicubic --addon battle-chain
+"$HOME/bof3-studio/desktop/run-play" --edition bicubic
 "$HOME/bof3-studio/desktop/run-play" --control original
 ```
 
@@ -125,45 +125,20 @@ rejects combining `--game-data` with `--control` or `--media-only`. Only
 validated numeric edits are compiled into scripts. The JSON cannot supply
 script code or reference a script file.
 
-## Optional gameplay scripts
-
-Choose scripts individually under **Play → Modded → Add-ons** or repeat
-`--addon ID` from the command line. All start disabled. **Save setup** keeps
-the selection locally. **Export mix** omits scripts. Use Enhanced's mod
-settings for individual options such as difficulty, notices and intensity.
-
-| ID | Effect and interactions |
-| --- | --- |
-| `battle-chain` | Wins build an EXP and Zenny bonus up to 50%. Rest or a non-victory breaks the chain. Drop, steal and Examine attempts build separate pity counters. |
-| `elite-affixes` | By default 12% of random encounters promote one enemy. Bosses and scripted formations are excluded. |
-| `seeded-remix` | Adds area effects, shop price changes and a 200-item stack cap. Swift Stride speeds eligible free walking. Scholar Eye boosts EXP and Examine. |
-
-For a replay recorded at normal speed, turn off **Seeded Remix → Swift Stride Speed**
-in Enhanced’s mod settings. This keeps the encounter bonus and other omens active.
-The speed boost is on by default and can carry the party past a scripted exit.
+## Built-in packs and retired script packs
 
 Controller haptics, post-battle recovery, shared training, master guard, tactical hard mode,
-and the seven area atmosphere presets are built natively into Enhanced, so no separate packs
-are required. EXP bonuses compound. With an incoming share of 100, a three-win chain and
-Scholar Eye, the filters produce 130 and then 156 EXP. Leave Enhanced’s own shared training
-and EXP multiplier off when comparing the scripts alone.
+difficulty scaling curves, and the seven area atmosphere presets are built natively into Enhanced.
+The legacy Luau script packs (`battle-chain`, `elite-affixes`, `seeded-remix`) and the standalone
+`remaster.zip` kit have been retired in favor of built-in presets and the three declarative packs
+(`languages.pk4`, `brightmaps.pk4`, and `widescreen-hud.pk4`).
+
+To inspect your own builds, run the following in the mods workspace:
 
 ```sh
-python3 -m studio launch --edition revamp --addon elite-affixes --addon battle-chain
-```
-
-To inspect your own builds, run the following in the mods workspace with the
-Luau CLI installed. Choose a new output directory. The script list comes from
-`SCRIPT_PACKS` in `build.py`. Each archive contains `mod.toml` and
-`scripts/control.luau`. Play matches source manifest IDs to installed
-`addons/ID.pk4` files. Enhanced logs a startup line for each activated script.
-The script archives are independent of texture catalogs.
-
-```sh
-python3 build.py build/check-addons
-python3 test_packs.py build/check-addons
-python3 -m unittest test_feedback test_gameplay
-python3 -m studio launch --edition revamp --addons-dir build/check-addons --addon battle-chain
+python3 build.py build/check-packs --force
+python3 tests/test_packs.py build/check-packs
+python3 -m unittest discover -s tests
 ```
 
 ## Download a session

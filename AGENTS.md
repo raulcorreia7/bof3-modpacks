@@ -17,10 +17,9 @@ shared `main` or `enhanced` checkout as a workspace.
 
 ## Current architecture and breadcrumbs
 
-- **Unified base version:** Pack manifests in `build.py`, `packs/*/mod.toml`, `remaster/mod.toml`,
-  `texture_pack.py`, and `faithful.py` use `schema = 1` (with `scripts = true` on script packs,
-  `category` and `version` metadata); display profiles in `remaster/{profile,light}.toml`,
-  `texture_pack.py`, and `faithful.py` use `schema_version = 1`.
+- **Unified base version:** Pack manifests in `build.py`, `packs/*/mod.toml`, `texture_pack.py`,
+  and `faithful.py` use `schema = 1` (`category` and `version` metadata); display profiles in
+  `texture_pack.py` and `faithful.py` use `schema_version = 1`.
 - **Optional 60fps opening movie packs:** `opening_pack.py` packages user-supplied
   `opening-{720,1080,1440}.mpg` streams into a standalone `movie = true` `.pk4` (256 MiB limit)
   and prints its `catalog.toml` entry. See `docs/opening-movie.md`. Never commit video binaries.
