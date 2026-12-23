@@ -7,65 +7,45 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [0.4.0-rc.3] - 2026-12-23
-
-### Changed
-
-- `build.py` now builds `languages.pk4`, the three optional script packs (`battle-chain`,
-  `elite-affixes`, `seeded-remix`), the two declarative data packs (`brightmaps`, `widescreen-hud`),
-  and the optional `remaster.zip` (`#32`).
-- `packs/brightmaps/mapping.toml` retains built-in `atmosphere_preset` IDs and drops references to
-  the retired `modern-atmosphere` pack files (`#32`).
-
-### Removed
-
-- Retired `second-wind`, `shared-training`, `field-triage`, `master-guard`, `tactical-hard`, and
-  `modern-atmosphere`; those gameplay features and the seven area atmosphere presets are now built
-  natively into `bof3-enhanced` (`#32`).
-
-## [0.4.0-rc.2] - 2026-12-22
-
-### Fixed
-
-- Run the pure-Python `.github/workflows/packs.yml` verification job directly on `ubuntu-24.04` so
-  pack releases do not wait on self-hosted C++ runner slots (#30).
-
-## [0.4.0-rc.1] - 2026-12-22
+## [0.4.0] - 2026-12-23
 
 ### Added
 
 - Added the default-enabled `widescreen-hud.pk4` pack and enabled `brightmaps.pk4` by default.
 - Added the `brightmaps.pk4` generator, lighting mapping, and expanded full-coverage rules across 13
   categories (`--all-categories`).
-- Added `modern-atmosphere.pk4` presets, `modernize_assets.py`, an optional 60fps opening pack
-  recipe, and an artist guide.
+- Added `modernize_assets.py`, an optional 60fps opening pack recipe, and an artist guide.
 - Added transport-agnostic catalog tooling, separated example mods, a deduplicated `schema = 1`
   Studio workspace, and a chaiNNer template bridge.
 - Added a cross-OS `Makefile`, `justfile`, PR template, and single-schema guard.
-- Address area animations in the shared Rune editor: compare against the original by step or elapsed
-  time, export an indexed PNG with timing JSON and import pose or timing changes as a single undo
-  step.
-- Check field drafts in Enhanced from desktop or the CLI; keep both 1x captures in Scenes for
-  comparison and composition.
-- Find identical enemy records while keeping uncertain sprite assignments visible.
-- Share sprite playback and export code between Game files and the Field editor. Skip an extra
-  background draw under the web map.
+- Addressed area animations in the shared Rune editor: compare against the original by step or
+  elapsed time, export an indexed PNG with timing JSON, and import pose or timing changes as a
+  single undo step.
+- Added checking field drafts in Enhanced from desktop or the CLI, keeping both 1x captures in
+  Scenes for comparison and composition.
+- Added identical enemy record matching while keeping uncertain sprite assignments visible.
+- Shared sprite playback and export code between Game files and the Field editor, and skipped an
+  extra background draw under the web map.
 - Added the Faithful 4x toolchain: capture replay, ComfyUI upscaling, 122 independently selectable
   texture packs plus an optional 4x display preset, editable GLB exports for all 200 USA maps, and
   an offline pack browser and comparison pages. See `docs/faithful.md`.
 
 ### Changed
 
-- Unified pack manifests and templates on `schema = 1`.
-- Made pack builds incremental and deterministic.
-- Maps opens in its isometric view by default.
-- Private LAN Studio binds serve HTTPS with a generated certificate so browsers expose WebGPU
-  instead of falling back to CPU rendering.
-- `build.py` now builds `languages.pk4`, the eight script packs, and the optional `remaster.zip`
-  without theme or haptic-feedback entries.
+- Unified pack manifests and templates on `schema = 1` and made pack builds incremental and
+  deterministic.
+- Opened Maps in its isometric view by default, and served private LAN Studio binds over HTTPS with
+  a generated certificate so browsers expose WebGPU.
+- `build.py` now builds `languages.pk4`, the three optional script packs (`battle-chain`,
+  `elite-affixes`, `seeded-remix`), the two declarative data packs (`brightmaps`, `widescreen-hud`),
+  and the optional `remaster.zip` (`#32`).
+- `packs/brightmaps/mapping.toml` retains built-in `atmosphere_preset` IDs and drops references to
+  the retired `modern-atmosphere` pack files (`#32`).
 
 ### Fixed
 
+- Run the pure-Python `.github/workflows/packs.yml` verification job directly on `ubuntu-24.04` so
+  pack releases do not wait on self-hosted C++ runner slots (`#30`).
 - Fixed the vacuous schema guard, dropped dead aliases, and formatted repository files.
 
 ### Removed
@@ -74,6 +54,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   for existing theme archives.
 - Retired `haptic-feedback.pk4`; controller haptics are now handled directly by Enhanced's native
   multi-phase haptics engine, `schema = 1` TOML profiles, and the `haptics.play` scripting API.
+- Retired `second-wind`, `shared-training`, `field-triage`, `master-guard`, `tactical-hard`, and
+  `modern-atmosphere`; those gameplay features and the seven area atmosphere presets are now built
+  natively into `bof3-enhanced` (`#32`).
 
 ## [0.3.0] - 2026-12-20
 
@@ -248,7 +231,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [0.2.0]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.2.0
 [0.2.1]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.2.1
 [0.3.0]: https://github.com/raulcorreia7/bof3-modpacks/releases/tag/v0.3.0
-[0.4.0-rc.1]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.3.0...v0.4.0-rc.1
-[0.4.0-rc.2]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0-rc.1...v0.4.0-rc.2
-[0.4.0-rc.3]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0-rc.2...v0.4.0-rc.3
-[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0-rc.3...HEAD
+[0.4.0]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.3.0...v0.4.0
+[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0...HEAD
