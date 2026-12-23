@@ -72,7 +72,7 @@ Each cell gives the median of three excerpts. The last row covers all twelve.
 | Voices | 31.4 | 31.8 | 29.3 | 16.2 | 19.1 | 30.5 | 5.6 |
 | Overall | 33.2 | 30.5 | 28.8 | 0.4 | 5.9 | 30.6 | 8.3 |
 
-On `music-1`, FFT suppressed the 9–15 kHz energy share by about 8 dB on
+On `music-1`, FFT suppressed the 9-15 kHz energy share by about 8 dB on
 the unmodified recording. The Studio master shifted it by about 0.3 dB.
 This illustrates why even a useful noise filter needs a reason to run.
 
@@ -106,7 +106,7 @@ accepts 16 kHz audio and generates a 48 kHz waveform. The script follows the
 [author's ONNX interface](https://github.com/ysharma3501/FlashSR), runs each
 channel separately and restores relative input peaks before linked matching.
 
-| Treatment | Median SI-SDR change from control | Median absolute error in 9–15 kHz energy share |
+| Treatment | Median SI-SDR change from control | Median absolute error in 9-15 kHz energy share |
 | --- | ---: | ---: |
 | `bandlimited` | 0 dB | 39.13 dB |
 | `flash` | −9.43 dB | 5.36 dB |
@@ -179,7 +179,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=3 "$D/.venv/bin/python" -m studio audio_t
 ```
 
 Pass `--root` for another Studio folder, `--id` repeatedly for chosen track IDs
-and `--seconds` for a 0.25–12 second limit. Use a new output directory for
+and `--seconds` for a 0.25-12 second limit. Use a new output directory for
 a different recipe. Each run writes `report.json` and `review.m3u8`.
 The report records trial settings, source and model hashes, filter delays,
 frame counts, channel counts, levels and per-file scores. The high-band

@@ -106,7 +106,7 @@ JSON. The first step now holds for 25 ticks instead of eight.
   beginning, including the original loop point. Pause or advance one step
   to inspect where the sequences separate.
 * For exact delays, edit `meta.bof3.animations[0].ticks` instead of the
-  durations. Studio rounds milliseconds to the nearest tick. Use 1–127 or
+  durations. Studio rounds milliseconds to the nearest tick. Use 1-127 or
   256 ticks. If both representations changed, they have to agree.
 * `meta.bof3.animations[0].poses` selects existing poses in this clip.
   Leave the source hash, layout, step order, tags and other fields intact.
@@ -234,12 +234,12 @@ number. Studio and Enhanced validate the supported data before use.
 | --- | --- |
 | Terrain at `0x80104000` | Signed corner heights, recognized cell codes, valid grid and tile references and existing height-adjustment tables. Keep map dimensions and table sizes. |
 | Battle grid at `0x80032000` | Per-cell nibbles within the map. The unused tail stays untouched. |
-| Setup at `0x801F2C00` | Actor position in half cells, facing 0–7 and scene IDs in the original script section. Keep the full footprint inside the map. The editor needs the disc executable to locate the setup stream. |
+| Setup at `0x801F2C00` | Actor position in half cells, facing 0-7 and scene IDs in the original script section. Keep the full footprint inside the map. The editor needs the disc executable to locate the setup stream. |
 | Exits at `0x801F2C00` | Copy an existing direct destination from the same map, including its position and facing. Exit location, span, orientation, conditions and fallback lists stay fixed. |
-| Animation bank at `0x800D3800` | Existing poses and delays of 1–127 or 256 ticks within a clip. Keep section sizes, slot aliases, jumps and frame data. The entry must fit in 64 KiB. |
-| Scene table at `0x800E3800` | Existing palette selectors, pages 7/9/11/13, V in steps of eight and modes 1–4. Keep IDs and script sections. |
-| Encounters at `0x800E4000` | Slots 0–7 or 255 for empty, plus the appearance rate. Use [Game data](game-data.md) for enemy stats. |
-| VRAM, VAB body, SEP | Sector-aligned VRAM pages, paired sample banks and initial tempos of 40–240 BPM in a paired four-slot sequence package. See [Audio](audio.md). |
+| Animation bank at `0x800D3800` | Existing poses and delays of 1-127 or 256 ticks within a clip. Keep section sizes, slot aliases, jumps and frame data. The entry must fit in 64 KiB. |
+| Scene table at `0x800E3800` | Existing palette selectors, pages 7/9/11/13, V in steps of eight and modes 1-4. Keep IDs and script sections. |
+| Encounters at `0x800E4000` | Slots 0-7 or 255 for empty, plus the appearance rate. Use [Game data](game-data.md) for enemy stats. |
+| VRAM, VAB body, SEP | Sector-aligned VRAM pages, paired sample banks and initial tempos of 40-240 BPM in a paired four-slot sequence package. See [Audio](audio.md). |
 
 The field reader addresses entries by load address because table indices
 vary across areas. It uses [BOF3 Formats](https://github.com/raulcorreia7/bof3-tools/tree/dfe822c37e5bf35e644136c2997334a902fb3d4c/crates/bof3-formats)
@@ -267,17 +267,17 @@ Each 12-byte row uses these fields. Multi-byte integers are little-endian.
 
 | Byte offsets | Meaning |
 | --- | --- |
-| 0–1 | Trigger column and row |
-| 2–3 | Destination area, or `FFFF` for a conditional exit |
-| 4–5 | Destination X in 8.8 fixed point, or conditional list index |
-| 6–7 | Destination Y in 8.8 fixed point for a direct exit |
-| 8–9 | Orientation (0 horizontal, 1 vertical) and span in cells |
-| 10–11 | Facing with flags, then padding |
+| 0-1 | Trigger column and row |
+| 2-3 | Destination area, or `FFFF` for a conditional exit |
+| 4-5 | Destination X in 8.8 fixed point, or conditional list index |
+| 6-7 | Destination Y in 8.8 fixed point for a direct exit |
+| 8-9 | Orientation (0 horizontal, 1 vertical) and span in cells |
+| 10-11 | Facing with flags, then padding |
 
 The [synthetic test](../studio/native/src/archive/tests.rs) copies the
 second direct destination onto the first. Its source trigger stays at
 (0, 0), horizontal, one cell wide. Its new destination is area 1 at
-(1.5, 2), facing 5. Only offsets 2–7 and 10 can change.
+(1.5, 2), facing 5. Only offsets 2-7 and 10 can change.
 
 ```text
 recipient  00 00  00 00  00 01  00 01  00 01  01 00

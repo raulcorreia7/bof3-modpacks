@@ -67,31 +67,31 @@ verified members are omitted. Gaps retain their original slot numbers.
 
 | Table | USA rows | Editable values |
 | --- | ---: | --- |
-| `items` | 92 | Price 0–65535 and flags 0–255 |
+| `items` | 92 | Price 0-65535 and flags 0-255 |
 | `weapons` | 83 | Price, weight, power, element and equipability |
 | `armor` | 68 | Price, weight, power and equipability |
 | `accessories` | 52 | Price, weight and equipability |
 | `spells` | 228 | Cost, power, element, targeting and ability flags |
-| `shops` | 40 | Count 0–11 and eleven category and item ID pairs |
+| `shops` | 40 | Count 0-11 and eleven category and item ID pairs |
 | `growth` | 693 | EXP, HP, AP, power, defense, agility, intelligence and two learned spell IDs |
-| `enemies` | 448 | Area slots 0–7. HP, AP, power, defense, agility, intelligence, EXP, zenny and level |
-| `formations` | 599 | Area slots 0–7. Selection weight only |
+| `enemies` | 448 | Area slots 0-7. HP, AP, power, defense, agility, intelligence, EXP, zenny and level |
+| `formations` | 599 | Area slots 0-7. Selection weight only |
 
 - Prices, EXP and all exposed enemy stats are unsigned 16-bit integers.
-  Equipment stats and masks, spell fields and item flags use 0–255. A valid
+  Equipment stats and masks, spell fields and item flags use 0-255. A valid
   bitmask can still change targeting or equip permissions in unexpected ways.
   The prepared spell table calls targeting `flags` and ability flags
   `ability_flags`. Use the editor keys `targeting` and `flags` respectively.
-- Shop slots are numbered 1–11. The builder checks all active pairs after
+- Shop slots are numbered 1-11. The builder checks all active pairs after
   merging your changes. Categories 0 through 4 select items, weapons, armor,
   accessories and vital items. Their maximum IDs are 91, 82, 67, 51 and 15.
   Inactive slots retain byte values and are rechecked when enabled.
 - Growth has 99 levels each for Ryu, Nina, Garr, Teepo, Rei, Momo and Peco,
   in that order. Row ID equals character index × 99 + level − 1. HP and AP
   use bytes. Learned spell IDs range from 0 to 227. Power and defense share
-  one byte, as do agility and intelligence. Each stat accepts 0–15. Editing
+  one byte, as do agility and intelligence. Each stat accepts 0-15. Editing
   just one preserves the other half of the byte at patch time.
-- Formation weight accepts 0–255. The game draws 1–16 and compares cumulative
+- Formation weight accepts 0-255. The game draws 1-16 and compares cumulative
   weights in slot order using the low byte. The fallback is slot zero.
   Keep a total of 16 for a straightforward distribution. Large early weights
   can make later formations unreachable.

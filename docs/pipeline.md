@@ -168,7 +168,7 @@ keep them in separate projects. Install other editions by repeating
 change the rounded output. Compare the decoded image and coverage, then
 use archive hashes to check a particular release. On one USA rebuild the
 49,216 source keys and their pack membership matched the reference after
-the supplement. Mean absolute RGB difference was 0.0039 on a 0–255 scale
+the supplement. Mean absolute RGB difference was 0.0039 on a 0-255 scale
 and the largest channel difference was 2.
 
 To start from an [existing release](seed.md), use

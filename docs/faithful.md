@@ -102,7 +102,7 @@ The recipe contains the 132 successful routes. Other builds or disc revisions ca
 The helper stops if the loaded area set differs. Never install the capture mod for play.
 
 The terrain tools require the extracted USA disc with EMI sidecars and numbered entries,
-the local remaster-assets Python sources and the compiled remaster-field helper. Set
+the local terrain remaster Python sources and the compiled field helper. Set
 `TREE` to the extracted disc root containing BIN. Set `REMASTER` to the toolkit directory
 and `FIELD` to the helper executable. Run in Bash with fresh output directories.
 
