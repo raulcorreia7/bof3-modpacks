@@ -114,7 +114,7 @@ WAV and FLAC samples before saving.
 An Enhanced build with native sequence support accepts **initial tempo edits
 only** in a type-10 replacement. The pack preserves all four slots, sizes,
 events, controller commands, PPQN and loop timing in ticks. Each changed tempo
-must stay within 40–240 BPM. Choose one approach per archive.
+must stay within 40-240 BPM. Choose one approach per archive.
 
 ```sh
 python -m studio music "$ROOT" score.pk4 --score 'audio:music:DEMO#0' --bpm 115
