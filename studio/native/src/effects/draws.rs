@@ -469,7 +469,7 @@ impl Effects {
 }
 
 #[test]
-#[ignore = "requires BOF3_STUDIO_ROOT with a published cast catalog"]
+#[ignore = "requires BOF3_MODPACKS_ROOT with a published cast catalog"]
 fn published_recordings_and_verified_banks_match_their_direct_ids() {
     let root = crate::test_root();
     let cards = super::catalog::spells(&root).unwrap();

@@ -20,13 +20,13 @@ class DesktopInstall(unittest.TestCase):
         self.root.mkdir()
         self.binary = self.root / "editor"
         self.binary.write_text(
-            '#!/bin/sh\nprintf "%s\\n" "$BOF3_STUDIO_ROOT" "$BOF3_STUDIO_MODS" "$BOF3_STUDIO_TAB"\n'
+            '#!/bin/sh\nprintf "%s\\n" "$BOF3_MODPACKS_ROOT" "$BOF3_STUDIO_MODS" "$BOF3_STUDIO_TAB"\n'
         )
         self.binary.chmod(0o700)
 
     def test_launch_from_elsewhere_and_move_project(self):
         launcher = desktop.install(self.binary, self.root)
-        env = dict(os.environ, BOF3_STUDIO_ROOT="/other", BOF3_STUDIO_TAB="effects")
+        env = dict(os.environ, BOF3_MODPACKS_ROOT="/other", BOF3_STUDIO_TAB="effects")
         env.pop("BOF3_STUDIO_MODS", None)
         output = subprocess.check_output([launcher], cwd="/", env=env, text=True)
         self.assertEqual(
@@ -55,7 +55,7 @@ class DesktopInstall(unittest.TestCase):
             process.return_value.returncode = 0
             self.assertEqual(desktop.launch(self.binary, missing, "home"), 0)
             self.assertEqual(
-                process.call_args.kwargs["env"]["BOF3_STUDIO_ROOT"], str(missing)
+                process.call_args.kwargs["env"]["BOF3_MODPACKS_ROOT"], str(missing)
             )
         self.assertFalse(missing.exists())
         with self.assertRaises(NotADirectoryError):

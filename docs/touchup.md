@@ -7,7 +7,7 @@ Use **Touchup** for one menu label, a few sprite cells or a mix of existing rend
 Run from the mods workspace in the Studio Python environment. Set `ROOT` to an extracted Studio project. This example selects the HP label, the item tab and the Attack command on the USA disc.
 
 ```sh
-ROOT="$HOME/bof3-studio"
+ROOT="$HOME/bof3-tools"
 python3 -m studio touchup export polish \
   16x8-aaa5f06be797f9ce 16x16-f4aaeaadae9c83e7 24x24-a7ad3fadbc61fb98 \
   --edition revamp --root "$ROOT"

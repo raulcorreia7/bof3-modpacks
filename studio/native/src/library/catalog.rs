@@ -706,7 +706,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires BOF3_STUDIO_ROOT with a complete extracted inventory"]
+    #[ignore = "requires BOF3_MODPACKS_ROOT with a complete extracted inventory"]
     fn local_companion_coverage() {
         let root = crate::test_root();
         let catalog = Catalog::read(Path::new(&root)).unwrap();

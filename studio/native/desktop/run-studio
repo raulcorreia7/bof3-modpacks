@@ -9,7 +9,7 @@ here = Path(__file__).resolve().parent
 hint = here / ".tools"
 fallback = here / hint.read_text(encoding="utf-8") if hint.is_file() else here / "tools"
 tools = Path(os.environ.get("BOF3_STUDIO_MODS") or fallback).expanduser().resolve()
-os.environ.update(BOF3_STUDIO_ROOT=str(here.parent), BOF3_STUDIO_MODS=str(tools))
+os.environ.update(BOF3_MODPACKS_ROOT=str(here.parent), BOF3_STUDIO_MODS=str(tools))
 config = here / ".python"
 python = here / config.read_text(encoding="utf-8") if config.is_file() else None
 os.environ.setdefault(

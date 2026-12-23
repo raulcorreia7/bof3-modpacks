@@ -56,7 +56,7 @@ For a separate test root, link the input directories read-only by convention.
 The commands below write only to a new scratch directory.
 
 ```sh
-root="$HOME/bof3-studio"
+root="$HOME/bof3-tools"
 testroot=$(mktemp -d)
 for name in originals editions work frames characters.json enemy-sources.json sources.json; do
   ln -s "$root/$name" "$testroot/$name"

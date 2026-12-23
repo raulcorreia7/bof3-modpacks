@@ -130,7 +130,7 @@ the extracted game data, originals and a Linux Ninja build with
 timelines.
 
 ```sh
-root="$HOME/bof3-studio"
+root="$HOME/bof3-tools"
 scratch=$(mktemp -d)
 python -m studio draw_stream "$root" "$scratch/draw-stream" \
   --casts build/validation/direct-casts/casts --ids 93
@@ -153,7 +153,7 @@ and Dauna battle route. A field or enemy cast also needs the
 `field4x/seed/saves` fixture.
 
 ```sh
-root="$HOME/bof3-studio"
+root="$HOME/bof3-tools"
 scratch=$(mktemp -d)
 mkdir -p "$scratch/casts/images" "$scratch/casts/evidence"
 cp build/validation/casts/index.json "$scratch/casts/"
@@ -191,7 +191,7 @@ checked-in survey and needs only Python, NumPy and Pillow. Existing raw images
 remain available if the archive SHA-256 differs.
 
 ```sh
-root="$HOME/bof3-studio"
+root="$HOME/bof3-tools"
 scratch=$(mktemp -d)
 python -m studio spells "$root" \
   "$root/work/t2-prepared/data/tables/abilities.json" "$scratch/spells"
@@ -318,7 +318,7 @@ running `game.so` without changing the engine or writing battle fields.
 Use a fresh output file and the same USA disc as the cast capture.
 
 ```sh
-python -m studio spell_timing "$HOME/bof3-studio" "$scratch/timing.json" \
+python -m studio spell_timing "$HOME/bof3-tools" "$scratch/timing.json" \
   --build ../enhanced/build/linux-x64 --validation build/validation/direct-casts \
   --catalog build/validation/spells/index.json --jobs 2
 python -m unittest studio.tests.test_spell_timing

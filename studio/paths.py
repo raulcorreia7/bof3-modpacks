@@ -14,7 +14,7 @@ def _configured(name):
 
 
 def studio_root():
-    return _configured("BOF3_STUDIO_ROOT") or Path.home() / "bof3-studio"
+    return _configured("BOF3_MODPACKS_ROOT") or Path.home() / "bof3-tools"
 
 
 def enhanced_root():

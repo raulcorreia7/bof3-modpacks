@@ -1,4 +1,4 @@
-"""Optional live test with MYRIA_BINARY, MYRIA_SEED, BOF3_DISC, BOF3_STUDIO_ROOT.
+"""Optional live test with MYRIA_BINARY, MYRIA_SEED, BOF3_DISC, BOF3_MODPACKS_ROOT.
 
 Use a USA camp slot-one seed directory and an Enhanced build with --shot-present.
 Only disposable copies receive the story, boss and camera setup.
@@ -63,7 +63,7 @@ class CharacterReplayTests(unittest.TestCase):
     @unittest.skipUnless(
         all(
             os.getenv(key)
-            for key in ("MYRIA_BINARY", "MYRIA_SEED", "BOF3_DISC", "BOF3_STUDIO_ROOT")
+            for key in ("MYRIA_BINARY", "MYRIA_SEED", "BOF3_DISC", "BOF3_MODPACKS_ROOT")
         ),
         "requires Enhanced, USA seed, disc and Studio data",
     )
@@ -72,7 +72,7 @@ class CharacterReplayTests(unittest.TestCase):
             work = Path(tmp)
             recipe = {"version": 1, "character": "Myria · #181", "edition": "revamp"}
             file = character_packs.build(
-                Path(os.environ["BOF3_STUDIO_ROOT"]), recipe, work / "actor.zip"
+                Path(os.environ["BOF3_MODPACKS_ROOT"]), recipe, work / "actor.zip"
             )
             with ZipFile(file) as bundle:
                 mods = [p for p in bundle.namelist() if p.startswith("mods/")]
