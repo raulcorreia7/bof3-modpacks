@@ -429,7 +429,7 @@ bright and dark transparency errors.
 | `shape` | One minus the intersection over union of native and reduced silhouettes at alpha ≥128. Opaque textures get zero. Internal shapes rely on the other checks. | 0.10 |
 | `stroke` | Fraction of native signed luma contrast lost on horizontal and vertical steps of at least 32. Reversals incur full loss. It detects softened strokes without testing word recognition. | 0.25 |
 | `excursion` | Mean 4× luma outside the corresponding 3×3 source range. It flags halos and unsupported contrast, but can miss invented detail within the range. | 2 |
-| `grid` | Excess fraction of 4× luma variation crossing native pixel boundaries, above 0.25 and rescaled to 0–1. It flags possible stepping. Hard silhouettes and intentional pixel art also score high. | 0.30 |
+| `grid` | Excess fraction of 4× luma variation crossing native pixel boundaries, above 0.25 and rescaled to 0-1. It flags possible stepping. Hard silhouettes and intentional pixel art also score high. | 0.30 |
 
 Risk is the weighted mean of metric divided by budget. The weights in table
 order are **20/10/25/30/10/5** for lettering, icons and menus,
@@ -565,7 +565,7 @@ The separate actor pack study uses a different set of cells.
 | SPAN | 9.85 | 7.80 | 7.81 | 82.7% | 7.53% |
 
 `change` measures mean absolute luma difference from the nearest reference
-on the 0–255 scale at 4×. Native RGB and chroma error use the reduced image.
+on the 0-255 scale at 4×. Native RGB and chroma error use the reduced image.
 Edge contrast kept is `100 × (1 − stroke)`. It measures how much of a strong
 original transition survives reduction. It cannot tell whether a redrawn
 letter reads correctly. Overshoot (`halo_rate`) counts the fraction of luma

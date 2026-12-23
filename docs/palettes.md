@@ -27,7 +27,7 @@ the working palette. Save JSON or CLUT for a lossless trip through other tools.
 
 ## Interchange
 
-Each source word has red in bits 0–4, green in 5–9, blue in 10–14 and STP in
+Each source word has red in bits 0-4, green in 5-9, blue in 10-14 and STP in
 bit 15. Zero is transparent. `0x8000` is visible black with STP set. The blend
 effect also depends on the drawing command. An RGB value of black alone cannot
 express both states.
@@ -256,7 +256,7 @@ After installing the character extension, a separate pair of isolated Enhanced
 runs loaded 56 Faithful battle and enemy packs with and without the Mage Goo
 overrides above. Both completed 62,000 vblanks with the same seed and image
 timeline. At tick 60,900 the override changed exactly 32 pixels in the
-enemy region (x 964–971, y 552–555 inclusive). The other 16 sampled frames
+enemy region (x 964-971, y 552-555 inclusive). The other 16 sampled frames
 matched. This test included both the previous battle archive and a new enemy
 archive. The screen comparison alone cannot isolate which archive supplied
 that pose.
@@ -271,7 +271,7 @@ the unmodified Faithful edition.
 | Edit | Observed result |
 | --- | --- |
 | FIRST slot 8, index 199, `0xad6b → 0x901e` | 12 keys in one PK4. At tick 58,700 the changed pixels exactly matched six item, one rod and four lure masks in the shop. All 1,216 changed pixels were inside those masks. The other 22 sampled frames matched the base. |
-| WORLD00/AREA001 slot 6, indices 143, 158 and 159 set to `0x7c1f` | 63 keys in eight PK4s. At tick 17,000 the 4,608 changed pixels matched exactly 288 native pixels in actor 11, script section 3, record 5, pose 3. Bounds were x 992–1103 and y 356–503 inclusive. The other 22 sampled frames matched the base. |
+| WORLD00/AREA001 slot 6, indices 143, 158 and 159 set to `0x7c1f` | 63 keys in eight PK4s. At tick 17,000 the 4,608 changed pixels matched exactly 288 native pixels in actor 11, script section 3, record 5, pose 3. Bounds were x 992-1103 and y 356-503 inclusive. The other 22 sampled frames matched the base. |
 | WORLD00/AREA014 slot 6, indices 17, 31, 143, 146, 207, 217, 232, 241, 629, 635, 662 and 670 set to magenta with STP preserved | Negative control. None of the 23 sampled frames changed. Area loading alone does not demonstrate that a specific actor or pose was drawn. |
 
 For a repeatable comparison, replace the launch line above with this run.
