@@ -1,11 +1,16 @@
 """Verify texture groups without game data or a ComfyUI installation."""
 
 import json
+import sys
 import tempfile
 import tomllib
 import unittest
 import zipfile
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from faithful import catalog, collect, existing_keys, pack_group
 from texture_pack import write_rgb_png
@@ -61,3 +66,7 @@ class FaithfulTest(unittest.TestCase):
                     self.assertTrue(seen.isdisjoint(entries))
                     seen.update(entries)
             self.assertEqual(seen, {f"media/render/{p.name}" for p in paths})
+
+
+if __name__ == "__main__":
+    unittest.main()

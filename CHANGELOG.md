@@ -9,27 +9,42 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **For Players**
+- **Localization & Text**
   - Expanded all 13 bundled locale packs (`en`, `pt-PT`, `pt-BR`, `es-ES`, `fr-FR`, `de-DE`,
-    `it-IT`, `pl-PL`, `ru-RU`, `ja-JP`, `ko-KR`, `zh-CN`, `zh-TW`) from 397 to 438 keys, covering
+    `it-IT`, `pl-PL`, `ru-RU`, `ja-JP`, `ko-KR`, `zh-CN`, `zh-TW`) from 397 to 438 UI keys, covering
     area atmospheres, Overdrive scaling, enemy pack scaling, boss scaling modes, touch control
     auto-dimming, the five scaling curves (`Classic`, `Balanced`, `Dynamic`, `Tactical`,
-    `Overdrive`), and the new update menu labels and actions.
-  - Regenerated `.hex` bitmap fallback fonts for Japanese (`435` glyphs), Simplified Chinese (`548`),
-    Korean (`397`), Traditional Chinese (`532`), Russian (`61`), and Polish (`11`) so the new text
-    renders cleanly without missing glyphs.
-- **For Modders**
+    `Overdrive`), and update menu labels and actions.
+  - Added `assets/game_data.toml` (758 entries across characters, masters, areas, vital items,
+    items, weapons, armor, accessories, and abilities) for all 13 locales, bringing each language to
+    1,196 entries while keeping story dialogue user-imported.
+  - Regenerated `.hex` bitmap fallback fonts across UI and game catalogs for Japanese (`549`
+    glyphs), Simplified Chinese (`1,112`), Korean (`614`), Traditional Chinese (`1,118`), Russian
+    (`62`), and Polish (`12`).
+  - Added a pure-stdlib localization coverage chart at `docs/assets/localization_coverage.svg`.
+- **Modding & Packs**
   - Added a starter `locales/game_terms.toml` template for colloquial full-game translations and
-    updated `locales/README.md` with the workflow for importing text from your own regional discs or
-    PC release without bundling copyrighted text.
+    updated `locales/README.md` with the local import workflow for user-supplied regional discs or
+    PC releases without bundling copyrighted text.
 
 ### Changed
 
-- **For Players**
-  - Polished the scaling curve help text across all 13 locales so each formula reads clearly in
-    plain language.
-- **For Developers**
-  - Updated the locale key-count test in `test_locales.py` from 397 to 438.
+- **Localization & Text**
+  - Updated `action.language.help` and polished scaling curve help text across all 13 locales so
+    players see that switching language translates both menus and in-game tables.
+- **Modding & Packs**
+  - Updated `build.py`, `tests/test_locales.py`, and `tests/test_packs.py` to bundle and validate
+    `assets/localizations/<code>/game_data.toml` inside `languages.pk4` and updated the bundle
+    description.
+- **Developer Notes**
+  - Replaced Pillow and fontTools in `tools/locale_font.py` with pure Python stdlib plus
+    `ctypes.CDLL("libfreetype.so.6")`, scanning both `localization.toml` and `game_data.toml`.
+  - Moved all 11 root-level `test_*.py` scripts plus `tools/test_brightmaps.py` and
+    `tools/test_widescreen_hud.py` into `tests/`, and updated `Makefile`, `justfile`, and
+    `.github/workflows/packs.yml` to run `python3 tests/test_packs.py` and
+    `python3 -m unittest discover -s tests`.
+  - Updated the locale key-count checks in `tests/test_locales.py` (438 UI keys and 758 game keys)
+    and fixed a `datetime.UTC` lint in `pack_writer.py`.
 
 ## [0.4.0] - 2026-12-23
 

@@ -4,7 +4,7 @@ import os
 import subprocess
 import time
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 
@@ -31,10 +31,17 @@ def _zip_date_time() -> tuple[int, int, int, int, int, int]:
             seconds = None
     if seconds is None:
         seconds = int(time.time())
-    moment = datetime.fromtimestamp(seconds, tz=timezone.utc)
+    moment = datetime.fromtimestamp(seconds, tz=UTC)
     if moment.year < 1980:
         moment = moment.replace(year=1980, month=1, day=1, hour=0, minute=0, second=0)
-    return (moment.year, moment.month, moment.day, moment.hour, moment.minute, moment.second)
+    return (
+        moment.year,
+        moment.month,
+        moment.day,
+        moment.hour,
+        moment.minute,
+        moment.second,
+    )
 
 
 _STORED_SUFFIXES = (

@@ -1,9 +1,15 @@
 """Replay shared Enhanced hooks in Luau with isolated per-pack state."""
 
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 from build import ROOT, SCRIPT_PACKS
 
@@ -64,6 +70,7 @@ def replay(steps):
         subprocess.run(["luau", program], check=True)
 
 
+@unittest.skipUnless(shutil.which("luau"), "luau CLI not installed")
 class GameplayTests(unittest.TestCase):
     def test_rewards_and_omens(self):
         replay("""
