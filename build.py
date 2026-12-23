@@ -11,6 +11,7 @@ from pathlib import Path, PurePosixPath
 from pack_writer import write_pack
 
 ROOT = Path(__file__).resolve().parent
+_PACK_WRITER_BYTES = (ROOT / "pack_writer.py").read_bytes()
 STAMP_FILE = ".build-stamp.json"
 STAMP_VERSION = 1
 LOCALIZATION = "assets/localization.toml"
@@ -213,7 +214,7 @@ def _sha256_file(path: Path) -> str:
 def _pack_digest(filename: str, entries: dict[str, bytes]) -> str:
     digest = hashlib.sha256()
     digest.update(f"{STAMP_VERSION}\0{filename}\0".encode())
-    digest.update((ROOT / "pack_writer.py").read_bytes())
+    digest.update(_PACK_WRITER_BYTES)
     digest.update(b"\0")
     for path in sorted(entries):
         data = entries[path]
@@ -265,9 +266,14 @@ def _unchanged(pack: Path, digest: str, record: dict) -> bool:
     if record.get("digest") != digest:
         return False
     try:
-        return record.get("size") == pack.stat().st_size and record.get(
-            "output_sha256"
-        ) == _sha256_file(pack)
+        st = pack.stat()
+        if record.get("size") != st.st_size:
+            return False
+        if record.get("mtime_ns") == st.st_mtime_ns and isinstance(
+            record.get("output_sha256"), str
+        ):
+            return True
+        return record.get("output_sha256") == _sha256_file(pack)
     except OSError:
         return False
 
@@ -288,10 +294,12 @@ def _build_pack(
     if not force and record is not None and _unchanged(pack, digest, record):
         return pack, None
     _write_entries(output, filename, entries, announce=False)
+    st = pack.stat()
     return pack, {
         "digest": digest,
         "output_sha256": _sha256_file(pack),
-        "size": pack.stat().st_size,
+        "size": st.st_size,
+        "mtime_ns": st.st_mtime_ns,
     }
 
 
