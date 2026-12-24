@@ -1,4 +1,4 @@
-# Breath of Fire III Enhanced packs and Studio
+# Breath of Fire III Enhanced mod pack sources
 
 **BOF3 projects:**
 [Decompilation](https://github.com/raulcorreia7/bof3-decomp) ·
@@ -12,51 +12,57 @@
 [Wiki](https://github.com/raulcorreia7/bof3-wiki) ·
 [Status](https://github.com/raulcorreia7/bof3-status)
 
+Source and build tree for the optional `.pk4` packs of *Breath of Fire III* Enhanced: 13 menu
+languages, brightmaps and the widescreen HUD. It also holds the tools for making your own texture,
+movie and mod packs. Classic does not load packs.
+
+**No game data is included.** Bring your own US PlayStation disc image (`SLUS-00422`). This
+independent fan project has no affiliation with or endorsement from Capcom. *Breath of Fire* is a
+Capcom trademark.
+
+## Quick start
+
+1. Download `languages.pk4`, `brightmaps.pk4` or `widescreen-hud.pk4` from the
+   [latest release](https://github.com/raulcorreia7/bof3-modpacks/releases/latest) and check them
+   against `SHA256SUMS.txt`. Enhanced releases already include `languages/languages.pk4`; download
+   it again only to get a newer build.
+2. Copy the `.pk4` files into the `mods/` folder beside `bof3-enhanced`. Put `languages.pk4` in a
+   `languages/` folder instead. Leave the archives packed; do not unzip them.
+3. Start Enhanced and enable the packs under **Gameplay → Mods**. Pick a menu language under
+   **Gameplay → Language**.
+
+To update or remove a pack, disable it in **Gameplay → Mods**, close Enhanced, replace or delete
+the file, and start Enhanced again.
+
+Enhanced's built-in mod store reads its catalog from the
+[bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases), which also carry the
+script packs. [Changelog](CHANGELOG.md)
+
+## What is here
+
+| Source                                                | What it holds                                                                                                                                  |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Overlay languages](locales/README.md)                | 13 catalogs with 494 menu strings and 758 game-data entries each, plus regional fonts where needed                                              |
+| [Brightmaps](packs/brightmaps/README.md)              | 13 declarative `schema = 1` rule files for lighting, a legacy-to-modern `mapping.toml`, and `tools/generate_brightmaps.py`                      |
+| [Widescreen UI and HUD](packs/widescreen-hud/README.md) | `schema = 1` layouts from `4:3` to `32:9`, the Azure Brass Classic theme, and 9-slice UI skins from `tools/generate_widescreen_hud.py`         |
+| [Faithful base 4×](docs/faithful.md)                  | 122 selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports                                   |
+| Texture pack builder (`texture_pack.py`)              | Turns `--dump-textures` captures and upscaled PNGs into selectable texture `.pk4` packs                                                         |
+| [Opening movie pack](docs/opening-movie.md)           | `opening_pack.py` packs your own 60fps MPEG-1 opening into an optional `.pk4`; no video data is stored or bundled                               |
+| [Artist workflow](docs/artist-workflow.md)            | A zero-code guide: Studio, ComfyUI or chaiNNer, `tools/modernize_assets.py` for PBR companions, `--dev-mode` previews, and sharing `.pk4` files |
+| [Catalog tooling](docs/hosting-a-catalog.md)          | `catalog.py` packs mods, writes `schema = 1` `catalog.toml` files, and validates HTTPS, SFTP, `file://`, loopback and relative catalogs         |
+| [Example mods](examples/README.md)                    | Minimal templates (`hello-toast`, `clean-profile`), kept apart from the official `packs/`                                                       |
+
 [BOF3 Studio](docs/studio.md) is a Rust editor for desktop and browser.
-[Create a project](docs/pipeline.md) from your own USA disc. Inspect raw
-files, edit working copies, compare them with the original and choose
-individual assets or whole packs for Enhanced.
-
-The repository also builds 13 menu languages and two declarative `schema = 1` data packs
-(`brightmaps.pk4` and `widescreen-hud.pk4`), plus custom texture replacement tooling.
-`build.py` produces `languages.pk4`, `brightmaps.pk4`, and `widescreen-hud.pk4`.
-
-**No game data is included.** This independent fan project has no affiliation
-with or endorsement from Capcom. *Breath of Fire* is a Capcom trademark.
-
-[Enhanced desktop releases](https://github.com/raulcorreia7/bof3-downloads/releases) ·
-[Mod Packs releases](https://github.com/raulcorreia7/bof3-mods/releases) ·
-[Changelog](CHANGELOG.md)
-
-This repository is the pack source and build tree. Published pack archives and the public
-`catalog.toml` live in the [bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases);
-legacy preview tags and the `v0.3.0` source tag here are kept for history.
-
-The [full pipeline](docs/pipeline.md) prepares 20 interchangeable 4× editions.
-A complete USA build has 236 texture archives and three display presets per
-edition. [Mix & play](docs/play.md) can narrow that selection to the exact
-keys behind a character, map or spell. See [the editor guide](docs/studio.md)
-for the shared workspace, hot reload and local network access.
-
-## Packs
-
-| Source                                    | What it holds                                                                                                                                                |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Overlay languages](locales/README.md)    | 13 catalogs in Gameplay -> Language, with regional fonts where needed                                                                                        |
-| [Faithful base 4×](docs/faithful.md)      | 122 independently selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports                                  |
-| Texture pack builder (`texture_pack.py`)  | Tooling to turn custom `--dump-textures` captures and upscaled PNGs into selectable texture `.pk4` packs                                                    |
-| [Opening movie pack](docs/opening-movie.md) | `opening_pack.py` packages user-supplied 60fps MPEG-1 opening streams into an optional `movie = true` `.pk4` (no video data stored or bundled)              |
-| [Brightmaps](packs/brightmaps/README.md) | 13 declarative `schema = 1` spectral brightmap rule files, legacy-to-modern `mapping.toml`, and `tools/generate_brightmaps.py` (`--all-categories` for `_e`, `_n`, `_orm`, and JSON report; enabled by default) |
-| [Widescreen UI & HUD](packs/widescreen-hud/README.md) | Default-enabled `schema = 1` `WidescreenHUDLayout` profiles (`4:3` to `32:9`), Azure Brass Classic theme palette, and deterministic 9-slice RGBA UI skins built by `tools/generate_widescreen_hud.py` |
-| [Artist workflow](docs/artist-workflow.md) | Zero-code guide: BOF3 Studio, ComfyUI/chaiNNer, `tools/modernize_assets.py` companion PBR generator, `tools/generate_brightmaps.py` brightmaps, `--dev-mode` preview, and `.pk4` sharing |
-| [Catalog tooling](docs/hosting-a-catalog.md) | `catalog.py` packs mods, generates schema 1 `catalog.toml` files, and validates HTTPS, SFTP, `file://`, loopback HTTP, or relative catalogs                |
-| [Example mods](examples/README.md)          | Minimal template mods (`hello-toast`, `clean-profile`), kept separate from official `packs/` and catalog tooling                                           |
-
-The language packs ship 494 UI strings and 758 game-data entries per locale across all 13 languages.
+[Create a project](docs/pipeline.md) from your own USA disc, inspect raw files, edit working copies,
+compare them with the original, and export individual assets or whole packs. The
+[full pipeline](docs/pipeline.md) prepares 20 interchangeable 4× editions; a complete USA build has
+236 texture archives and three display presets per edition. [Mix and play](docs/play.md) narrows
+that to the exact keys behind a character, map or spell.
 
 ## Build
 
-Python 3.11 or newer builds the bundles and script packs and runs the checks:
+Python 3.11 or newer builds `languages.pk4`, `brightmaps.pk4` and `widescreen-hud.pk4` and runs the
+checks:
 
 ```sh
 python3 build.py dist
@@ -66,11 +72,10 @@ python3 -m unittest discover -s tests
 
 [Build and verify the packs](docs/building.md) explains each check.
 
-## 4x texture packs
+## Make a 4× texture pack
 
-[Faithful pack guide](docs/faithful.md) covers independent ComfyUI packs and the optional 4× preset.
-
-`texture_pack.py` prepares and packs selectable Enhanced texture mods. Capture the original
+The [Faithful pack guide](docs/faithful.md) covers independent ComfyUI packs and the optional 4×
+preset. `texture_pack.py` prepares and packs selectable Enhanced texture mods. Capture the original
 textures with `bof3-enhanced --dump-textures DIR --set video.texture_scale=4x --set
 video.texture_policy=all` (those `video.*` names are Enhanced's CLI setting IDs), then:
 
