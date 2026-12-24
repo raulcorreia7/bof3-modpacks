@@ -7,6 +7,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Documentation**
+  - Rewrote the `README.md` opening around a three-step quick start, listed only the three packs
+    this repository now builds (`languages.pk4`, `brightmaps.pk4`, `widescreen-hud.pk4`), and
+    removed the outdated notes about script packs, the old 397-string language catalog, and
+    publishing only through `bof3-mods`.
+
 ## [0.6.1] - 2026-12-23
 
 ### Changed
