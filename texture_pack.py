@@ -46,6 +46,30 @@ chroma_smooth = true
 """
 
 
+def write_texture_set(
+    output: Path, mod_id: str, name: str, author: str, files: dict[str, bytes]
+) -> None:
+    """Write one deterministic, profile-free texture ZIP for the selectable catalog."""
+    manifest = (
+        "schema = 1\n"
+        f"id = {json.dumps(mod_id)}\n"
+        f"name = {json.dumps(name)}\n"
+        f"author = {json.dumps(author)}\n"
+        'version = "1.0.0"\ncategory = "textures"\n'
+        "textures = true\ndefault_enabled = true\n"
+    ).encode()
+    if not files or any(
+        not key.startswith("media/") or ".." in key.split("/") or "\\" in key
+        for key in files
+    ):
+        raise ValueError("Expected relative media paths")
+    if len(files) >= 1000 or len(manifest) + sum(map(len, files.values())) > 64 << 20:
+        raise ValueError(
+            "Texture set exceeds the 1000-entry or 64 MiB texture loader limit"
+        )
+    write_pack(output, {"mod.toml": manifest, **files})
+
+
 def capture_key(width: int, height: int, pixels: bytes) -> str:
     """Enhanced identifies the native RGBA words, including the PS1 blend bit."""
     digest = 14695981039346656037

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from texture_pack import main, padded_pixels, write_rgb_png
+from texture_pack import main, padded_pixels, write_rgb_png, write_texture_set
 
 
 def capture(
@@ -23,6 +23,19 @@ def capture(
 
 
 class TexturePackTest(unittest.TestCase):
+    def test_selectable_texture_set_includes_manifest_in_limit(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "tiles.zip"
+            files = {f"media/render/1x1-{n:016x}.rgba": bytes(64) for n in range(999)}
+            write_texture_set(out, "tiles", "Tiles", "Test", files)
+            with zipfile.ZipFile(out) as archive:
+                manifest = tomllib.loads(archive.read("mod.toml").decode())
+                self.assertTrue(manifest["textures"] and manifest["default_enabled"])
+                self.assertEqual(len(archive.infolist()), 1000)
+            files["media/materials/render.toml"] = b"schema = 1"
+            with self.assertRaisesRegex(ValueError, "1000-entry"):
+                write_texture_set(out, "tiles", "Tiles", "Test", files)
+
     def test_padding_uses_row_major_ties_across_both_axes(self):
         def nearest(colors, seeds, width, i):
             if not seeds:
