@@ -9,6 +9,7 @@
 [Player](https://github.com/raulcorreia7/bof3-player) ·
 [Mod packs](https://github.com/raulcorreia7/bof3-modpacks) ·
 [Mod releases](https://github.com/raulcorreia7/bof3-mods) ·
+[Previews](https://raulcorreia7.github.io/bof3-previews/) ·
 [Wiki](https://github.com/raulcorreia7/bof3-wiki) ·
 [Status](https://github.com/raulcorreia7/bof3-status)
 
@@ -20,23 +21,21 @@ movie and mod packs. Classic does not load packs.
 independent fan project has no affiliation with or endorsement from Capcom. *Breath of Fire* is a
 Capcom trademark.
 
-## Quick start
+## 30-second quick install
 
-1. Download `languages.pk4`, `brightmaps.pk4` or `widescreen-hud.pk4` from the
-   [latest release](https://github.com/raulcorreia7/bof3-modpacks/releases/latest) and check them
-   against `SHA256SUMS.txt`. Enhanced releases already include `languages/languages.pk4`; download
-   it again only to get a newer build.
-2. Copy the `.pk4` files into the `mods/` folder beside `bof3-enhanced`. Put `languages.pk4` in a
-   `languages/` folder instead. Leave the archives packed; do not unzip them.
-3. Start Enhanced and enable the packs under **Gameplay → Mods**. Pick a menu language under
-   **Gameplay → Language**.
+- **Option 1 (Easiest: In-game mod store):** Open **Gameplay → Mods → Browse** in *Breath of
+  Fire III* Enhanced. It loads `catalog.toml` from
+  [bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases/latest) automatically for
+  one-click install.
+- **Option 2 (One-folder manual install):** Download the `.pk4` files you want from
+  [bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases/latest), verify them
+  against `SHA256SUMS.txt`, and copy them into the `mods/` folder beside `bof3-enhanced`. Leave
+  archives packed; do not unzip them. Enhanced already includes `languages/languages.pk4`; download
+  it again only for a newer build, and place it in `languages/` instead of `mods/`. Enable packs
+  under **Gameplay → Mods** and choose a language under **Gameplay → Language**.
 
 To update or remove a pack, disable it in **Gameplay → Mods**, close Enhanced, replace or delete
-the file, and start Enhanced again.
-
-Enhanced's built-in mod store reads its catalog from the
-[bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases), which also carry the
-script packs. [Changelog](CHANGELOG.md)
+the file, and start Enhanced again. [Changelog](CHANGELOG.md)
 
 ## What is here
 
@@ -108,7 +107,7 @@ without being merged. That repository is unaffiliated with this project.
 
 ## License
 
-CC0-1.0; see [LICENSE](LICENSE). Language packs with extra glyphs carry their font licenses
-(SIL Open Font License) in `assets/FONT-LICENSE.txt`.
+MIT + NO CLAUDE License (MITNC-1.0); see [LICENSE](LICENSE). Language packs with extra glyphs
+carry their font licenses (SIL Open Font License) in `assets/FONT-LICENSE.txt`.
 
 [Contributor workflow and engineering rules](CONTRIBUTING.md) · [Agent guide](AGENTS.md)

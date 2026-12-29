@@ -72,6 +72,31 @@ class CatalogToolingTests(unittest.TestCase):
             bad.write_text(bad_text, encoding="utf-8")
             self.assertTrue(validate_catalog(bad, packs_dir=out))
 
+    def test_default_enabled_propagates_and_validates(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            src = root / "bright-demo"
+            src.mkdir()
+            (src / "mod.toml").write_text(
+                'schema = 1\nid = "bright-demo"\nname = "Bright Demo"\n'
+                'version = "1.0.0"\ncategory = "brightmaps"\ndefault_enabled = true\n',
+                encoding="utf-8",
+            )
+            out = root / "dist"
+            pack_directory(src, out / "bright-demo.pk4")
+            text = generate_catalog(out, relative=True)
+            self.assertIn("default_enabled = true\n", text)
+            cat = out / "catalog.toml"
+            cat.write_text(text, encoding="utf-8")
+            self.assertEqual(validate_catalog(cat, packs_dir=out), [])
+
+            bad = out / "bad.toml"
+            bad.write_text(
+                text.replace("default_enabled = true", 'default_enabled = "yes"'),
+                encoding="utf-8",
+            )
+            self.assertTrue(validate_catalog(bad, packs_dir=out))
+
 
 if __name__ == "__main__":
     unittest.main()
