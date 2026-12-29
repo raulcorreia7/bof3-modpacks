@@ -1,4 +1,6 @@
-# Brightmaps
+# Brightmaps & Lighting Rules
+
+**Category:** `brightmaps` · **Tags:** `lighting`, `emissive`, `hdr`, `default-enabled` · **Preview:** [Radiance Bleed Fix](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=radiance-bleed) · [Cinematic Atmosphere](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=cinematic-atmosphere)
 
 Pure declarative `schema = 1` brightmap rules and legacy-to-modern full-lighting mappings. Zero
 copyrighted retail data, textures, or videos are included.

@@ -1,5 +1,7 @@
 # Optional 60fps opening movie pack
 
+**Category:** `movie` · **Tags:** `opening`, `60fps`, `mpeg1`, `restart-required` · **Preview:** [Preview Gallery](https://raulcorreia7.github.io/bof3-previews/)
+
 Enhanced desktop and Android release archives never bundle opening movie videos. Users who want
 60fps playback can install an optional `opening-60fps.pk4` pack through **Gameplay → Mods → Browse**
 (published in [bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases/latest)) or drop

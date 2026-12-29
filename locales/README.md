@@ -1,5 +1,7 @@
 # Overlay and game languages
 
+**Category:** `language` · **Tags:** `localization`, `fonts`, `13-locales` · **Preview:** [BOF3 Modern Font & UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=modern-font)
+
 Choose **Gameplay > Language** in the Enhanced menu. **Auto** follows your system language and
 region. Install the optional bundle of 13 catalogs as `languages/languages.pk4` beside the Enhanced
 executable. A `localization.toml` or modular `localization/` folder beside your settings file
