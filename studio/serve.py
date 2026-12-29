@@ -13,8 +13,10 @@ import json
 import os
 import re
 import shutil
+import socket
 import ssl
 import subprocess
+import sys
 import tempfile
 import time
 from contextlib import ExitStack, nullcontext
@@ -130,6 +132,20 @@ def bind_address(value):
     if not any(address in network for network in NETWORKS):
         raise argparse.ArgumentTypeError("Choose loopback or a private LAN address")
     return str(address)
+
+
+def lan_address():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        try:
+            probe.connect(("192.0.2.1", 9))
+            address = probe.getsockname()[0]
+        except OSError:
+            return None
+    try:
+        ip = ipaddress.IPv4Address(address)
+    except ValueError:
+        return None
+    return address if any(ip in network for network in NETWORKS[1:]) else None
 
 
 def checked_file(root, path):
@@ -782,6 +798,11 @@ def main(argv=None):
         help="Private IPv4 exposes downloadable assets to anyone on the trusted LAN",
     )
     parser.add_argument(
+        "--lan",
+        action="store_true",
+        help="Also bind the detected private LAN IPv4 address over HTTPS",
+    )
+    parser.add_argument(
         "--cert",
         type=Path,
         help="Use this PEM certificate chain for HTTPS instead of a local self-signed one",
@@ -801,7 +822,20 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if (args.cert is None) != (args.key is None):
         parser.error("Use --cert and --key together")
-    hosts = list(dict.fromkeys(args.bind or ["127.0.0.1"]))
+    if args.bind:
+        hosts = list(dict.fromkeys(args.bind))
+    elif args.lan:
+        hosts = ["127.0.0.1"]
+        lan = lan_address()
+        if lan:
+            hosts.append(lan)
+        else:
+            print(
+                "No private LAN address found; serving loopback only.",
+                file=sys.stderr,
+            )
+    else:
+        hosts = ["127.0.0.1"]
     root = args.root.expanduser().resolve()
     stop = Event()
     try:
