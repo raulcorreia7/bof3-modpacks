@@ -2,7 +2,8 @@
 
 Enhanced desktop and Android release archives never bundle opening movie videos. Users who want
 60fps playback can install an optional `opening-60fps.pk4` pack through **Gameplay → Mods → Browse**
-(once published to `bof3-mods`) or drop it into `mods/`.
+(published in [bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases/latest)) or drop
+it into `mods/`.
 
 ## Packaging a local stream
 

@@ -142,6 +142,8 @@ def _read_pack_metadata(path: Path) -> dict:
         value = manifest.get(key)
         if isinstance(value, str) and value:
             entry[key] = value
+    if manifest.get("default_enabled") is True:
+        entry["default_enabled"] = True
     if manifest.get("movie") is True or entry.get("category") == "movie":
         entry["restart_required"] = True
     return entry
@@ -190,6 +192,8 @@ def generate_catalog(
             if key in meta:
                 lines.append(f"{key} = {_toml_string(str(meta[key]))}")
         lines.append("schema = 1")
+        if meta.get("default_enabled") is True:
+            lines.append("default_enabled = true")
         if meta.get("restart_required") is True:
             lines.append("restart_required = true")
         lines.extend(
@@ -240,6 +244,10 @@ def validate_catalog(catalog_path: Path, packs_dir: Path | None = None) -> list[
         size = entry.get("bytes")
         if type(size) is not int or size <= 0 or size > MAX_PACK_BYTES:
             errors.append(f"{pack_id}: invalid byte size {size!r}")
+        if "default_enabled" in entry and not isinstance(
+            entry["default_enabled"], bool
+        ):
+            errors.append(f"{pack_id}: default_enabled must be a boolean")
         if packs_dir is not None and isinstance(url, str) and "://" not in url:
             candidate = packs_dir / url
             if not candidate.is_file():
