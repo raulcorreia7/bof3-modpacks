@@ -41,3 +41,25 @@ shared `main` or `enhanced` checkout as a workspace.
   `mod.toml`); general selectable packs are capped at 256 MiB and 1,024 entries; `themes.pk4` is
   retired from builds. Publishing rebuilt `schema = 1` packs must be coordinated with the
   matching Enhanced release.
+
+## Craft, separation of concerns, and verification
+
+- **Separation of concerns:** `bof3-status` owns decompilation progress only; `bof3-previews` owns
+  visual previews (`Shorts`, `Matrix`, `Tracks`, `<1.5 MB` silent `+faststart` H.264 shorts,
+  shareable URLs, and one-click in-game repro snippets).
+- **Library-first, zero sprawl:** Reuse Python stdlib, `ruff`, `stylua`, `Makefile`, and existing
+  pack builders instead of adding standalone wrapper scripts. Delete dead wrappers, duplicate tests,
+  and bloat when touching an area.
+- **Shift-left verification:** Turn every escaped pack, manifest, locale, or schema defect into a
+  permanent regression test. Run `make format CHECK=1`, `make lint`, and `make check` (reproducible
+  dual-build packs and full tests) before pushing, and report caveats honestly.
+- **Prose and commit hygiene:** Omit AI co-author trailers, em/en dashes, spaced double-hyphen
+  separators, and private repo or runner names.
+- **Visual, asset, and UI PR evidence:** Every PR touching visuals, shaders, lighting, shadows,
+  water, particles, assets, or native UI must use `## Summary` / `## Visual Proof` /
+  `## Verification`, publish allowlisted visual proof to `raulcorreia7/bof3-previews` (never
+  `bof3-status`) with HTTP-200 verified raw URLs in the PR body, include before/after lossless WebP
+  comparisons (with 2x crops and shareable track links), cover setting/aspect/quality permutations
+  (`4:3`, `16:10`, `16:9`, `21:9`/`4:1`, presets, Vanilla 0-LSB control checks), and include
+  silent looping MP4/GIF shorts (`<= 1.5 MB`, `-an -movflags +faststart`) for animated, motion,
+  water, battle, or UI-feel changes.
