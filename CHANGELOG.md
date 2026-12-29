@@ -14,6 +14,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     this repository now builds (`languages.pk4`, `brightmaps.pk4`, `widescreen-hud.pk4`), and
     removed the outdated notes about script packs, the old 397-string language catalog, and
     publishing only through `bof3-mods`.
+  - Fixed the one-command install block for macOS (default mods path and `shasum`) and stopped
+    writing `SHA256SUMS.txt` into the mods folder. Tightened the pack catalog intro.
 
 ## [0.6.1] - 2026-12-23
 
