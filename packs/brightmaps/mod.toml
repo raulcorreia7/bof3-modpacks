@@ -1,10 +1,10 @@
 schema = 1
 id = "brightmaps"
-name = "Brightmaps"
+name = "Brightmaps & Lighting Rules"
 version = "1.0.0"
 author = "BOF3"
 category = "brightmaps"
-description = "Declarative spectral brightmap rules and legacy-to-modern lighting mappings."
+description = "Emissive glow rules and lighting mappings for crystals, flames, spells, and consoles (UI safe)."
 default_enabled = true
 brightmaps = "brightmaps.toml"
 mapping = "mapping.toml"

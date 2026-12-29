@@ -21,35 +21,66 @@ movie and mod packs. Classic does not load packs.
 independent fan project has no affiliation with or endorsement from Capcom. *Breath of Fire* is a
 Capcom trademark.
 
-## 30-second quick install
+## Install mods
 
-- **Option 1 (Easiest: In-game mod store):** Open **Gameplay → Mods → Browse** in *Breath of
-  Fire III* Enhanced. It loads `catalog.toml` from
-  [bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases/latest) automatically for
-  one-click install.
-- **Option 2 (One-folder manual install):** Download the `.pk4` files you want from
-  [bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases/latest), verify them
-  against `SHA256SUMS.txt`, and copy them into the `mods/` folder beside `bof3-enhanced`. Leave
-  archives packed; do not unzip them. Enhanced already includes `languages/languages.pk4`; download
-  it again only for a newer build, and place it in `languages/` instead of `mods/`. Enable packs
-  under **Gameplay → Mods** and choose a language under **Gameplay → Language**.
+### 1-click in-game install
+
+Open **Gameplay → Mods → Browse** in *Breath of Fire III* Enhanced. It reads `catalog.toml` from
+[bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases/latest) automatically for
+one-click download, SHA-256 verification, and install.
+
+### 1-command CLI or drag-and-drop install
+
+Copy `.pk4` or `.zip` archives straight into your Enhanced `mods/` folder without unzipping them:
+
+| Platform | Default `mods/` folder |
+| --- | --- |
+| Linux / Steam Deck | `~/.local/share/bof3-port/mods/` |
+| Windows | `%APPDATA%\bof3-port\mods\` |
+| macOS | `~/Library/Application Support/bof3-port/mods/` |
+| Portable (any OS, with `portable.txt`) | `<install-dir>/mods/` |
+
+On Linux, Steam Deck, or macOS, fetch and verify the two default-on packs in one command:
+
+```sh
+MODS="$HOME/.local/share/bof3-port/mods"
+mkdir -p "$MODS" && cd "$MODS" && \
+  for f in brightmaps.pk4 widescreen-hud.pk4 SHA256SUMS.txt; do \
+    curl -fsSLO "https://github.com/raulcorreia7/bof3-mods/releases/latest/download/$f"; \
+  done && \
+  grep -E " (brightmaps|widescreen-hud)\.pk4$" SHA256SUMS.txt | sha256sum -c -
+```
+
+Enable installed packs under **Gameplay → Mods**. Enhanced already bundles
+`languages/languages.pk4`; download it again only for a newer build and place it in `languages/`
+beside `bof3-enhanced`, then pick a language under **Gameplay → Language**.
 
 To update or remove a pack, disable it in **Gameplay → Mods**, close Enhanced, replace or delete
-the file, and start Enhanced again. [Changelog](CHANGELOG.md)
+the archive, and start Enhanced again. [Changelog](CHANGELOG.md)
 
-## What is here
+## Pack catalog
 
-| Source                                                | What it holds                                                                                                                                  |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Overlay languages](locales/README.md)                | 13 catalogs with 494 menu strings and 758 game-data entries each, plus regional fonts where needed                                              |
-| [Brightmaps](packs/brightmaps/README.md)              | 13 declarative `schema = 1` rule files for lighting, a legacy-to-modern `mapping.toml`, and `tools/generate_brightmaps.py`                      |
-| [Widescreen UI and HUD](packs/widescreen-hud/README.md) | `schema = 1` layouts from `4:3` to `32:9`, the Azure Brass Classic theme, and 9-slice UI skins from `tools/generate_widescreen_hud.py`         |
-| [Faithful base 4×](docs/faithful.md)                  | 122 selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports                                   |
-| Texture pack builder (`texture_pack.py`)              | Turns `--dump-textures` captures and upscaled PNGs into selectable texture `.pk4` packs                                                         |
-| [Opening movie pack](docs/opening-movie.md)           | `opening_pack.py` packs your own 60fps MPEG-1 opening into an optional `.pk4`; no video data is stored or bundled                               |
-| [Artist workflow](docs/artist-workflow.md)            | A zero-code guide: Studio, ComfyUI or chaiNNer, `tools/modernize_assets.py` for PBR companions, `--dev-mode` previews, and sharing `.pk4` files |
-| [Catalog tooling](docs/hosting-a-catalog.md)          | `catalog.py` packs mods, writes `schema = 1` `catalog.toml` files, and validates HTTPS, SFTP, `file://`, loopback and relative catalogs         |
-| [Example mods](examples/README.md)                    | Minimal templates (`hello-toast`, `clean-profile`), kept apart from the official `packs/`                                                       |
+Every pack uses unified base schema `1`. Live comparisons live in the
+[BOF3 Previews gallery](https://raulcorreia7.github.io/bof3-previews/).
+
+| Pack | Archive | Category & tags | Benefit | Default | Preview |
+| --- | --- | --- | --- | --- | --- |
+| [Menu & Game Languages](locales/README.md) | `languages.pk4` | `language` · `localization`, `fonts`, `13-locales` | 13 menu and game-data languages (494 UI strings, 758 game entries each) with regional bitmap fonts | Bundled | [Modern Font & UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=modern-font) |
+| [Brightmaps & Lighting Rules](packs/brightmaps/README.md) | `brightmaps.pk4` | `brightmaps` · `lighting`, `emissive`, `hdr` | 13 declarative rule files and lighting mappings for crystals, flames, spells, and consoles (UI safe) | Enabled | [Radiance Bleed Fix](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=radiance-bleed) |
+| [Widescreen UI & HUD](packs/widescreen-hud/README.md) | `widescreen-hud.pk4` | `ui` · `hud`, `widescreen`, `theme` | Hor+ HUD layouts from `4:3` to `32:9`, safe zones, and azure-brass 9-slice UI skins | Enabled | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) |
+| [Opening Movie 60fps](docs/opening-movie.md) | `opening-60fps.pk4` | `movie` · `opening`, `60fps`, `mpeg1` | Packages your own 720p, 1080p, or 1440p MPEG-1 opening stream (no video stored here; restart required) | Optional | [Gallery](https://raulcorreia7.github.io/bof3-previews/) |
+| [Hello Toast](examples/README.md) | `hello-toast` | `example` · `script`, `luau` | Starter Luau script mod that shows a toast notification when battle starts | Template | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) |
+| [Clean Profile](examples/README.md) | `clean-profile` | `example` · `profile`, `display` | Starter `schema_version = 1` display profile setting 2x resolution and sharp bilinear scaling | Template | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) |
+
+## Tools and docs
+
+| Source | What it holds |
+| --- | --- |
+| [Faithful base 4×](docs/faithful.md) | 122 selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports |
+| Texture pack builder (`texture_pack.py`) | Turns `--dump-textures` captures and upscaled PNGs into selectable texture `.pk4` or `.zip` packs |
+| [Artist workflow](docs/artist-workflow.md) | Zero-code guide: Studio, ComfyUI or chaiNNer, `tools/modernize_assets.py` for PBR companions, `--dev-mode` previews, and sharing packs |
+| [Catalog tooling](docs/hosting-a-catalog.md) | `catalog.py` packs mods, writes `schema = 1` `catalog.toml` files, and validates HTTPS, SFTP, `file://`, loopback, and relative catalogs |
+| [Example mods](examples/README.md) | Minimal templates (`hello-toast`, `clean-profile`), kept separate from official `packs/` |
 
 [BOF3 Studio](docs/studio.md) is a Rust editor for desktop and browser.
 [Create a project](docs/pipeline.md) from your own USA disc, inspect raw files, edit working copies,

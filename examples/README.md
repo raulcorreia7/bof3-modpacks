@@ -1,5 +1,7 @@
 # Example mods
 
+**Category:** `example` · **Tags:** `template`, `luau`, `profile` · **Preview:** [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui)
+
 These sample packs live in `examples/`, separate from the official packs in `packs/` and from the
 catalog tooling in `catalog.py`. Use them as templates for your own mods and custom catalogs.
 

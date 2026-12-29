@@ -56,7 +56,7 @@ LOCALE_NAMES = {
     "locale-ko-kr": "Hangugeo",
 }
 PACKS = {
-    "languages": ("Languages", BUNDLE_FILE),
+    "languages": ("Menu & Game Languages", BUNDLE_FILE),
 }
 DATA_PACKS = ("brightmaps", "widescreen-hud")
 DATA_PACK_INDEXES = {
@@ -65,7 +65,7 @@ DATA_PACK_INDEXES = {
 }
 
 DESCRIPTIONS = {
-    "languages": "Menu and game languages: EN, PT, DE, FR, IT, ES, RU, PL, JA, ZH, KO.",
+    "languages": "13 menu and game-data languages with regional fonts (EN, PT, DE, FR, IT, ES, RU, PL, JA, ZH, KO).",
 }
 
 
