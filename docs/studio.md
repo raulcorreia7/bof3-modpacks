@@ -69,9 +69,9 @@ disables WebGPU by default: set `dom.webgpu.enabled` (and
 python3 -m studio serve --root "$ROOT" --bind 127.0.0.1 --bind "$LAN_IP" --watch
 ```
 
-From the checkout, `./serve.py` runs the same server on `127.0.0.1` and the
-detected private LAN address with HTTPS, using `$BOF3_MODPACKS_ROOT` or
-`~/bof3-tools`. Pass extra options such as `--watch`, `--port` or `--bind`.
+Pass `--lan` to `python3 -m studio serve --root "$ROOT" --lan` to bind
+`127.0.0.1` and the detected private LAN address with HTTPS automatically
+(along with extra options such as `--watch` or `--port`).
 
 WebGPU draws Studio in the browser and needs a secure context: loopback
 works over HTTP, while LAN addresses are served over HTTPS automatically.
