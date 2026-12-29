@@ -10,14 +10,18 @@
   <link rel="preload" href="/app/studio_bg.wasm" as="fetch" crossorigin>
   <style>
     * {box-sizing:border-box}
-    body {margin:0;background:#141417;color:#f0eff5;font:15px/1.5 system-ui,sans-serif}
-    main {position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px}
+    html,body {margin:0;min-height:100dvh;overflow-x:clip;touch-action:pan-y}
+    body {background:#141417;color:#f0eff5;font:15px/1.5 system-ui,sans-serif}
+    main {position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
     h1 {font-size:23px;margin:12px 0 0;letter-spacing:-.4px}
     img {margin:auto}
     p {color:#b0afbc;margin:8px 0 20px;max-width:38ch;overflow-wrap:anywhere}
     progress {accent-color:#bcb3ff;width:100%;height:6px}
-    a {color:#c9c1ff}
-    aside {position:fixed;z-index:2147483647;bottom:6px;right:10px;border:1px solid #514b65;background:#23212e;color:#e2deff;padding:3px 10px;border-radius:6px;font-size:12px;pointer-events:none}
+    a {display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:120px;margin:8px auto 0;padding:0 18px;border:1px solid #514b65;border-radius:999px;background:#23212e;color:#c9c1ff;font-weight:600;text-decoration:none}
+    a[hidden] {display:none}
+    a:focus-visible {outline:2px solid #bcb3ff;outline-offset:2px}
+    aside {position:fixed;z-index:2147483647;bottom:max(6px,env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right));border:1px solid #514b65;background:#23212e;color:#e2deff;padding:4px 10px;border-radius:6px;font-size:12px;pointer-events:none}
+    canvas {display:block;touch-action:none}
     canvas:focus {outline:0}
   </style>
 </head>
