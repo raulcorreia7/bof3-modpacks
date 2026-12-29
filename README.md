@@ -43,12 +43,19 @@ Copy `.pk4` or `.zip` archives straight into your Enhanced `mods/` folder withou
 On Linux, Steam Deck, or macOS, fetch and verify the two default-on packs in one command:
 
 ```sh
-MODS="$HOME/.local/share/bof3-port/mods"
+if [ "$(uname -s)" = Darwin ]; then
+  MODS="${MODS:-$HOME/Library/Application Support/bof3-port/mods}"
+  VERIFY="shasum -a 256 -c -"
+else
+  MODS="${MODS:-$HOME/.local/share/bof3-port/mods}"
+  VERIFY="sha256sum -c -"
+fi
 mkdir -p "$MODS" && cd "$MODS" && \
-  for f in brightmaps.pk4 widescreen-hud.pk4 SHA256SUMS.txt; do \
+  for f in brightmaps.pk4 widescreen-hud.pk4; do \
     curl -fsSLO "https://github.com/raulcorreia7/bof3-mods/releases/latest/download/$f"; \
   done && \
-  grep -E " (brightmaps|widescreen-hud)\.pk4$" SHA256SUMS.txt | sha256sum -c -
+  curl -fsSL "https://github.com/raulcorreia7/bof3-mods/releases/latest/download/SHA256SUMS.txt" | \
+    grep -E " (brightmaps|widescreen-hud)\.pk4$" | $VERIFY
 ```
 
 Enable installed packs under **Gameplay → Mods**. Enhanced already bundles
@@ -60,7 +67,7 @@ the archive, and start Enhanced again. [Changelog](CHANGELOG.md)
 
 ## Pack catalog
 
-Every pack uses unified base schema `1`. Live comparisons live in the
+Every pack uses unified base schema `1`. Preview comparisons are in the
 [BOF3 Previews gallery](https://raulcorreia7.github.io/bof3-previews/).
 
 | Pack | Archive | Category & tags | Benefit | Default | Preview |
