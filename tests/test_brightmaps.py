@@ -73,8 +73,6 @@ class BrightmapsTests(unittest.TestCase):
 
     def test_all_rule_classes_emit_on_target_colors(self) -> None:
         cases = [
-            ("dauna_chrysm.png", (64, 220, 240, 255), "chrysm-crystal"),
-            ("chrysm_shard.png", (120, 110, 255, 255), "chrysm-shard"),
             ("campfire.png", (255, 160, 40, 255), "warm-flame"),
             ("torch_sconce.png", (255, 140, 30, 255), "warm-flame"),
             ("brazier.png", (255, 180, 50, 255), "warm-flame"),
@@ -127,6 +125,30 @@ class BrightmapsTests(unittest.TestCase):
                 self.assertIn(expected_rule, matched)
                 self.assertEqual(lit, 16)
                 self.assertTrue(any(out))
+
+    def test_passive_chrysm_and_hue_locked_dragon_gene(self) -> None:
+        for filename, rgba_color in (
+            ("dauna_chrysm.png", (64, 220, 240, 255)),
+            ("chrysm_shard.png", (120, 110, 255, 255)),
+        ):
+            with self.subTest(filename=filename):
+                px = _solid_rgba(4, 4, *rgba_color)
+                out, status, _matched, _, lit = generate_brightmap(
+                    4, 4, px, rel_path=filename, config=self.config
+                )
+                self.assertEqual(status, "matched_unlit")
+                self.assertEqual(lit, 0)
+                self.assertFalse(any(out))
+
+        violet_gene = _solid_rgba(4, 4, 180, 90, 240, 255)
+        out, status, matched, _, lit = generate_brightmap(
+            4, 4, violet_gene, rel_path="dragon_gene.png", config=self.config
+        )
+        self.assertEqual(status, "matched")
+        self.assertIn("dragon-gene-gem", matched)
+        self.assertEqual(lit, 16)
+        self.assertGreater(out[0], out[1])
+        self.assertGreater(out[2], out[1])
 
     def test_compound_specificity_and_token_boundaries(self) -> None:
         mode, rules = select_rules("dragon_shrine.png", self.config)
@@ -307,7 +329,16 @@ class BrightmapsTests(unittest.TestCase):
                 hashlib.sha256(pk4_b.read_bytes()).hexdigest(),
             )
             self.assertTrue((root / "out_a" / "campfire_a_e.png").is_file())
-            self.assertTrue((root / "out_a" / "dauna_chrysm_e.png").is_file())
+            chrysm_out = root / "out_a" / "dauna_chrysm_e.png"
+            if chrysm_out.is_file():
+                _, _, chrysm_px = read_png_pure(chrysm_out)
+                self.assertFalse(any(chrysm_px[i] for i in range(0, len(chrysm_px), 4)))
+                self.assertFalse(
+                    any(chrysm_px[i + 1] for i in range(0, len(chrysm_px), 4))
+                )
+                self.assertFalse(
+                    any(chrysm_px[i + 2] for i in range(0, len(chrysm_px), 4))
+                )
             preview_path = root / "out_a" / "brightmaps_preview.png"
             self.assertTrue(preview_path.is_file())
             pw, ph, p_rgba = read_png_pure(preview_path)
