@@ -19,6 +19,20 @@ archives and `catalog.toml` are released from `bof3-mods`.
 - Retail game fixes belong in `bof3-decomp` `main` via pull request first, then sync through
   `bof3-decomp` `enhanced` into the ports.
 
+## Discussions, previews, and PR evidence
+
+- Each official pack in `bof3-mods` has a GitHub Discussion; [docs/mods.md](docs/mods.md) lists
+  every pack with its archive, preview, discussion, reproduction steps, and contribution path.
+- Pack changes follow [docs/mods.md](docs/mods.md) and the pack README under `packs/<id>/`,
+  `locales/README.md`, or `docs/opening-movie.md`. Visual changes also need before/after previews
+  in [bof3-previews](https://github.com/raulcorreia7/bof3-previews).
+- Every pull request that changes a pack or the catalog includes **Links** (the pack discussion,
+  preview URL, and related public issues or PRs), **How to reproduce** (build, install, and verify
+  commands; preview URL and Run in Game settings for visuals), and **How to contribute** (files,
+  tests, docs, and follow-up scope). The pull request template mirrors these sections.
+- Run `make format-check`, `make lint`, and `make check` before opening a pull request; add
+  catalog or release changes in `bof3-mods` and verify them with `make doctor` and `make check`.
+
 ## Release cadence
 
 Pack releases are published from `bof3-mods`. Accumulate user-visible pack changes and cut
