@@ -11,9 +11,8 @@
   [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp) first.
 - Read [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), and
   [docs/building.md](docs/building.md) before changing a pack or tool.
-- Entry points: `make doctor`, `make setup`, `make build`,
-  `make brightmaps INPUT=<png-dir>`, `make opening-60fps INPUT=<video>`,
-  `make test`, `make lint`, and `make check`.
+- Entry points: `make build`, `make brightmaps`/`make opening-60fps` (with `INPUT`),
+  `make test`, `make lint`, and `make check`; run `make doctor`/`make setup` first.
 - Manifests, catalogs, and mappings use `schema = 1`; selectable packs are deterministic
   ZIP archives (`<= 256 MiB`, `<= 1024 entries`); `themes` is retired. `tools/` holds
   `check_luau.py`, `locale_font.py`, `generate_brightmaps.py`,
@@ -35,12 +34,16 @@
   adding configuration.
 - Keep prose present tense with sentence-case headings, one fact per home, and no
   changelog or last-updated sections.
-- Keep pack filenames, manifests, catalog hashes, and dual-build outputs reproducible.
-  Keep retired packs rejected and never commit generated build output.
-- Keep crystal materials subtly reactive with hue-locked emissive glow and dielectric
-  sheen, never flat, dead, or shifted toward green or white; keep authored colors intact.
-- Keep widescreen HUD and UI packs 1:1 to retail BOF3 composition while remaining
-  modern, resolution-independent, and flexible underneath.
+- Follow Factorio's two-stage data/control split with strict typed Luau and deterministic
+  ZIP packs. Keep manifests, catalog hashes, and dual-build outputs reproducible, keep
+  retired packs rejected, and never commit generated build output.
+- Keep crystal materials subtly reactive with strictly hue-locked emissive glow (`<= 2 deg`
+  drift) and dielectric Fresnel sheen without changing authored colors, never flat,
+  dead, or washed toward green or white.
+- Keep HUD and UI packs entirely 1:1 to retail BOF3 behavior, look, sound, and feel,
+  including navigation, cursor cadence, authentic SPU SFX, real disc textures, and
+  CLUTs. Layer modern, accessible, moddable, resolution-independent capabilities for 4:3
+  to 32:9 and 1280x800 cleanly on top.
 
 ## Previewing changes and PR previews
 
@@ -51,12 +54,11 @@
   and `public/previews/catalog.json` (`schema: 1`, `share.summary`, `share.og`, and
   declarative `repro` steps). Preview changes are pure data with zero code edits to the
   workbench.
-- In `bof3-previews`, run `make preview` for the local gallery and
-  `make preview-pr PR=<N>` to inspect a pull request bundle. Link the live track and
-  reproduction steps in the pull request.
-- Preview MP4s are 6-12 second full-arc clips: Before lead-in, During effect and impact,
-  then After with reaction and settle, `<= 8 MB`, `+faststart` H.264/AAC with real
-  `--audio-out` audio.
+- In `bof3-previews`, run `make preview` and `make preview-pr PR=<N>`; link the live
+  track and reproduction steps in the pull request.
+- Preview MP4s are 6-12 second full-arc clips at `>= 1280x720`: Before lead-in, During
+  effect and impact, then After with reaction and settle, `<= 8 MB`, `+faststart`
+  H.264/AAC with real `--audio-out` audio.
 - Keep retail game data, private asset packs, local paths, and private repository or
   runner names out of previews, docs, and commits.
 
