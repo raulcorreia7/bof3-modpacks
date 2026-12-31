@@ -43,12 +43,10 @@ Test transfer in both directions. Keep paths relative and verify hashes after mo
 
 [app_catalog.py](../studio/app_catalog.py) publishes the browser manifest
 and compact indexes. Add optional fixed files to `FIXED`, or extend `_presence`
-for sparse sets. Check the served paths in [serve.py](../studio/serve.py)
-and the [browser mapping](../studio/native/src/web.rs). Keep local paths,
-drafts, saves and settings out of responses. Use the existing request size
-limits and validated builders for new imports or exports. Run
-`python3 -m studio app --root "$ROOT" --catalog-only` after catalog changes
-when the watcher is off.
+for sparse sets. Check the [browser mapping](../studio/native/src/web.rs) and
+the Rust WebAssembly cookers in [bof3-tools](https://github.com/raulcorreia7/bof3-tools).
+Keep local paths, drafts, saves and settings out of responses. Run
+`python3 -m studio app --root "$ROOT" --catalog-only` after catalog changes.
 
 ## Add a stage or another treatment
 
@@ -78,7 +76,7 @@ for changes to archive membership or pixel output.
 
 ```sh
 python3 -m unittest studio.tests.test_stages studio.tests.test_navigation
-python3 -m unittest studio.tests.test_app_catalog studio.tests.test_serve
+python3 -m unittest studio.tests.test_app_catalog studio.tests.test_pipeline studio.tests.test_desktop
 cd studio/native
 cargo fmt --all -- --check
 cargo test --locked

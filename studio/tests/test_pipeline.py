@@ -12,9 +12,8 @@ from faithful import catalog
 from pack_writer import write_pack
 
 from ..launch import select
-from ..serve import build_edit
 from ..styles import EDITION_INFO, EDITIONS, edition_root
-from ..textures import cook
+from ..textures import build_edit, cook
 
 
 class Pipeline(unittest.TestCase):

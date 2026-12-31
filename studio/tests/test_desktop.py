@@ -8,7 +8,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from .. import desktop, serve
+from .. import desktop
+from ..project.duplicates import PREPARED
 
 
 @unittest.skipUnless(sys.platform.startswith("linux"), "Linux desktop shortcut")
@@ -106,8 +107,7 @@ class DesktopInstall(unittest.TestCase):
                 self.assertEqual(file.stat().st_mode & 0o777, 0o600)
             else:
                 self.assertNotIn(str(desktop.TOOLS), file.read_text())
-            with self.assertRaisesRegex(ValueError, "Private"):
-                serve.asset(self.root, f"desktop/{file.name}")
+            self.assertIsNone(PREPARED.fullmatch(f"desktop/{file.name}"))
         note = folder / "notes"
         note.write_text("keep")
         self.binary.write_text("#!/bin/sh\nexit 12\n")

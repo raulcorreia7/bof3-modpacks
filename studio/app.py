@@ -212,7 +212,10 @@ def main():
         )
     except (OSError, ValueError, subprocess.CalledProcessError) as err:
         parser.error(str(err))
-    print(f"Rune browser editor ready at {path}. Start python -m studio serve.")
+    print(
+        f"Rune browser editor ready at {path}. "
+        "Serve with bof3-edit serve (bof3-tools) or open browser Studio in bof3-previews."
+    )
 
 
 if __name__ == "__main__":
