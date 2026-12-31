@@ -11,11 +11,6 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SCAN_DIRS = ("docs", "packs", "examples", "tools")
 SCAN_FILES = ("README.md", "AGENTS.md")
 
-SKIP_RELATIVE = {
-    "CHANGELOG.md",
-    "tests/test_single_schema.py",
-}
-
 FORBIDDEN_PATTERNS = (
     re.compile(r"\bschema_version\s*=\s*[2-9]\b"),
     re.compile(r"\bschema\s*=\s*[2-9]\b"),
@@ -28,24 +23,11 @@ FORBIDDEN_PATTERNS = (
     re.compile(r"\bschema\s+v2\b", re.IGNORECASE),
 )
 
-ALLOWED_LINE_MARKERS = (
-    "assertRaises",
-    "assertIn",
-    "assertFalse",
-    "assertEqual",
-    "Reject ",
-    "bad.write_text",
-)
-
 
 def scan_text(rel_path: str, text: str) -> list[str]:
     """Return human-readable violations for non-1 schema or mod API declarations."""
-    if rel_path in SKIP_RELATIVE:
-        return []
     violations: list[str] = []
     for lineno, line in enumerate(text.splitlines(), 1):
-        if any(marker in line for marker in ALLOWED_LINE_MARKERS):
-            continue
         for pattern in FORBIDDEN_PATTERNS:
             if pattern.search(line):
                 violations.append(f"{rel_path}:{lineno}: {line.strip()}")
@@ -67,7 +49,7 @@ def scan_repo(root: Path) -> list[str]:
             candidates.extend(sorted(p for p in base.rglob("*") if p.is_file()))
     for entry in candidates:
         rel = entry.relative_to(root).as_posix()
-        if rel in SKIP_RELATIVE or rel.startswith("build/"):
+        if rel.startswith("build/"):
             continue
         if entry.suffix.lower() not in {".md", ".py", ".toml", ".luau", ".txt"}:
             continue

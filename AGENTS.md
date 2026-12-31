@@ -1,61 +1,78 @@
 # Agent guide
 
-Mod pack sources, localization catalogs (`locales/`), and pack build tools live here. Work in a
-topic branch and worktree outside `/tmp` (never edit a shared `main` or `enhanced` checkout, never
-put worktrees or build directories under `/tmp`, and set `core.fsmonitor=false` per worktree).
+## Repo scope, ownership, and entry points
 
-## Rules
+- `bof3-modpacks` owns pack sources (`packs/`, `examples/`), localization catalogs
+  (`locales/`), pack build tools (`build.py`, `pack_writer.py`, `catalog.py`,
+  `texture_pack.py`, `faithful.py`, `opening_pack.py`), and artist tools under `tools/`.
+- Pack archives and `catalog.toml` publish from
+  [bof3-mods](https://github.com/raulcorreia7/bof3-mods); the runtime lives in
+  [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced); retail fixes go to
+  [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp) first.
+- Read [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), and
+  [docs/building.md](docs/building.md) before changing a pack or tool.
+- Entry points: `make doctor`, `make setup`, `make build`,
+  `make brightmaps INPUT=<png-dir>`, `make opening-60fps INPUT=<video>`,
+  `make test`, `make lint`, and `make check`.
+- Manifests, catalogs, and mappings use `schema = 1`; selectable packs are deterministic
+  ZIP archives (`<= 256 MiB`, `<= 1024 entries`); `themes` is retired. `tools/` holds
+  `check_luau.py`, `locale_font.py`, `generate_brightmaps.py`,
+  `generate_widescreen_hud.py`, `modernize_assets.py`, and `verify_models.py`.
 
-- Public pack archives and `catalog.toml` publish from
-  [bof3-mods](https://github.com/raulcorreia7/bof3-mods); this repository is the source and build
-  tree. Keep pack filenames, manifests, and catalog hashes reproducible.
-- Mods target [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced), not Classic. Validate
-  changes with `make format CHECK=1`, `make lint`, and `make check` (reproducible dual-build packs,
-  `test_packs.py`, `test_locales.py`, and unit tests).
-- Retail game fixes go to [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp) `main` by pull
-  request first, then sync through `enhanced` into the ports.
-- Keep this public repository free of game data, retail assets, local paths, generated build output,
-  and private repository references. Follow [CONTRIBUTING.md](CONTRIBUTING.md).
+## Engineering and craft rules
+
+- Fix root causes instead of adding workarounds, shims, or compatibility layers; leave
+  zero debt, slop, or duplication in touched areas.
+- Design shallow interfaces over deep implementations. Keep functions cohesive and
+  small, target CCN `<= 15`, and never exceed 25.
+- Ablate aggressively: delete dead code, redundant scripts or wrappers, duplicate rules,
+  and low-value or tautological tests. Keep tests lean, deterministic, behavioral, and
+  tied to real gates.
+- Prefer the standard library, existing repo libraries, and native tools (`rg`, `fd`,
+  `ast-grep`, `ruff`, `stylua`, `selene`, `luau-analyze`) over custom wrappers.
+  `make check` needs no third-party Python package.
+- Prefer explicit CLI flags and Make variables over new environment variables when
+  adding configuration.
+- Keep prose present tense with sentence-case headings, one fact per home, and no
+  changelog or last-updated sections.
+- Keep pack filenames, manifests, catalog hashes, and dual-build outputs reproducible.
+  Keep retired packs rejected and never commit generated build output.
+- Keep crystal materials subtly reactive with hue-locked emissive glow and dielectric
+  sheen, never flat, dead, or shifted toward green or white; keep authored colors intact.
+- Keep widescreen HUD and UI packs 1:1 to retail BOF3 composition while remaining
+  modern, resolution-independent, and flexible underneath.
 
 ## Previewing changes and PR previews
 
-Pack texture, model, UI, or other visual changes use the shared
-[bof3-previews](https://github.com/raulcorreia7/bof3-previews) workbench. Add media under
-`public/previews/` and describe the track in `public/previews/site.json` and
-`public/previews/catalog.json` (`schema: 1`, `share.summary`, `share.og`, and declarative `repro`
-steps). PR previews are pure data with zero code edits to the workbench. Link the live preview
-track and reproduction steps in the pull request, and never commit retail game data, private asset
-packs, local paths, or private repository or runner names.
+- Pack texture, model, UI, or other visual changes use the shared
+  [bof3-previews](https://github.com/raulcorreia7/bof3-previews) workbench, never
+  `bof3-status`.
+- Add media under `public/previews/` and declare tracks in `public/previews/site.json`
+  and `public/previews/catalog.json` (`schema: 1`, `share.summary`, `share.og`, and
+  declarative `repro` steps). Preview changes are pure data with zero code edits to the
+  workbench.
+- In `bof3-previews`, run `make preview` for the local gallery and
+  `make preview-pr PR=<N>` to inspect a pull request bundle. Link the live track and
+  reproduction steps in the pull request.
+- Preview MP4s are 6-12 second full-arc clips: Before lead-in, During effect and impact,
+  then After with reaction and settle, `<= 8 MB`, `+faststart` H.264/AAC with real
+  `--audio-out` audio.
+- Keep retail game data, private asset packs, local paths, and private repository or
+  runner names out of previews, docs, and commits.
 
-## Architecture and limits
+## Worktrees, gates, privacy, and commits
 
-- **Manifests and formats:** Pack manifests (`build.py`, `packs/*/mod.toml`, `texture_pack.py`,
-  `faithful.py`) use `schema = 1` (`category` and `version`), and display profiles use
-  `schema_version = 1`. Plain `.zip` is the primary pack format, with legacy `.pk4` fallback
-  retained for existing builders and published packs.
-- **Textures, locales, and movies:** `texture_pack.write_texture_set()` emits deterministic `.zip`
-  texture sets (`textures = true`, `default_enabled = true`) capped at 64 MiB and 1,000 entries
-  including `mod.toml`. General selectable packs are capped at 256 MiB and 1,024 entries;
-  `themes.pk4` is retired. Localization catalogs live under `locales/`. `opening_pack.py` packages
-  user-supplied `opening-{720,1080,1440}.mpg` streams into a `movie = true` archive (256 MiB limit;
-  never commit video binaries; see `docs/opening-movie.md`).
-- **Catalog tooling and examples:** `catalog.py` packs mods, emits unified `schema = 1` catalogs,
-  and validates HTTPS, SFTP, `file://`, loopback HTTP, or relative sources (see
-  `docs/hosting-a-catalog.md`). Minimal sample mods live in `examples/`, separate from `packs/`.
-  Coordinate rebuilt `schema = 1` pack releases with the matching Enhanced release.
-
-## Craft and verification
-
-- **Zero sprawl (Boy Scout rule):** Reuse Python stdlib, `ruff`, `stylua`, `Makefile`, and existing
-  pack builders instead of adding wrapper scripts. Delete dead wrappers, duplicate tests, and bloat
-  when touching an area.
-- **Shift-left verification:** Turn every escaped pack, manifest, locale, or schema bug into a
-  permanent regression test. Keep commits and prose free of AI co-author trailers, em dashes, en
-  dashes, and spaced double hyphens; use sentence-case headings and present tense.
-- **Visual proof:** Visual PRs must use `## Summary`, `## Visual Proof`, and `## Verification`,
-  publish allowlisted proof to [bof3-previews](https://github.com/raulcorreia7/bof3-previews) (never
-  `bof3-status`, which owns decompilation metrics only) with HTTP-200 verified raw URLs, lossless
-  WebP stills and 2x crops, aspect/preset coverage (`4:3`, `16:10`, `16:9`, `21:9`/`4:1`, Vanilla
-  0-LSB control), and compact `>= 1280x720` `+faststart` H.264/AAC MP4 clips (`<= 3.5 MB`) with
-  original engine `--audio-out` audio only (never synthetic audio; `-an` only if genuinely silent)
-  and zero redundant GIFs.
+- Work in a topic branch and worktree outside `/tmp` (`git worktree add
+  ../bof3-modpacks-<topic> -b <topic>`), set `core.fsmonitor=false`, and never edit
+  shared `main` or `enhanced` checkouts as a workspace.
+- Shift left with the narrowest local gates: `make format-check`, `make lint`, and
+  `make check` (reproducible dual builds plus pack, locale, and unit tests). Keep
+  `.github/workflows/packs.yml` aligned with these commands and run `make check` before
+  merge.
+- Group related edits into one consolidated pull request. Route visual, UI, and
+  adversarial QA through Astra.
+- Public privacy boundary: never commit or name retail game data, disc images, local
+  filesystem paths, home directories, or private repositories and runner names.
+- Author commits naturally as the repository owner. Use no AI co-author trailers, no em
+  or en dashes, and no spaced double-hyphen separators. Never amend, force-push, or
+  rewrite history.
