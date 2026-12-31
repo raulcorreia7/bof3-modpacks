@@ -135,6 +135,29 @@ SURFACES = {
 }
 
 
+def albedo_sources(input_dir: Path, output_dir: Path) -> list[Path]:
+    if not input_dir.is_dir():
+        raise FileNotFoundError(f"Input directory not found: {input_dir}")
+    if output_dir.resolve().is_relative_to(input_dir.resolve()):
+        raise ValueError("Keep output outside the source directory")
+
+    sources = []
+    companions = {"normals", "orm", "emissive", "brightmaps", "coverage"}
+    for path in sorted(input_dir.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(input_dir)
+        if FORBIDDEN_MOVIE_RE.search(rel.as_posix()):
+            raise ValueError(f"Forbidden movie asset in input directory: {rel}")
+        if (
+            path.suffix.lower() == ".png"
+            and not path.stem.lower().endswith(COMPANION_SUFFIXES)
+            and companions.isdisjoint(part.lower() for part in rel.parts[:-1])
+        ):
+            sources.append(path)
+    return sources
+
+
 def asset_class_for(path: Path) -> str:
     tokens = set(re.split("[^a-z0-9]+", path.with_suffix("").as_posix().lower()))
     if tokens.intersection(
@@ -407,8 +430,13 @@ def encode_png_pure(
     width: int, height: int, pixels: bytes | bytearray, *, rgba: bool
 ) -> bytes:
     """Encode packed 8-bit RGB or RGBA bytes to a deterministic PNG byte stream."""
-    channels = 4 if rgba else 3
-    color_type = 6 if rgba else 2
+    return _encode_png(width, height, pixels, 4 if rgba else 3)
+
+
+def _encode_png(
+    width: int, height: int, pixels: bytes | bytearray, channels: int
+) -> bytes:
+    color_type = {1: 0, 3: 2, 4: 6}[channels]
     stride = width * channels
     if len(pixels) != height * stride:
         raise ValueError("Pixel buffer size does not match width/height/channels")
@@ -591,7 +619,7 @@ def generate_pbr_maps(
             nx = -dx * strength
             ny = dy * strength
             nz = 1.0
-            inv_len = 1.0 / math.sqrt(nx * nx + ny * ny + nz * nz)
+            inv_len = 1.0 / math.hypot(nx, ny, nz)
             normal_rgb[out] = clamp_byte((nx * inv_len * 0.5 + 0.5) * 255.0)
             normal_rgb[out + 1] = clamp_byte((ny * inv_len * 0.5 + 0.5) * 255.0)
             normal_rgb[out + 2] = clamp_byte((nz * inv_len * 0.5 + 0.5) * 255.0)
@@ -729,6 +757,26 @@ def _format_materials_toml(results: list[AssetResult]) -> str:
     return "\n".join(lines)
 
 
+def _write_outputs(
+    output_dir: Path, pack_entries: dict[str, bytes], *, check: bool
+) -> None:
+    if check:
+        stale = {
+            p.relative_to(output_dir).as_posix()
+            for p in (output_dir / "media").rglob("*.png")
+        } - pack_entries.keys()
+        if stale:
+            raise ValueError(f"Unexpected companion output: {min(stale)}")
+    for path, data in pack_entries.items():
+        dest = output_dir / path
+        if check:
+            if not dest.is_file() or dest.read_bytes() != data:
+                raise ValueError(f"Missing or changed output: {path}")
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+
+
 def modernize_directory(
     input_dir: Path,
     output_dir: Path,
@@ -744,42 +792,23 @@ def modernize_directory(
     asset_class: str | None = None,
     check: bool = False,
 ) -> list[AssetResult]:
-    if not input_dir.is_dir():
-        raise FileNotFoundError(f"Input directory not found: {input_dir}")
-
     if normal_strength is not None and (
         not math.isfinite(normal_strength) or normal_strength < 0
     ):
         raise ValueError("normal_strength must be finite and nonnegative")
-    all_files = sorted(p for p in input_dir.rglob("*") if p.is_file())
-    for file_path in all_files:
-        rel = file_path.relative_to(input_dir).as_posix()
-        if FORBIDDEN_MOVIE_RE.search(rel):
-            raise ValueError(f"Forbidden movie asset in input directory: {rel}")
-
-    if output_dir.resolve().is_relative_to(input_dir.resolve()):
-        raise ValueError("Keep output outside the source directory")
     if asset_class is not None and asset_class not in SURFACES:
         raise ValueError(f"Unknown asset class: {asset_class}")
 
     assets: dict[str, AssetResult] = {}
     pack_entries: dict[str, bytes] = {}
-    for png_path in all_files:
-        if png_path.suffix.lower() != ".png" or png_path.stem.lower().endswith(
-            COMPANION_SUFFIXES
-        ):
-            continue
+    for png_path in albedo_sources(input_dir, output_dir):
         rel = png_path.relative_to(input_dir)
-        if set(rel.parts[:-1]).intersection(
-            {"normals", "orm", "emissive", "brightmaps", "coverage"}
-        ):
-            continue
         role = asset_class or asset_class_for(rel)
         width, height, rgba = load_rgba(png_path, pure_python=pure_python)
         digest = rgba_sha256(width, height, rgba)
         bound = render_key(rel, width, height, albedo=True)
         mat_class = classify_material(rel.as_posix(), rgba)
-        if role in ("effects", "lights"):
+        if role in ("effects", "lights") and mat_class != "crystal":
             mat_class = "emissive"
         elif role == "ui":
             mat_class = "ui"
@@ -834,9 +863,7 @@ def modernize_directory(
         coverage_path = None
         if role == "sprites":
             coverage_path = f"media/coverage/{key}.png"
-            mask = bytearray(width * height * 3)
-            mask[0::3] = mask[1::3] = mask[2::3] = rgba[3::4]
-            pack_entries[coverage_path] = encode_png(width, height, mask, rgba=False)
+            pack_entries[coverage_path] = _encode_png(width, height, rgba[3::4], 1)
 
         assets[key] = AssetResult(
             key=key,
@@ -868,22 +895,9 @@ def modernize_directory(
     pack_entries["pack.toml"] = pack_toml
     pack_entries["materials.toml"] = materials_toml
 
-    if check:
-        stale = {
-            p.relative_to(output_dir).as_posix()
-            for p in (output_dir / "media").rglob("*.png")
-        } - pack_entries.keys()
-        if stale:
-            raise ValueError(f"Unexpected companion output: {min(stale)}")
-    for path, data in pack_entries.items():
-        dest = output_dir / path
-        if check:
-            if not dest.is_file() or dest.read_bytes() != data:
-                raise ValueError(f"Missing or changed output: {path}")
-            continue
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(data)
-
+    if pk4_out and pk4_out.suffix.lower() not in (".zip", ".pk4"):
+        raise ValueError("Expected a .zip or .pk4 archive")
+    _write_outputs(output_dir, pack_entries, check=check)
     if pk4_out is not None:
         manifest = (
             "schema = 1\n"
@@ -945,21 +959,25 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
-    results = modernize_directory(
-        args.input_dir,
-        args.output_dir,
-        pack_id=args.pack_id,
-        name=args.name,
-        version=args.version,
-        pk4_out=args.pk4,
-        normal_strength=args.normal_strength,
-        luma_threshold=args.luma_threshold,
-        chroma_threshold=args.chroma_threshold,
-        pure_python=args.pure_python,
-        asset_class=args.asset_class,
-        check=args.check,
-    )
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        results = modernize_directory(
+            args.input_dir,
+            args.output_dir,
+            pack_id=args.pack_id,
+            name=args.name,
+            version=args.version,
+            pk4_out=args.pk4,
+            normal_strength=args.normal_strength,
+            luma_threshold=args.luma_threshold,
+            chroma_threshold=args.chroma_threshold,
+            pure_python=args.pure_python,
+            asset_class=args.asset_class,
+            check=args.check,
+        )
+    except (ValueError, OSError, zipfile.BadZipFile) as exc:
+        parser.error(str(exc))
     counts = Counter(item.asset_class for item in results)
     action = "Verified" if args.check else "Generated"
     print(f"{action} {len(results)} unique PBR asset sets in {args.output_dir}")

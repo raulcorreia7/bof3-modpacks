@@ -35,26 +35,45 @@ Keep original filenames or add material hints (`stone`, `wood`, `metal`, `water`
 
 ## 3. Generate companion PBR maps and a pack
 
-Run `tools/modernize_assets.py` against your folder of PNG textures:
+Put sRGB albedo PNGs in class folders under `my-textures/`. Use one frame or isolated
+tile per input to avoid gradients crossing atlas seams. Keep a separate copy of authored
+maps. The tool skips companion folders and suffixes such as `_n`, `_orm` and `_e`.
+
+| Folder | Lighting | Tangent basis | Casts shadows |
+| --- | --- | --- | --- |
+| `lights/` | Emitter | Quad | No |
+| `sprites/` | Actor with alpha coverage | Billboard | Yes |
+| `effects/` | Emissive | Quad | No |
+| `terrain/` | Ground | UV | Yes |
+| `models/` | Raised surface | Mesh | Yes |
+| `ui/` | Unlit with flat normals, neutral ORM and zero emission | None | No |
+
+Use `--asset-class sprites` for a single folder of actor frames. Without an override the tool
+recognizes UI names first, then class folders and filename hints, with terrain as the fallback.
+For Enhanced, keep the captured `WIDTHxHEIGHT-0123456789abcdef.png` or
+`tex-WIDTHxHEIGHT-0123456789abcdef.png` name and supply exactly 4× the native dimensions.
+A renamed painting gets a content key for offline review and cannot replace a draw on its own.
 
 ```sh
-python3 tools/modernize_assets.py my-textures build/modern-pbr \
-  --id my-modern-pbr \
-  --name "My Modern PBR" \
-  --pk4 mods/my-modern-pbr.pk4
+python3 tools/modernize_assets.py my-textures build/modern-pbr --pack build/my-modern-pbr.zip
+python3 tools/modernize_assets.py my-textures build/modern-pbr --pack build/my-modern-pbr.zip --check
 ```
 
-The tool writes:
+The second command recomputes every file without writing. It checks both manifests, pixels,
+archive members and unexpected PNGs under `media/`. Repeat any custom options such as
+`--normal-strength 0.75`. Counts refer to unique sets per class. Identical pixels with different
+draw keys or material rules stay separate. Use a fresh output folder outside the input tree.
 
-- `media/render/<key>.png`: deduplicated RGBA base textures.
-- `media/normals/<key>_n.png`: multi-scale Scharr tangent-space OpenGL (`+Y`) normal maps.
-- `media/orm/<key>_orm.png`: linear ORM maps (`R` = AO, `G` = Roughness, `B` = Metallic).
-- `media/emissive/<key>_e.png`: chroma-gated and luminance-gated emissive brightmaps.
-- `pack.toml` and `materials.toml`: `schema = 1` deduplicated manifest and editable material tuning
-  values (`roughness`, `metallic`, `normal_strength`, `emissive_gain`).
-
-It uses Pillow and NumPy when installed and falls back to a deterministic pure-Python PNG codec
-otherwise. Identical input textures are deduplicated by SHA-256 automatically.
+- `pack.toml` records sources, dimensions, decoded RGBA hashes and file paths.
+- `materials.toml` records the sRGB albedo, UV set, lighting, shadow policy and bake strength.
+  These are authoring notes. Enhanced uses draw keys and separate `media/materials/render.toml`
+  overrides for runtime lighting.
+- Bound keys use the same filename under `media/render/`, `media/normals/` and `media/orm/`.
+  Sprite alpha also supplies a grayscale `media/coverage/` mask. Unbound normals and ORM
+  use the offline `_n.png` and `_orm.png` suffixes.
+- Read normals as linear tangent vectors (OpenGL +Y up) and linear ORM as red occlusion,
+  green roughness and blue metallic. The linear `media/emissive/<key>_e.png` records RGB
+  for offline art. Bound masks put peak intensity in red, the channel Enhanced samples.
 
 For standalone companion brightmaps (`_e.png` or `_brightmap.png`) with spectral gating, flat-white
 UI/text protection, and an optional side-by-side contact sheet, run `tools/generate_brightmaps.py`
@@ -99,11 +118,11 @@ IDs when pairing brightmaps, reflections, and weather profiles.
 
 ## 5. Preview live in Enhanced
 
-Launch Enhanced with `--dev-mode` pointing at your local `mods/` folder:
+Copy the checked ZIP with bound keys into your local `mods/` folder and launch Enhanced.
 
 ```sh
 bof3-enhanced "Breath of Fire III (USA).cue" \
-  --dev-mode --mods-dir ./mods --mod my-modern-pbr
+  --dev-mode --mods-dir ./mods --mod modern-pbr
 ```
 
 Press `F9` to open the Dev Room workbench and jump to the **Visual Lab** to inspect lighting,

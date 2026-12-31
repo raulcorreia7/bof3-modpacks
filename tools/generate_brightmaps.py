@@ -10,6 +10,7 @@ contact sheets (`source | brightmap | additive preview`), and optional determini
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -24,22 +25,21 @@ if str(ROOT) not in sys.path:
 
 from pack_writer import write_pack
 from tools.modernize_assets import (
-    COMPANION_SUFFIXES,
-    FORBIDDEN_MOVIE_RE,
+    albedo_sources,
     asset_class_for,
-    companion_paths,
-    emission_mask,
-    render_key,
-    srgb_to_linear,
     clamp01,
     clamp_byte,
     classify_material,
+    companion_paths,
+    emission_mask,
     encode_png,
     generate_pbr_maps,
     load_rgba,
     luma_grid,
+    render_key,
     rgb_to_hsv,
     rgba_sha256,
+    srgb_to_linear,
     toml_str,
 )
 
@@ -626,30 +626,15 @@ def generate_directory(
         raise ValueError(
             f"Unsupported suffix {suffix!r}; use one of {SUPPORTED_SUFFIXES}"
         )
-    if not input_dir.is_dir():
-        raise FileNotFoundError(f"Input directory not found: {input_dir}")
-
+    png_files = albedo_sources(input_dir, output_dir)
     config = load_brightmap_config(rules_index)
     clamped_gain = clamp_hdr_gain(hdr_gain, config.protection)
-
-    all_files = sorted(p for p in input_dir.rglob("*") if p.is_file())
-    for file_path in all_files:
-        rel = file_path.relative_to(input_dir).as_posix()
-        if FORBIDDEN_MOVIE_RE.search(rel):
-            raise ValueError(f"Forbidden movie asset in input directory: {rel}")
-
-    png_files = [
-        p
-        for p in all_files
-        if p.suffix.lower() == ".png"
-        and not p.stem.lower().endswith(COMPANION_SUFFIXES)
-    ]
     output_dir.mkdir(parents=True, exist_ok=True)
     results: list[BrightmapResult] = []
     preview_rows: list[tuple[int, int, bytes | bytearray, bytes | bytearray]] = []
     unique_blobs: dict[str, bytes] = {}
     unique_pbr_blobs: dict[str, bytes] = {}
-    unique_keys: set[str] = set()
+    variants: dict[str, tuple[str | None, bytes]] = {}
 
     for png_path in png_files:
         rel_path = png_path.relative_to(input_dir)
@@ -673,7 +658,11 @@ def generate_directory(
         if all_categories:
             mat_class = "ui" if role == "ui" else classify_material(rel_posix, rgba)
         key = bound or digest[:16]
-        unique_keys.add(key)
+        variant = (mat_class, blob)
+        if not bound and variants.setdefault(key, variant) != variant:
+            key = hashlib.sha256(f"{digest}:{mat_class}".encode() + blob).hexdigest()[
+                :16
+            ]
         out_rel = rel_path.with_name(f"{rel_path.stem}{suffix}.png")
         out_file = output_dir / out_rel
         out_file.parent.mkdir(parents=True, exist_ok=True)
@@ -750,7 +739,7 @@ def generate_directory(
             hdr_gain=clamped_gain,
             config=config,
             results=results,
-            unique_count=len(unique_keys),
+            unique_count=len(unique_blobs),
             all_categories=all_categories,
         )
         dest_report = (

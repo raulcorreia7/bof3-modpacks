@@ -177,6 +177,8 @@ class ModernizeAssetsTests(unittest.TestCase):
                 self.assertIn(res_a[0].emissive_path, names)
 
     def test_class_coverage_and_runtime_bindings(self):
+        mapping = tomllib.loads((ROOT / "packs/brightmaps/mapping.toml").read_text())
+        layout = mapping["companions"]["enhanced"]
         expected = {
             "lights": ("emitter", "quad", False),
             "sprites": ("actor", "billboard", True),
@@ -195,7 +197,7 @@ class ModernizeAssetsTests(unittest.TestCase):
             prefix = "tex-" if role == "terrain" else ""
             (folder / f"{prefix}1x1-{i:016x}.png").write_bytes(png)
         (src / "ignored_orm.png").write_bytes(png)
-        options = dict(normal_strength=0.375, pk4_out=pack)
+        options = {"normal_strength": 0.375, "pk4_out": pack}
         generated = modernize_directory(src, out, **options)
         self.assertEqual(
             generated,
@@ -228,8 +230,10 @@ class ModernizeAssetsTests(unittest.TestCase):
                 self.assertEqual(mat["normal_strength"], 0 if role == "ui" else 0.375)
                 self.assertEqual(mat["albedo"], asset["render"])
                 self.assertEqual(read_png_pure(out / mat["albedo"])[2], pixels)
-                self.assertEqual(mat["normal"], f"media/normals/{key}.png")
-                self.assertEqual(mat["orm"], f"media/orm/{key}.png")
+                for channel in ("albedo", "normal", "orm", "emissive"):
+                    self.assertEqual(
+                        mat[channel], layout[channel].replace("<key>", key)
+                    )
                 for channel in ("normal", "orm", "emissive"):
                     self.assertEqual(mat[channel], asset[channel])
                     self.assertIn(mat[channel], archive.namelist())
@@ -250,6 +254,10 @@ class ModernizeAssetsTests(unittest.TestCase):
                 if role in ("effects", "lights"):
                     self.assertGreater(emission[-4], 0)
                 if role == "sprites":
+                    self.assertEqual(archive.read(asset["coverage"])[25], 0)
+                    self.assertEqual(
+                        asset["coverage"], layout["coverage"].replace("<key>", key)
+                    )
                     self.assertEqual(
                         read_png_pure(out / asset["coverage"])[2][::4], pixels[3::4]
                     )

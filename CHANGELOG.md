@@ -9,6 +9,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The companion tools preserve Enhanced render keys, isolate UI, export sprite coverage
+  and record material and shadow settings. Run `modernize_assets.py --check` with the
+  original arguments to verify generated outputs and archive contents.
+
 - **Documentation**
   - Rewrote the `README.md` opening around a three-step quick start, listed only the three packs
     this repository now builds (`languages.pk4`, `brightmaps.pk4`, `widescreen-hud.pk4`), and

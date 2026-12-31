@@ -127,7 +127,11 @@ def append_normal(doc, payload, material, texture, normals):
     doc["textures"].append(
         {"sampler": texture["sampler"], "source": len(doc["images"]) - 1}
     )
-    material["normalTexture"] = {"index": len(doc["textures"]) - 1}
+    material["normalTexture"] = {
+        "index": len(doc["textures"]) - 1,
+        "texCoord": 0,
+        "scale": 1.0,
+    }
 
 
 def export(source, output, samples, selection="frequency"):

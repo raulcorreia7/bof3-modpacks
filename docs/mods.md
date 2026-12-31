@@ -18,6 +18,9 @@ This repository holds the pack sources, build scripts, and Studio tooling; [bof3
 - Visual changes also need before/after previews and a PR in [bof3-previews](https://github.com/raulcorreia7/bof3-previews), following its [CONTRIBUTING.md](https://github.com/raulcorreia7/bof3-previews/blob/main/CONTRIBUTING.md).
 - Pull requests for a pack include the preview link, its discussion link, steps to reproduce, and contribution notes. Engine-side feature changes go to [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced).
 
+For custom texture packs, follow the [companion generation and validation steps](artist-workflow.md#3-generate-companion-pbr-maps-and-a-pack).
+Verify the original render keys and split texture archives above 1,000 entries or 64 MiB.
+
 ## Pack index
 
 | Pack | Id | Category | Status | Preview | Discussion |

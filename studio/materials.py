@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import struct
 from pathlib import Path
 
@@ -19,12 +20,56 @@ def read_map(path):
     return doc, binary
 
 
+def validate_bindings(doc):
+    """Check the shared UV layout used by Studio terrain and relief previews."""
+    for mesh in doc["meshes"]:
+        for primitive in mesh["primitives"]:
+            if "material" not in primitive:
+                continue
+            material = doc["materials"][primitive["material"]]
+            validate_surface(doc, primitive["attributes"], material)
+
+
+def validate_surface(doc, attributes, material):
+    pbr = material["pbrMetallicRoughness"]
+    bindings = (
+        pbr.get("baseColorTexture"),
+        pbr.get("metallicRoughnessTexture"),
+        material.get("occlusionTexture"),
+        material.get("normalTexture"),
+        material.get("emissiveTexture"),
+    )
+    for binding in bindings:
+        if binding is None:
+            continue
+        if binding.get("texCoord", 0) != 0 or "TEXCOORD_0" not in attributes:
+            raise ValueError("Expected shared TEXCOORD_0 for terrain textures")
+        if not 0 <= binding["index"] < len(doc["textures"]):
+            raise ValueError("Invalid terrain texture index")
+    scale = material.get("normalTexture", {}).get("scale", 1.0)
+    if not math.isfinite(scale) or scale < 0:
+        raise ValueError("Invalid normal scale")
+    if "TANGENT" in attributes:
+        tangent = doc["accessors"][attributes["TANGENT"]]
+        if tangent["type"] != "VEC4" or tangent["componentType"] != 5126:
+            raise ValueError("Expected floating-point VEC4 tangents with handedness")
+
+
 def export(source, target, roughness, specular):
     doc, binary = read_map(source)
+    validate_bindings(doc)
     # The maps already contain baked surface shading. Keep the texture, vertex
     # colors and cutouts intact and control only the response to studio lights.
     for material in doc["materials"]:
         surface = material["pbrMetallicRoughness"]
+        if "baseColorTexture" in surface:
+            metadata = material.setdefault("extras", {}).setdefault("bof3", {})
+            metadata.update(
+                uv_set=0,
+                tangent_basis="uv",
+                lighting="ground",
+                shadow_caster=material.get("alphaMode") != "BLEND",
+            )
         surface["metallicFactor"] = 0.0
         surface["roughnessFactor"] = roughness
         extensions = material.setdefault("extensions", {})

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import shutil
 import sys
 import tempfile
 import tomllib
@@ -449,6 +450,21 @@ class BrightmapsTests(unittest.TestCase):
                 self.assertEqual(
                     len([n for n in names if n.startswith("media/orm/")]), 3
                 )
+
+    def test_rejects_invalid_area_shadow_and_missing_emitter(self):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory())) / "rules"
+        shutil.copytree(DEFAULT_RULES_INDEX.parent, folder)
+        path = folder / "mapping.toml"
+        original = path.read_text()
+        for key, value in (("shadow_strength", "1.5"), ("emitter_profile", '""')):
+            lines = original.splitlines()
+            index = next(
+                i for i, line in enumerate(lines) if line.startswith(key + " =")
+            )
+            lines[index] = f"{key} = {value}"
+            path.write_text("\n".join(lines))
+            with self.assertRaisesRegex(ValueError, "lighting or shadow"):
+                load_brightmap_config(folder / DEFAULT_RULES_INDEX.name)
 
     def test_native_key_maps_and_blue_light_mask(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))

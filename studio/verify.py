@@ -182,7 +182,10 @@ def verify_pack(
             check(masks == expected_masks, sorted(masks ^ expected_masks))
         check(sorted(names) == sorted([*expected, *masks]), path)
         manifest = tomllib.loads(archive.read("mod.toml").decode())
-        check(manifest["id"] == path.stem and manifest["api_version"] == 1, path)
+        version = manifest.get("schema", manifest.get("api_version"))
+        check(
+            manifest["id"] == path.stem and type(version) is int and version == 1, path
+        )
         if not keys:
             check(manifest["profile"] == "profile.toml", path)
             settings = tomllib.loads(archive.read("profile.toml").decode())
@@ -435,7 +438,7 @@ def verify_sprite_editions(root, *, complete=False, pixels=False, jobs=1):
 def verify_map_previews(root):
     """Check all four generated versions against the prepared model and its pages."""
     from .artwork.surface import view
-    from .materials import read_map
+    from .materials import read_map, validate_bindings
 
     mesh_dir = root / "work/t2-prepared/meshes"
     sources = {}
@@ -472,6 +475,7 @@ def verify_map_previews(root):
         for variant in ("maps", "materials", "relief"):
             file = root / variant / glb
             doc, data = (model, payload) if variant == "maps" else read_map(file)
+            validate_bindings(doc)
             check(data[8:].startswith(payload[8:]), f"{area} {variant} payload")
             for key in ("accessors", "meshes", "nodes", "scenes"):
                 check(doc.get(key) == native.get(key), f"{area} {variant} {key}")

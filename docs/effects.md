@@ -48,6 +48,15 @@ Live can play silently without a sound file or audio device.
 Switch between **Live** and **Video** to inspect the same frame. The switch
 pauses playback and keeps your volume, loop and speed settings.
 
+## Check the emission mask
+
+Use the [companion workflow](artist-workflow.md#3-generate-companion-pbr-maps-and-a-pack)
+with `--asset-class effects` for 4× spell art. Check the original blend mode, alpha holes
+and the brightest frame. Emission is independent of shadow casting. For native-size
+spell masks or exclusions such as status spells, use `tools/generate_brightmaps.py`
+with the spell rule names and `--all-categories`. A black mask can be intentional.
+Keep interface layers in `ui/` and check that they remain dark in the emission pass.
+
 ## Compare a cast
 
 The viewer starts in **Wipe** mode. Drag the divider to compare Legacy 1×

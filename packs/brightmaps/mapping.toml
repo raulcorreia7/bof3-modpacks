@@ -19,6 +19,19 @@ orm_suffix = "_orm.png"
 default_emissive_suffix = "_e.png"
 layout = "media/emissive/<sha16><suffix>"
 
+[companions.enhanced]
+albedo = "media/render/<key>.png"
+albedo_color_space = "srgb"
+normal = "media/normals/<key>.png"
+normal_space = "tangent"
+normal_convention = "OpenGL +Y"
+orm = "media/orm/<key>.png"
+orm_channels = ["occlusion", "roughness", "metallic"]
+emissive = "media/emissive/<key>_e.png"
+emissive_channel = "red"
+coverage = "media/coverage/<key>.png"
+data_color_space = "linear"
+
 [hdr_budgets]
 world_ambient_max = 1.60
 lantern_and_torch_max = 2.00
