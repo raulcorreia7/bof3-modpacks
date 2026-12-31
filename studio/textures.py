@@ -1,9 +1,12 @@
 """Extract and cook indexed PNG edits for the Enhanced texture loader."""
 
 import argparse
+import base64
 import hashlib
 import json
+import re
 import shutil
+import tempfile
 import zipfile
 from io import BytesIO
 from pathlib import Path
@@ -14,10 +17,12 @@ from faithful import catalog
 from pack_writer import write_pack
 
 from .sources import dimensions, load_sources
-from .styles import EDITIONS
+from .styles import EDITIONS, edition_root
 from .verify import KEY
 
 _COVERAGE = bytes([0] + [255] * 255)
+MAX_PNG = 16 * 1024**2
+LAYERS = ("render", "brightmaps", "coverage")
 
 
 def pack_files(packs):
@@ -159,6 +164,60 @@ def cook(packs, edits, output, optimize=False, changed_only=False):
             )
         write_pack(output / path.name, entries)
     catalog(output, next(iter(index.values())).stem.split("-")[0])
+
+
+def checked_file(root, path):
+    # Even aliases within the project could expose saves under a public filename.
+    if (
+        not path.is_relative_to(root)
+        or path.resolve(strict=True) != path
+        or not path.is_file()
+    ):
+        raise ValueError("Invalid asset")
+    return path
+
+
+def edit_layers(data, layer):
+    if layer == "bundle":
+        encoded = json.loads(data)
+        if not isinstance(encoded, dict) or not encoded or encoded.keys() - set(LAYERS):
+            raise ValueError("Invalid bundle")
+        for name, value in encoded.items():
+            if not isinstance(value, str):
+                raise TypeError("Expected base64 PNG data")
+            png = base64.b64decode(value, validate=True)
+            if not 0 < len(png) <= MAX_PNG:
+                raise ValueError("Invalid PNG size")
+            yield name, png
+    elif layer in LAYERS and 0 < len(data) <= MAX_PNG:
+        yield layer, data
+    else:
+        raise ValueError("Invalid layer")
+
+
+def build_edit(root, edition, key, data, layer="render"):
+    if edition not in EDITIONS:
+        raise ValueError("Invalid edition")
+    dimensions(key)
+    root = root.resolve()
+    packs = edition_root(root, edition) / "packs"
+    records = json.loads(checked_file(root, packs / "catalog.json").read_text())[
+        "packs"
+    ]
+    owner = next((r["file"] for r in records if key in r["textures"]), None)
+    if not owner or not re.fullmatch(edition + r"-[a-z0-9-]+\.pk4", owner):
+        raise ValueError("Unknown render key")
+    with tempfile.TemporaryDirectory() as work:
+        base = Path(work) / "base"
+        base.mkdir()
+        shutil.copyfile(checked_file(root, packs / owner), base / owner)
+        for name, png in edit_layers(data, layer):
+            folder = Path(work) if name == "render" else Path(work) / name
+            folder.mkdir(exist_ok=True)
+            (folder / f"{key}.png").write_bytes(png)
+        result = Path(work) / "result"
+        cook(base, Path(work), result, optimize=True)
+        return owner, (result / owner).read_bytes()
 
 
 def main():

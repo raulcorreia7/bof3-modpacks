@@ -47,43 +47,22 @@ The app command prints the required version if the CLI is missing.
 ```sh
 rustup target add wasm32-unknown-unknown
 python3 -m studio app --root "$ROOT"
-python3 -m studio serve --root "$ROOT"
+bof3-edit serve --bind 127.0.0.1:8765
 ```
 
-Open [Studio on this computer](http://127.0.0.1:8787/app/). Projects with
-texture catalogs start in Textures. Others start in Overview. Use
-[Showcase](http://127.0.0.1:8787/app/#demo) to tour the available assets.
-
-To use another computer, set `LAN_IP` to the server's private network
-address and replace the serve command with the following one. Open
-`https://LAN_IP:8787/app/` using that address and accept the browser's
-self-signed certificate warning once. The server keeps that certificate in
-`.studio/tls/`; pass `--cert` and `--key` to use an existing trusted
-certificate instead. Use a trusted network because the server supplies project
-assets and pack builders to connected clients. Firefox Release on Linux also
-disables WebGPU by default: set `dom.webgpu.enabled` (and
-`gfx.webgpu.ignore-blocklist` when the adapter is blocklisted) in
-`about:config` and restart Firefox.
-
-```sh
-python3 -m studio serve --root "$ROOT" --bind 127.0.0.1 --bind "$LAN_IP" --watch
-```
-
-Pass `--lan` to `python3 -m studio serve --root "$ROOT" --lan` to bind
-`127.0.0.1` and the detected private LAN address with HTTPS automatically
-(along with extra options such as `--watch` or `--port`).
+Open [BOF3 Previews](https://raulcorreia7.github.io/bof3-previews/) (or the
+local Rust server from [bof3-tools](https://github.com/raulcorreia7/bof3-tools)).
+Browser modpack cooking runs locally in WebAssembly (`bof3-tools`) without a
+Python HTTP server.
 
 WebGPU draws Studio in the browser and needs a secure context: loopback
-works over HTTP, while LAN addresses are served over HTTPS automatically.
+works over HTTP, while LAN hosts should sit behind HTTPS.
 Without WebGPU (for example Firefox on Linux, where WebGPU is off by default,
 or a browser without WebGPU support), Rune falls back to CPU drawing and logs
 `rune: the page draws on the CPU` in the console. Chrome, Chromium or Edge
 with WebGPU enabled renders on the GPU.
 
-Watch mode rebuilds the Rust app after source changes and refreshes the
-catalog after a pipeline stage. A failed build leaves the last working app
-available. Save pending edits before reloading. Use `--watch optimized` to
-measure performance with the release profile. For a quick local compile
+For a quick local compile
 check, run `blaze check --locked` from `studio/native` if Blaze is installed.
 Keep the lockfile when using Blaze 0.20261027.0. Its build script runner cannot
 answer the target feature query in `cpufeatures` 0.3.2. The tested lockfile

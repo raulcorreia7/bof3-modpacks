@@ -4,11 +4,14 @@ import argparse
 import csv
 import hashlib
 import json
+import os
+import re
 import tempfile
 import wave
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from io import BytesIO, TextIOWrapper
+from functools import cache
+from io import BytesIO, StringIO, TextIOWrapper
 from pathlib import Path
 
 import numpy as np
@@ -16,9 +19,62 @@ from PIL import Image
 
 from .. import audio, paths
 from ..app_catalog import LABEL, PACK, SHEET
-from ..serve import PREPARED, checked_file, public_catalog
 from ..sources import dimensions, load_prepared, load_sources
+from ..textures import checked_file
 from .regroup import publish
+
+PREPARED = re.compile(
+    r"work/t2-prepared/(?:"
+    r"sprites/\w+/(?:s\d+_frames/\d+\.png|s\d+\.(?:png|json))|"
+    r"audio/(?:(?:xa-cues/(?:BMAG_XA|SCE_XA)|music/BGM|movie|cdda)/[a-z0-9_-]+|banks/[a-z0-9_]+/samples/vag[0-9]{3})\.wav|"
+    r"audio/(?:music/BGM/[a-z0-9_-]+\.(?:mid|sf2|seq\.json)|banks/[a-z0-9_]+/bank\.(?:sf2|vab\.json)|"
+    r"(?:catalog|music/index|cdda/track02|movie/capcom30)\.json|xa-cues/(?:BMAG_XA|SCE_XA)/[a-z0-9_-]+\.cue\.json)|"
+    r"ui/fonts/(?:ascii|digits|message|small)\.(?:bdf|fnt|h)|style_anchor\.png|fmv/capcom30\.(?:mkv|str\.json)|"
+    r"(?:terrain|sprites|portraits|vfx|ui)/(?:[\w-]+/)*[\w-]+\.gpl|"
+    r"(?:terrain|ui|vfx)/(?:[\w-]+/)*[\w-]+\.json|portraits/\w+/sheet\.json|"
+    r"meshes/world\d+_area\d+\.(?:area|layout)\.json|"
+    r"meshes/world\d+_area\d+\.glb|"
+    r"data/(?:tables|encounters)/[\w-]+\.json|"
+    r"messages/[\w-]+\.json|"
+    r"(?:terrain|palettes|ui|portraits|vfx)/(?:[\w-]+/)*[\w-]+\.png)"
+)
+
+
+def public_catalog(root, javascript):
+    # Rebuild both indexes from the public subset. The originals include disc files.
+    path = checked_file(root, root / "catalog/inventory.csv")
+
+    # A sprite sheet may have thousands of frames. Check each local directory
+    # once per export and never follow a link through a prepared asset folder.
+    @cache
+    def names(parent):
+        folder = root / parent
+        if folder.resolve() != folder or not folder.is_dir():
+            return set()
+        with os.scandir(folder) as files:
+            return {f.name for f in files if f.is_file(follow_symlinks=False)}
+
+    def available(rows):
+        for row in rows:
+            if len(row) == 9 and row[0] == "Prepared" and PREPARED.fullmatch(row[7]):
+                parent, name = row[7].rsplit("/", 1)
+                if name in names(parent):
+                    if javascript:
+                        row[-1] = int(row[-1])
+                    yield row
+
+    with path.open(newline="", encoding="utf-8") as source:
+        reader = csv.reader(source)
+        header = next(reader)
+        if javascript:
+            rows = json.dumps(list(available(reader)), separators=(",", ":"))
+            return ("const files=" + rows + ";").encode()
+        output = StringIO()
+        writer = csv.writer(output)
+        writer.writerow(header)
+        writer.writerows(available(reader))
+        return output.getvalue().encode()
+
 
 SCHEMA = "bof3-duplicates-v1"
 SECTIONS = {

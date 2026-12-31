@@ -97,7 +97,9 @@ comparisons are in the [BOF3 Previews gallery](https://raulcorreia7.github.io/bo
 | [Catalog tooling](docs/hosting-a-catalog.md) | `catalog.py` packs mods, writes `schema = 1` `catalog.toml` files, and validates HTTPS, SFTP, `file://`, loopback, and relative catalogs |
 | [Example mods](examples/README.md) | Minimal templates (`hello-toast`, `clean-profile`), kept separate from official `packs/` |
 
-[BOF3 Studio](docs/studio.md) is a Rust editor for desktop and browser.
+[BOF3 Studio](docs/studio.md) is a Rust editor for desktop and browser, paired
+with WebAssembly modpack cooking in [bof3-tools](https://github.com/raulcorreia7/bof3-tools)
+and [BOF3 Previews](https://raulcorreia7.github.io/bof3-previews/).
 [Create a project](docs/pipeline.md) from your own USA disc, inspect raw files, edit working copies,
 compare them with the original, and export individual assets or whole packs. The
 [full pipeline](docs/pipeline.md) prepares 20 interchangeable 4× editions; a complete USA build has

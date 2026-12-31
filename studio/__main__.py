@@ -106,7 +106,6 @@ MODULES = {
         "project.workspace",
         "project.touchup",
         "gallery",
-        "serve",
         "project.mix",
         "project.subset",
         "launch",
