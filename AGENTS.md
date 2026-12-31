@@ -71,8 +71,7 @@
   `make check` (reproducible dual builds plus pack, locale, and unit tests). Keep
   `.github/workflows/packs.yml` aligned with these commands and run `make check` before
   merge.
-- Group related edits into one consolidated pull request. Route visual, UI, and
-  adversarial QA through Astra.
+- Group related edits into one consolidated pull request. Use independent visual and adversarial QA.
 - Public privacy boundary: never commit or name retail game data, disc images, local
   filesystem paths, home directories, or private repositories and runner names.
 - Author commits naturally as the repository owner. Use no AI co-author trailers, no em
