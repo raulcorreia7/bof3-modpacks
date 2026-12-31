@@ -287,7 +287,12 @@ def generate_brightmap(
         return out_rgb, "ui_suppressed", (), clamped_global, 0
 
     rule_gains = [
-        (rule, clamp_hdr_gain(rule.gain * clamped_global, prot))
+        (
+            rule,
+            0.0
+            if rule.gain <= 0.0
+            else clamp_hdr_gain(rule.gain * clamped_global, prot),
+        )
         for rule in active_rules
     ]
     used_ids: set[str] = set()

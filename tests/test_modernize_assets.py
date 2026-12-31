@@ -113,6 +113,13 @@ class ModernizeAssetsTests(unittest.TestCase):
         self.assertGreater(metal_orm[2], stone_orm[2])  # metallic channel
         self.assertLess(metal_orm[1], stone_orm[1])  # smoother roughness
 
+        crystal_px = _solid_rgba(8, 8, 120, 110, 235)
+        _, crystal_orm, crystal_emit = generate_pbr_maps(
+            8, 8, crystal_px, material_class="crystal"
+        )
+        self.assertEqual(crystal_orm[2], 0)  # pure dielectric
+        self.assertFalse(any(crystal_emit))  # passive mineral emits zero
+
     def test_emissive_chroma_and_alpha_gate(self) -> None:
         px = bytearray()
         px.extend((255, 160, 10, 255))  # bright saturated orange -> emits
