@@ -307,7 +307,14 @@ def main(output: Path) -> None:
                         "_n.png",
                         "_orm.png",
                     }
-                    assert cat["hdr_gain_budget"] > 0.0
+                    if cat["id"] in {"chrysm-crystals", "hud-ui-and-icons"}:
+                        assert cat["hdr_gain_budget"] == 0.0
+                        rules = tomllib.loads(pack.read(cat["rule_file"]).decode())[
+                            "rules"
+                        ]
+                        assert all(rule["gain"] == 0.0 for rule in rules)
+                    else:
+                        assert cat["hdr_gain_budget"] > 0.0
             elif manifest["category"] == "ui":
                 assert manifest["default_enabled"] is True
                 assert manifest["ui_layout"] == "hud_layout.toml"

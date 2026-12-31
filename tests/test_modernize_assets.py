@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -17,11 +20,13 @@ if str(ROOT) not in sys.path:
 
 from tools.modernize_assets import (
     classify_material,
+    complete_terrain,
     encode_png_pure,
     generate_pbr_maps,
     modernize_directory,
     read_png_pure,
 )
+from tools.verify_models import verify_model
 
 
 def _filtered_png(width: int, height: int, rgba: bytes, filt_type: int) -> bytes:
@@ -261,6 +266,218 @@ class ModernizeAssetsTests(unittest.TestCase):
                     self.assertEqual(
                         read_png_pure(out / asset["coverage"])[2][::4], pixels[3::4]
                     )
+
+    def test_mineral_and_ui_policy_across_classes(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        src, out = root / "in", root / "out"
+        roles = {"lights", "sprites", "effects", "terrain", "models", "ui"}
+        png = encode_png_pure(2, 2, _solid_rgba(2, 2, 180, 90, 240), rgba=True)
+        for role in roles:
+            folder = src / role
+            folder.mkdir(parents=True)
+            for name in ("chrysm_glow", "chrysm_dragon_gene"):
+                (folder / f"{name}.png").write_bytes(png)
+        rows = modernize_directory(src, out)
+        # Identical artwork may share a key only if the material also matches.
+        self.assertEqual(len(rows), 11)
+        self.assertEqual({row.asset_class for row in rows}, roles)
+        for row in rows:
+            ui = row.asset_class == "ui"
+            self.assertEqual(row.material_class, "ui" if ui else "crystal")
+            self.assertFalse(any(read_png_pure(out / row.orm_path)[2][2::4]))
+            lit = not ui and "dragon_gene" in row.sources[0]
+            self.assertEqual(row.emissive_gain, 0.85 if lit else 0)
+            rgb = read_png_pure(out / row.emissive_path)[2]
+            self.assertEqual(any(rgb[:3]), lit)
+            if ui:
+                self.assertEqual(len(row.sources), 2)
+        (src / "hp_warning.png").write_bytes(png)
+        override = modernize_directory(src, root / "lights", asset_class="lights")
+        self.assertEqual(
+            sum(len(r.sources) for r in override if r.asset_class == "ui"), 3
+        )
+
+    def test_terrain_pairs_use_only_proven_aliases(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        draws = root / "draws"
+        (draws / "other").mkdir(parents=True)
+        direct, linked, mixed, unknown = keys = [f"1x1-{n:016x}" for n in range(4)]
+        raw = "tex-1x1-0000000000000010"
+        bank = root / "bank.zip"
+        native = encode_png_pure(1, 1, bytes((128, 128, 255)), rgba=False)
+        with zipfile.ZipFile(bank, "w") as archive:
+            for key in keys:
+                archive.writestr(
+                    f"media/render/{key}.png",
+                    encode_png_pure(4, 4, _solid_rgba(4, 4, 50, 100, 150), rgba=True),
+                )
+            for key in (raw, direct):
+                for layer in ("normals", "orm"):
+                    archive.writestr(f"media/{layer}/{key}.png", native)
+
+        def record(folder, key, alias):
+            (folder / f"{key}.json").write_text(
+                json.dumps({"id": key, "raw_id": alias})
+            )
+
+        record(draws, linked, raw)
+        record(draws, mixed, raw)
+        record(draws / "other", mixed, "tex-1x1-0000000000000011")
+        result = complete_terrain([bank], root / "a", draws=draws)
+        self.assertEqual(
+            result,
+            {"renders": 4, "direct": 1, "aliased": 1, "generated": 2, "archives": 1},
+        )
+        self.assertEqual(
+            result, complete_terrain([bank], root / "b", draws=draws, jobs=2)
+        )
+        (extra,) = (root / "a").glob("*.zip")
+        self.assertEqual(extra.read_bytes(), (root / "b" / extra.name).read_bytes())
+        with zipfile.ZipFile(extra) as archive:
+            self.assertEqual(
+                set(archive.namelist()),
+                {"mod.toml"}
+                | {
+                    f"media/{layer}/{key}.png"
+                    for layer in ("normals", "orm")
+                    for key in (mixed, unknown)
+                },
+            )
+        report = complete_terrain([bank, extra], root / "c", draws=draws)
+        self.assertEqual((report["direct"], report["generated"]), (3, 0))
+        record(draws, linked, raw.replace("1x1", "2x1"))
+        with self.assertRaisesRegex(ValueError, "Invalid draw alias"):
+            complete_terrain([bank], root / "bad", draws=draws)
+        with zipfile.ZipFile(bank, "a") as archive:
+            archive.writestr(f"media/normals/{unknown}.png", native)
+        with self.assertRaisesRegex(ValueError, "paired"):
+            complete_terrain([bank], root / "bad")
+
+    def test_model_companions_and_tangent_rebake(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        src = root / "models"
+        src.mkdir()
+        views, accessors, images = [], [], []
+        data = bytearray()
+
+        def append(blob):
+            views.append(
+                {"buffer": 0, "byteOffset": len(data), "byteLength": len(blob)}
+            )
+            data.extend(blob)
+            data.extend(bytes(-len(data) % 4))
+            return len(views) - 1
+
+        for width, values in (
+            (3, [0, 0, 0, 1, 0, 0, 0, 1, 0]),
+            (3, [0, 0, 1] * 3),
+            (2, [0, 1, 1, 1, 0, 0]),
+            (4, [0, 1, 0, 1] * 3),
+            (1, [0, 1, 2]),
+        ):
+            scalar = width == 1
+            blob = struct.pack("<3H" if scalar else f"<{3 * width}f", *values)
+            accessors.append(
+                {
+                    "bufferView": append(blob),
+                    "count": 3,
+                    "componentType": 5123 if scalar else 5126,
+                    "type": "SCALAR" if scalar else f"VEC{width}",
+                }
+            )
+        for channel in range(4):
+            png = encode_png_pure(1, 1, bytes([channel] * 3), rgba=False)
+            images.append({"bufferView": append(png), "mimeType": "image/png"})
+        material = {
+            "pbrMetallicRoughness": {
+                "baseColorTexture": {"index": 0},
+                "metallicRoughnessTexture": {"index": 2},
+            },
+            "normalTexture": {"index": 1},
+            "occlusionTexture": {"index": 1},
+            "emissiveTexture": {"index": 3},
+        }
+        attrs = {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2, "TANGENT": 3}
+        doc = {
+            "asset": {"version": "2.0"},
+            "buffers": [{"byteLength": len(data)}],
+            "bufferViews": views,
+            "accessors": accessors,
+            "images": images,
+            "textures": [{"source": i} for i in range(4)],
+            "materials": [material],
+            "meshes": [
+                {"primitives": [{"attributes": attrs, "indices": 4, "material": 0}]}
+            ],
+        }
+
+        def model():
+            meta = json.dumps(doc).encode()
+            meta += b" " * (-len(meta) % 4)
+            return (
+                struct.pack(
+                    "<4sIII4s",
+                    b"glTF",
+                    2,
+                    28 + len(meta) + len(data),
+                    len(meta),
+                    b"JSON",
+                )
+                + meta
+                + struct.pack("<I4s", len(data), b"BIN\0")
+                + data
+            )
+
+        source = src / "triangle.glb"
+        source.write_bytes(model())
+        with self.assertRaisesRegex(ValueError, "packed ORM"):
+            verify_model(source)
+        material["occlusionTexture"]["index"] = 2
+        material["normalTexture"]["texCoord"] = 1
+        source.write_bytes(model())
+        with self.assertRaisesRegex(ValueError, "TEXCOORD_0"):
+            verify_model(source)
+        if not shutil.which("blender"):
+            self.skipTest("Tangent integration requires Blender")
+        material["normalTexture"]["texCoord"] = 0
+        source.write_bytes(model())
+
+        def run(*args):
+            return subprocess.run(
+                [
+                    "blender",
+                    "-b",
+                    "--factory-startup",
+                    "-t",
+                    "1",
+                    "--python-exit-code",
+                    "1",
+                    "--python",
+                    ROOT / "tools/verify_models.py",
+                    "--",
+                    *args,
+                ],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+
+        tangent = views[3]["byteOffset"]
+        struct.pack_into("<f", data, tangent + 12, -1)
+        mirrored = src / "wrong-sign.glb"
+        mirrored.write_bytes(model())
+        fail = run(src)
+        self.assertNotEqual(fail.returncode, 0)
+        self.assertIn("MikkTSpace mismatch", fail.stdout + fail.stderr)
+        self.assertIn("Cotangent handedness", fail.stdout + fail.stderr)
+        mirrored.unlink()
+        for i in range(3):
+            struct.pack_into("<4f", data, tangent + i * 16, 1, 0, 0, 1)
+        output = root / "rebaked"
+        for args in ((src, "--rebake-dir", output), (output,)):
+            result = run(*args)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((output / source.name).read_bytes(), model())
 
     def test_check_detects_stale_data_without_writing(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))

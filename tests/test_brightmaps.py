@@ -24,6 +24,7 @@ from tools.generate_brightmaps import (
     generate_directory,
     load_brightmap_config,
     select_rules,
+    srgb_to_linear,
 )
 from tools.modernize_assets import encode_png_pure, read_png_pure
 
@@ -72,7 +73,7 @@ class BrightmapsTests(unittest.TestCase):
         }
         self.assertEqual({p.stem for p in self.config.rule_files}, expected_ids)
 
-    def test_all_rule_classes_emit_on_target_colors(self) -> None:
+    def test_active_rules_emit_on_target_colors(self) -> None:
         cases = [
             ("campfire.png", (255, 160, 40, 255), "warm-flame"),
             ("torch_sconce.png", (255, 140, 30, 255), "warm-flame"),
@@ -106,9 +107,6 @@ class BrightmapsTests(unittest.TestCase):
             ("world_town.png", (255, 212, 118, 255), "world-beacon-town"),
             ("map_shrine.png", (90, 220, 255, 255), "world-shrine-marker"),
             ("camp_hearth.png", (255, 145, 45, 255), "camp-hearth-and-tent"),
-            ("element_icon.png", (80, 220, 255, 255), "icon-elemental-orb"),
-            ("rare_icon.png", (255, 225, 105, 255), "icon-rare-glint"),
-            ("hp_warning.png", (255, 55, 70, 255), "icon-warning-pulse"),
             ("faerie_wing.png", (175, 250, 140, 255), "faerie-wings-and-dust"),
             ("fishing_lure.png", (105, 240, 220, 255), "fishing-lure-and-splash"),
             ("minigame_light.png", (255, 200, 75, 255), "minigame-marker-light"),
@@ -129,6 +127,7 @@ class BrightmapsTests(unittest.TestCase):
 
     def test_passive_chrysm_and_hue_locked_dragon_gene(self) -> None:
         for filename, rgba_color in (
+            ("chrysm_campfire.png", (255, 160, 40, 255)),
             ("dauna_chrysm.png", (64, 220, 240, 255)),
             ("chrysm_shard.png", (120, 110, 255, 255)),
         ):
@@ -141,15 +140,37 @@ class BrightmapsTests(unittest.TestCase):
                 self.assertEqual(lit, 0)
                 self.assertFalse(any(out))
 
-        violet_gene = _solid_rgba(4, 4, 180, 90, 240, 255)
-        out, status, matched, _, lit = generate_brightmap(
-            4, 4, violet_gene, rel_path="dragon_gene.png", config=self.config
-        )
-        self.assertEqual(status, "matched")
-        self.assertIn("dragon-gene-gem", matched)
-        self.assertEqual(lit, 16)
-        self.assertGreater(out[0], out[1])
-        self.assertGreater(out[2], out[1])
+        for color in ((180, 90, 240), (0, 255, 180)):
+            out, status, matched, _, lit = generate_brightmap(
+                4,
+                4,
+                _solid_rgba(4, 4, *color),
+                rel_path="chrysm_dragon_gene.png",
+                config=self.config,
+                hdr_gain=4,
+            )
+            self.assertEqual(status, "matched")
+            self.assertEqual(matched, ("dragon-gene-gem",))
+            self.assertEqual(lit, 16)
+            linear = [srgb_to_linear(c / 255) for c in color]
+            for channel, component in zip(out[:3], linear, strict=True):
+                self.assertAlmostEqual(
+                    channel, component * max(out[:3]) / max(linear), delta=1
+                )
+
+    def test_ui_icon_rules_override_emission(self):
+        for name, color, expected in (
+            ("element_icon.png", (80, 220, 255, 255), "icon-elemental-orb"),
+            ("rare_icon.png", (255, 225, 105, 255), "icon-rare-glint"),
+            ("hp_warning.png", (255, 55, 70, 255), "icon-warning-pulse"),
+        ):
+            path = "campfire_" + name
+            self.assertEqual(select_rules(path, self.config)[1][0].id, expected)
+            out, _, _, gain, lit = generate_brightmap(
+                1, 1, bytes(color), rel_path=path, config=self.config
+            )
+            self.assertEqual((gain, lit), (0, 0))
+            self.assertFalse(any(out))
 
     def test_compound_specificity_and_token_boundaries(self) -> None:
         mode, rules = select_rules("dragon_shrine.png", self.config)
@@ -331,15 +352,7 @@ class BrightmapsTests(unittest.TestCase):
             )
             self.assertTrue((root / "out_a" / "campfire_a_e.png").is_file())
             chrysm_out = root / "out_a" / "dauna_chrysm_e.png"
-            if chrysm_out.is_file():
-                _, _, chrysm_px = read_png_pure(chrysm_out)
-                self.assertFalse(any(chrysm_px[i] for i in range(0, len(chrysm_px), 4)))
-                self.assertFalse(
-                    any(chrysm_px[i + 1] for i in range(0, len(chrysm_px), 4))
-                )
-                self.assertFalse(
-                    any(chrysm_px[i + 2] for i in range(0, len(chrysm_px), 4))
-                )
+            self.assertEqual(read_png_pure(chrysm_out)[2], _solid_rgba(8, 8, 0, 0, 0))
             preview_path = root / "out_a" / "brightmaps_preview.png"
             self.assertTrue(preview_path.is_file())
             pw, ph, p_rgba = read_png_pure(preview_path)
@@ -552,7 +565,8 @@ class BrightmapsTests(unittest.TestCase):
             self.assertEqual(
                 set(cat["companion_maps"]), {"_e.png", "_n.png", "_orm.png"}
             )
-            self.assertGreater(cat["hdr_gain_budget"], 0.0)
+        for key in ("hud_icon_accent_max", "chrysm_crystal_max"):
+            self.assertEqual(mapping["hdr_budgets"][key], 0.0)
 
 
 if __name__ == "__main__":

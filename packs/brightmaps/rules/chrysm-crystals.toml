@@ -2,14 +2,14 @@ schema = 1
 id = "chrysm-crystals"
 name = "Chrysm Crystals"
 category = "world"
-description = "Dauna Mine chrysm crystals and glowing mineral shards."
+description = "Passive Chrysm ore, prisms and broken mineral shards."
 
 [[rules]]
 id = "chrysm-crystal"
 name = "Dauna Mine Chrysm Crystal"
 profile = "passive_mineral"
 description = "Passive Dauna Mine chrysm veins, ore crates, and prisms (zero emission)."
-keywords = ["chrysm", "crystal", "dauna", "mineral", "prism", "mana_crystal"]
+keywords = ["chrysm", "crystal", "mineral", "ore_crate", "prism", "mana_crystal"]
 hue_ranges = [[165.0, 220.0]]
 min_saturation = 0.34
 min_luma = 0.40
