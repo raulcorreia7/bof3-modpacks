@@ -23,8 +23,11 @@ import struct
 import sys
 import zipfile
 import zlib
-from collections import Counter
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack
 from dataclasses import dataclass, replace
+from io import BytesIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +35,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from pack_writer import write_pack
+from texture_pack import write_texture_set
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 FORBIDDEN_MOVIE_RE = re.compile(
@@ -159,8 +163,10 @@ def albedo_sources(input_dir: Path, output_dir: Path) -> list[Path]:
 
 
 def asset_class_for(path: Path) -> str:
+    if not path.name:
+        return "terrain"
     tokens = set(re.split("[^a-z0-9]+", path.with_suffix("").as_posix().lower()))
-    if tokens.intersection(
+    if {"window", "frame"} <= tokens or tokens.intersection(
         {
             "ui",
             "hud",
@@ -237,6 +243,11 @@ class AssetResult:
     asset_class: str
     normal_strength: float
     coverage_path: str | None
+    emissive_gain: float
+
+    @property
+    def variant(self):
+        return self.asset_class, self.material_class, self.emissive_gain
 
 
 def clamp_byte(value: float) -> int:
@@ -283,7 +294,10 @@ def _paeth(a: int, b: int, c: int) -> int:
 
 def read_png_pure(path: Path) -> tuple[int, int, bytearray]:
     """Read an 8-bit non-interlaced PNG into packed RGBA bytes using stdlib only."""
-    data = path.read_bytes()
+    return _decode_png(path.read_bytes(), path)
+
+
+def _decode_png(data: bytes, path: Path) -> tuple[int, int, bytearray]:
     if len(data) < 8 or data[:8] != PNG_SIGNATURE:
         raise ValueError(f"Not a valid PNG file: {path}")
 
@@ -455,12 +469,16 @@ def _encode_png(
     )
 
 
-def load_rgba(path: Path, *, pure_python: bool = False) -> tuple[int, int, bytearray]:
+def load_rgba(
+    path: Path | BytesIO, *, pure_python: bool = False
+) -> tuple[int, int, bytearray]:
     if not pure_python and HAS_FAST_IMAGING:
         with _PILImage.open(path) as img:
             converted = img.convert("RGBA")
             width, height = converted.size
             return width, height, bytearray(converted.tobytes())
+    if isinstance(path, BytesIO):
+        return _decode_png(path.getvalue(), Path("packed.png"))
     return read_png_pure(path)
 
 
@@ -729,9 +747,7 @@ def _format_materials_toml(results: list[AssetResult]) -> str:
     ]
     for item in results:
         surface = SURFACES[item.asset_class]
-        _, rough_base, metal_base, _, emissive_gain = MATERIAL_PROFILES[
-            item.material_class
-        ]
+        _, rough_base, metal_base, _, _ = MATERIAL_PROFILES[item.material_class]
         lines.extend(
             [
                 "[[materials]]",
@@ -750,7 +766,7 @@ def _format_materials_toml(results: list[AssetResult]) -> str:
                 f"roughness = {rough_base:.2f}",
                 f"metallic = {metal_base:.2f}",
                 f"normal_strength = {item.normal_strength}",
-                f"emissive_gain = {emissive_gain:.2f}",
+                f"emissive_gain = {item.emissive_gain:.2f}",
                 "",
             ]
         )
@@ -799,38 +815,33 @@ def modernize_directory(
     if asset_class is not None and asset_class not in SURFACES:
         raise ValueError(f"Unknown asset class: {asset_class}")
 
+    from tools.generate_brightmaps import (
+        generate_brightmap,
+        load_brightmap_config,
+        material_for,
+    )
+
+    config = load_brightmap_config()
     assets: dict[str, AssetResult] = {}
     pack_entries: dict[str, bytes] = {}
     for png_path in albedo_sources(input_dir, output_dir):
         rel = png_path.relative_to(input_dir)
-        role = asset_class or asset_class_for(rel)
         width, height, rgba = load_rgba(png_path, pure_python=pure_python)
         digest = rgba_sha256(width, height, rgba)
         bound = render_key(rel, width, height, albedo=True)
-        mat_class = classify_material(rel.as_posix(), rgba)
-        if role in ("effects", "lights") and mat_class != "crystal":
-            mat_class = "emissive"
-        elif role == "ui":
-            mat_class = "ui"
+        role, mat_class, gene = material_for(rel, rgba, config, asset_class)
+        gain = gene.gain if gene else MATERIAL_PROFILES[mat_class][4]
 
         # Identical artwork can have different bindings or material semantics.
         key = bound or digest[:16]
-        if (
-            not bound
-            and key in assets
-            and (assets[key].asset_class, assets[key].material_class)
-            != (role, mat_class)
-        ):
-            key = hashlib.sha256(f"{digest}:{role}:{mat_class}".encode()).hexdigest()[
-                :16
-            ]
+        variant = role, mat_class, gain
+        if not bound and key in assets and assets[key].variant != variant:
+            key = hashlib.sha256(
+                f"{digest}:{role}:{mat_class}:{gain}".encode()
+            ).hexdigest()[:16]
         if key in assets:
             previous = assets[key]
-            if (previous.sha256, previous.asset_class, previous.material_class) != (
-                digest,
-                role,
-                mat_class,
-            ):
+            if previous.sha256 != digest or previous.variant != variant:
                 raise ValueError(f"Conflicting bindings for {key}")
             assets[key] = replace(previous, sources=(*previous.sources, rel.as_posix()))
             continue
@@ -849,6 +860,10 @@ def modernize_directory(
             luma_threshold=luma_threshold,
             chroma_threshold=chroma_threshold,
         )
+        if gene:
+            emission = generate_brightmap(
+                width, height, rgba, rel_path=rel.as_posix(), config=config
+            )[0]
         if bound:
             emission = emission_mask(emission)
         render_path = f"media/render/{key}.png"
@@ -879,6 +894,7 @@ def modernize_directory(
             asset_class=role,
             normal_strength=strength,
             coverage_path=coverage_path,
+            emissive_gain=gain,
         )
 
     if not assets:
@@ -925,12 +941,161 @@ def modernize_directory(
     return results
 
 
+def _terrain_aliases(draws: Path) -> dict[str, set[str]]:
+    """Only captured draw records establish the decoded to raw VRAM relationship."""
+    aliases = defaultdict(set)
+    if not draws.is_dir():
+        raise ValueError(f"Missing draw metadata directory: {draws}")
+    for path in draws.rglob("*.json"):
+        match = RENDER_KEY.fullmatch(path.stem)
+        if not match or path.stem.startswith("tex-"):
+            continue
+        row = json.loads(path.read_bytes())
+        raw = row.get("raw_id") if isinstance(row, dict) else None
+        if not isinstance(raw, str) or row.get("id") != path.stem:
+            raise ValueError(f"Invalid draw alias: {path}")
+        binding = RENDER_KEY.fullmatch(raw)
+        if raw and (
+            not raw.startswith("tex-")
+            or not binding
+            or binding.groups() != match.groups()
+        ):
+            raise ValueError(f"Invalid draw alias: {path}")
+        aliases[path.stem].add(raw)
+    return aliases
+
+
+def _terrain_pair(job: tuple[str, bytes]) -> dict[str, bytes]:
+    key, blob = job
+    path = Path(key + ".png")
+    width, height, rgba = load_rgba(BytesIO(blob))
+    render_key(path, width, height, albedo=True)
+
+    # Match the native texel center used by Enhanced when reducing a 4x mask.
+    native = bytearray(width * height // 4)
+    for channel in range(4):
+        native[channel::4] = b"".join(
+            rgba[(y * width + 2) * 4 + channel : (y + 1) * width * 4 : 16]
+            for y in range(2, height, 4)
+        )
+    w, h = width // 4, height // 4
+    normal, orm, _ = generate_pbr_maps(
+        w, h, native, material_class=classify_material("", native)
+    )
+    n_path, orm_path, _ = companion_paths(key)
+    return {
+        n_path: encode_png_pure(w, h, normal, rgba=False),
+        orm_path: encode_png_pure(w, h, orm, rgba=False),
+    }
+
+
+def _index_terrain(archive, layers):
+    from studio.verify import png_size
+
+    for name in archive.namelist():
+        parts = name.split("/")
+        if len(parts) != 3 or parts[0] != "media" or parts[1] not in layers:
+            continue
+        layer, filename = parts[1:]
+        key = filename.removesuffix(".png")
+        if (
+            not filename.endswith(".png")
+            or not RENDER_KEY.fullmatch(key)
+            or key in layers[layer]
+        ):
+            raise ValueError(f"Invalid or duplicate terrain binding: {name}")
+        size = png_size(archive.read(name), name)
+        render_key(Path(filename), *size, albedo=layer == "render")
+        layers[layer][key] = archive if layer == "render" else size
+
+
+def _write_terrain_pairs(output, renders, pending, pool):
+    batch = {}
+    size = 0
+    count = 0
+
+    def flush():
+        nonlocal count
+        count += 1
+        stem = f"terrain-companions-{count:03}"
+        write_texture_set(
+            output / f"{stem}.zip",
+            stem,
+            f"Terrain companions {count}",
+            "BOF3",
+            batch,
+        )
+
+    for start in range(0, len(pending), 256):
+        work = (
+            (key, renders[key].read(f"media/render/{key}.png"))
+            for key in pending[start : start + 256]
+        )
+        results = (
+            pool.map(_terrain_pair, work, chunksize=8)
+            if pool
+            else map(_terrain_pair, work)
+        )
+        for pair in results:
+            added = sum(map(len, pair.values()))
+            if batch and (len(batch) + len(pair) >= 1000 or size + added > 63 << 20):
+                flush()
+                batch.clear()
+                size = 0
+            batch.update(pair)
+            size += added
+    if batch:
+        flush()
+    return count
+
+
+def complete_terrain(
+    banks: list[Path], output: Path, *, draws: Path | None = None, jobs: int = 1
+) -> dict[str, int]:
+    """Write companion-only banks for terrain with neither a direct nor a proven raw pair."""
+    layers = {"render": {}, "normals": {}, "orm": {}}
+    aliases = _terrain_aliases(draws) if draws else {}
+    if output.exists() and any(output.iterdir()):
+        raise ValueError("Choose an empty directory for terrain supplements")
+    if jobs < 1:
+        raise ValueError("Expected positive job count")
+    with ExitStack() as stack:
+        for path in sorted(banks):
+            _index_terrain(stack.enter_context(zipfile.ZipFile(path)), layers)
+        renders = layers["render"]
+        pairs = layers["normals"].keys()
+        if not renders or layers["normals"] != layers["orm"]:
+            raise ValueError("Expected terrain renders and paired normal/ORM keys")
+        missing = renders.keys() - pairs
+        covered = {key for key in missing if aliases.get(key) and aliases[key] <= pairs}
+        pending = sorted(missing - covered)
+        output.mkdir(parents=True, exist_ok=True)
+        pool = stack.enter_context(ProcessPoolExecutor(jobs)) if jobs > 1 else None
+        count = _write_terrain_pairs(output, renders, pending, pool)
+    return {
+        "renders": len(renders),
+        "direct": len(renders) - len(missing),
+        "aliased": len(covered),
+        "generated": len(pending),
+        "archives": count,
+    }
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input_dir", type=Path, help="Directory of source PNG textures")
     parser.add_argument(
         "output_dir", type=Path, help="Output directory for PBR maps and TOML"
     )
+    parser.add_argument(
+        "--terrain-banks",
+        metavar="GLOB",
+        help="Complete missing normal/ORM pairs across matching terrain ZIPs",
+    )
+    parser.add_argument(
+        "--draws", type=Path, help="Enhanced draw JSON tree for terrain aliases"
+    )
+    parser.add_argument("--jobs", type=int, default=1, help="Terrain bake processes")
     parser.add_argument("--id", dest="pack_id", default="modern-pbr", help="Pack ID")
     parser.add_argument("--name", default="Modern PBR Pack", help="Display name")
     parser.add_argument("--version", default="1.0.0", help="Pack version")
@@ -962,6 +1127,27 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.terrain_banks:
+            if (
+                args.check
+                or args.pure_python
+                or args.pk4
+                or args.asset_class
+                or args.normal_strength is not None
+            ):
+                parser.error(
+                    "Terrain supplements use their own archive and material settings"
+                )
+            report = complete_terrain(
+                list(args.input_dir.glob(args.terrain_banks)),
+                args.output_dir,
+                draws=args.draws,
+                jobs=args.jobs,
+            )
+            print(json.dumps(report, sort_keys=True))
+            return 0
+        if args.draws or args.jobs != 1:
+            parser.error("--draws and --jobs require --terrain-banks")
         results = modernize_directory(
             args.input_dir,
             args.output_dir,

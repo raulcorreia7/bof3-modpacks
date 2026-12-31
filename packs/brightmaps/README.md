@@ -29,8 +29,8 @@ copyrighted retail data, textures, or videos are included.
   weakpoint sigils.
 - `rules/world-map-and-camp.toml`: Overworld town beacons, shrine markers, camp hearths, and tent
   light spill.
-- `rules/hud-ui-and-icons.toml`: Selective emissive accents for elemental, rare, and warning icons
-  while keeping flat UI chrome, menus, dialog boxes, borders, and fonts strictly non-emissive.
+- `rules/hud-ui-and-icons.toml`: Elemental, rare and warning icons share the zero emission
+  budget of menus, dialog boxes, borders and fonts.
 - `rules/fairies-and-minigames.toml`: Faerie wings and dust, fishing lures and trophy sparkles, and
   minigame marker lights.
 - `rules/water-caustics-and-portals.toml`: Sunlit water caustics, bioluminescent cave pools, and
@@ -55,3 +55,30 @@ and `_orm.png` (occlusion, roughness, metallic) maps plus a deterministic
 High-luminance neutral pixels and tokenized UI/text filenames (`ui`, `hud`, `menu`, `font`,
 `glyph`, `text`, `textbox`, `dialog`, `window_frame`, `border`, `cursor`) are suppressed so crisp
 white UI panels, borders, and dialog text never bloom.
+
+Passive Chrysm ore, prisms and shards stay dark even when a path also names a light.
+Active Dragon Genes outside UI use one scale for all linear RGB channels to preserve hue
+at high gain. Enhanced bindings use a grayscale strength mask and take color from albedo.
+
+## Terrain and model companions
+
+Run these offline checks from the repository root with your own inputs.
+
+```sh
+python3 tools/modernize_assets.py terrain build/supplements --terrain-banks '*.zip' --draws draws --jobs 4
+blender -b --factory-startup -t 1 --python-exit-code 1 --python tools/verify_models.py -- models
+```
+
+The terrain command checks dimensions and paired normal and ORM keys across all matching
+ZIPs. A draw file named `<key>.json` must identify that key in `id`. Every observed
+`raw_id` must have a matching `tex-` pair to count as covered. Omit `--draws` if no
+records are available. For each unresolved 4x render the tool samples native texel centers
+and writes a direct normal and ORM pair to a separate texture ZIP in an empty directory.
+Review these generated surfaces before installation because exact keys override raw maps.
+
+The model check expects indexed triangles exported from Blender, four aligned embedded
+PNGs, packed ORM, shared UV0 and signed tangents. It checks UV handedness with a cotangent
+frame and compares each corner to Blender's MikkTSpace result after triangulation with a
+component tolerance of 0.001. Add `--rebake-dir build/rebaked` after the model directory
+to write copies with corrected tangent directions. Use one thread for reproducible results
+with the same Blender build. Invalid handedness and degenerate UVs require source fixes.

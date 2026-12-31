@@ -213,9 +213,11 @@ def load_brightmap_config(index_path: Path = DEFAULT_RULES_INDEX) -> BrightmapCo
 def select_rules(
     rel_path: str, config: BrightmapConfig
 ) -> tuple[str, tuple[BrightmapRule, ...]]:
-    stem = Path(rel_path).with_suffix("").as_posix()
+    stem = Path(rel_path).with_suffix("").as_posix() if rel_path else ""
     normalized = _normalize_token_text(stem)
 
+    if asset_class_for(Path(rel_path)) == "ui":
+        return "excluded", ()
     for kw in config.protection.excluded_keywords:
         if _matches_keyword(normalized, kw):
             return "excluded", ()
@@ -231,9 +233,16 @@ def select_rules(
             if _matches_keyword(normalized, kw)
         ]
         if lengths:
+            if rule.profile == "ui":
+                return "matched", (rule,)
             matched.append((max(lengths), rule))
 
     if matched:
+        # An active gene is the only mineral exception, even inside a glowing scene.
+        for rule_id in ("dragon-gene-gem", "chrysm-shard", "chrysm-crystal"):
+            for _, rule in matched:
+                if rule.id == rule_id:
+                    return "matched", (rule,)
         max_len = max(length for length, _ in matched)
         # Prefer compound matches (e.g. dragon_shrine over bare dragon).
         max_is_compound = any(
@@ -257,6 +266,24 @@ def _hue_in_ranges(hue: float, ranges: tuple[tuple[float, float], ...]) -> bool:
         if lo <= hue <= hi:
             return True
     return False
+
+
+def material_for(path: Path, rgba, config: BrightmapConfig, asset_class=None):
+    """Use the same material and emission policy for both companion generators."""
+    role = asset_class_for(path)
+    mode, rules = select_rules(path.as_posix(), config)
+    rule = rules[0] if mode == "matched" else None
+    if role == "ui" or asset_class == "ui" or (rule and rule.profile == "ui"):
+        return "ui", "ui", None
+    role = asset_class or role
+    if rule and rule.id == "dragon-gene-gem":
+        return role, "crystal", rule
+    if rule and rule.profile == "passive_mineral":
+        return role, "crystal", None
+    material = classify_material(path.as_posix(), rgba)
+    if role in ("effects", "lights") and material != "crystal":
+        material = "emissive"
+    return role, material, None
 
 
 def generate_brightmap(
@@ -350,6 +377,9 @@ def generate_brightmap(
             intensity = gate * eff_gain
             if intensity <= 0.0:
                 continue
+            if rule.id == "dragon-gene-gem":
+                # Limit all three channels together so HDR gain cannot shift the hue.
+                intensity = min(intensity, 1 / srgb_to_linear(max(r, g, b)))
             cr = clamp_byte(srgb_to_linear(r) * intensity * 255.0)
             cg = clamp_byte(srgb_to_linear(g) * intensity * 255.0)
             cb = clamp_byte(srgb_to_linear(b) * intensity * 255.0)
@@ -653,10 +683,9 @@ def generate_directory(
         if bound:
             em_rgb = emission_mask(em_rgb)
         blob = encode_png(width, height, em_rgb, rgba=False, pure_python=pure_python)
-        role = asset_class_for(rel_path)
         mat_class = None
         if all_categories:
-            mat_class = "ui" if role == "ui" else classify_material(rel_posix, rgba)
+            _, mat_class, _ = material_for(rel_path, rgba, config)
         key = bound or digest[:16]
         variant = (mat_class, blob)
         if not bound and variants.setdefault(key, variant) != variant:
