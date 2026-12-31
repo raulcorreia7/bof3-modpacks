@@ -113,7 +113,7 @@ class LocalePacks(unittest.TestCase):
 
     def test_complete_supported_v1_keys(self):
         reference = catalog("en")
-        self.assertEqual(len(reference), 494)
+        self.assertEqual(len(reference), 499)
         self.assertIn("action.language.label", reference)
         self.assertIn("action.language.help", reference)
         for locale in LOCALES.values():
@@ -128,7 +128,7 @@ class LocalePacks(unittest.TestCase):
                     self.assertIn(token, translated[key], key)
         self.assertEqual(reference["title.settings"], "Settings")
         self.assertEqual(catalog("pt-PT")["title.settings"], "Definições")
-        for tab in ("game", "display", "sound", "controls", "developer"):
+        for tab in ("game", "display", "sound", "controls", "system", "developer"):
             self.assertIn(f"tab.{tab}.label", reference)
             self.assertIn(f"tab.{tab}.help", reference)
         for slot in range(1, 7):
