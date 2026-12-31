@@ -17,6 +17,16 @@ put worktrees or build directories under `/tmp`, and set `core.fsmonitor=false` 
 - Keep this public repository free of game data, retail assets, local paths, generated build output,
   and private repository references. Follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Previewing changes and PR previews
+
+Pack texture, model, UI, or other visual changes use the shared
+[bof3-previews](https://github.com/raulcorreia7/bof3-previews) workbench. Add media under
+`public/previews/` and describe the track in `public/previews/site.json` and
+`public/previews/catalog.json` (`schema: 1`, `share.summary`, `share.og`, and declarative `repro`
+steps). PR previews are pure data with zero code edits to the workbench. Link the live preview
+track and reproduction steps in the pull request, and never commit retail game data, private asset
+packs, local paths, or private repository or runner names.
+
 ## Architecture and limits
 
 - **Manifests and formats:** Pack manifests (`build.py`, `packs/*/mod.toml`, `texture_pack.py`,
