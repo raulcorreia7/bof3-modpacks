@@ -6,7 +6,7 @@ Generates:
   - material-classified linear ORM maps (`media/orm/<key>_orm.png`, R=AO, G=Rough, B=Metal)
   - chroma/spectral-gated linear emissive brightmaps (`media/emissive/<key>_e.png`)
   - SHA-256 deduplicated `pack.toml` and `materials.toml` (`schema = 1`)
-  - optional deterministic `.pk4` archive via `pack_writer.write_pack`
+  - Enhanced render-key paths for bound 4x inputs and optional deterministic ZIP/PK4
 
 Uses Pillow/numpy automatically when installed, with a pure-Python zlib/struct PNG fallback
 supporting 8-bit Grayscale, Grayscale+Alpha, RGB, RGBA, and Indexed (PLTE/tRNS) PNGs.
@@ -16,12 +16,15 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import math
 import re
 import struct
 import sys
+import zipfile
 import zlib
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +50,7 @@ MATERIAL_PROFILES: dict[str, tuple[float, float, float, float, float]] = {
     "skin": (0.94, 0.62, 0.00, 1.2, 0.0),
     "crystal": (0.96, 0.34, 0.00, 1.8, 0.00),
     "emissive": (1.00, 0.35, 0.00, 1.0, 1.40),
+    "ui": (1.0, 1.0, 0.0, 0.0, 0.0),
     "default": (0.90, 0.75, 0.05, 2.0, 0.25),
 }
 
@@ -110,6 +114,114 @@ except ImportError:
     HAS_FAST_IMAGING = False
 
 
+RENDER_KEY = re.compile(r"(?:tex-)?([1-9][0-9]*)x([1-9][0-9]*)-[0-9a-f]{16}")
+COMPANION_SUFFIXES = ("_n", "_orm", "_e", "_brightmap", "_normal", "_emissive")
+
+
+@dataclass(frozen=True)
+class Surface:
+    lighting: str
+    tangent_basis: str
+    shadow_caster: bool
+
+
+SURFACES = {
+    "lights": Surface("emitter", "quad", False),
+    "sprites": Surface("actor", "billboard", True),
+    "effects": Surface("emissive", "quad", False),
+    "terrain": Surface("ground", "uv", True),
+    "models": Surface("raised", "mesh", True),
+    "ui": Surface("unlit", "none", False),
+}
+
+
+def albedo_sources(input_dir: Path, output_dir: Path) -> list[Path]:
+    if not input_dir.is_dir():
+        raise FileNotFoundError(f"Input directory not found: {input_dir}")
+    if output_dir.resolve().is_relative_to(input_dir.resolve()):
+        raise ValueError("Keep output outside the source directory")
+
+    sources = []
+    companions = {"normals", "orm", "emissive", "brightmaps", "coverage"}
+    for path in sorted(input_dir.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(input_dir)
+        if FORBIDDEN_MOVIE_RE.search(rel.as_posix()):
+            raise ValueError(f"Forbidden movie asset in input directory: {rel}")
+        if (
+            path.suffix.lower() == ".png"
+            and not path.stem.lower().endswith(COMPANION_SUFFIXES)
+            and companions.isdisjoint(part.lower() for part in rel.parts[:-1])
+        ):
+            sources.append(path)
+    return sources
+
+
+def asset_class_for(path: Path) -> str:
+    tokens = set(re.split("[^a-z0-9]+", path.with_suffix("").as_posix().lower()))
+    if tokens.intersection(
+        {
+            "ui",
+            "hud",
+            "menu",
+            "font",
+            "glyph",
+            "dialog",
+            "dialogue",
+            "textbox",
+            "text",
+            "cursor",
+            "border",
+        }
+    ):
+        return "ui"
+    for folder in path.parts[:-1]:
+        if folder.lower() in SURFACES:
+            return folder.lower()
+    if tokens.intersection({"sprite", "actor", "npc", "enemy", "player"}):
+        return "sprites"
+    if tokens.intersection({"effect", "spell", "vfx", "aura", "spark"}):
+        return "effects"
+    if tokens.intersection({"light", "lantern", "lamp", "torch", "flame"}):
+        return "lights"
+    if tokens.intersection({"model", "mesh", "prop"}):
+        return "models"
+    return "terrain"
+
+
+def render_key(path: Path, width: int, height: int, *, albedo: bool) -> str | None:
+    match = RENDER_KEY.fullmatch(path.stem)
+    if not match:
+        return None
+    native = tuple(map(int, match.groups()))
+    if (width, height) != (4 * native[0], 4 * native[1]) and (
+        albedo or (width, height) != native
+    ):
+        raise ValueError(
+            f"{path}: expected 4x albedo or native/4x companions for {native}"
+        )
+    return path.stem
+
+
+def emission_mask(rgb: bytearray) -> bytearray:
+    """Enhanced samples red only. Retain the strength of green and blue emitters."""
+    mask = bytearray(len(rgb))
+    mask[0::3] = mask[1::3] = mask[2::3] = bytes(
+        map(max, rgb[0::3], rgb[1::3], rgb[2::3])
+    )
+    return mask
+
+
+def companion_paths(key: str) -> tuple[str, str, str]:
+    bound = RENDER_KEY.fullmatch(key)
+    return (
+        f"media/normals/{key}{'' if bound else '_n'}.png",
+        f"media/orm/{key}{'' if bound else '_orm'}.png",
+        f"media/emissive/{key}_e.png",
+    )
+
+
 @dataclass(frozen=True)
 class AssetResult:
     key: str
@@ -122,6 +234,9 @@ class AssetResult:
     normal_path: str
     orm_path: str
     emissive_path: str
+    asset_class: str
+    normal_strength: float
+    coverage_path: str | None
 
 
 def clamp_byte(value: float) -> int:
@@ -268,7 +383,11 @@ def read_png_pure(path: Path) -> tuple[int, int, bytearray]:
                 rgba[dst] = row[si]
                 rgba[dst + 1] = row[si + 1]
                 rgba[dst + 2] = row[si + 2]
-                rgba[dst + 3] = 255
+                rgba[dst + 3] = (
+                    0
+                    if trns and struct.pack(">HHH", *row[si : si + 3]) == trns
+                    else 255
+                )
                 dst += 4
         elif color_type == 0:  # Grayscale
             for x in range(width):
@@ -276,7 +395,7 @@ def read_png_pure(path: Path) -> tuple[int, int, bytearray]:
                 rgba[dst] = g
                 rgba[dst + 1] = g
                 rgba[dst + 2] = g
-                rgba[dst + 3] = 255
+                rgba[dst + 3] = 0 if trns and struct.pack(">H", g) == trns else 255
                 dst += 4
         elif color_type == 4:  # Grayscale + Alpha
             for x in range(width):
@@ -311,8 +430,13 @@ def encode_png_pure(
     width: int, height: int, pixels: bytes | bytearray, *, rgba: bool
 ) -> bytes:
     """Encode packed 8-bit RGB or RGBA bytes to a deterministic PNG byte stream."""
-    channels = 4 if rgba else 3
-    color_type = 6 if rgba else 2
+    return _encode_png(width, height, pixels, 4 if rgba else 3)
+
+
+def _encode_png(
+    width: int, height: int, pixels: bytes | bytearray, channels: int
+) -> bytes:
+    color_type = {1: 0, 3: 2, 4: 6}[channels]
     stride = width * channels
     if len(pixels) != height * stride:
         raise ValueError("Pixel buffer size does not match width/height/channels")
@@ -430,6 +554,10 @@ def classify_material(name: str, rgba: bytes | bytearray) -> str:
     return "default"
 
 
+def srgb_to_linear(channel: float) -> float:
+    return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+
+
 def generate_pbr_maps(
     width: int,
     height: int,
@@ -445,8 +573,28 @@ def generate_pbr_maps(
         material_class, MATERIAL_PROFILES["default"]
     )
     strength = prof_normal if normal_strength is None else normal_strength
-    luma = luma_grid(width, height, rgba)
+    for label, value in (
+        ("luma_threshold", luma_threshold),
+        ("chroma_threshold", chroma_threshold),
+    ):
+        if not 0 <= value <= 1:
+            raise ValueError(f"{label} must be in [0, 1]")
+    if not math.isfinite(strength) or strength < 0:
+        raise ValueError("normal_strength must be finite and nonnegative")
     total = width * height
+    if width <= 0 or height <= 0 or len(rgba) != total * 4:
+        raise ValueError("Invalid RGBA dimensions")
+    if material_class == "ui":
+        return (
+            bytearray((128, 128, 255)) * total,
+            bytearray((255, 255, 0)) * total,
+            bytearray(total * 3),
+        )
+    luma = luma_grid(width, height, rgba)
+    # Hidden color must not affect gradients along a cutout.
+    for i, alpha in enumerate(rgba[3::4]):
+        if not alpha:
+            luma[i] = 0.0
     normal_rgb = bytearray(total * 3)
     orm_rgb = bytearray(total * 3)
     emissive_rgb = bytearray(total * 3)
@@ -457,6 +605,11 @@ def generate_pbr_maps(
             out = idx * 3
             p = idx * 4
 
+            if not rgba[p + 3]:
+                normal_rgb[out : out + 3] = (128, 128, 255)
+                orm_rgb[out : out + 3] = (255, 255, 0)
+                continue
+
             gx1, gy1 = _scharr_grad(luma, width, height, x, y, 1)
             gx2, gy2 = _scharr_grad(luma, width, height, x, y, 2)
             dx = 0.65 * gx1 + 0.35 * gx2
@@ -466,7 +619,7 @@ def generate_pbr_maps(
             nx = -dx * strength
             ny = dy * strength
             nz = 1.0
-            inv_len = 1.0 / math.sqrt(nx * nx + ny * ny + nz * nz)
+            inv_len = 1.0 / math.hypot(nx, ny, nz)
             normal_rgb[out] = clamp_byte((nx * inv_len * 0.5 + 0.5) * 255.0)
             normal_rgb[out + 1] = clamp_byte((ny * inv_len * 0.5 + 0.5) * 255.0)
             normal_rgb[out + 2] = clamp_byte((nz * inv_len * 0.5 + 0.5) * 255.0)
@@ -505,15 +658,14 @@ def generate_pbr_maps(
                     gate = clamp01(
                         (0.35 + 0.65 * lum_t) * (0.35 + 0.65 * sat_t) * emissive_gain
                     )
-                    emissive_rgb[out] = clamp_byte(r * gate * 255.0)
-                    emissive_rgb[out + 1] = clamp_byte(g * gate * 255.0)
-                    emissive_rgb[out + 2] = clamp_byte(b * gate * 255.0)
+                    emissive_rgb[out] = clamp_byte(srgb_to_linear(r) * gate * 255.0)
+                    emissive_rgb[out + 1] = clamp_byte(srgb_to_linear(g) * gate * 255.0)
+                    emissive_rgb[out + 2] = clamp_byte(srgb_to_linear(b) * gate * 255.0)
     return normal_rgb, orm_rgb, emissive_rgb
 
 
 def toml_str(value: str) -> str:
-    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
-    return f'"{escaped}"'
+    return json.dumps(value, ensure_ascii=False)
 
 
 def _format_pack_toml(
@@ -546,6 +698,12 @@ def _format_pack_toml(
                 f"width = {item.width}",
                 f"height = {item.height}",
                 f"material = {toml_str(item.material_class)}",
+                f"asset_class = {toml_str(item.asset_class)}",
+                *(
+                    [f"coverage = {toml_str(item.coverage_path)}"]
+                    if item.coverage_path
+                    else []
+                ),
                 f"render = {toml_str(item.render_path)}",
                 f"normal = {toml_str(item.normal_path)}",
                 f"orm = {toml_str(item.orm_path)}",
@@ -558,27 +716,65 @@ def _format_pack_toml(
 
 
 def _format_materials_toml(results: list[AssetResult]) -> str:
-    lines = ["schema = 1", ""]
+    lines = [
+        "schema = 1",
+        'albedo_color_space = "srgb"',
+        'normal_space = "tangent"',
+        'normal_convention = "OpenGL +Y"',
+        'normal_color_space = "linear"',
+        'orm_color_space = "linear"',
+        'orm_channels = ["occlusion", "roughness", "metallic"]',
+        'emissive_color_space = "linear"',
+        "",
+    ]
     for item in results:
-        _, rough_base, metal_base, norm_strength, emissive_gain = MATERIAL_PROFILES.get(
-            item.material_class, MATERIAL_PROFILES["default"]
-        )
+        surface = SURFACES[item.asset_class]
+        _, rough_base, metal_base, _, emissive_gain = MATERIAL_PROFILES[
+            item.material_class
+        ]
         lines.extend(
             [
                 "[[materials]]",
                 f"key = {toml_str(item.key)}",
                 f"class = {toml_str(item.material_class)}",
+                f"asset_class = {toml_str(item.asset_class)}",
+                f"albedo = {toml_str(item.render_path)}",
+                f"emissive_channels = {toml_str('red' if RENDER_KEY.fullmatch(item.key) else 'rgb')}",
+                "uv_set = 0",
+                f"tangent_basis = {toml_str(surface.tangent_basis)}",
+                f"lighting = {toml_str(surface.lighting)}",
+                f"shadow_caster = {str(surface.shadow_caster).lower()}",
                 f"normal = {toml_str(item.normal_path)}",
                 f"orm = {toml_str(item.orm_path)}",
                 f"emissive = {toml_str(item.emissive_path)}",
                 f"roughness = {rough_base:.2f}",
                 f"metallic = {metal_base:.2f}",
-                f"normal_strength = {norm_strength:.2f}",
+                f"normal_strength = {item.normal_strength}",
                 f"emissive_gain = {emissive_gain:.2f}",
                 "",
             ]
         )
     return "\n".join(lines)
+
+
+def _write_outputs(
+    output_dir: Path, pack_entries: dict[str, bytes], *, check: bool
+) -> None:
+    if check:
+        stale = {
+            p.relative_to(output_dir).as_posix()
+            for p in (output_dir / "media").rglob("*.png")
+        } - pack_entries.keys()
+        if stale:
+            raise ValueError(f"Unexpected companion output: {min(stale)}")
+    for path, data in pack_entries.items():
+        dest = output_dir / path
+        if check:
+            if not dest.is_file() or dest.read_bytes() != data:
+                raise ValueError(f"Missing or changed output: {path}")
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
 
 
 def modernize_directory(
@@ -593,97 +789,115 @@ def modernize_directory(
     luma_threshold: float = 0.62,
     chroma_threshold: float = 0.38,
     pure_python: bool = False,
+    asset_class: str | None = None,
+    check: bool = False,
 ) -> list[AssetResult]:
-    if not input_dir.is_dir():
-        raise FileNotFoundError(f"Input directory not found: {input_dir}")
+    if normal_strength is not None and (
+        not math.isfinite(normal_strength) or normal_strength < 0
+    ):
+        raise ValueError("normal_strength must be finite and nonnegative")
+    if asset_class is not None and asset_class not in SURFACES:
+        raise ValueError(f"Unknown asset class: {asset_class}")
 
-    all_files = sorted(p for p in input_dir.rglob("*") if p.is_file())
-    for file_path in all_files:
-        rel = file_path.relative_to(input_dir).as_posix()
-        if FORBIDDEN_MOVIE_RE.search(rel):
-            raise ValueError(f"Forbidden movie asset in input directory: {rel}")
-
-    png_files = [p for p in all_files if p.suffix.lower() == ".png"]
-    by_digest: dict[str, tuple[int, int, bytearray, str, list[str]]] = {}
-    for png_path in png_files:
-        rel = png_path.relative_to(input_dir).as_posix()
+    assets: dict[str, AssetResult] = {}
+    pack_entries: dict[str, bytes] = {}
+    for png_path in albedo_sources(input_dir, output_dir):
+        rel = png_path.relative_to(input_dir)
+        role = asset_class or asset_class_for(rel)
         width, height, rgba = load_rgba(png_path, pure_python=pure_python)
         digest = rgba_sha256(width, height, rgba)
-        if digest not in by_digest:
-            mat_class = classify_material(rel, rgba)
-            by_digest[digest] = (width, height, rgba, mat_class, [rel])
-        else:
-            by_digest[digest][4].append(rel)
+        bound = render_key(rel, width, height, albedo=True)
+        mat_class = classify_material(rel.as_posix(), rgba)
+        if role in ("effects", "lights") and mat_class != "crystal":
+            mat_class = "emissive"
+        elif role == "ui":
+            mat_class = "ui"
 
-    results: list[AssetResult] = []
-    pack_entries: dict[str, bytes] = {}
-    output_dir.mkdir(parents=True, exist_ok=True)
+        # Identical artwork can have different bindings or material semantics.
+        key = bound or digest[:16]
+        if (
+            not bound
+            and key in assets
+            and (assets[key].asset_class, assets[key].material_class)
+            != (role, mat_class)
+        ):
+            key = hashlib.sha256(f"{digest}:{role}:{mat_class}".encode()).hexdigest()[
+                :16
+            ]
+        if key in assets:
+            previous = assets[key]
+            if (previous.sha256, previous.asset_class, previous.material_class) != (
+                digest,
+                role,
+                mat_class,
+            ):
+                raise ValueError(f"Conflicting bindings for {key}")
+            assets[key] = replace(previous, sources=(*previous.sources, rel.as_posix()))
+            continue
 
-    for digest in sorted(by_digest):
-        width, height, rgba, mat_class, sources = by_digest[digest]
-        key = digest[:16]
-        render_rel = f"media/render/{key}.png"
-        normal_rel = f"media/normals/{key}_n.png"
-        orm_rel = f"media/orm/{key}_orm.png"
-        emissive_rel = f"media/emissive/{key}_e.png"
-
-        normal_rgb, orm_rgb, emissive_rgb = generate_pbr_maps(
+        strength = (
+            MATERIAL_PROFILES[mat_class][3]
+            if normal_strength is None or role == "ui"
+            else normal_strength
+        )
+        normal, orm, emission = generate_pbr_maps(
             width,
             height,
             rgba,
             material_class=mat_class,
-            normal_strength=normal_strength,
+            normal_strength=strength,
             luma_threshold=luma_threshold,
             chroma_threshold=chroma_threshold,
         )
-        files = {
-            render_rel: encode_png(
-                width, height, rgba, rgba=True, pure_python=pure_python
-            ),
-            normal_rel: encode_png(
-                width, height, normal_rgb, rgba=False, pure_python=pure_python
-            ),
-            orm_rel: encode_png(
-                width, height, orm_rgb, rgba=False, pure_python=pure_python
-            ),
-            emissive_rel: encode_png(
-                width, height, emissive_rgb, rgba=False, pure_python=pure_python
-            ),
-        }
-        for rel_path, blob in files.items():
-            dest = output_dir / rel_path
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(blob)
-            pack_entries[rel_path] = blob
+        if bound:
+            emission = emission_mask(emission)
+        render_path = f"media/render/{key}.png"
+        normal_path, orm_path, emissive_path = companion_paths(key)
+        pack_entries[render_path] = encode_png(width, height, rgba, rgba=True)
+        for path, pixels in (
+            (normal_path, normal),
+            (orm_path, orm),
+            (emissive_path, emission),
+        ):
+            pack_entries[path] = encode_png(width, height, pixels, rgba=False)
+        coverage_path = None
+        if role == "sprites":
+            coverage_path = f"media/coverage/{key}.png"
+            pack_entries[coverage_path] = _encode_png(width, height, rgba[3::4], 1)
 
-        results.append(
-            AssetResult(
-                key=key,
-                sha256=digest,
-                width=width,
-                height=height,
-                material_class=mat_class,
-                sources=tuple(sorted(sources)),
-                render_path=render_rel,
-                normal_path=normal_rel,
-                orm_path=orm_rel,
-                emissive_path=emissive_rel,
-            )
+        assets[key] = AssetResult(
+            key=key,
+            sha256=digest,
+            width=width,
+            height=height,
+            material_class=mat_class,
+            sources=(rel.as_posix(),),
+            render_path=render_path,
+            normal_path=normal_path,
+            orm_path=orm_path,
+            emissive_path=emissive_path,
+            asset_class=role,
+            normal_strength=strength,
+            coverage_path=coverage_path,
         )
 
+    if not assets:
+        raise ValueError("No albedo PNGs found")
+    results = [assets[key] for key in sorted(assets)]
     pack_toml = _format_pack_toml(
         pack_id=pack_id,
         name=name,
         version=version,
-        source_count=len(png_files),
+        source_count=sum(len(item.sources) for item in results),
         results=results,
     ).encode("utf-8")
     materials_toml = _format_materials_toml(results).encode("utf-8")
-    (output_dir / "pack.toml").write_bytes(pack_toml)
-    (output_dir / "materials.toml").write_bytes(materials_toml)
     pack_entries["pack.toml"] = pack_toml
     pack_entries["materials.toml"] = materials_toml
 
+    if pk4_out and pk4_out.suffix.lower() not in (".zip", ".pk4"):
+        raise ValueError("Expected a .zip or .pk4 archive")
+    _write_outputs(output_dir, pack_entries, check=check)
     if pk4_out is not None:
         manifest = (
             "schema = 1\n"
@@ -695,8 +909,18 @@ def modernize_directory(
             "textures = true\n"
         ).encode()
         pack_entries["mod.toml"] = manifest
-        pk4_out.parent.mkdir(parents=True, exist_ok=True)
-        write_pack(pk4_out, pack_entries)
+        if len(pack_entries) > 1000 or sum(map(len, pack_entries.values())) > 64 << 20:
+            raise ValueError("Split texture pack to fit 1000 entries and 64 MiB")
+        if check:
+            with zipfile.ZipFile(pk4_out) as archive:
+                if sorted(archive.namelist()) != sorted(pack_entries):
+                    raise ValueError("Archive entries differ")
+                for path, data in pack_entries.items():
+                    if archive.read(path) != data:
+                        raise ValueError(f"Changed archive member: {path}")
+        else:
+            pk4_out.parent.mkdir(parents=True, exist_ok=True)
+            write_pack(pk4_out, pack_entries)
 
     return results
 
@@ -710,7 +934,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--id", dest="pack_id", default="modern-pbr", help="Pack ID")
     parser.add_argument("--name", default="Modern PBR Pack", help="Display name")
     parser.add_argument("--version", default="1.0.0", help="Pack version")
-    parser.add_argument("--pk4", type=Path, help="Optional output .pk4 archive path")
+    parser.add_argument(
+        "--pk4", "--pack", type=Path, help="Optional ZIP or PK4 archive"
+    )
+    parser.add_argument(
+        "--asset-class", choices=SURFACES, help="Override folder-based classification"
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Compare existing outputs against a fresh generation without writing",
+    )
     parser.add_argument(
         "--normal-strength", type=float, help="Override per-material normal strength"
     )
@@ -725,21 +959,30 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
-    results = modernize_directory(
-        args.input_dir,
-        args.output_dir,
-        pack_id=args.pack_id,
-        name=args.name,
-        version=args.version,
-        pk4_out=args.pk4,
-        normal_strength=args.normal_strength,
-        luma_threshold=args.luma_threshold,
-        chroma_threshold=args.chroma_threshold,
-        pure_python=args.pure_python,
-    )
-    print(f"Generated {len(results)} unique PBR asset sets in {args.output_dir}")
-    if args.pk4:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        results = modernize_directory(
+            args.input_dir,
+            args.output_dir,
+            pack_id=args.pack_id,
+            name=args.name,
+            version=args.version,
+            pk4_out=args.pk4,
+            normal_strength=args.normal_strength,
+            luma_threshold=args.luma_threshold,
+            chroma_threshold=args.chroma_threshold,
+            pure_python=args.pure_python,
+            asset_class=args.asset_class,
+            check=args.check,
+        )
+    except (ValueError, OSError, zipfile.BadZipFile) as exc:
+        parser.error(str(exc))
+    counts = Counter(item.asset_class for item in results)
+    action = "Verified" if args.check else "Generated"
+    print(f"{action} {len(results)} unique PBR asset sets in {args.output_dir}")
+    print(" ".join(f"{role}={counts[role]}" for role in SURFACES))
+    if args.pk4 and not args.check:
         print(f"Wrote deterministic pack {args.pk4}")
     return 0
 

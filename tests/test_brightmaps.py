@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import shutil
 import sys
 import tempfile
 import tomllib
@@ -450,6 +451,39 @@ class BrightmapsTests(unittest.TestCase):
                     len([n for n in names if n.startswith("media/orm/")]), 3
                 )
 
+    def test_rejects_invalid_area_shadow_and_missing_emitter(self):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory())) / "rules"
+        shutil.copytree(DEFAULT_RULES_INDEX.parent, folder)
+        path = folder / "mapping.toml"
+        original = path.read_text()
+        for key, value in (("shadow_strength", "1.5"), ("emitter_profile", '""')):
+            lines = original.splitlines()
+            index = next(
+                i for i, line in enumerate(lines) if line.startswith(key + " =")
+            )
+            lines[index] = f"{key} = {value}"
+            path.write_text("\n".join(lines))
+            with self.assertRaisesRegex(ValueError, "lighting or shadow"):
+                load_brightmap_config(folder / DEFAULT_RULES_INDEX.name)
+
+    def test_native_key_maps_and_blue_light_mask(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        src = root / "src" / "spell_frost"
+        src.mkdir(parents=True)
+        key = "tex-2x2-1234567890abcdef"
+        (src / f"{key}.png").write_bytes(
+            encode_png_pure(2, 2, _solid_rgba(2, 2, 0, 225, 255), rgba=True)
+        )
+        pack = root / "test.zip"
+        generate_directory(src.parent, root / "out", all_categories=True, pack_out=pack)
+        with zipfile.ZipFile(pack) as archive:
+            for folder in ("normals", "orm"):
+                self.assertIn(f"media/{folder}/{key}.png", archive.namelist())
+            self.assertIn(f"media/emissive/{key}_e.png", archive.namelist())
+        mask = read_png_pure(root / "out" / "spell_frost" / f"{key}_e.png")[2]
+        self.assertGreater(mask[0], 0)
+        self.assertEqual(mask[0], mask[2])
+
     def test_rejects_forbidden_movie_assets(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -466,6 +500,7 @@ class BrightmapsTests(unittest.TestCase):
         self.assertNotIn("atmosphere_pack", mapping)
         self.assertEqual(mapping["ui_isolation"]["max_emissive_bleed"], 0.0)
         self.assertEqual(mapping["hdr_budgets"]["ui_max"], 0.0)
+        self.assertEqual(len({a["id"] for a in mapping["areas"]}), 8)
         known_rules = {r.id for r in self.config.rules}
         for area in mapping["areas"]:
             self.assertNotIn("atmosphere_file", area)

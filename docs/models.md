@@ -40,6 +40,21 @@ binary data survives byte for byte. Material and geometry changes belong to
 the authoring workspace. Enhanced currently accepts the bound game textures,
 brightmaps and supported [field edits](archives.md).
 
+## Check material bindings
+
+Studio terrain exports record UV set zero, a UV-derived tangent basis, ground lighting
+and shadow eligibility in material `extras.bof3`. Blended surfaces do not cast shadows.
+Studio verifies that texture references use `TEXCOORD_0`, checks normal scale and requires
+floating-point `VEC4` tangents when supplied. Relief sets the normal texture scale to 1.
+The viewer can derive tangents from triangle UVs. Preserve the fourth tangent component
+when exporting a mesh with mirrored UVs.
+
+For a separate model texture, use the [companion workflow](artist-workflow.md#3-generate-companion-pbr-maps-and-a-pack)
+with `--asset-class models`. Bind the same linear ORM image to glTF occlusion and
+metallic/roughness slots. The model still needs geometry, UVs and a tangent basis.
+Keep authored mesh bakes when available. Convert linear emission to sRGB before attaching
+it as a glTF emissive texture.
+
 ## From a map to a pack
 
 Choose **Pick texture** and click visible terrain. This enables comparison

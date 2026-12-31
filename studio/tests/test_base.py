@@ -132,6 +132,24 @@ class FreshBase(unittest.TestCase):
         pbr = self.root / "materials/area024.glb"
         pbr.parent.mkdir()
         materials.export(preview, pbr, 0.88, 0.25)
+        doc, _ = materials.read_map(pbr)
+        material = doc["materials"][0]
+        self.assertEqual(
+            material["extras"]["bof3"],
+            {
+                "uv_set": 0,
+                "tangent_basis": "uv",
+                "lighting": "ground",
+                "shadow_caster": True,
+            },
+        )
+        material["normalTexture"] = {"index": 0, "texCoord": 1}
+        with self.assertRaisesRegex(ValueError, "TEXCOORD_0"):
+            materials.validate_bindings(doc)
+        del material["normalTexture"]
+        doc["meshes"][0]["primitives"][0]["attributes"]["TANGENT"] = 0
+        with self.assertRaisesRegex(ValueError, "VEC4"):
+            materials.validate_bindings(doc)
         relief = self.root / "relief/area024.glb"
         with self.assertRaises(FileNotFoundError):
             verify_map_previews(self.root)
