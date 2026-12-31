@@ -24,7 +24,13 @@ if str(ROOT) not in sys.path:
 
 from pack_writer import write_pack
 from tools.modernize_assets import (
+    COMPANION_SUFFIXES,
     FORBIDDEN_MOVIE_RE,
+    asset_class_for,
+    companion_paths,
+    emission_mask,
+    render_key,
+    srgb_to_linear,
     clamp01,
     clamp_byte,
     classify_material,
@@ -178,8 +184,21 @@ def load_brightmap_config(index_path: Path = DEFAULT_RULES_INDEX) -> BrightmapCo
 
     mapping_rel = data.get("mapping")
     mapping_path = (base_dir / str(mapping_rel)) if mapping_rel else None
-    if mapping_path is not None and not mapping_path.is_file():
-        mapping_path = None
+    if mapping_path is not None:
+        mapping = tomllib.loads(mapping_path.read_text(encoding="utf-8"))
+        known = {rule.id for rule in rules}
+        for area in mapping["areas"]:
+            if not (
+                area["emitter_profile"]
+                and area["occluder_profile"]
+                and area["emitter_colors"]
+                and area["brightmap_rules"]
+                and set(area["brightmap_rules"]) <= known
+                and 0 <= area["shadow_strength"] <= 1
+                and 0 <= area["shadow_softness"] <= 1
+                and 0 < area["hdr_gain_budget"] <= protection.hdr_gain_max
+            ):
+                raise ValueError(f"Invalid lighting or shadow profile: {area['id']}")
 
     return BrightmapConfig(
         index_path=index_path,
@@ -331,9 +350,9 @@ def generate_brightmap(
             intensity = gate * eff_gain
             if intensity <= 0.0:
                 continue
-            cr = clamp_byte(r * intensity * 255.0)
-            cg = clamp_byte(g * intensity * 255.0)
-            cb = clamp_byte(b * intensity * 255.0)
+            cr = clamp_byte(srgb_to_linear(r) * intensity * 255.0)
+            cg = clamp_byte(srgb_to_linear(g) * intensity * 255.0)
+            cb = clamp_byte(srgb_to_linear(b) * intensity * 255.0)
             if cr or cg or cb:
                 used_ids.add(rule.id)
                 best_r = max(best_r, cr)
@@ -619,7 +638,12 @@ def generate_directory(
         if FORBIDDEN_MOVIE_RE.search(rel):
             raise ValueError(f"Forbidden movie asset in input directory: {rel}")
 
-    png_files = [p for p in all_files if p.suffix.lower() == ".png"]
+    png_files = [
+        p
+        for p in all_files
+        if p.suffix.lower() == ".png"
+        and not p.stem.lower().endswith(COMPANION_SUFFIXES)
+    ]
     output_dir.mkdir(parents=True, exist_ok=True)
     results: list[BrightmapResult] = []
     preview_rows: list[tuple[int, int, bytes | bytearray, bytes | bytearray]] = []
@@ -632,8 +656,7 @@ def generate_directory(
         rel_posix = rel_path.as_posix()
         width, height, rgba = load_rgba(png_path, pure_python=pure_python)
         digest = rgba_sha256(width, height, rgba)
-        key = digest[:16]
-        unique_keys.add(key)
+        bound = render_key(rel_path, width, height, albedo=False)
         em_rgb, status, matched_rules, effective_gain, lit_pixels = generate_brightmap(
             width,
             height,
@@ -642,20 +665,27 @@ def generate_directory(
             config=config,
             hdr_gain=clamped_gain,
         )
+        if bound:
+            em_rgb = emission_mask(em_rgb)
         blob = encode_png(width, height, em_rgb, rgba=False, pure_python=pure_python)
+        role = asset_class_for(rel_path)
+        mat_class = None
+        if all_categories:
+            mat_class = "ui" if role == "ui" else classify_material(rel_posix, rgba)
+        key = bound or digest[:16]
+        unique_keys.add(key)
         out_rel = rel_path.with_name(f"{rel_path.stem}{suffix}.png")
         out_file = output_dir / out_rel
         out_file.parent.mkdir(parents=True, exist_ok=True)
         out_file.write_bytes(blob)
 
         pack_media_rel = f"media/emissive/{key}{suffix}.png"
-        unique_blobs.setdefault(pack_media_rel, blob)
+        if unique_blobs.setdefault(pack_media_rel, blob) != blob:
+            raise ValueError(f"Conflicting brightmaps for {key}")
 
         normal_out_posix: str | None = None
         orm_out_posix: str | None = None
-        mat_class: str | None = None
-        if all_categories:
-            mat_class = classify_material(rel_posix, rgba)
+        if mat_class is not None:
             normal_rgb, orm_rgb, _ = generate_pbr_maps(
                 width, height, rgba, material_class=mat_class
             )
@@ -671,8 +701,12 @@ def generate_directory(
             (output_dir / orm_rel).write_bytes(orm_blob)
             normal_out_posix = normal_rel.as_posix()
             orm_out_posix = orm_rel.as_posix()
-            unique_pbr_blobs.setdefault(f"media/normals/{key}_n.png", normal_blob)
-            unique_pbr_blobs.setdefault(f"media/orm/{key}_orm.png", orm_blob)
+            normal_path, orm_path, _ = companion_paths(key)
+            if (
+                unique_pbr_blobs.setdefault(normal_path, normal_blob) != normal_blob
+                or unique_pbr_blobs.setdefault(orm_path, orm_blob) != orm_blob
+            ):
+                raise ValueError(f"Conflicting materials for {key}")
 
         results.append(
             BrightmapResult(

@@ -176,6 +176,124 @@ class ModernizeAssetsTests(unittest.TestCase):
                 self.assertIn(res_a[0].orm_path, names)
                 self.assertIn(res_a[0].emissive_path, names)
 
+    def test_class_coverage_and_runtime_bindings(self):
+        expected = {
+            "lights": ("emitter", "quad", False),
+            "sprites": ("actor", "billboard", True),
+            "effects": ("emissive", "quad", False),
+            "terrain": ("ground", "uv", True),
+            "models": ("raised", "mesh", True),
+            "ui": ("unlit", "none", False),
+        }
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        src, out, pack = root / "src", root / "out", root / "demo.zip"
+        pixels = _solid_rgba(4, 2, 0, 0, 0, 0) + _solid_rgba(4, 2, 0, 255, 255)
+        png = encode_png_pure(4, 4, pixels, rgba=True)
+        for i, role in enumerate(expected):
+            folder = src / role
+            folder.mkdir(parents=True)
+            prefix = "tex-" if role == "terrain" else ""
+            (folder / f"{prefix}1x1-{i:016x}.png").write_bytes(png)
+        (src / "ignored_orm.png").write_bytes(png)
+        options = dict(normal_strength=0.375, pk4_out=pack)
+        generated = modernize_directory(src, out, **options)
+        self.assertEqual(
+            generated,
+            modernize_directory(src, out, check=True, pure_python=True, **options),
+        )
+        self.assertEqual(len(generated), len(expected))
+        with zipfile.ZipFile(pack) as archive:
+            manifest = tomllib.loads(archive.read("pack.toml").decode())
+            meta = tomllib.loads(archive.read("materials.toml").decode())
+            self.assertEqual(meta["albedo_color_space"], "srgb")
+            self.assertEqual(meta["normal_space"], "tangent")
+            self.assertEqual(meta["normal_convention"], "OpenGL +Y")
+            self.assertEqual(
+                meta["orm_channels"], ["occlusion", "roughness", "metallic"]
+            )
+            for channel in ("normal", "orm", "emissive"):
+                self.assertEqual(meta[channel + "_color_space"], "linear")
+            self.assertCountEqual(
+                [row["asset_class"] for row in meta["materials"]], expected.keys()
+            )
+            for asset, mat in zip(manifest["assets"], meta["materials"], strict=True):
+                key, role = asset["key"], asset["asset_class"]
+                self.assertEqual(Path(asset["sources"][0]).stem, key)
+                self.assertEqual((mat["key"], mat["asset_class"]), (key, role))
+                self.assertEqual(
+                    (mat["lighting"], mat["tangent_basis"], mat["shadow_caster"]),
+                    expected[role],
+                )
+                self.assertEqual(mat["uv_set"], 0)
+                self.assertEqual(mat["normal_strength"], 0 if role == "ui" else 0.375)
+                self.assertEqual(mat["albedo"], asset["render"])
+                self.assertEqual(read_png_pure(out / mat["albedo"])[2], pixels)
+                self.assertEqual(mat["normal"], f"media/normals/{key}.png")
+                self.assertEqual(mat["orm"], f"media/orm/{key}.png")
+                for channel in ("normal", "orm", "emissive"):
+                    self.assertEqual(mat[channel], asset[channel])
+                    self.assertIn(mat[channel], archive.namelist())
+                    self.assertEqual(read_png_pure(out / mat[channel])[:2], (4, 4))
+                normal = read_png_pure(out / mat["normal"])[2]
+                emission = read_png_pure(out / mat["emissive"])[2]
+                self.assertEqual(normal[:3], bytes((128, 128, 255)))
+                self.assertEqual(emission[0], 0)
+                if role == "ui":
+                    self.assertFalse(any(emission[::4]))
+                    self.assertEqual(normal, _solid_rgba(4, 4, 128, 128, 255))
+                    self.assertEqual(
+                        read_png_pure(out / mat["orm"])[2],
+                        _solid_rgba(4, 4, 255, 255, 0),
+                    )
+                else:
+                    self.assertGreater(normal[8 * 4 + 1], 128)
+                if role in ("effects", "lights"):
+                    self.assertGreater(emission[-4], 0)
+                if role == "sprites":
+                    self.assertEqual(
+                        read_png_pure(out / asset["coverage"])[2][::4], pixels[3::4]
+                    )
+
+    def test_check_detects_stale_data_without_writing(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        src, out, pack = root / "src", root / "out", root / "demo.zip"
+        src.mkdir()
+        png = encode_png_pure(1, 1, bytes((255, 180, 0, 255)), rgba=True)
+        for filename in ("ui_lamp.png", "lamp.png", "stone.png"):
+            (src / filename).write_bytes(png)
+        rows = modernize_directory(src, out, pk4_out=pack)
+        self.assertEqual({row.asset_class for row in rows}, {"ui", "lights", "terrain"})
+        for path in ("materials.toml", rows[0].orm_path):
+            target = out / path
+            original = target.read_bytes()
+            target.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, path):
+                modernize_directory(src, out, check=True)
+            self.assertEqual(target.read_bytes(), b"changed")
+            target.write_bytes(original)
+        with zipfile.ZipFile(pack, "a") as archive:
+            archive.writestr("extra.png", png)
+        with self.assertRaisesRegex(ValueError, "Archive entries"):
+            modernize_directory(src, out, pk4_out=pack, check=True)
+
+    def test_invalid_binding_and_bake_parameters(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        src = root / "src"
+        src.mkdir()
+        (src / "1x1-1234567890abcdef.png").write_bytes(
+            encode_png_pure(1, 1, bytes(4), rgba=True)
+        )
+        with self.assertRaisesRegex(ValueError, "4x albedo"):
+            modernize_directory(src, root / "out")
+        for options in (
+            {"normal_strength": float("inf")},
+            {"normal_strength": -1},
+            {"luma_threshold": float("nan")},
+            {"chroma_threshold": 1.1},
+        ):
+            with self.assertRaises(ValueError):
+                generate_pbr_maps(1, 1, bytes(4), **options)
+
     def test_rejects_forbidden_movie_assets(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
