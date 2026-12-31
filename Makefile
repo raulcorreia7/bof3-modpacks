@@ -10,11 +10,11 @@ TIER ?= 1080
 OPENING_OUT ?= build/opening-60fps.pk4
 PYTHON := $(shell if command -v python3 >/dev/null 2>&1; then echo python3; elif command -v python >/dev/null 2>&1; then echo python; else echo python3; fi)
 
-.PHONY: help doctor setup build opening-60fps brightmaps test format lint check-fast check clean
+.PHONY: help doctor setup build opening-60fps brightmaps test format format-check lint check-fast check clean distclean
 
 help: ## List the targets (default).
 	@echo "bof3-modpacks: pack sources, localization, and verification scripts"
-	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk -F':.*## ' '/^[a-z0-9-]+:.*## /{printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo "Variables: OUT=$(OUT) (pack output dir), CHECK=1 (format: verify only)."
 
 doctor: ## Check required Python 3.11+ and list optional linter tools.
@@ -43,6 +43,9 @@ format: ## Format Python with ruff (and Luau with stylua if installed); CHECK=1 
 	ruff format $(if $(filter 1,$(CHECK)),--check) .
 	@$(PYTHON) -c "import shutil, subprocess, sys; from pathlib import Path; files = [str(p) for p in Path('packs').rglob('*.luau')] if Path('packs').is_dir() else []; tool = shutil.which('stylua'); args = ['--check'] if '$(CHECK)' == '1' else []; sys.exit(subprocess.call([tool, *args, *files]) if (tool and files) else 0)"
 
+format-check: ## Verify Python and Luau formatting.
+	$(MAKE) format CHECK=1
+
 lint: ## Run ruff lint and Luau policy checks.
 	ruff check .
 	$(PYTHON) tools/check_luau.py --allow-missing-tools
@@ -59,3 +62,5 @@ check: ## Verify reproducible dual-build packs and run all tests.
 
 clean: ## Remove generated build outputs and caches.
 	@$(PYTHON) -c "import shutil; from pathlib import Path; [shutil.rmtree(p, ignore_errors=True) for p in (Path('build'), Path('.ruff_cache'), Path('.pytest_cache'))]; [shutil.rmtree(p, ignore_errors=True) for p in Path('.').rglob('__pycache__')]"
+
+distclean: clean ## Remove all generated outputs and caches.
