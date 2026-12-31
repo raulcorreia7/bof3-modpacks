@@ -276,10 +276,8 @@ def material_for(path: Path, rgba, config: BrightmapConfig, asset_class=None):
     if role == "ui" or asset_class == "ui" or (rule and rule.profile == "ui"):
         return "ui", "ui", None
     role = asset_class or role
-    if rule and rule.id == "dragon-gene-gem":
+    if rule and (rule.id == "dragon-gene-gem" or rule.profile == "hue_locked_crystal"):
         return role, "crystal", rule
-    if rule and rule.profile == "passive_mineral":
-        return role, "crystal", None
     material = classify_material(path.as_posix(), rgba)
     if role in ("effects", "lights") and material != "crystal":
         material = "emissive"
@@ -377,6 +375,8 @@ def generate_brightmap(
             intensity = gate * eff_gain
             if intensity <= 0.0:
                 continue
+            if rule.profile == "hue_locked_crystal":
+                intensity = min(intensity, 0.72)
             if rule.id == "dragon-gene-gem":
                 # Limit all three channels together so HDR gain cannot shift the hue.
                 intensity = min(intensity, 1 / srgb_to_linear(max(r, g, b)))

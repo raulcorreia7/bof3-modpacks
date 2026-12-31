@@ -285,10 +285,12 @@ class ModernizeAssetsTests(unittest.TestCase):
             ui = row.asset_class == "ui"
             self.assertEqual(row.material_class, "ui" if ui else "crystal")
             self.assertFalse(any(read_png_pure(out / row.orm_path)[2][2::4]))
-            lit = not ui and "dragon_gene" in row.sources[0]
-            self.assertEqual(row.emissive_gain, 0.85 if lit else 0)
+            expected_gain = (
+                0.0 if ui else (0.85 if "dragon_gene" in row.sources[0] else 0.55)
+            )
+            self.assertEqual(row.emissive_gain, expected_gain)
             rgb = read_png_pure(out / row.emissive_path)[2]
-            self.assertEqual(any(rgb[:3]), lit)
+            self.assertEqual(any(rgb[:3]), not ui)
             if ui:
                 self.assertEqual(len(row.sources), 2)
         (src / "hp_warning.png").write_bytes(png)

@@ -307,12 +307,21 @@ def main(output: Path) -> None:
                         "_n.png",
                         "_orm.png",
                     }
-                    if cat["id"] in {"chrysm-crystals", "hud-ui-and-icons"}:
+                    rules = tomllib.loads(pack.read(cat["rule_file"]).decode())["rules"]
+                    if cat["id"] == "hud-ui-and-icons":
                         assert cat["hdr_gain_budget"] == 0.0
-                        rules = tomllib.loads(pack.read(cat["rule_file"]).decode())[
-                            "rules"
-                        ]
                         assert all(rule["gain"] == 0.0 for rule in rules)
+                    elif cat["id"] == "chrysm-crystals":
+                        assert 0.0 < cat["hdr_gain_budget"] <= 0.72
+                        assert all(0.0 < rule["gain"] <= 0.72 for rule in rules)
+                        assert all(
+                            rule["profile"] == "hue_locked_crystal"
+                            and all(
+                                lo >= 250.0 and hi <= 320.0
+                                for lo, hi in rule["hue_ranges"]
+                            )
+                            for rule in rules
+                        )
                     else:
                         assert cat["hdr_gain_budget"] > 0.0
             elif manifest["category"] == "ui":

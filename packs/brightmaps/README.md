@@ -1,6 +1,6 @@
 # Brightmaps & Lighting Rules
 
-**Category:** `brightmaps` · **Tags:** `lighting`, `emissive`, `hdr`, `default-enabled` · **Preview:** [Radiance Bleed Fix](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=radiance-bleed) · [Cinematic Atmosphere](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=cinematic-atmosphere)
+**Category:** `brightmaps` · **Tags:** `lighting`, `emissive`, `materials` · **Conflicts:** none · **Preview:** [Radiance Bleed Fix](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=radiance-bleed) · [Cinematic Atmosphere](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=cinematic-atmosphere)
 
 Pure declarative `schema = 1` brightmap rules and legacy-to-modern full-lighting mappings. Zero
 copyrighted retail data, textures, or videos are included.
@@ -14,7 +14,7 @@ copyrighted retail data, textures, or videos are included.
   `bof3-enhanced` area atmosphere presets, binding Radiance Cascades emitters, occluder shadow profiles,
   water and wet-stone reflection zones, weather and particle effects, all 13 rule categories,
   companion brightmap suffixes, HDR emissive gain budgets, and UI paper-white isolation notes.
-- `rules/chrysm-crystals.toml`: Dauna Mine chrysm crystals and shards.
+- `rules/chrysm-crystals.toml`: Dauna Mine chrysm crystals and shards with subtle hue-locked purple amethyst emission.
 - `rules/flames-and-lanterns.toml`: Campfires, lanterns, torches, sconces, and braziers.
 - `rules/lava-and-embers.toml`: Lava, magma, and volcano embers.
 - `rules/beacons-and-windows.toml`: Rhapala lighthouse and glowing windows.
@@ -56,9 +56,10 @@ High-luminance neutral pixels and tokenized UI/text filenames (`ui`, `hud`, `men
 `glyph`, `text`, `textbox`, `dialog`, `window_frame`, `border`, `cursor`) are suppressed so crisp
 white UI panels, borders, and dialog text never bloom.
 
-Passive Chrysm ore, prisms and shards stay dark even when a path also names a light.
-Active Dragon Genes outside UI use one scale for all linear RGB channels to preserve hue
-at high gain. Enhanced bindings use a grayscale strength mask and take color from albedo.
+Chrysm crystals, ore, prisms, and shards use subtle, strictly hue-locked purple amethyst emission
+with a `0.72` gain ceiling and zero green or cyan washout; paths with non-purple light stay dark.
+Active Dragon Genes outside UI use one scale for all linear RGB channels to preserve hue at high
+gain. Enhanced bindings use a grayscale strength mask and take color from albedo.
 
 ## Terrain and model companions
 
