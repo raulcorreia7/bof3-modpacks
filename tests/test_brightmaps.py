@@ -125,11 +125,10 @@ class BrightmapsTests(unittest.TestCase):
                 self.assertEqual(lit, 16)
                 self.assertTrue(any(out))
 
-    def test_passive_chrysm_and_hue_locked_dragon_gene(self) -> None:
+    def test_hue_locked_chrysm_and_dragon_gene(self) -> None:
         for filename, rgba_color in (
             ("chrysm_campfire.png", (255, 160, 40, 255)),
             ("dauna_chrysm.png", (64, 220, 240, 255)),
-            ("chrysm_shard.png", (120, 110, 255, 255)),
         ):
             with self.subTest(filename=filename):
                 px = _solid_rgba(4, 4, *rgba_color)
@@ -139,6 +138,29 @@ class BrightmapsTests(unittest.TestCase):
                 self.assertEqual(status, "matched_unlit")
                 self.assertEqual(lit, 0)
                 self.assertFalse(any(out))
+
+        for filename, color, expected_rule in (
+            ("dauna_chrysm.png", (170, 90, 245), "chrysm-crystal"),
+            ("chrysm_shard.png", (190, 100, 250), "chrysm-shard"),
+        ):
+            with self.subTest(filename=filename):
+                out, status, matched, _, lit = generate_brightmap(
+                    4,
+                    4,
+                    _solid_rgba(4, 4, *color, 255),
+                    rel_path=filename,
+                    config=self.config,
+                    hdr_gain=4,
+                )
+                self.assertEqual(status, "matched")
+                self.assertEqual(matched, (expected_rule,))
+                self.assertEqual(lit, 16)
+                linear = [srgb_to_linear(c / 255) for c in color]
+                scale = max(out[:3]) / max(linear)
+                self.assertGreater(scale, 0)
+                self.assertLessEqual(scale, 0.72 * 255 + 1)
+                for channel, component in zip(out[:3], linear, strict=True):
+                    self.assertAlmostEqual(channel, component * scale, delta=1)
 
         for color in ((180, 90, 240), (0, 255, 180)):
             out, status, matched, _, lit = generate_brightmap(
@@ -565,8 +587,8 @@ class BrightmapsTests(unittest.TestCase):
             self.assertEqual(
                 set(cat["companion_maps"]), {"_e.png", "_n.png", "_orm.png"}
             )
-        for key in ("hud_icon_accent_max", "chrysm_crystal_max"):
-            self.assertEqual(mapping["hdr_budgets"][key], 0.0)
+        self.assertEqual(mapping["hdr_budgets"]["hud_icon_accent_max"], 0.0)
+        self.assertEqual(mapping["hdr_budgets"]["chrysm_crystal_max"], 0.72)
 
 
 if __name__ == "__main__":

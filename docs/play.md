@@ -130,8 +130,8 @@ script code or reference a script file.
 Controller haptics, post-battle recovery, shared training, master guard, tactical hard mode,
 difficulty scaling curves, and the seven area atmosphere presets are built natively into Enhanced.
 The legacy Luau script packs (`battle-chain`, `elite-affixes`, `seeded-remix`) and the standalone
-`remaster.zip` kit have been retired in favor of built-in presets and the three declarative packs
-(`languages.pk4`, `brightmaps.pk4`, and `widescreen-hud.pk4`).
+`remaster.zip` kit have been retired in favor of built-in presets and the four active packs
+(`languages.pk4`, `brightmaps.pk4`, `widescreen-hud.pk4`, and optional `opening-60fps.pk4`).
 
 To inspect your own builds, run the following in the mods workspace:
 

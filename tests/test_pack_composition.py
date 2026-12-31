@@ -1,0 +1,187 @@
+"""Prove active packs own separate axes and every subset composes without collisions."""
+
+from __future__ import annotations
+
+import itertools
+import sys
+import tomllib
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import build
+
+ACTIVE_PACKS = {
+    "brightmaps": {
+        "axis": "lighting",
+        "category": "brightmaps",
+        "tags": ("lighting", "emissive", "materials"),
+        "conflicts": (),
+        "default_enabled": True,
+    },
+    "languages": {
+        "axis": "language",
+        "category": "language",
+        "tags": ("localization", "fonts", "text"),
+        "conflicts": (),
+        "default_enabled": False,
+    },
+    "opening-60fps": {
+        "axis": "movie",
+        "category": "movie",
+        "tags": ("movie", "video", "optional"),
+        "conflicts": (),
+        "default_enabled": False,
+    },
+    "widescreen-hud": {
+        "axis": "ui",
+        "category": "ui",
+        "tags": ("ui", "hud", "layout"),
+        "conflicts": (),
+        "default_enabled": True,
+    },
+}
+RETIRED_IDS = (
+    "battle-chain",
+    "elite-affixes",
+    "field-triage",
+    "master-guard",
+    "modern-atmosphere",
+    "second-wind",
+    "seeded-remix",
+    "shared-training",
+    "tactical-hard",
+    "themes",
+    "haptic-feedback",
+)
+
+
+def _toml(entries: dict[str, bytes], name: str) -> dict:
+    return tomllib.loads(entries[name].decode("utf-8"))
+
+
+def _entries(key: str) -> dict[str, bytes]:
+    if key in build.PACKS:
+        return build.language_entries(key)
+    if key in build.DATA_PACKS:
+        return build.data_entries(key)
+    return {}
+
+
+class PackCompositionTest(unittest.TestCase):
+    def test_active_metadata_is_orthogonal_and_explicit(self) -> None:
+        self.assertEqual(
+            set(ACTIVE_PACKS),
+            set(build.PACKS) | set(build.DATA_PACKS) | {"opening-60fps"},
+        )
+        self.assertEqual(len({meta["axis"] for meta in ACTIVE_PACKS.values()}), 4)
+        self.assertEqual(len({meta["category"] for meta in ACTIVE_PACKS.values()}), 4)
+        for pack_id, meta in ACTIVE_PACKS.items():
+            self.assertTrue(meta["tags"])
+            self.assertEqual(len(meta["tags"]), len(set(meta["tags"])))
+            self.assertFalse(meta["conflicts"])
+            self.assertNotIn(pack_id, RETIRED_IDS)
+
+    def test_every_active_subset_has_zero_id_key_or_rule_collisions(self) -> None:
+        entries = {key: _entries(key) for key in ACTIVE_PACKS}
+        pack_ids = sorted(ACTIVE_PACKS)
+        for size in range(len(pack_ids) + 1):
+            for subset in itertools.combinations(pack_ids, size):
+                with self.subTest(subset=subset):
+                    self._assert_subset_composes(subset, entries)
+
+    def test_retired_packs_stay_out_of_active_sources_and_index(self) -> None:
+        docs = (ROOT / "docs" / "mods.md").read_text(encoding="utf-8")
+        for retired in RETIRED_IDS:
+            self.assertNotIn(retired, docs)
+            self.assertFalse((ROOT / "packs" / retired).exists())
+
+    def _assert_subset_composes(
+        self, subset: tuple[str, ...], entries: dict[str, dict[str, bytes]]
+    ) -> None:
+        pack_ids: list[str] = []
+        archive_paths: set[str] = set()
+        language_ids: set[str] = set()
+        rule_ids: set[str] = set()
+        area_ids: set[str] = set()
+        reflection_ids: set[str] = set()
+        weather_ids: set[str] = set()
+        category_ids: set[str] = set()
+        profile_keys: set[str] = set()
+        theme_ui_keys: set[str] = set()
+
+        for key in subset:
+            meta = ACTIVE_PACKS[key]
+            files = entries[key]
+            for path in files:
+                if path in ("mod.toml", "README.md"):
+                    continue
+                self.assertNotIn(path, archive_paths, f"duplicate archive path {path}")
+                archive_paths.add(path)
+            if not files:
+                continue
+            manifest = _toml(files, "mod.toml")
+            self.assertEqual(manifest["schema"], 1)
+            self.assertEqual(manifest["id"], key)
+            self.assertEqual(manifest["category"], meta["category"])
+            self.assertEqual(
+                manifest.get("default_enabled", False), meta["default_enabled"]
+            )
+            pack_ids.append(manifest["id"])
+
+            for language in manifest.get("languages", ()):
+                self.assertNotIn(language["id"], language_ids)
+                language_ids.add(language["id"])
+
+            if "brightmaps.toml" in files:
+                index = _toml(files, "brightmaps.toml")
+                self.assertEqual(index["schema"], 1)
+                mapping = _toml(files, "mapping.toml")
+                self.assertEqual(mapping["schema"], 1)
+                local_rules: set[str] = set()
+                for ref in index["rule_files"]:
+                    self.assertIn(ref["file"], files)
+                    doc = _toml(files, ref["file"])
+                    for rule in doc["rules"]:
+                        self.assertNotIn(rule["id"], rule_ids)
+                        rule_ids.add(rule["id"])
+                        local_rules.add(rule["id"])
+                        for lo, hi in rule["hue_ranges"]:
+                            self.assertLessEqual(lo, hi)
+                for area in mapping["areas"]:
+                    self.assertNotIn(area["id"], area_ids)
+                    area_ids.add(area["id"])
+                    self.assertLessEqual(set(area["brightmap_rules"]), local_rules)
+                for zone in mapping["reflection_zones"]:
+                    self.assertNotIn(zone["id"], reflection_ids)
+                    reflection_ids.add(zone["id"])
+                for particle in mapping["weather_particles"]:
+                    self.assertNotIn(particle["id"], weather_ids)
+                    weather_ids.add(particle["id"])
+                for category in mapping["categories"]:
+                    self.assertNotIn(category["id"], category_ids)
+                    category_ids.add(category["id"])
+
+            if "hud_layout.toml" in files:
+                layout = _toml(files, "hud_layout.toml")
+                self.assertEqual(layout["schema"], 1)
+                for profile in layout["profiles"]:
+                    self.assertNotIn(profile, profile_keys)
+                    profile_keys.add(profile)
+                theme = _toml(files, "theme.toml")
+                self.assertEqual(theme["schema"], 1)
+                for ui_key in theme["ui"]:
+                    self.assertNotIn(ui_key, theme_ui_keys)
+                    theme_ui_keys.add(ui_key)
+
+        self.assertEqual(len(pack_ids), len(set(pack_ids)))
+        for key in subset:
+            for conflict in ACTIVE_PACKS[key]["conflicts"]:
+                self.assertNotIn(conflict, subset)
+
+
+if __name__ == "__main__":
+    unittest.main()

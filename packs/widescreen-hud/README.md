@@ -1,6 +1,6 @@
 # Widescreen UI & HUD
 
-**Category:** `ui` · **Tags:** `hud`, `widescreen`, `theme`, `default-enabled` · **Preview:** [Mods Manager & Live Preview UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui)
+**Category:** `ui` · **Tags:** `ui`, `hud`, `layout` · **Conflicts:** none · **Preview:** [Mods Manager & Live Preview UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui)
 
 Original `schema = 1` widescreen UI and HUD asset pack for Breath of Fire III Enhanced, enabled by
 default (`default_enabled = true`). Zero copyrighted retail data, textures, or rips are included.
