@@ -21,6 +21,12 @@ movie and mod packs. Classic does not load packs.
 independent fan project has no affiliation with or endorsement from Capcom. *Breath of Fire* is a
 Capcom trademark.
 
+## Previews
+
+[BOF3 Previews](https://raulcorreia7.github.io/bof3-previews/) hosts the live before/after gallery
+for the mod manager UI, lighting, and localization tracks. No preview image is committed in this
+repository.
+
 ## Install mods
 
 ### 1-click in-game install
@@ -100,8 +106,17 @@ that to the exact keys behind a character, map or spell.
 
 ## Build
 
-Python 3.11 or newer builds `languages.pk4`, `brightmaps.pk4` and `widescreen-hud.pk4` and runs the
-checks:
+From a fresh clone, Python 3.11 or newer with only the standard library builds `languages.pk4`,
+`brightmaps.pk4` and `widescreen-hud.pk4` and runs the checks:
+
+```sh
+git clone https://github.com/raulcorreia7/bof3-modpacks.git
+cd bof3-modpacks
+make doctor   # check Python 3.11+ and optional linter tools
+make check    # reproducible dual-build packs and unit tests
+```
+
+The direct Python sequence is:
 
 ```sh
 python3 build.py dist
@@ -109,7 +124,9 @@ python3 tests/test_packs.py dist
 python3 -m unittest discover -s tests
 ```
 
-[Build and verify the packs](docs/building.md) explains each check.
+No lockfile or third-party packages are needed for `make check`; `ruff`, `stylua`, `selene`, and the
+Luau analyzers are optional linter tools. [Build and verify the packs](docs/building.md) explains
+each check.
 
 ## Make a 4× texture pack
 
