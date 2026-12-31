@@ -1,5 +1,9 @@
 <!-- Title: a conventional subject, such as `fix: ...` or `docs: ...`. -->
 
+## Links
+
+<!-- Pack GitHub Discussion, preview workbench URL, and related public issues or pull requests. -->
+
 ## What
 
 <!-- One or two sentences in the present tense: what changes. -->
@@ -8,13 +12,17 @@
 
 <!-- One sentence: why the change is needed. -->
 
-## Usage and examples
+## How to reproduce
 
-<!-- Concrete pack build commands, TOML schema snippets, or CLI examples. Write N/A if internal-only. -->
+<!-- Pack build commands, install steps, TOML/CLI examples, and the preview URL or Run in Game settings that reproduce the change. Write N/A if internal-only. -->
+
+## How to contribute
+
+<!-- Where others edit, test, or report on this work: docs, files, checks, follow-up scope, and discussion link. -->
 
 ## Visual proof
 
-<!-- Before/after screenshots, GIFs, or short clips for texture, lighting, atmosphere, or Studio UI changes. Write N/A otherwise. -->
+<!-- Before/after screenshots, clips, or workbench links for texture, lighting, atmosphere, or Studio UI changes. Write N/A otherwise. -->
 
 ## Verification and numbers
 

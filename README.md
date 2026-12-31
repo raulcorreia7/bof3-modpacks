@@ -67,22 +67,24 @@ the archive, and start Enhanced again. [Changelog](CHANGELOG.md)
 
 ## Pack catalog
 
-Every pack uses unified base schema `1`. Preview comparisons are in the
-[BOF3 Previews gallery](https://raulcorreia7.github.io/bof3-previews/).
+Every pack uses unified base schema `1`. The [pack guide](docs/mods.md) lists every official pack
+with its archive, preview, GitHub Discussion, reproduction steps, and contribution notes. Preview
+comparisons are in the [BOF3 Previews gallery](https://raulcorreia7.github.io/bof3-previews/).
 
-| Pack | Archive | Category & tags | Benefit | Default | Preview |
-| --- | --- | --- | --- | --- | --- |
-| [Menu & Game Languages](locales/README.md) | `languages.pk4` | `language` · `localization`, `fonts`, `13-locales` | 13 menu and game-data languages (494 UI strings, 758 game entries each) with regional bitmap fonts | Bundled | [Modern Font & UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=modern-font) |
-| [Brightmaps & Lighting Rules](packs/brightmaps/README.md) | `brightmaps.pk4` | `brightmaps` · `lighting`, `emissive`, `hdr` | 13 declarative rule files and lighting mappings for crystals, flames, spells, and consoles (UI safe) | Enabled | [Radiance Bleed Fix](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=radiance-bleed) |
-| [Widescreen UI & HUD](packs/widescreen-hud/README.md) | `widescreen-hud.pk4` | `ui` · `hud`, `widescreen`, `theme` | Hor+ HUD layouts from `4:3` to `32:9`, safe zones, and azure-brass 9-slice UI skins | Enabled | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) |
-| [Opening Movie 60fps](docs/opening-movie.md) | `opening-60fps.pk4` | `movie` · `opening`, `60fps`, `mpeg1` | Packages your own 720p, 1080p, or 1440p MPEG-1 opening stream (no video stored here; restart required) | Optional | [Gallery](https://raulcorreia7.github.io/bof3-previews/) |
-| [Hello Toast](examples/README.md) | `hello-toast` | `example` · `script`, `luau` | Starter Luau script mod that shows a toast notification when battle starts | Template | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) |
-| [Clean Profile](examples/README.md) | `clean-profile` | `example` · `profile`, `display` | Starter `schema_version = 1` display profile setting 2x resolution and sharp bilinear scaling | Template | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) |
+| Pack | Archive | Category & tags | Benefit | Default | Preview | Discuss |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Menu & Game Languages](locales/README.md) | `languages.pk4` | `language` · `localization`, `fonts`, `13-locales` | 13 menu and game-data languages (494 UI strings, 758 game entries each) with regional bitmap fonts | Bundled | [Modern Font & UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=modern-font) | [#21](https://github.com/raulcorreia7/bof3-mods/discussions/21) |
+| [Brightmaps & Lighting Rules](packs/brightmaps/README.md) | `brightmaps.pk4` | `brightmaps` · `lighting`, `emissive`, `hdr` | 13 declarative rule files and lighting mappings for crystals, flames, spells, and consoles (UI safe) | Enabled | [Radiance Bleed Fix](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=radiance-bleed) | [#18](https://github.com/raulcorreia7/bof3-mods/discussions/18) |
+| [Widescreen UI & HUD](packs/widescreen-hud/README.md) | `widescreen-hud.pk4` | `ui` · `hud`, `widescreen`, `theme` | Hor+ HUD layouts from `4:3` to `32:9`, safe zones, and azure-brass 9-slice UI skins | Enabled | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) | [#29](https://github.com/raulcorreia7/bof3-mods/discussions/29) |
+| [Opening Movie 60fps](docs/opening-movie.md) | `opening-60fps.pk4` | `movie` · `opening`, `60fps`, `mpeg1` | Packages your own 720p, 1080p, or 1440p MPEG-1 opening stream (no video stored here; restart required) | Optional | [Gallery](https://raulcorreia7.github.io/bof3-previews/) | [#24](https://github.com/raulcorreia7/bof3-mods/discussions/24) |
+| [Hello Toast](examples/README.md) | `hello-toast` | `example` · `script`, `luau` | Starter Luau script mod that shows a toast notification when battle starts | Template | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) | - |
+| [Clean Profile](examples/README.md) | `clean-profile` | `example` · `profile`, `display` | Starter `schema_version = 1` display profile setting 2x resolution and sharp bilinear scaling | Template | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) | - |
 
 ## Tools and docs
 
 | Source | What it holds |
 | --- | --- |
+| [Pack guide](docs/mods.md) | Every official pack with its archive, preview, GitHub Discussion, reproduction steps, and contribution notes |
 | [Faithful base 4×](docs/faithful.md) | 122 selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports |
 | Texture pack builder (`texture_pack.py`) | Turns `--dump-textures` captures and upscaled PNGs into selectable texture `.pk4` or `.zip` packs |
 | [Artist workflow](docs/artist-workflow.md) | Zero-code guide: Studio, ComfyUI or chaiNNer, `tools/modernize_assets.py` for PBR companions, `--dev-mode` previews, and sharing packs |
