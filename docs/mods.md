@@ -445,7 +445,7 @@ Minimal starting points live in `examples/`. They are kept separate from officia
 
 Starter Luau script mod that shows a toast notification when battle starts.
 
-Read [examples/README.md](../examples/hello-toast/README.md) for the files and install steps. Copy the template into your own mod folder, then contribute improvements through [bof3-modpacks](https://github.com/raulcorreia7/bof3-modpacks) following [CONTRIBUTING.md](../CONTRIBUTING.md).
+Read [examples/README.md](../examples/README.md) for the files and install steps. Copy the template into your own mod folder, then contribute improvements through [bof3-modpacks](https://github.com/raulcorreia7/bof3-modpacks) following [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 <a name="example-clean-profile" id="example-clean-profile"></a>
 
@@ -453,4 +453,4 @@ Read [examples/README.md](../examples/hello-toast/README.md) for the files and i
 
 Starter `schema_version = 1` display profile setting 2x resolution and sharp bilinear scaling.
 
-Read [examples/README.md](../examples/clean-profile/README.md) for the files and install steps. Copy the template into your own mod folder, then contribute improvements through [bof3-modpacks](https://github.com/raulcorreia7/bof3-modpacks) following [CONTRIBUTING.md](../CONTRIBUTING.md).
+Read [examples/README.md](../examples/README.md) for the files and install steps. Copy the template into your own mod folder, then contribute improvements through [bof3-modpacks](https://github.com/raulcorreia7/bof3-modpacks) following [CONTRIBUTING.md](../CONTRIBUTING.md).
