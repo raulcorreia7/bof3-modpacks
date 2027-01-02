@@ -449,21 +449,29 @@ def _gauge_body(ty: float) -> RGBA:
     return (*_lerp_rgb(trough, FILIGREE, gloss), 232)
 
 
-def _gauge_bands(
-    light: float, ty: float, depth: float
-) -> tuple[tuple[float, RGBA], ...]:
-    rim_gold = _bevel_gold(light, depth, GAUGE_GOLD_HI, GAUGE_GOLD_MID, GAUGE_GOLD_LO)
-    return (
-        (0.0, (*NAVY_OUT, 255)),
-        (4.0, (*rim_gold, 255)),
-        (8.5, (*NAVY_OUT, 240)),
-        (12.0, _gauge_body(ty)),
-    )
-
-
 def _draw_gauge_bar_9slice(width: int = 192, height: int = 64) -> bytes:
     """Recessed 4x dark-slate trough with smooth brass rim and subtle inner gloss."""
-    return _draw_9slice_asset(width, height, 6.0, 14, _gauge_body, _gauge_bands)
+    return _draw_9slice_asset(
+        width,
+        height,
+        6.0,
+        14,
+        _gauge_body,
+        lambda light, ty, depth: (
+            (0.0, (*NAVY_OUT, 255)),
+            (
+                4.0,
+                (
+                    *_bevel_gold(
+                        light, depth, GAUGE_GOLD_HI, GAUGE_GOLD_MID, GAUGE_GOLD_LO
+                    ),
+                    255,
+                ),
+            ),
+            (8.5, (*NAVY_OUT, 240)),
+            (12.0, _gauge_body(ty)),
+        ),
+    )
 
 
 def _prepare_edges(
