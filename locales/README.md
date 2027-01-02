@@ -23,11 +23,12 @@ overrides the selected language entry by entry and hot-reloads while playing.
 | 中文 (繁體) | `locale-zh-tw` | [zh-TW](zh-TW/assets/localization.toml) | [game_data.toml](zh-TW/assets/game_data.toml) |
 | 한국어 | `locale-ko-kr` | [ko-KR](ko-KR/assets/localization.toml) | [game_data.toml](ko-KR/assets/game_data.toml) |
 
-Each language has 1,218 interface entries and 758 game names. The bundle includes title and
-settings labels, help, choices, navigation, touch controls and in-game menu labels. Game names
-cover characters, masters, areas, vital items, items, weapons, armor, accessories and abilities.
-Some entries support older menus. Developer diagnostics and dynamic status messages may still use
-English. Story dialogue, battle messages and credits come from your disc or private translations.
+Each language has 1,296 interface entries and 2,094 game data entries. The bundle includes title
+and settings labels, help, choices, navigation, touch controls, menu/shop/battle/config/name-entry
+labels, stat and header captions, and damage popups. Game data covers characters, masters, areas,
+vital items, items, weapons, armor, accessories, abilities, enemy names, functional descriptions,
+dragon gene names and descriptions, shared menu/shop/battle system prompts, save-card titles, and
+credit role headings. Story dialogue and personal credit names remain disc or private-pack only.
 
 Run `make build` to produce `build/packs/languages.zip`. Enhanced can select an installed language
 for one session with `--lang fr-FR`.

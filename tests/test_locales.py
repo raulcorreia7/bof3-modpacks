@@ -113,10 +113,15 @@ class LocalePacks(unittest.TestCase):
 
     def test_complete_supported_v1_keys(self):
         reference = catalog("en")
-        self.assertEqual(len(reference), 1218)
+        self.assertEqual(len(reference), 1296)
         self.assertIn("setting.video.scene_preset.choice.diorama", reference)
         self.assertIn("ui.camp.stock", reference)
         self.assertIn("ui.battle.cmd.attack", reference)
+        self.assertIn("ui.menu.use", reference)
+        self.assertIn("ui.config.speed", reference)
+        self.assertIn("ui.menu.header.item", reference)
+        self.assertIn("ui.stat.pwr", reference)
+        self.assertIn("ui.battle.damage.0", reference)
         self.assertIn("action.language.label", reference)
         self.assertIn("action.language.help", reference)
         for locale in LOCALES.values():
@@ -139,13 +144,30 @@ class LocalePacks(unittest.TestCase):
             self.assertIn(f"setting.radial.slot_{slot}.help", reference)
 
     def test_complete_game_data_keys(self):
+        ctrl_re = re.compile(r"\{[^{}]*\}")
         reference = game_catalog("en")
-        self.assertEqual(len(reference), 758)
+        self.assertEqual(len(reference), 2094)
+        self.assertIn("game.save_title.0", reference)
+        self.assertIn("game.credits.350", reference)
+        self.assertIn("game.shared.field.0.69", reference)
+        self.assertIn("game.shared.combat.0.0", reference)
+        self.assertIn("game.shared.1.2", reference)
+        self.assertTrue(any(k.startswith("game.enemy.") for k in reference))
+        self.assertFalse(any(k.startswith("game.dialogue.") for k in reference))
+        ref_controls = {k: ctrl_re.findall(v) for k, v in reference.items()}
         for locale in LOCALES.values():
             ui_keys = set(catalog(locale))
             translated = game_catalog(locale)
             self.assertEqual(set(translated), set(reference), locale)
             self.assertTrue(ui_keys.isdisjoint(translated), locale)
+            for key, expected in ref_controls.items():
+                self.assertEqual(
+                    ctrl_re.findall(translated[key]), expected, (locale, key)
+                )
+        for cjk in ("ja-JP", "zh-CN", "zh-TW", "ko-KR"):
+            pts = glyphs((ROOT / "locales" / cjk / LOCALIZATION_FONT).read_bytes())
+            for cp in (0x300E, 0x300F, 0xFF01, 0xFF1A):
+                self.assertIn(cp, pts, f"{cjk} missing U+{cp:04X}")
 
     def test_bundled_data_only_archive(self):
         # Bundle layout, source bytes and glyph coverage. The exact release
