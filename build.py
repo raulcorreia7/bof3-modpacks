@@ -92,7 +92,7 @@ def language_entries(key: str) -> dict[str, bytes]:
     root = ROOT / "locales"
     manifest = (
         f'schema = 1\nid = "{key}"\nname = "{name}"\n'
-        'version = "1.0.0"\ncategory = "language"\n'
+        'version = "1.0.0"\nauthor = "BOF3"\ncategory = "language"\n'
     )
     # Description must precede the array, or TOML puts it in the last entry.
     manifest += f'description = "{DESCRIPTIONS[key]}"\n'

@@ -175,6 +175,7 @@ def _check_language_packs(output: Path) -> None:
                 "id": key,
                 "name": name,
                 "version": "1.0.0",
+                "author": "BOF3",
                 "category": "language",
                 "description": DESCRIPTIONS[key],
                 "languages": [

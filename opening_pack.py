@@ -57,6 +57,7 @@ def build_opening_pack(
         f'id = "{pack_id}"\n'
         f'name = "{name}"\n'
         f'version = "{version}"\n'
+        'author = "BOF3"\n'
         'category = "movie"\n'
         f'description = "{description}"\n'
         "movie = true\n"

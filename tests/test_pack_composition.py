@@ -183,5 +183,51 @@ class PackCompositionTest(unittest.TestCase):
                 self.assertNotIn(conflict, subset)
 
 
+class UniformManifestCompositionTest(unittest.TestCase):
+    def test_all_four_packs_share_uniform_core_manifest_and_disjoint_payloads(
+        self,
+    ) -> None:
+        import tempfile
+        import zipfile
+
+        from opening_pack import build_opening_pack
+
+        required_keys = {
+            "schema",
+            "id",
+            "name",
+            "version",
+            "author",
+            "category",
+            "description",
+        }
+        payload_sets: dict[str, set[str]] = {}
+        for key in (*build.PACKS, *build.DATA_PACKS):
+            files = _entries(key)
+            manifest = _toml(files, "mod.toml")
+            self.assertTrue(required_keys <= set(manifest), key)
+            self.assertEqual(manifest["author"], "BOF3")
+            payload_sets[key] = {p for p in files if p not in ("mod.toml", "README.md")}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            stub = Path(tmp) / "opening-1080.mpg"
+            stub.write_bytes(b"\x00\x00\x01\xb3stub")
+            out = Path(tmp) / "opening-60fps.zip"
+            build_opening_pack({"1080": stub}, out)
+            with zipfile.ZipFile(out) as archive:
+                manifest = tomllib.loads(archive.read("mod.toml").decode("utf-8"))
+                self.assertTrue(required_keys <= set(manifest))
+                self.assertEqual(manifest["author"], "BOF3")
+                payload_sets["opening-60fps"] = {
+                    p for p in archive.namelist() if p not in ("mod.toml", "README.md")
+                }
+
+        seen: set[str] = set()
+        for pack_id, paths in payload_sets.items():
+            self.assertTrue(paths, pack_id)
+            self.assertTrue(seen.isdisjoint(paths), f"overlap in {pack_id}")
+            seen.update(paths)
+
+
 if __name__ == "__main__":
     unittest.main()
