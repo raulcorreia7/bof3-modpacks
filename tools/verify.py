@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Validate PNG chunks before packing textures or inspecting embedded maps."""
 
 import struct

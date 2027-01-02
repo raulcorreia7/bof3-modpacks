@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Check 4x texture input preparation and deterministic selectable mod packing."""
 
 import sys

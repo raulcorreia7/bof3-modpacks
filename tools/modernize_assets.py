@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Deterministic legacy-to-modern companion PBR generator for Breath of Fire III packs.
 
 Generates:
@@ -297,30 +298,51 @@ def read_png_pure(path: Path) -> tuple[int, int, bytearray]:
     return _decode_png(path.read_bytes(), path)
 
 
-def _decode_png(data: bytes, path: Path) -> tuple[int, int, bytearray]:
-    if len(data) < 8 or data[:8] != PNG_SIGNATURE:
-        raise ValueError(f"Not a valid PNG file: {path}")
+@dataclass(frozen=True)
+class PbrParams:
+    normal_strength: float | None = None
+    luma_threshold: float = 0.62
+    chroma_threshold: float = 0.38
 
+
+@dataclass(frozen=True)
+class ModernizeOptions:
+    pack_id: str = "modern-pbr"
+    name: str = "Modern PBR Pack"
+    version: str = "1.0.0"
+    pack_out: Path | None = None
+    pbr: PbrParams = PbrParams()
+    pure_python: bool = False
+    asset_class: str | None = None
+    check: bool = False
+
+
+@dataclass(frozen=True)
+class _PngHeader:
+    width: int
+    height: int
+    bit_depth: int
+    color_type: int
+    interlace: int
+    plte: bytes
+    trns: bytes
+    idat: bytes
+
+
+def _parse_png_chunks(data: bytes, path: Path) -> _PngHeader:
     pos = 8
-    width = 0
-    height = 0
-    bit_depth = 0
+    width = height = bit_depth = interlace = 0
     color_type = -1
-    interlace = 0
-    plte = b""
-    trns = b""
+    plte = trns = b""
     idat_parts: list[bytes] = []
-
     while pos + 8 <= len(data):
         length = struct.unpack(">I", data[pos : pos + 4])[0]
         chunk_type = data[pos + 4 : pos + 8]
-        chunk_start = pos + 8
-        chunk_end = chunk_start + length
+        chunk_end = pos + 8 + length
         if chunk_end + 4 > len(data):
             raise ValueError(f"Truncated PNG chunk {chunk_type!r} in {path}")
-        payload = data[chunk_start:chunk_end]
+        payload = data[pos + 8 : chunk_end]
         pos = chunk_end + 4
-
         if chunk_type == b"IHDR":
             if length != 13:
                 raise ValueError(f"Invalid IHDR length in {path}")
@@ -337,99 +359,120 @@ def _decode_png(data: bytes, path: Path) -> tuple[int, int, bytearray]:
             idat_parts.append(payload)
         elif chunk_type == b"IEND":
             break
+    return _PngHeader(
+        width,
+        height,
+        bit_depth,
+        color_type,
+        interlace,
+        plte,
+        trns,
+        b"".join(idat_parts),
+    )
 
-    if width <= 0 or height <= 0:
+
+def _validate_png_header(hdr: _PngHeader, path: Path) -> int:
+    if hdr.width <= 0 or hdr.height <= 0:
         raise ValueError(f"Invalid PNG dimensions in {path}")
-    if interlace != 0:
+    if hdr.interlace != 0:
         raise ValueError(
             f"Interlaced PNG is unsupported by pure-Python decoder: {path}"
         )
-    if bit_depth != 8:
+    if hdr.bit_depth != 8:
         raise ValueError(f"Only 8-bit PNG is supported by pure-Python decoder: {path}")
-
     channels_map = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
-    if color_type not in channels_map:
-        raise ValueError(f"Unsupported PNG color type {color_type} in {path}")
-    bpp = channels_map[color_type]
-    stride = width * bpp
-    raw = zlib.decompress(b"".join(idat_parts))
-    expected = height * (1 + stride)
-    if len(raw) != expected:
+    if hdr.color_type not in channels_map:
+        raise ValueError(f"Unsupported PNG color type {hdr.color_type} in {path}")
+    return channels_map[hdr.color_type]
+
+
+def _unfilter_row(
+    filt: int, row: bytearray, prev: bytearray, bpp: int, path: Path
+) -> bytearray:
+    stride = len(row)
+    if filt == 0:
+        return row
+    if filt == 1:
+        for i in range(bpp, stride):
+            row[i] = (row[i] + row[i - bpp]) & 0xFF
+        return row
+    if filt == 2:
+        for i in range(stride):
+            row[i] = (row[i] + prev[i]) & 0xFF
+        return row
+    if filt == 3:
+        for i in range(stride):
+            left = row[i - bpp] if i >= bpp else 0
+            row[i] = (row[i] + ((left + prev[i]) >> 1)) & 0xFF
+        return row
+    if filt == 4:
+        for i in range(stride):
+            left = row[i - bpp] if i >= bpp else 0
+            up_left = prev[i - bpp] if i >= bpp else 0
+            row[i] = (row[i] + _paeth(left, prev[i], up_left)) & 0xFF
+        return row
+    raise ValueError(f"Unsupported PNG row filter {filt} in {path}")
+
+
+def _expand_row_to_rgba(
+    row: bytearray, hdr: _PngHeader, out: bytearray, dst: int
+) -> None:
+    if hdr.color_type == 6:
+        out[dst : dst + len(row)] = row
+        return
+    if hdr.color_type == 2:
+        for x in range(hdr.width):
+            si = x * 3
+            rgb = row[si : si + 3]
+            out[dst : dst + 3] = rgb
+            out[dst + 3] = (
+                0 if hdr.trns and struct.pack(">HHH", *rgb) == hdr.trns else 255
+            )
+            dst += 4
+        return
+    if hdr.color_type == 0:
+        for x in range(hdr.width):
+            g = row[x]
+            out[dst : dst + 3] = (g, g, g)
+            out[dst + 3] = 0 if hdr.trns and struct.pack(">H", g) == hdr.trns else 255
+            dst += 4
+        return
+    if hdr.color_type == 4:
+        for x in range(hdr.width):
+            g, a = row[x * 2], row[x * 2 + 1]
+            out[dst : dst + 4] = (g, g, g, a)
+            dst += 4
+        return
+    for x in range(hdr.width):
+        idx = row[x]
+        pi = idx * 3
+        has = pi + 2 < len(hdr.plte)
+        out[dst : dst + 3] = hdr.plte[pi : pi + 3] if has else b"\x00\x00\x00"
+        out[dst + 3] = hdr.trns[idx] if idx < len(hdr.trns) else 255
+        dst += 4
+
+
+def _decode_png(data: bytes, path: Path) -> tuple[int, int, bytearray]:
+    if len(data) < 8 or data[:8] != PNG_SIGNATURE:
+        raise ValueError(f"Not a valid PNG file: {path}")
+    hdr = _parse_png_chunks(data, path)
+    bpp = _validate_png_header(hdr, path)
+    stride = hdr.width * bpp
+    raw = zlib.decompress(hdr.idat)
+    if len(raw) != hdr.height * (1 + stride):
         raise ValueError(f"Unexpected decompressed PNG size in {path}")
-
-    rows: list[bytearray] = []
-    offset = 0
+    rgba = bytearray(hdr.width * hdr.height * 4)
     prev = bytearray(stride)
-    for _ in range(height):
+    offset = 0
+    for y in range(hdr.height):
         filt = raw[offset]
-        offset += 1
-        row = bytearray(raw[offset : offset + stride])
-        offset += stride
-        if filt == 1:  # Sub
-            for i in range(bpp, stride):
-                row[i] = (row[i] + row[i - bpp]) & 0xFF
-        elif filt == 2:  # Up
-            for i in range(stride):
-                row[i] = (row[i] + prev[i]) & 0xFF
-        elif filt == 3:  # Average
-            for i in range(stride):
-                left = row[i - bpp] if i >= bpp else 0
-                row[i] = (row[i] + ((left + prev[i]) >> 1)) & 0xFF
-        elif filt == 4:  # Paeth
-            for i in range(stride):
-                left = row[i - bpp] if i >= bpp else 0
-                up_left = prev[i - bpp] if i >= bpp else 0
-                row[i] = (row[i] + _paeth(left, prev[i], up_left)) & 0xFF
-        elif filt != 0:
-            raise ValueError(f"Unsupported PNG row filter {filt} in {path}")
-        rows.append(row)
+        row = _unfilter_row(
+            filt, bytearray(raw[offset + 1 : offset + 1 + stride]), prev, bpp, path
+        )
+        offset += 1 + stride
+        _expand_row_to_rgba(row, hdr, rgba, y * hdr.width * 4)
         prev = row
-
-    rgba = bytearray(width * height * 4)
-    dst = 0
-    for row in rows:
-        if color_type == 6:  # RGBA
-            rgba[dst : dst + width * 4] = row
-            dst += width * 4
-        elif color_type == 2:  # RGB
-            for x in range(width):
-                si = x * 3
-                rgba[dst] = row[si]
-                rgba[dst + 1] = row[si + 1]
-                rgba[dst + 2] = row[si + 2]
-                rgba[dst + 3] = (
-                    0
-                    if trns and struct.pack(">HHH", *row[si : si + 3]) == trns
-                    else 255
-                )
-                dst += 4
-        elif color_type == 0:  # Grayscale
-            for x in range(width):
-                g = row[x]
-                rgba[dst] = g
-                rgba[dst + 1] = g
-                rgba[dst + 2] = g
-                rgba[dst + 3] = 0 if trns and struct.pack(">H", g) == trns else 255
-                dst += 4
-        elif color_type == 4:  # Grayscale + Alpha
-            for x in range(width):
-                g = row[x * 2]
-                a = row[x * 2 + 1]
-                rgba[dst] = g
-                rgba[dst + 1] = g
-                rgba[dst + 2] = g
-                rgba[dst + 3] = a
-                dst += 4
-        else:  # Indexed (color_type == 3)
-            for x in range(width):
-                idx = row[x]
-                pi = idx * 3
-                rgba[dst] = plte[pi] if pi + 2 < len(plte) else 0
-                rgba[dst + 1] = plte[pi + 1] if pi + 2 < len(plte) else 0
-                rgba[dst + 2] = plte[pi + 2] if pi + 2 < len(plte) else 0
-                rgba[dst + 3] = trns[idx] if idx < len(trns) else 255
-                dst += 4
-    return width, height, rgba
+    return hdr.width, hdr.height, rgba
 
 
 def _png_chunk(chunk_type: bytes, payload: bytes) -> bytes:
@@ -582,15 +625,15 @@ def generate_pbr_maps(
     rgba: bytes | bytearray,
     *,
     material_class: str = "default",
-    normal_strength: float | None = None,
-    luma_threshold: float = 0.62,
-    chroma_threshold: float = 0.38,
+    params: PbrParams = PbrParams(),
 ) -> tuple[bytearray, bytearray, bytearray]:
     """Generate tangent-space OpenGL normal (_n), ORM (_orm), and emissive (_e) RGB buffers."""
     ao_base, rough_base, metal_base, prof_normal, emissive_gain = MATERIAL_PROFILES.get(
         material_class, MATERIAL_PROFILES["default"]
     )
-    strength = prof_normal if normal_strength is None else normal_strength
+    strength = prof_normal if params.normal_strength is None else params.normal_strength
+    luma_threshold = params.luma_threshold
+    chroma_threshold = params.chroma_threshold
     for label, value in (
         ("luma_threshold", luma_threshold),
         ("chroma_threshold", chroma_threshold),
@@ -686,26 +729,63 @@ def toml_str(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
-def _format_pack_toml(
-    *,
+def format_pack_header_toml(
     pack_id: str,
     name: str,
     version: str,
-    source_count: int,
-    results: list[AssetResult],
-) -> str:
-    lines = [
+    category: str,
+    extra: tuple[str, ...],
+) -> list[str]:
+    return [
         "schema = 1",
         f"id = {toml_str(pack_id)}",
         f"name = {toml_str(name)}",
         f"version = {toml_str(version)}",
-        'category = "textures"',
-        "textures = true",
-        f"source_files = {source_count}",
-        f"unique_assets = {len(results)}",
-        f"deduplicated_duplicates = {source_count - len(results)}",
-        "",
+        f"category = {toml_str(category)}",
+        *extra,
     ]
+
+
+def add_pack_cli_args(
+    parser: argparse.ArgumentParser,
+    *,
+    output_help: str,
+    default_id: str,
+    default_name: str,
+    pack_help: str,
+    pack_flags: tuple[str, ...] = ("--pack",),
+) -> None:
+    parser.add_argument("input_dir", type=Path, help="Directory of source PNG textures")
+    parser.add_argument("output_dir", type=Path, help=output_help)
+    parser.add_argument("--id", dest="pack_id", default=default_id, help="Pack ID")
+    parser.add_argument("--name", default=default_name, help="Display name")
+    parser.add_argument("--version", default="1.0.0", help="Pack version")
+    parser.add_argument(*pack_flags, dest="pack_out", type=Path, help=pack_help)
+    parser.add_argument(
+        "--pure-python",
+        action="store_true",
+        help="Force pure-Python PNG codec fallback",
+    )
+
+
+def _format_pack_toml(
+    options: ModernizeOptions,
+    source_count: int,
+    results: list[AssetResult],
+) -> str:
+    lines = format_pack_header_toml(
+        options.pack_id,
+        options.name,
+        options.version,
+        "textures",
+        (
+            "textures = true",
+            f"source_files = {source_count}",
+            f"unique_assets = {len(results)}",
+            f"deduplicated_duplicates = {source_count - len(results)}",
+            "",
+        ),
+    )
     for item in results:
         sources_toml = ", ".join(toml_str(s) for s in item.sources)
         lines.extend(
@@ -793,151 +873,146 @@ def _write_outputs(
         dest.write_bytes(data)
 
 
+def _modernize_asset(
+    png_path: Path,
+    input_dir: Path,
+    config,
+    options: ModernizeOptions,
+    assets: dict[str, AssetResult],
+    pack_entries: dict[str, bytes],
+) -> None:
+    from tools.generate_brightmaps import generate_brightmap, material_for
+
+    rel = png_path.relative_to(input_dir)
+    width, height, rgba = load_rgba(png_path, pure_python=options.pure_python)
+    digest = rgba_sha256(width, height, rgba)
+    bound = render_key(rel, width, height, albedo=True)
+    role, mat_class, gene = material_for(rel, rgba, config, options.asset_class)
+    gain = gene.gain if gene else MATERIAL_PROFILES[mat_class][4]
+
+    # Identical artwork can have different bindings or material semantics.
+    key = bound or digest[:16]
+    variant = role, mat_class, gain
+    if not bound and key in assets and assets[key].variant != variant:
+        key = hashlib.sha256(
+            f"{digest}:{role}:{mat_class}:{gain}".encode()
+        ).hexdigest()[:16]
+    if key in assets:
+        previous = assets[key]
+        if previous.sha256 != digest or previous.variant != variant:
+            raise ValueError(f"Conflicting bindings for {key}")
+        assets[key] = replace(previous, sources=(*previous.sources, rel.as_posix()))
+        return
+
+    strength = (
+        MATERIAL_PROFILES[mat_class][3]
+        if options.pbr.normal_strength is None or role == "ui"
+        else options.pbr.normal_strength
+    )
+    normal, orm, emission = generate_pbr_maps(
+        width,
+        height,
+        rgba,
+        material_class=mat_class,
+        params=replace(options.pbr, normal_strength=strength),
+    )
+    if gene:
+        emission = generate_brightmap(
+            width, height, rgba, rel_path=rel.as_posix(), config=config
+        )[0]
+    if bound:
+        emission = emission_mask(emission)
+    render_path = f"media/render/{key}.png"
+    normal_path, orm_path, emissive_path = companion_paths(key)
+    pack_entries[render_path] = encode_png(width, height, rgba, rgba=True)
+    for path, pixels in (
+        (normal_path, normal),
+        (orm_path, orm),
+        (emissive_path, emission),
+    ):
+        pack_entries[path] = encode_png(width, height, pixels, rgba=False)
+    coverage_path = None
+    if role == "sprites":
+        coverage_path = f"media/coverage/{key}.png"
+        pack_entries[coverage_path] = _encode_png(width, height, rgba[3::4], 1)
+
+    assets[key] = AssetResult(
+        key=key,
+        sha256=digest,
+        width=width,
+        height=height,
+        material_class=mat_class,
+        sources=(rel.as_posix(),),
+        render_path=render_path,
+        normal_path=normal_path,
+        orm_path=orm_path,
+        emissive_path=emissive_path,
+        asset_class=role,
+        normal_strength=strength,
+        coverage_path=coverage_path,
+        emissive_gain=gain,
+    )
+
+
+def _write_modernize_pack(
+    options: ModernizeOptions, pack_entries: dict[str, bytes]
+) -> None:
+    pack_out = options.pack_out
+    if pack_out is None:
+        return
+    manifest = (
+        "schema = 1\n"
+        f"id = {toml_str(options.pack_id)}\n"
+        f"name = {toml_str(options.name)}\n"
+        f"version = {toml_str(options.version)}\n"
+        'category = "textures"\n'
+        'description = "Companion PBR textures with normals, ORM, and emissive brightmaps."\n'
+        "textures = true\n"
+    ).encode()
+    pack_entries["mod.toml"] = manifest
+    if len(pack_entries) > 1000 or sum(map(len, pack_entries.values())) > 64 << 20:
+        raise ValueError("Split texture pack to fit 1000 entries and 64 MiB")
+    if options.check:
+        with zipfile.ZipFile(pack_out) as archive:
+            if sorted(archive.namelist()) != sorted(pack_entries):
+                raise ValueError("Archive entries differ")
+            for path, data in pack_entries.items():
+                if archive.read(path) != data:
+                    raise ValueError(f"Changed archive member: {path}")
+        return
+    pack_out.parent.mkdir(parents=True, exist_ok=True)
+    write_pack(pack_out, pack_entries)
+
+
 def modernize_directory(
     input_dir: Path,
     output_dir: Path,
-    *,
-    pack_id: str = "modern-pbr",
-    name: str = "Modern PBR Pack",
-    version: str = "1.0.0",
-    pk4_out: Path | None = None,
-    normal_strength: float | None = None,
-    luma_threshold: float = 0.62,
-    chroma_threshold: float = 0.38,
-    pure_python: bool = False,
-    asset_class: str | None = None,
-    check: bool = False,
+    options: ModernizeOptions = ModernizeOptions(),
 ) -> list[AssetResult]:
-    if normal_strength is not None and (
-        not math.isfinite(normal_strength) or normal_strength < 0
-    ):
+    strength = options.pbr.normal_strength
+    if strength is not None and (not math.isfinite(strength) or strength < 0):
         raise ValueError("normal_strength must be finite and nonnegative")
-    if asset_class is not None and asset_class not in SURFACES:
-        raise ValueError(f"Unknown asset class: {asset_class}")
+    if options.asset_class is not None and options.asset_class not in SURFACES:
+        raise ValueError(f"Unknown asset class: {options.asset_class}")
 
-    from tools.generate_brightmaps import (
-        generate_brightmap,
-        load_brightmap_config,
-        material_for,
-    )
+    from tools.generate_brightmaps import load_brightmap_config
 
     config = load_brightmap_config()
     assets: dict[str, AssetResult] = {}
     pack_entries: dict[str, bytes] = {}
     for png_path in albedo_sources(input_dir, output_dir):
-        rel = png_path.relative_to(input_dir)
-        width, height, rgba = load_rgba(png_path, pure_python=pure_python)
-        digest = rgba_sha256(width, height, rgba)
-        bound = render_key(rel, width, height, albedo=True)
-        role, mat_class, gene = material_for(rel, rgba, config, asset_class)
-        gain = gene.gain if gene else MATERIAL_PROFILES[mat_class][4]
-
-        # Identical artwork can have different bindings or material semantics.
-        key = bound or digest[:16]
-        variant = role, mat_class, gain
-        if not bound and key in assets and assets[key].variant != variant:
-            key = hashlib.sha256(
-                f"{digest}:{role}:{mat_class}:{gain}".encode()
-            ).hexdigest()[:16]
-        if key in assets:
-            previous = assets[key]
-            if previous.sha256 != digest or previous.variant != variant:
-                raise ValueError(f"Conflicting bindings for {key}")
-            assets[key] = replace(previous, sources=(*previous.sources, rel.as_posix()))
-            continue
-
-        strength = (
-            MATERIAL_PROFILES[mat_class][3]
-            if normal_strength is None or role == "ui"
-            else normal_strength
-        )
-        normal, orm, emission = generate_pbr_maps(
-            width,
-            height,
-            rgba,
-            material_class=mat_class,
-            normal_strength=strength,
-            luma_threshold=luma_threshold,
-            chroma_threshold=chroma_threshold,
-        )
-        if gene:
-            emission = generate_brightmap(
-                width, height, rgba, rel_path=rel.as_posix(), config=config
-            )[0]
-        if bound:
-            emission = emission_mask(emission)
-        render_path = f"media/render/{key}.png"
-        normal_path, orm_path, emissive_path = companion_paths(key)
-        pack_entries[render_path] = encode_png(width, height, rgba, rgba=True)
-        for path, pixels in (
-            (normal_path, normal),
-            (orm_path, orm),
-            (emissive_path, emission),
-        ):
-            pack_entries[path] = encode_png(width, height, pixels, rgba=False)
-        coverage_path = None
-        if role == "sprites":
-            coverage_path = f"media/coverage/{key}.png"
-            pack_entries[coverage_path] = _encode_png(width, height, rgba[3::4], 1)
-
-        assets[key] = AssetResult(
-            key=key,
-            sha256=digest,
-            width=width,
-            height=height,
-            material_class=mat_class,
-            sources=(rel.as_posix(),),
-            render_path=render_path,
-            normal_path=normal_path,
-            orm_path=orm_path,
-            emissive_path=emissive_path,
-            asset_class=role,
-            normal_strength=strength,
-            coverage_path=coverage_path,
-            emissive_gain=gain,
-        )
-
+        _modernize_asset(png_path, input_dir, config, options, assets, pack_entries)
     if not assets:
         raise ValueError("No albedo PNGs found")
     results = [assets[key] for key in sorted(assets)]
-    pack_toml = _format_pack_toml(
-        pack_id=pack_id,
-        name=name,
-        version=version,
-        source_count=sum(len(item.sources) for item in results),
-        results=results,
+    pack_entries["pack.toml"] = _format_pack_toml(
+        options, sum(len(item.sources) for item in results), results
     ).encode("utf-8")
-    materials_toml = _format_materials_toml(results).encode("utf-8")
-    pack_entries["pack.toml"] = pack_toml
-    pack_entries["materials.toml"] = materials_toml
-
-    if pk4_out and pk4_out.suffix.lower() not in (".zip", ".pk4"):
+    pack_entries["materials.toml"] = _format_materials_toml(results).encode("utf-8")
+    if options.pack_out and options.pack_out.suffix.lower() not in (".zip", ".pk4"):
         raise ValueError("Expected a .zip or .pk4 archive")
-    _write_outputs(output_dir, pack_entries, check=check)
-    if pk4_out is not None:
-        manifest = (
-            "schema = 1\n"
-            f"id = {toml_str(pack_id)}\n"
-            f"name = {toml_str(name)}\n"
-            f"version = {toml_str(version)}\n"
-            'category = "textures"\n'
-            'description = "Companion PBR textures with normals, ORM, and emissive brightmaps."\n'
-            "textures = true\n"
-        ).encode()
-        pack_entries["mod.toml"] = manifest
-        if len(pack_entries) > 1000 or sum(map(len, pack_entries.values())) > 64 << 20:
-            raise ValueError("Split texture pack to fit 1000 entries and 64 MiB")
-        if check:
-            with zipfile.ZipFile(pk4_out) as archive:
-                if sorted(archive.namelist()) != sorted(pack_entries):
-                    raise ValueError("Archive entries differ")
-                for path, data in pack_entries.items():
-                    if archive.read(path) != data:
-                        raise ValueError(f"Changed archive member: {path}")
-        else:
-            pk4_out.parent.mkdir(parents=True, exist_ok=True)
-            write_pack(pk4_out, pack_entries)
-
+    _write_outputs(output_dir, pack_entries, check=options.check)
+    _write_modernize_pack(options, pack_entries)
     return results
 
 
@@ -1082,9 +1157,13 @@ def complete_terrain(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input_dir", type=Path, help="Directory of source PNG textures")
-    parser.add_argument(
-        "output_dir", type=Path, help="Output directory for PBR maps and TOML"
+    add_pack_cli_args(
+        parser,
+        output_help="Output directory for PBR maps and TOML",
+        default_id="modern-pbr",
+        default_name="Modern PBR Pack",
+        pack_flags=("--pack", "--pk4"),
+        pack_help="Optional ZIP (or legacy PK4) archive",
     )
     parser.add_argument(
         "--terrain-banks",
@@ -1095,16 +1174,6 @@ def build_parser() -> argparse.ArgumentParser:
         "--draws", type=Path, help="Enhanced draw JSON tree for terrain aliases"
     )
     parser.add_argument("--jobs", type=int, default=1, help="Terrain bake processes")
-    parser.add_argument("--id", dest="pack_id", default="modern-pbr", help="Pack ID")
-    parser.add_argument("--name", default="Modern PBR Pack", help="Display name")
-    parser.add_argument("--version", default="1.0.0", help="Pack version")
-    parser.add_argument(
-        "--pack",
-        "--pk4",
-        dest="pk4",
-        type=Path,
-        help="Optional ZIP (or legacy PK4) archive",
-    )
     parser.add_argument(
         "--asset-class", choices=SURFACES, help="Override folder-based classification"
     )
@@ -1118,11 +1187,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--luma-threshold", type=float, default=0.62)
     parser.add_argument("--chroma-threshold", type=float, default=0.38)
-    parser.add_argument(
-        "--pure-python",
-        action="store_true",
-        help="Force pure-Python PNG codec fallback",
-    )
     return parser
 
 
@@ -1134,7 +1198,7 @@ def main(argv: list[str] | None = None) -> int:
             if (
                 args.check
                 or args.pure_python
-                or args.pk4
+                or args.pack_out
                 or args.asset_class
                 or args.normal_strength is not None
             ):
@@ -1151,28 +1215,29 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.draws or args.jobs != 1:
             parser.error("--draws and --jobs require --terrain-banks")
-        results = modernize_directory(
-            args.input_dir,
-            args.output_dir,
+        options = ModernizeOptions(
             pack_id=args.pack_id,
             name=args.name,
             version=args.version,
-            pk4_out=args.pk4,
-            normal_strength=args.normal_strength,
-            luma_threshold=args.luma_threshold,
-            chroma_threshold=args.chroma_threshold,
+            pack_out=args.pack_out,
+            pbr=PbrParams(
+                normal_strength=args.normal_strength,
+                luma_threshold=args.luma_threshold,
+                chroma_threshold=args.chroma_threshold,
+            ),
             pure_python=args.pure_python,
             asset_class=args.asset_class,
             check=args.check,
         )
+        results = modernize_directory(args.input_dir, args.output_dir, options)
     except (ValueError, OSError, zipfile.BadZipFile) as exc:
         parser.error(str(exc))
     counts = Counter(item.asset_class for item in results)
     action = "Verified" if args.check else "Generated"
     print(f"{action} {len(results)} unique PBR asset sets in {args.output_dir}")
     print(" ".join(f"{role}={counts[role]}" for role in SURFACES))
-    if args.pk4 and not args.check:
-        print(f"Wrote deterministic pack {args.pk4}")
+    if args.pack_out and not args.check:
+        print(f"Wrote deterministic pack {args.pack_out}")
     return 0
 
 

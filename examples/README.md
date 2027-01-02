@@ -5,9 +5,9 @@
 These sample packs live in `examples/`, separate from the official packs in `packs/` and from the
 catalog tooling in `catalog.py`. Use them as templates for your own mods and custom catalogs.
 
-| Example | Type | Purpose |
-| --- | --- | --- |
-| `hello-toast/` | Script (`schema = 1`, `scripts = true`) | Shows a toast when battle starts |
+| Example          | Type                                         | Purpose                                       |
+| ---------------- | -------------------------------------------- | --------------------------------------------- |
+| `hello-toast/`   | Script (`schema = 1`, `scripts = true`)      | Shows a toast when battle starts              |
 | `clean-profile/` | Profile (`schema = 1`, `schema_version = 1`) | Sets 2x resolution and sharp bilinear scaling |
 
 ## Pack and host locally

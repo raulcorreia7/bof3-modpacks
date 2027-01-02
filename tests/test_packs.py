@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Check the archive layout and bundle manifests in the release packs."""
 
 import filecmp

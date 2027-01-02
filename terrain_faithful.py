@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Export USA map terrain to embedded glTF and derive Enhanced terrain texture keys."""
 
 import argparse

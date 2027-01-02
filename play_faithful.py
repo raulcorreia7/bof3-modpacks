@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Play with selected mods and build new replacements after a clean exit."""
 
 import argparse

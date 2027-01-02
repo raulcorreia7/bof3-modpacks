@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Verify self-contained, triangulated terrain GLBs against Blender's MikkTSpace bake.
 
 Pass the GLB directory after Blender's argument separator. Use -t 1 for rebakes.

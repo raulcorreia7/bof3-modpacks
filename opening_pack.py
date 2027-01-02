@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Package an optional user-supplied 60fps opening movie into an Enhanced ZIP pack.
 
 Video binaries are never committed to this repository or bundled in release
@@ -13,6 +14,7 @@ import hashlib
 import shutil
 import subprocess
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 from pack_writer import write_pack
@@ -25,14 +27,26 @@ ALLOWED_TIERS = {
 }
 
 
+@dataclass(frozen=True)
+class OpeningPackSpec:
+    pack_id: str = "opening-60fps"
+    name: str = "Opening Movie 60fps"
+    version: str = "1.0.0"
+    description: str = "Optional 60fps MPEG-1 opening movie pack."
+
+
+@dataclass(frozen=True)
+class CatalogEntryMeta:
+    spec: OpeningPackSpec
+    url: str
+    sha256: str
+    size_bytes: int
+
+
 def build_opening_pack(
     sources: dict[str, Path],
     output: Path,
-    *,
-    pack_id: str = "opening-60fps",
-    name: str = "Opening Movie 60fps",
-    version: str = "1.0.0",
-    description: str = "Optional 60fps MPEG-1 opening movie pack.",
+    spec: OpeningPackSpec = OpeningPackSpec(),
 ) -> tuple[Path, str, int]:
     """Write a deterministic standalone movie ZIP and return `(path, sha256, bytes)`."""
     if not sources:
@@ -54,12 +68,12 @@ def build_opening_pack(
 
     manifest = (
         "schema = 1\n"
-        f'id = "{pack_id}"\n'
-        f'name = "{name}"\n'
-        f'version = "{version}"\n'
+        f'id = "{spec.pack_id}"\n'
+        f'name = "{spec.name}"\n'
+        f'version = "{spec.version}"\n'
         'author = "BOF3"\n'
         'category = "movie"\n'
-        f'description = "{description}"\n'
+        f'description = "{spec.description}"\n'
         "movie = true\n"
     )
     entries["mod.toml"] = manifest.encode("utf-8")
@@ -73,28 +87,19 @@ def build_opening_pack(
     return output, digest, len(payload)
 
 
-def format_catalog_entry(
-    *,
-    pack_id: str,
-    name: str,
-    version: str,
-    description: str,
-    url: str,
-    sha256: str,
-    size_bytes: int,
-) -> str:
+def format_catalog_entry(meta: CatalogEntryMeta) -> str:
     return (
         "[[packs]]\n"
-        f'id = "{pack_id}"\n'
-        f'name = "{name}"\n'
-        f'description = "{description}"\n'
-        f'version = "{version}"\n'
+        f'id = "{meta.spec.pack_id}"\n'
+        f'name = "{meta.spec.name}"\n'
+        f'description = "{meta.spec.description}"\n'
+        f'version = "{meta.spec.version}"\n'
         'category = "movie"\n'
         "schema = 1\n"
         "restart_required = true\n"
-        f'url = "{url}"\n'
-        f'sha256 = "{sha256}"\n'
-        f"bytes = {size_bytes}\n"
+        f'url = "{meta.url}"\n'
+        f'sha256 = "{meta.sha256}"\n'
+        f"bytes = {meta.size_bytes}\n"
     )
 
 
@@ -172,26 +177,19 @@ def main(argv: list[str] | None = None) -> int:
                 _transcode_to_mpg(args.input_video, transcoded, args.tier)
                 sources[args.tier] = transcoded
 
-        path, digest, size_bytes = build_opening_pack(
-            sources,
-            args.output,
-            pack_id=args.pack_id,
-            name=args.name,
-            version=args.version,
+        spec = OpeningPackSpec(
+            pack_id=args.pack_id, name=args.name, version=args.version
         )
+        path, digest, size_bytes = build_opening_pack(sources, args.output, spec)
     finally:
         if temp_dir is not None:
             temp_dir.cleanup()
     print(f"Wrote {path} ({size_bytes} bytes)")
     print(
         format_catalog_entry(
-            pack_id=args.pack_id,
-            name=args.name,
-            version=args.version,
-            description="Optional 60fps MPEG-1 opening movie pack.",
-            url=args.url,
-            sha256=digest,
-            size_bytes=size_bytes,
+            CatalogEntryMeta(
+                spec=spec, url=args.url, sha256=digest, size_bytes=size_bytes
+            )
         )
     )
     return 0

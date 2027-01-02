@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Read embedded terrain GLBs and validate texture coordinates and tangents."""
 
 import json

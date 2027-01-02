@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Deterministic generator for 4x HiDPI widescreen UI and HUD 9-slice PNG skins.
 
 Creates crisp azure, gold, and brass RGBA UI assets with analytical SDF anti-aliasing
@@ -239,69 +240,55 @@ def _render_9slice(
     return buf
 
 
-def _stamp_brass_rivet(
-    buf: bytearray, width: int, height: int, cx: float, cy: float, radius: float = 5.2
+def _stamp_ornament(
+    buf: bytearray,
+    size: tuple[int, int],
+    center: tuple[float, float],
+    radius: float,
+    rim_pad: float,
+    metric: Callable[[float, float], float],
+    shade: Callable[[float, float, float], RGB],
 ) -> None:
-    """Stamp an anti-aliased shaded brass dome rivet with a dark recessed ring."""
-    rim = radius + 1.4
+    width, height = size
+    cx, cy = center
+    rim = radius + rim_pad
     x0 = max(0, int(math.floor(cx - rim - 1.0)))
     x1 = min(width, int(math.ceil(cx + rim + 1.0)))
     y0 = max(0, int(math.floor(cy - rim - 1.0)))
     y1 = min(height, int(math.ceil(cy + rim + 1.0)))
+    edge = 0.6 if rim_pad < 1.8 else 0.7
     for y in range(y0, y1):
         dy = (y + 0.5) - cy
         for x in range(x0, x1):
             dx = (x + 0.5) - cx
-            dist = math.hypot(dx, dy)
+            dist = metric(dx, dy)
             if dist >= rim + 1.0:
                 continue
-            outer_cov = _smoothstep(rim + 0.6, rim - 0.6, dist)
-            dome_t = _smoothstep(radius + 0.6, radius - 0.6, dist)
-            nx = dx / max(1.0, radius)
-            ny = dy / max(1.0, radius)
-            nz = math.sqrt(max(0.0, 1.0 - min(1.0, nx * nx + ny * ny)))
-            diffuse = clamp01(0.42 - 0.45 * nx - 0.50 * ny + 0.35 * nz)
-            spec = pow(clamp01(0.55 - 0.55 * nx - 0.60 * ny + 0.30 * nz), 4.0)
-            dome_rgb = (
-                _lerp_rgb(GOLD_MID, GOLD_HI, clamp01((diffuse - 0.45) * 1.8 + spec))
-                if diffuse >= 0.45
-                else _lerp_rgb(GOLD_LO, GOLD_MID, diffuse / 0.45)
-            )
-            rgb = _lerp_rgb(NAVY_OUT, dome_rgb, dome_t)
+            outer_cov = _smoothstep(rim + edge, rim - edge, dist)
+            inner_t = _smoothstep(radius + edge, radius - edge, dist)
+            rgb = _lerp_rgb(NAVY_OUT, shade(dx, dy, dist), inner_t)
             _blend_px(buf, width, x, y, (*rgb, clamp_byte(outer_cov * 255.0)))
 
 
-def _stamp_diamond_inlay(
-    buf: bytearray, width: int, height: int, cx: float, cy: float, radius: float = 10.5
-) -> None:
-    """Stamp a beveled 4-facet antique-gold diamond inlay with recessed dark outline."""
-    rim = radius + 2.0
-    x0 = max(0, int(math.floor(cx - rim - 1.0)))
-    x1 = min(width, int(math.ceil(cx + rim + 1.0)))
-    y0 = max(0, int(math.floor(cy - rim - 1.0)))
-    y1 = min(height, int(math.ceil(cy + rim + 1.0)))
-    for y in range(y0, y1):
-        dy = (y + 0.5) - cy
-        for x in range(x0, x1):
-            dx = (x + 0.5) - cx
-            man = abs(dx) + abs(dy)
-            if man >= rim + 1.0:
-                continue
-            outer_cov = _smoothstep(rim + 0.7, rim - 0.7, man)
-            gem_t = _smoothstep(radius + 0.7, radius - 0.7, man)
-            if dx <= 0.0 and dy <= 0.0:
-                facet = _lerp_rgb(GOLD_HI, GOLD_MID, clamp01(man / radius * 0.55))
-            elif dx >= 0.0 and dy >= 0.0:
-                facet = _lerp_rgb(
-                    GOLD_MID, GOLD_LO, clamp01(0.35 + man / radius * 0.65)
-                )
-            else:
-                facet = _lerp_rgb(
-                    GOLD_HI, GOLD_MID, clamp01(0.45 + man / radius * 0.45)
-                )
-            facet = _lerp_rgb(facet, GOLD_HI, _smoothstep(3.2, 0.0, man) * 0.75)
-            rgb = _lerp_rgb(NAVY_OUT, facet, gem_t)
-            _blend_px(buf, width, x, y, (*rgb, clamp_byte(outer_cov * 255.0)))
+def _shade_rivet(radius: float, dx: float, dy: float) -> RGB:
+    nx = dx / max(1.0, radius)
+    ny = dy / max(1.0, radius)
+    nz = math.sqrt(max(0.0, 1.0 - min(1.0, nx * nx + ny * ny)))
+    diffuse = clamp01(0.42 - 0.45 * nx - 0.50 * ny + 0.35 * nz)
+    spec = pow(clamp01(0.55 - 0.55 * nx - 0.60 * ny + 0.30 * nz), 4.0)
+    if diffuse >= 0.45:
+        return _lerp_rgb(GOLD_MID, GOLD_HI, clamp01((diffuse - 0.45) * 1.8 + spec))
+    return _lerp_rgb(GOLD_LO, GOLD_MID, diffuse / 0.45)
+
+
+def _shade_diamond(radius: float, dx: float, dy: float, man: float) -> RGB:
+    if dx <= 0.0 and dy <= 0.0:
+        facet = _lerp_rgb(GOLD_HI, GOLD_MID, clamp01(man / radius * 0.55))
+    elif dx >= 0.0 and dy >= 0.0:
+        facet = _lerp_rgb(GOLD_MID, GOLD_LO, clamp01(0.35 + man / radius * 0.65))
+    else:
+        facet = _lerp_rgb(GOLD_HI, GOLD_MID, clamp01(0.45 + man / radius * 0.45))
+    return _lerp_rgb(facet, GOLD_HI, _smoothstep(3.2, 0.0, man) * 0.75)
 
 
 def _directional_luts(
@@ -328,14 +315,50 @@ def _directional_luts(
     }
 
 
-def _panel_bands(
-    light: float, ty: float, depth: float
+def _make_framed_bands(
+    fill_pair: tuple[RGB, RGB],
+    inner_stops: Callable[[float, float, RGB, RGB], tuple[tuple[float, RGBA], ...]],
+) -> Callable[[float, float, float], tuple[tuple[float, RGBA], ...]]:
+    top_rgb, bot_rgb = fill_pair
+
+    def build(light: float, ty: float, depth: float) -> tuple[tuple[float, RGBA], ...]:
+        base = _lerp_rgb(top_rgb, bot_rgb, ty)
+        gold = _bevel_gold(light, depth)
+        return (
+            (0.0, (*NAVY_OUT, 255)),
+            (4.0, (*gold, 255)),
+            *inner_stops(light, ty, base, gold),
+        )
+
+    return build
+
+
+def _draw_9slice_asset(
+    width: int,
+    height: int,
+    radius: float,
+    trim_w: int,
+    body_fn: Callable[[float], RGBA],
+    bands_fn: Callable[[float, float, float], tuple[tuple[float, RGBA], ...]],
+    ornament: tuple[
+        float, Callable[[bytearray, tuple[int, int], tuple[float, float]], None]
+    ]
+    | None = None,
+) -> bytes:
+    luts = _directional_luts(trim_w, bands_fn)
+    buf = _render_9slice(width, height, radius, trim_w, body_fn, luts)
+    if ornament is not None:
+        inset, stamp = ornament
+        for cy in (inset, height - inset):
+            for cx in (inset, width - inset):
+                stamp(buf, (width, height), (cx, cy))
+    return encode_png(width, height, buf, rgba=True)
+
+
+def _panel_inner(
+    _light: float, _ty: float, fill_rgb: RGB, gold: RGB
 ) -> tuple[tuple[float, RGBA], ...]:
-    fill_rgb = _lerp_rgb(PANEL_TOP, PANEL_BOT, ty)
-    gold = _bevel_gold(light, depth)
     return (
-        (0.0, (*NAVY_OUT, 255)),
-        (4.0, (*gold, 255)),
         (12.5, (*_lerp_rgb(gold, GOLD_LO, 0.35), 255)),
         (16.0, (*NAVY_OUT, 238)),
         (20.0, (*AZURE_LINE, 185)),
@@ -345,19 +368,26 @@ def _panel_bands(
 
 def _draw_panel_9slice(width: int = 256, height: int = 256) -> bytes:
     """Sapphire translucent 4x panel with smooth rounded bevel, azure trim, and brass rivets."""
-    luts = _directional_luts(26, _panel_bands)
-    buf = _render_9slice(
+    return _draw_9slice_asset(
         width,
         height,
         10.0,
         26,
         lambda ty: (*_lerp_rgb(PANEL_TOP, PANEL_BOT, ty), 224),
-        luts,
+        _make_framed_bands((PANEL_TOP, PANEL_BOT), _panel_inner),
+        (
+            30.5,
+            lambda buf, size, center: _stamp_ornament(
+                buf,
+                size,
+                center,
+                5.2,
+                1.4,
+                math.hypot,
+                lambda dx, dy, _d: _shade_rivet(5.2, dx, dy),
+            ),
+        ),
     )
-    for ry in (30.5, height - 30.5):
-        for rx in (30.5, width - 30.5):
-            _stamp_brass_rivet(buf, width, height, rx, ry)
-    return encode_png(width, height, buf, rgba=True)
 
 
 def _dialog_body(ty: float) -> RGBA:
@@ -391,12 +421,26 @@ def _dialog_bands(
 
 def _draw_dialog_frame_9slice(width: int = 384, height: int = 384) -> bytes:
     """Ornate midnight-cobalt 4x dialog frame with double gold trim, filigree, and diamonds."""
-    luts = _directional_luts(38, _dialog_bands)
-    buf = _render_9slice(width, height, 14.0, 38, _dialog_body, luts)
-    for cy in (46.5, height - 46.5):
-        for cx in (46.5, width - 46.5):
-            _stamp_diamond_inlay(buf, width, height, cx, cy)
-    return encode_png(width, height, buf, rgba=True)
+    return _draw_9slice_asset(
+        width,
+        height,
+        14.0,
+        38,
+        _dialog_body,
+        _dialog_bands,
+        (
+            46.5,
+            lambda buf, size, center: _stamp_ornament(
+                buf,
+                size,
+                center,
+                10.5,
+                2.0,
+                lambda dx, dy: abs(dx) + abs(dy),
+                lambda dx, dy, d: _shade_diamond(10.5, dx, dy, d),
+            ),
+        ),
+    )
 
 
 def _gauge_body(ty: float) -> RGBA:
@@ -405,23 +449,29 @@ def _gauge_body(ty: float) -> RGBA:
     return (*_lerp_rgb(trough, FILIGREE, gloss), 232)
 
 
-def _gauge_bands(
-    light: float, ty: float, depth: float
-) -> tuple[tuple[float, RGBA], ...]:
-    rim_gold = _bevel_gold(light, depth, GAUGE_GOLD_HI, GAUGE_GOLD_MID, GAUGE_GOLD_LO)
-    return (
-        (0.0, (*NAVY_OUT, 255)),
-        (4.0, (*rim_gold, 255)),
-        (8.5, (*NAVY_OUT, 240)),
-        (12.0, _gauge_body(ty)),
-    )
-
-
 def _draw_gauge_bar_9slice(width: int = 192, height: int = 64) -> bytes:
     """Recessed 4x dark-slate trough with smooth brass rim and subtle inner gloss."""
-    luts = _directional_luts(14, _gauge_bands)
-    buf = _render_9slice(width, height, 6.0, 14, _gauge_body, luts)
-    return encode_png(width, height, buf, rgba=True)
+    return _draw_9slice_asset(
+        width,
+        height,
+        6.0,
+        14,
+        _gauge_body,
+        lambda light, ty, depth: (
+            (0.0, (*NAVY_OUT, 255)),
+            (
+                4.0,
+                (
+                    *_bevel_gold(
+                        light, depth, GAUGE_GOLD_HI, GAUGE_GOLD_MID, GAUGE_GOLD_LO
+                    ),
+                    255,
+                ),
+            ),
+            (8.5, (*NAVY_OUT, 240)),
+            (12.0, _gauge_body(ty)),
+        ),
+    )
 
 
 def _prepare_edges(

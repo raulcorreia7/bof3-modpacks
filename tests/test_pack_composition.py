@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Prove active packs own separate axes and every subset composes without collisions."""
 
 from __future__ import annotations
@@ -99,6 +100,58 @@ class PackCompositionTest(unittest.TestCase):
             self.assertNotIn(retired, docs)
             self.assertFalse((ROOT / "packs" / retired).exists())
 
+    def _check_brightmaps_contents(
+        self,
+        files: dict[str, bytes],
+        rule_ids: set[str],
+        area_ids: set[str],
+        reflection_ids: set[str],
+        weather_ids: set[str],
+        category_ids: set[str],
+    ) -> None:
+        index = _toml(files, "brightmaps.toml")
+        self.assertEqual(index["schema"], 1)
+        mapping = _toml(files, "mapping.toml")
+        self.assertEqual(mapping["schema"], 1)
+        local_rules: set[str] = set()
+        for ref in index["rule_files"]:
+            self.assertIn(ref["file"], files)
+            for rule in _toml(files, ref["file"])["rules"]:
+                self.assertNotIn(rule["id"], rule_ids)
+                rule_ids.add(rule["id"])
+                local_rules.add(rule["id"])
+                for lo, hi in rule["hue_ranges"]:
+                    self.assertLessEqual(lo, hi)
+        for area in mapping["areas"]:
+            self.assertNotIn(area["id"], area_ids)
+            area_ids.add(area["id"])
+            self.assertLessEqual(set(area["brightmap_rules"]), local_rules)
+        for group, seen in (
+            ("reflection_zones", reflection_ids),
+            ("weather_particles", weather_ids),
+            ("categories", category_ids),
+        ):
+            for item in mapping[group]:
+                self.assertNotIn(item["id"], seen)
+                seen.add(item["id"])
+
+    def _check_hud_contents(
+        self,
+        files: dict[str, bytes],
+        profile_keys: set[str],
+        theme_ui_keys: set[str],
+    ) -> None:
+        layout = _toml(files, "hud_layout.toml")
+        self.assertEqual(layout["schema"], 1)
+        for profile in layout["profiles"]:
+            self.assertNotIn(profile, profile_keys)
+            profile_keys.add(profile)
+        theme = _toml(files, "theme.toml")
+        self.assertEqual(theme["schema"], 1)
+        for ui_key in theme["ui"]:
+            self.assertNotIn(ui_key, theme_ui_keys)
+            theme_ui_keys.add(ui_key)
+
     def _assert_subset_composes(
         self, subset: tuple[str, ...], entries: dict[str, dict[str, bytes]]
     ) -> None:
@@ -131,51 +184,15 @@ class PackCompositionTest(unittest.TestCase):
                 manifest.get("default_enabled", False), meta["default_enabled"]
             )
             pack_ids.append(manifest["id"])
-
             for language in manifest.get("languages", ()):
                 self.assertNotIn(language["id"], language_ids)
                 language_ids.add(language["id"])
-
             if "brightmaps.toml" in files:
-                index = _toml(files, "brightmaps.toml")
-                self.assertEqual(index["schema"], 1)
-                mapping = _toml(files, "mapping.toml")
-                self.assertEqual(mapping["schema"], 1)
-                local_rules: set[str] = set()
-                for ref in index["rule_files"]:
-                    self.assertIn(ref["file"], files)
-                    doc = _toml(files, ref["file"])
-                    for rule in doc["rules"]:
-                        self.assertNotIn(rule["id"], rule_ids)
-                        rule_ids.add(rule["id"])
-                        local_rules.add(rule["id"])
-                        for lo, hi in rule["hue_ranges"]:
-                            self.assertLessEqual(lo, hi)
-                for area in mapping["areas"]:
-                    self.assertNotIn(area["id"], area_ids)
-                    area_ids.add(area["id"])
-                    self.assertLessEqual(set(area["brightmap_rules"]), local_rules)
-                for zone in mapping["reflection_zones"]:
-                    self.assertNotIn(zone["id"], reflection_ids)
-                    reflection_ids.add(zone["id"])
-                for particle in mapping["weather_particles"]:
-                    self.assertNotIn(particle["id"], weather_ids)
-                    weather_ids.add(particle["id"])
-                for category in mapping["categories"]:
-                    self.assertNotIn(category["id"], category_ids)
-                    category_ids.add(category["id"])
-
+                self._check_brightmaps_contents(
+                    files, rule_ids, area_ids, reflection_ids, weather_ids, category_ids
+                )
             if "hud_layout.toml" in files:
-                layout = _toml(files, "hud_layout.toml")
-                self.assertEqual(layout["schema"], 1)
-                for profile in layout["profiles"]:
-                    self.assertNotIn(profile, profile_keys)
-                    profile_keys.add(profile)
-                theme = _toml(files, "theme.toml")
-                self.assertEqual(theme["schema"], 1)
-                for ui_key in theme["ui"]:
-                    self.assertNotIn(ui_key, theme_ui_keys)
-                    theme_ui_keys.add(ui_key)
+                self._check_hud_contents(files, profile_keys, theme_ui_keys)
 
         self.assertEqual(len(pack_ids), len(set(pack_ids)))
         for key in subset:

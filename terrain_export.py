@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Write 4x transparent PNG layers and self-contained glTF 2.0 terrain files."""
 
 import argparse

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Build independent Enhanced texture packs from ordered capture groups."""
 
 import argparse

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Unit tests for tools/modernize_assets.py companion PBR generation and deduplication."""
 
 from __future__ import annotations
@@ -19,6 +20,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.modernize_assets import (
+    ModernizeOptions,
+    PbrParams,
+    _png_chunk,
     classify_material,
     complete_terrain,
     encode_png_pure,
@@ -57,23 +61,31 @@ def _filtered_png(width: int, height: int, rgba: bytes, filt_type: int) -> bytes
             raw.append((row[i] - pred) & 0xFF)
         prev = row
 
-    def chunk(ctype: bytes, payload: bytes) -> bytes:
-        crc = zlib.crc32(payload, zlib.crc32(ctype)) & 0xFFFFFFFF
-        return (
-            struct.pack(">I", len(payload)) + ctype + payload + struct.pack(">I", crc)
-        )
-
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
     return (
         b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", ihdr)
-        + chunk(b"IDAT", zlib.compress(bytes(raw), level=6))
-        + chunk(b"IEND", b"")
+        + _png_chunk(b"IHDR", ihdr)
+        + _png_chunk(b"IDAT", zlib.compress(bytes(raw), level=6))
+        + _png_chunk(b"IEND", b"")
     )
 
 
+def solid_rgba(width: int, height: int, rgba: tuple[int, int, int, int]) -> bytes:
+    return bytes(rgba) * (width * height)
+
+
 def _solid_rgba(width: int, height: int, r: int, g: int, b: int, a: int = 255) -> bytes:
-    return bytes([r, g, b, a]) * (width * height)
+    return solid_rgba(width, height, (r, g, b, a))
+
+
+def assert_rejects_movie_asset(case: unittest.TestCase, runner) -> None:
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        src = root / "src"
+        src.mkdir()
+        (src / "opening-1080.mpg").write_bytes(b"video")
+        with case.assertRaises(ValueError):
+            runner(src, root / "out")
 
 
 class PngTests(unittest.TestCase):
@@ -163,16 +175,12 @@ class ModernizeAssetsTests(unittest.TestCase):
             res_a = modernize_directory(
                 src,
                 root / "out_a",
-                pack_id="test-pbr",
-                pk4_out=pack_a,
-                pure_python=True,
+                ModernizeOptions(pack_id="test-pbr", pack_out=pack_a, pure_python=True),
             )
             res_b = modernize_directory(
                 src,
                 root / "out_b",
-                pack_id="test-pbr",
-                pk4_out=pack_b,
-                pure_python=True,
+                ModernizeOptions(pack_id="test-pbr", pack_out=pack_b, pure_python=True),
             )
             self.assertEqual(len(res_a), 1)
             self.assertEqual(res_a, res_b)
@@ -220,11 +228,17 @@ class ModernizeAssetsTests(unittest.TestCase):
             prefix = "tex-" if role == "terrain" else ""
             (folder / f"{prefix}1x1-{i:016x}.png").write_bytes(png)
         (src / "ignored_orm.png").write_bytes(png)
-        options = {"normal_strength": 0.375, "pk4_out": pack}
-        generated = modernize_directory(src, out, **options)
+        options = ModernizeOptions(pbr=PbrParams(normal_strength=0.375), pack_out=pack)
+        generated = modernize_directory(src, out, options)
         self.assertEqual(
             generated,
-            modernize_directory(src, out, check=True, pure_python=True, **options),
+            modernize_directory(
+                src,
+                out,
+                ModernizeOptions(
+                    pbr=options.pbr, pack_out=pack, check=True, pure_python=True
+                ),
+            ),
         )
         self.assertEqual(len(generated), len(expected))
         with zipfile.ZipFile(pack) as archive:
@@ -312,7 +326,9 @@ class ModernizeAssetsTests(unittest.TestCase):
             if ui:
                 self.assertEqual(len(row.sources), 2)
         (src / "hp_warning.png").write_bytes(png)
-        override = modernize_directory(src, root / "lights", asset_class="lights")
+        override = modernize_directory(
+            src, root / "lights", ModernizeOptions(asset_class="lights")
+        )
         self.assertEqual(
             sum(len(r.sources) for r in override if r.asset_class == "ui"), 3
         )
@@ -506,20 +522,20 @@ class ModernizeAssetsTests(unittest.TestCase):
         png = encode_png_pure(1, 1, bytes((255, 180, 0, 255)), rgba=True)
         for filename in ("ui_lamp.png", "lamp.png", "stone.png"):
             (src / filename).write_bytes(png)
-        rows = modernize_directory(src, out, pk4_out=pack)
+        rows = modernize_directory(src, out, ModernizeOptions(pack_out=pack))
         self.assertEqual({row.asset_class for row in rows}, {"ui", "lights", "terrain"})
         for path in ("materials.toml", rows[0].orm_path):
             target = out / path
             original = target.read_bytes()
             target.write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, path):
-                modernize_directory(src, out, check=True)
+                modernize_directory(src, out, ModernizeOptions(check=True))
             self.assertEqual(target.read_bytes(), b"changed")
             target.write_bytes(original)
         with zipfile.ZipFile(pack, "a") as archive:
             archive.writestr("extra.png", png)
         with self.assertRaisesRegex(ValueError, "Archive entries"):
-            modernize_directory(src, out, pk4_out=pack, check=True)
+            modernize_directory(src, out, ModernizeOptions(pack_out=pack, check=True))
 
     def test_invalid_binding_and_bake_parameters(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -530,23 +546,17 @@ class ModernizeAssetsTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "4x albedo"):
             modernize_directory(src, root / "out")
-        for options in (
-            {"normal_strength": float("inf")},
-            {"normal_strength": -1},
-            {"luma_threshold": float("nan")},
-            {"chroma_threshold": 1.1},
+        for params in (
+            PbrParams(normal_strength=float("inf")),
+            PbrParams(normal_strength=-1),
+            PbrParams(luma_threshold=float("nan")),
+            PbrParams(chroma_threshold=1.1),
         ):
             with self.assertRaises(ValueError):
-                generate_pbr_maps(1, 1, bytes(4), **options)
+                generate_pbr_maps(1, 1, bytes(4), params=params)
 
     def test_rejects_forbidden_movie_assets(self) -> None:
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            src = root / "src"
-            src.mkdir()
-            (src / "opening-1080.mpg").write_bytes(b"video")
-            with self.assertRaises(ValueError):
-                modernize_directory(src, root / "out")
+        assert_rejects_movie_asset(self, modernize_directory)
 
 
 if __name__ == "__main__":

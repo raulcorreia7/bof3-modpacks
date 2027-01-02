@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Reproduce the verified USA field captures using disposable camp cards."""
 
 import argparse

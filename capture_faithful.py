@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Replay Enhanced's USA routes on private memory cards and build 4x packs."""
 
 import argparse

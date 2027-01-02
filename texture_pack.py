@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Prepare 4x texture inputs and build a selectable Enhanced texture mod.
 
 `prepare` turns `--dump-textures` captures into 1x RGB PNGs for ComfyUI and a
