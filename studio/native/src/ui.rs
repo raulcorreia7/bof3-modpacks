@@ -1,4 +1,5 @@
 //! Shared Rune controls. Application state owns text edits and the active picker.
+#[path = "ui_controls.rs"]
 mod controls;
 use crate::Studio;
 pub use controls::{button, primary, segments, slider};

@@ -9,6 +9,7 @@ use std::collections::BTreeSet;
 use std::io::{Cursor, Read, Write};
 use zip::{ZipArchive, ZipWriter, write::SimpleFileOptions};
 
+#[path = "overrides_catalog.rs"]
 mod catalog;
 use catalog::Catalog;
 

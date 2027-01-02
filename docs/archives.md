@@ -168,7 +168,7 @@ table, cell data and trailing padding.
 For a changed pair, both delays must be below 128 and both poses must
 index this clip. The stored delay 0 means 256 ticks. Preserve all jump
 pairs, including self-jumps, and any undeclared pose references.
-[Studio validation](../studio/native/src/archive/field/timing.rs) checks
+[Studio validation](../studio/native/src/archive/field_timing.rs) checks
 the rebuilt bytes against the original before export. Enhanced repeats
 the structural checks against the disc before mounting the pack.
 
@@ -360,7 +360,7 @@ BOF3_MODPACKS_ROOT="$ROOT" cargo test --locked --lib -- \
   --include-ignored --nocapture sources:: sprites::
 ```
 
-The [sprite parity test](../studio/native/src/sources/motion/parity.rs)
+The [sprite parity test](../studio/native/src/sources/motion_parity.rs)
 compares all 273 direct party sheets against the prepared originals. It
 checks decoded indices, palettes, 52,376 frame records, timing, tags and
 loop metadata. The catalog check joins those sheets with 183 encounter

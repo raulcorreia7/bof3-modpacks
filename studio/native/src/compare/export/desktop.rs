@@ -87,4 +87,5 @@ fn save(batch: &Batch, out: &Path) -> Result<usize, String> {
 }
 
 #[cfg(test)]
+#[path = "desktop_tests.rs"]
 mod tests;

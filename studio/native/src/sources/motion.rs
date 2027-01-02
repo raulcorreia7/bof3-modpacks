@@ -262,4 +262,5 @@ impl Sources {
 }
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
+#[path = "motion_parity.rs"]
 mod parity;

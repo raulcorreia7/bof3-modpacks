@@ -5,7 +5,7 @@ use super::{Arc, BTreeMap, BTreeSet, Deserialize, Page, Path, Pixels, Play, labe
 use crate::storage;
 use std::{collections::HashMap, path::PathBuf};
 
-#[path = "bindings/view.rs"]
+#[path = "bindings_view.rs"]
 mod view;
 
 const DRAFT: &str = "draws:selection";
