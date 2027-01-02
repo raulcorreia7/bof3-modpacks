@@ -37,6 +37,10 @@ class Launch(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
+        self.enterContext(patch.object(launch.paths, "MODS_DIR", self.root))
+        addon = self.root / "packs/battle-chain"
+        addon.mkdir(parents=True)
+        (addon / "mod.toml").write_text('id = "battle-chain"\n')
         for edition, color in [("revamp", "blue"), ("hd", "red")]:
             folder = edition_root(self.root, edition) / "packs"
             folder.mkdir(parents=True)
