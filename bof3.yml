@@ -29,6 +29,32 @@ globals:
     any: true
   audio:
     any: true
+  host:
+    any: true
+  console:
+    any: true
+  render:
+    any: true
+  weather:
+    any: true
+  particles:
+    any: true
+  events:
+    any: true
+  haptics:
+    any: true
+  lighting:
+    any: true
+  rules:
+    any: true
+  remote:
+    any: true
+  commands:
+    any: true
+  script:
+    any: true
+  util:
+    any: true
   internals:
     any: true
   mem:

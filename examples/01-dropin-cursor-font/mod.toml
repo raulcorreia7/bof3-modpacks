@@ -1,0 +1,7 @@
+schema = 1
+id = "dropin-cursor-font"
+name = "Drop-in Cursor and Font"
+version = "1.0.0"
+author = "BOF3"
+category = "example"
+description = "Zero-code UI cursor and font replacement template."

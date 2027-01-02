@@ -11,7 +11,15 @@ in `bof3-enhanced`; retail fixes land in `bof3-decomp` `main` first.
   (`<= 256 MiB`, `<= 1024` entries) with legacy `.pk4` read compatibility only; `themes` is retired.
 - Strict clean-room privacy: never commit retail game data, disc images, extracted assets, opening
   videos, local paths, private repository or runner names, or generated build output.
-- Visual previews belong in `bof3-previews` as data under `public/previews/`, never in `bof3-status`.
+
+## Previews
+
+- Visual before/after previews belong in `bof3-previews` as JSON data and WebP/MP4 media under
+  `public/previews/`, never in `bof3-status`.
+- Inspect PR preview bundles headless and muted with `make preview-pr PR=<num>` (in
+  `bof3-previews`).
+- PRs touching visual packs, UI, fonts, lighting, or brightmaps include a `## Visual Proof` section
+  linking `bof3-previews` or a `no-visual-change: <reason>` line.
 
 ## Rules and checks
 

@@ -1,0 +1,9 @@
+schema = 1
+scripts = true
+id = "balance-profile"
+name = "Balance Profile"
+version = "1.0.0"
+author = "BOF3"
+category = "example"
+description = "Combines a 2x sharp display profile with data-stage spell and item tuning."
+profile = "profile.toml"

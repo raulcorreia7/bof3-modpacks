@@ -1,0 +1,8 @@
+schema = 1
+scripts = true
+id = "quick-script-double-exp"
+name = "Double EXP and Zenny"
+version = "1.0.0"
+author = "BOF3"
+category = "example"
+description = "Starter script that doubles battle EXP and Zenny rewards."

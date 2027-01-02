@@ -256,6 +256,8 @@ def _collect_luau_files(
             files.append(types_defs)
         if (root / "packs").is_dir():
             files.extend(sorted((root / "packs").rglob("*.luau")))
+        if (root / "examples").is_dir():
+            files.extend(sorted((root / "examples").rglob("*.luau")))
     return list(dict.fromkeys(files))
 
 

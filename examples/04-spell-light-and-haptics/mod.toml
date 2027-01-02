@@ -1,0 +1,33 @@
+schema = 1
+scripts = true
+id = "spell-light-and-haptics"
+name = "Spell Light and Haptics"
+version = "1.0.0"
+author = "BOF3"
+category = "example"
+description = "Adds warm battle spell lights, embers, and rumble with conditional menu controls."
+capabilities = ["render.write"]
+
+[[settings]]
+key = "fx_enabled"
+type = "toggle"
+label = "Enable spell feedback"
+default = true
+
+[[settings]]
+key = "light_gain"
+type = "slider"
+label = "Light strength"
+default = 100
+min = 25
+max = 200
+step = 25
+unit = "%"
+visible_when = { fx_enabled = true }
+
+[[settings]]
+key = "rumble_enabled"
+type = "toggle"
+label = "Controller rumble"
+default = true
+enabled_when = { fx_enabled = true }

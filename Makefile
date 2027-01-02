@@ -41,7 +41,7 @@ test: build ## Build packs and run pack, locale, and standalone unit tests.
 
 format: ## Format Python with ruff (and Luau with stylua if installed); CHECK=1 verifies only.
 	ruff format $(if $(filter 1,$(CHECK)),--check) .
-	@$(PYTHON) -c "import shutil, subprocess, sys; from pathlib import Path; files = [str(p) for p in Path('packs').rglob('*.luau')] if Path('packs').is_dir() else []; tool = shutil.which('stylua'); args = ['--check'] if '$(CHECK)' == '1' else []; sys.exit(subprocess.call([tool, *args, *files]) if (tool and files) else 0)"
+	@$(PYTHON) -c "import shutil, subprocess, sys; from pathlib import Path; files = [str(p) for d in ('packs', 'examples') if Path(d).is_dir() for p in sorted(Path(d).rglob('*.luau'))]; tool = shutil.which('stylua'); args = ['--check'] if '$(CHECK)' == '1' else []; sys.exit(subprocess.call([tool, *args, *files]) if (tool and files) else 0)"
 
 format-check: ## Verify Python and Luau formatting.
 	$(MAKE) format CHECK=1
