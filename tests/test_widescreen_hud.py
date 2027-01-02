@@ -207,5 +207,36 @@ class WidescreenHudPackTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256(cli_pk4.read_bytes()).hexdigest(), h1)
 
 
+class WidescreenHudHiDpiTest(unittest.TestCase):
+    def test_4x_hidpi_dimensions_borders_and_zip_pack(self) -> None:
+        self.assertEqual(
+            ASSET_SPECS,
+            {
+                "assets/ui/panel_9slice.png": (256, 256),
+                "assets/ui/dialog_frame_9slice.png": (384, 384),
+                "assets/ui/gauge_bar_9slice.png": (192, 64),
+                "assets/ui/cursor_accent.png": (128, 128),
+                "assets/ui/safe_vignette.png": (512, 256),
+            },
+        )
+        theme = tomllib.loads(
+            (ROOT / "packs" / "widescreen-hud" / "theme.toml").read_text(
+                encoding="utf-8"
+            )
+        )
+        textures = theme["textures"]
+        self.assertEqual(
+            {k: textures[k]["border"] for k in ("panel", "card", "button")},
+            {"panel": 48, "card": 64, "button": 24},
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            built = build_data_pack(tmp_path / "build", "widescreen-hud")
+            self.assertEqual(built.name, "widescreen-hud.zip")
+            cli_zip = tmp_path / "widescreen-hud.zip"
+            write_hud_assets(tmp_path / "cli", pack_path=cli_zip)
+            self.assertEqual(built.read_bytes(), cli_zip.read_bytes())
+
+
 if __name__ == "__main__":
     unittest.main()
