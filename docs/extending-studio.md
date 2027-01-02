@@ -13,7 +13,7 @@ project to check setup, navigation and missing inputs.
    generates the tab enum and tool list.
 2. Connect tool state, activation, polling, pending edits and rendering in
    [lib.rs](../studio/native/src/lib.rs). Stop media when leaving a page. Use
-   the existing [controls](../studio/native/src/ui/controls.rs) and
+   the existing [controls](../studio/native/src/ui_controls.rs) and
    [listening level](../studio/native/src/media/volume.rs).
 3. Identify the minimum published input in [home.rs](../studio/native/src/home.rs).
    A missing input can then lead to project setup. Test the tool with an empty

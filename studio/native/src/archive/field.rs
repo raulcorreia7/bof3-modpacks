@@ -1,5 +1,6 @@
 //! Validate the subset of area data that Enhanced can mount. A standalone EMI
 //! may contain additional changes and is exported by the shared archive codec.
+#[path = "field_timing.rs"]
 mod timing;
 use super::{Archive, ExitTable};
 use bof3_emi::replay::scenes::area_id;

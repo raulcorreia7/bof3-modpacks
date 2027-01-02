@@ -1,5 +1,6 @@
 //! Opening review. Canvas owns magnification, pan and the A/B divider.
 //! Playback and frame stepping use the same transport as the cast browser.
+#[path = "movies_catalog.rs"]
 mod catalog;
 use crate::{Project, Studio, canvas::Canvas, media::Player, storage, ui::*};
 use catalog::{Catalog, Variant};

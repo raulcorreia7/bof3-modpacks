@@ -1,4 +1,5 @@
 //! Replay a scene record against the same VRAM the field editor uses for terrain.
+#[path = "motion_render.rs"]
 mod render;
 
 use super::{Archive, Area, SceneRecord};

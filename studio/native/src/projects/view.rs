@@ -1,3 +1,4 @@
+#[path = "view_picker.rs"]
 mod picker;
 
 #[cfg(target_arch = "wasm32")]
