@@ -25,7 +25,7 @@ jobs:
           enable-cache: true
       - name: Lint and format check
         run: |
-          uv tool install ruff
+          uv tool install ruff==0.17.8
           export PATH="$HOME/.local/bin:$PATH"
           ruff check .
           ruff format --check .

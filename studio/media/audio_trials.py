@@ -105,7 +105,7 @@ def vae_worker(base, folder, checkpoint):
 def autoencoder(base, checkpoint, signals):
     with tempfile.TemporaryDirectory() as work:
         paths = [Path(work) / f"source{i}.npy" for i in range(len(signals))]
-        for path, signal in zip(paths, signals):
+        for path, signal in zip(paths, signals, strict=True):
             np.save(path, signal)
         subprocess.run(
             [

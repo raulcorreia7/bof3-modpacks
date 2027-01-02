@@ -24,14 +24,14 @@ Capcom trademark.
 ## Previews
 
 [BOF3 Previews](https://raulcorreia7.github.io/bof3-previews/) hosts the live before/after gallery
-for the mod manager UI, lighting, and localization tracks. No preview image is committed in this
-repository.
+for the mod manager UI, lighting, and localization tracks. `docs/assets/localization_coverage.svg`
+is committed for localization coverage (see [locales/README.md](locales/README.md)).
 
 ## Install mods
 
 ### 1-click in-game install
 
-Open **Gameplay → Mods → Browse** in *Breath of Fire III* Enhanced. It reads `catalog.toml` from
+Open **System → Mods** (or the in-game mod store) in *Breath of Fire III* Enhanced. It reads `catalog.toml` from
 [bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases/latest) automatically for
 one-click download, SHA-256 verification, and install.
 
@@ -64,11 +64,11 @@ mkdir -p "$MODS" && cd "$MODS" && \
     grep -E " (brightmaps|widescreen-hud)\.pk4$" | $VERIFY
 ```
 
-Enable installed packs under **Gameplay → Mods**. Enhanced already bundles
+Enable installed packs under **System → Mods**. Enhanced already bundles
 `languages/languages.pk4`; download it again only for a newer build and place it in `languages/`
 beside `bof3-enhanced`, then pick a language under **System → Language & Packs → Language**.
 
-To update or remove a pack, disable it in **Gameplay → Mods**, close Enhanced, replace or delete
+To update or remove a pack, disable it in **System → Mods**, close Enhanced, replace or delete
 the archive, and start Enhanced again. [Changelog](CHANGELOG.md)
 
 ## Pack catalog
@@ -150,7 +150,7 @@ python3 texture_pack.py build CAPTURES UPSCALED out/ui-fonts-upscale.pk4 \
 The built pack declares `schema = 1`, `textures = true`, and writes a `profile.toml` in the
 unified `schema_version = 1` nested format: 4x texture scaling for all textures, nearest texture
 filtering, bicubic output, precise geometry, debanding, 24-bit color and chroma smoothing. Copy
-it to the game's `mods/` folder and toggle it under Gameplay → Mods.
+it to the game's `mods/` folder and toggle it under **System → Mods**.
 
 ## Provenance
 

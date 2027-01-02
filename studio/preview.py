@@ -17,7 +17,7 @@ def preview_alpha(archive, key, original, size):
     except KeyError:
         with Image.open(original) as source:
             if size != (source.width * 4, source.height * 4):
-                raise ValueError(f"Original dimensions mismatch for {key}")
+                raise ValueError(f"Original dimensions mismatch for {key}") from None
             alpha = source.convert("RGBA").getchannel("A")
             return alpha.resize(size, Image.Resampling.NEAREST)
     with stream, Image.open(stream) as coverage:

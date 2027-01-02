@@ -334,7 +334,9 @@ def contact(path, samples, labels):
             font_size=15,
         )
     y = 40
-    for number, ((name, *images), height) in enumerate(zip(samples, heights)):
+    for number, ((name, *images), height) in enumerate(
+        zip(samples, heights, strict=True)
+    ):
         if not number % 2:
             draw.rectangle((0, y, sheet.width, y + height - 1), fill="#2a2a27")
         draw.text(
