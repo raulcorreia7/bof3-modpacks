@@ -125,5 +125,78 @@ class CatalogZipPrimaryTests(unittest.TestCase):
             self.assertEqual(validate_catalog(rel_path, packs_dir=out), [])
 
 
+EXPECTED_STARTERS = (
+    "01-dropin-cursor-font",
+    "02-quick-script-double-exp",
+    "03-balance-profile",
+    "04-spell-light-and-haptics",
+    "05-custom-hud-widget",
+    "06-custom-npc-and-event",
+)
+FORBIDDEN_TEXT_RE = re.compile(r"\u2014|\u2013| \x2d\x2d |/home/|/Users/|C:\\Users\\")
+
+
+def _check_template_text(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    hit = FORBIDDEN_TEXT_RE.search(text)
+    if hit:
+        return [f"{path.name}: forbidden pattern {hit.group(0)!r}"]
+    return []
+
+
+def _check_template_dir(folder: Path, check_policy) -> list[str]:
+    errors: list[str] = []
+    if not (folder / "mod.toml").is_file():
+        return [f"{folder.name}: missing mod.toml"]
+    for item in sorted(folder.rglob("*")):
+        if not item.is_file():
+            continue
+        suffix = item.suffix.lower()
+        if suffix in {".bin", ".cue", ".iso"} or item.name.lower() == "slus_004.22":
+            errors.append(f"{item}: forbidden retail disc file")
+        elif suffix == ".luau":
+            errors.extend(check_policy(item))
+        if suffix in {".md", ".toml", ".luau", ".ion"}:
+            errors.extend(_check_template_text(item))
+    profile = folder / "profile.toml"
+    if profile.is_file():
+        import tomllib
+
+        data = tomllib.loads(profile.read_text(encoding="utf-8"))
+        if data.get("schema_version") != 1:
+            errors.append(f"{profile}: expected schema_version = 1")
+    return errors
+
+
+class ExampleTemplateTests(unittest.TestCase):
+    def test_all_starter_templates_pack_validate_and_pass_policy(self) -> None:
+        from tools.check_luau import check_policy
+
+        all_dirs = (*EXPECTED_STARTERS, "hello-toast", "clean-profile")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            for name in all_dirs:
+                folder = EXAMPLES / name
+                with self.subTest(template=name):
+                    self.assertTrue(folder.is_dir())
+                    if name in EXPECTED_STARTERS:
+                        self.assertTrue((folder / "README.md").is_file())
+                    self.assertEqual(_check_template_dir(folder, check_policy), [])
+                    pack_directory(folder, out / f"{name}.zip")
+            cat = out / "catalog.toml"
+            cat.write_text(generate_catalog(out, relative=True), encoding="utf-8")
+            self.assertEqual(validate_catalog(cat, packs_dir=out), [])
+
+    def test_cursor_template_png_is_valid_clean_room_2x(self) -> None:
+        import struct
+
+        png = (
+            EXAMPLES / "01-dropin-cursor-font" / "ui" / "cursor_hand.png"
+        ).read_bytes()
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        width, height = struct.unpack(">II", png[16:24])
+        self.assertEqual((width, height), (48, 24))
+
+
 if __name__ == "__main__":
     unittest.main()

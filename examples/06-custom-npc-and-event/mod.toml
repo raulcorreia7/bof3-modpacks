@@ -1,0 +1,9 @@
+schema = 1
+scripts = true
+id = "custom-npc-and-event"
+name = "Custom Station and Event"
+version = "1.0.0"
+author = "BOF3"
+category = "example"
+description = "Adds a Dev Room station, console command, and custom mod event."
+capabilities = ["dev.write", "party.write"]
