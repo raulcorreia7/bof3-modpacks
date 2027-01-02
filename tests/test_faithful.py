@@ -14,6 +14,23 @@ if str(ROOT) not in sys.path:
 
 from faithful import catalog, collect, existing_keys, pack_group
 from texture_pack import write_rgb_png
+from tools.routes import capture_env, checked_report
+
+
+class CaptureTest(unittest.TestCase):
+    def test_capture_isolation_and_failed_replay(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            env = capture_env(root)
+            self.assertEqual(env["BOF3_SAVE_DIR"], str(root / "saves"))
+            self.assertEqual(env["SDL_VIDEO_DRIVER"], "offscreen")
+            self.assertEqual(env["SDL_AUDIO_DRIVER"], "dummy")
+            report = {"reason": "frames reached", "status": 0}
+            (root / "report.json").write_text(json.dumps(report))
+            self.assertEqual(checked_report(root), report)
+            (root / "log.txt").write_text("route failed at line 134")
+            with self.assertRaisesRegex(ValueError, "route failed"):
+                checked_report(root)
 
 
 class FaithfulTest(unittest.TestCase):

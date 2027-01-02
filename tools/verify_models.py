@@ -1,6 +1,6 @@
-"""Verify self-contained, triangulated Studio GLBs against Blender's MikkTSpace bake.
+"""Verify self-contained, triangulated terrain GLBs against Blender's MikkTSpace bake.
 
-Run inside Blender with -t 1 --python-exit-code 1 --python tools/verify_models.py -- GLB_DIR.
+Pass the GLB directory after Blender's argument separator. Use -t 1 for rebakes.
 """
 
 import argparse
@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from studio.materials import read_map, validate_bindings
-from studio.verify import png_size
+from tools.materials import read_map, validate_bindings
+from tools.verify import png_size
 
 
 def embedded_view(doc, binary, index):

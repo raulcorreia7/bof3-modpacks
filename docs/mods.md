@@ -1,6 +1,6 @@
 # Mod packs: catalog, install, reproduction, and discussions
 
-This repository holds the pack sources, build scripts, and Studio tooling; [bof3-mods](https://github.com/raulcorreia7/bof3-mods) publishes the official archives and `catalog.toml`. Each active official pack has a GitHub Discussion in [bof3-mods Discussions](https://github.com/raulcorreia7/bof3-mods/discussions). This guide lists every active pack with its archive, preview, discussion, reproduction steps, and contribution path.
+This repository holds the pack sources, build scripts, and verification tools. [bof3-mods](https://github.com/raulcorreia7/bof3-mods) publishes the official archives and `catalog.toml`. Each active official pack has a GitHub Discussion in [bof3-mods Discussions](https://github.com/raulcorreia7/bof3-mods/discussions). This guide lists every active pack with its archive, preview, discussion, reproduction steps, and contribution path.
 
 ## Prerequisites and installation
 

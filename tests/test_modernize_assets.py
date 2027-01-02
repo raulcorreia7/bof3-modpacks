@@ -26,6 +26,7 @@ from tools.modernize_assets import (
     modernize_directory,
     read_png_pure,
 )
+from tools.verify import png_size
 from tools.verify_models import verify_model
 
 
@@ -75,7 +76,7 @@ def _solid_rgba(width: int, height: int, r: int, g: int, b: int, a: int = 255) -
     return bytes([r, g, b, a]) * (width * height)
 
 
-class ModernizeAssetsTests(unittest.TestCase):
+class PngTests(unittest.TestCase):
     def test_pure_python_png_roundtrip_all_filters(self) -> None:
         width, height = 6, 4
         pixels = bytearray()
@@ -92,6 +93,15 @@ class ModernizeAssetsTests(unittest.TestCase):
                 self.assertEqual((w, h), (width, height))
                 self.assertEqual(bytes(decoded), bytes(pixels))
 
+    def test_corrupt_companion_png_is_rejected(self):
+        png = encode_png_pure(1, 1, bytes(3), rgba=False)
+        self.assertEqual(png_size(png, "map"), (1, 1))
+        for data in (png[:-1], png + b"extra", png[:16] + b"X" + png[17:]):
+            with self.assertRaises(ValueError):
+                png_size(data, "map")
+
+
+class ModernizeAssetsTests(unittest.TestCase):
     def test_normal_map_flat_and_edge(self) -> None:
         flat = _solid_rgba(8, 8, 128, 128, 128)
         normal, _, _ = generate_pbr_maps(8, 8, flat, material_class="stone")

@@ -1,6 +1,6 @@
 # Contributing to Mod Packs
 
-This repository holds the pack sources, build scripts, and Studio tooling; public pack
+This repository holds the pack sources, build scripts, and verification tools. Public pack
 archives and `catalog.toml` are released from `bof3-mods`.
 
 ## Workspace and branches

@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from studio.rendering.routes import capture_env, checked_report
+from tools.routes import capture_env, checked_report
 
 JOURNEY = "yraall-party-shop-battle"
 # Each cumulative dump ends just before the next scene introduces its textures.

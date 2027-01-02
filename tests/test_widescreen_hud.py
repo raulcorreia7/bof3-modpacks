@@ -21,7 +21,7 @@ from tools.generate_widescreen_hud import (
     generate_hud_assets,
     write_hud_assets,
 )
-from tools.modernize_assets import PNG_SIGNATURE
+from tools.verify import PNG_SIGNATURE
 
 EXPECTED_PROFILES = {"4:3", "16:10", "16:9", "18:9", "21:9", "32:9"}
 EXPECTED_LAYOUT_KEYS = {

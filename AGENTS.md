@@ -4,8 +4,8 @@
 
 - `bof3-modpacks` owns pack sources (`packs/`, `examples/`), localization catalogs
   (`locales/`), pack build tools (`build.py`, `pack_writer.py`, `catalog.py`,
-  `texture_pack.py`, `faithful.py`, `opening_pack.py`), artist tools under `tools/`, and
-  the `studio/` tooling tree (`studio/*.py`, `studio/tests/`, `studio/native/`).
+  `texture_pack.py`, `faithful.py`, `opening_pack.py`), artist tools and shared capture, material, and
+  PNG checks under `tools/`.
 - Pack archives and `catalog.toml` publish from
   [bof3-mods](https://github.com/raulcorreia7/bof3-mods); the runtime lives in
   [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced); retail fixes go to
@@ -15,9 +15,7 @@
 - Entry points: `make build`, `make brightmaps`/`make opening-60fps` (with `INPUT`),
   `make test`, `make lint`, and `make check`; run `make doctor`/`make setup` first.
 - Manifests, catalogs, and mappings use `schema = 1`; selectable packs are deterministic
-  ZIP archives (`<= 256 MiB`, `<= 1024 entries`); `themes` is retired. `tools/` holds
-  `check_luau.py`, `locale_font.py`, `generate_brightmaps.py`,
-  `generate_widescreen_hud.py`, `modernize_assets.py`, and `verify_models.py`.
+  ZIP archives (`<= 256 MiB`, `<= 1024 entries`); `themes` is retired.
 
 ## Engineering and craft rules
 

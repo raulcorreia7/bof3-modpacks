@@ -10,7 +10,7 @@ TIER ?= 1080
 OPENING_OUT ?= build/opening-60fps.zip
 PYTHON := $(shell if command -v python3 >/dev/null 2>&1; then echo python3; elif command -v python >/dev/null 2>&1; then echo python; else echo python3; fi)
 
-.PHONY: help doctor setup build opening-60fps brightmaps test format format-check lint check-fast check clean distclean
+.PHONY: help doctor setup build repeat opening-60fps brightmaps test format format-check lint check-fast check clean distclean
 
 help: ## List the targets (default).
 	@echo "bof3-modpacks: pack sources, localization, and verification scripts"
@@ -54,10 +54,11 @@ check-fast: ## Run Luau policy checks and fast standalone unit tests.
 	$(PYTHON) tools/check_luau.py --allow-missing-tools
 	$(PYTHON) -m unittest discover -s tests
 
-check: ## Verify reproducible dual-build packs and run all tests.
-	@$(PYTHON) build.py "$(OUT)" --force & p1=$$!; $(PYTHON) build.py "$(REPEAT)" --force & p2=$$!; rc1=0; rc2=0; wait "$$p1" || rc1=$$?; wait "$$p2" || rc2=$$?; if [ "$$rc1" -ne 0 ]; then exit "$$rc1"; fi; if [ "$$rc2" -ne 0 ]; then exit "$$rc2"; fi
-	@$(PYTHON) -c "import hashlib, sys; from pathlib import Path; a, b = Path(sys.argv[1]), Path(sys.argv[2]); fa = {p.relative_to(a).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(a.rglob('*')) if p.is_file() and p.name != '.build-stamp.json'}; fb = {p.relative_to(b).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(b.rglob('*')) if p.is_file() and p.name != '.build-stamp.json'}; sys.exit(0 if fa == fb else (print(f'check: pack outputs differ: {sorted(k for k in set(fa)|set(fb) if fa.get(k) != fb.get(k))}', file=sys.stderr) or 1))" "$(OUT)" "$(REPEAT)"
-	$(PYTHON) tests/test_packs.py "$(OUT)"
+repeat:
+	$(PYTHON) build.py "$(REPEAT)" --force
+
+check: build repeat ## Compare two independent builds byte for byte and run pack tests.
+	$(PYTHON) tests/test_packs.py "$(OUT)" "$(REPEAT)"
 	$(PYTHON) -m unittest discover -s tests
 
 clean: ## Remove generated build outputs and caches.

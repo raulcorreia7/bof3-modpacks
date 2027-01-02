@@ -22,7 +22,7 @@
 
 ## Visual proof
 
-<!-- Before/after screenshots, clips, or workbench links for texture, lighting, atmosphere, or Studio UI changes. Write N/A otherwise. -->
+<!-- Before/after screenshots, clips, or workbench links for texture, lighting, or atmosphere changes. Write N/A otherwise. -->
 
 ## Verification and numbers
 
