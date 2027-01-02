@@ -7,22 +7,42 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-02
+
+### Added
+
+- **Modding & Packs**
+  - Wrote bounded selectable texture `.zip` sets with deterministic manifests in `texture_pack.py`
+    and added composable pack metadata, crystal glow rules, and collision testing.
+  - Added asset-class PBR companion bindings, terrain pairs, model tangent verification, and
+    `modernize_assets.py --check` to preserve Enhanced render keys, isolate UI, export sprite
+    coverage, and verify generated outputs and archive contents.
+- **Localization & Text**
+  - Expanded all 13 clean-room language catalogs to 1,218 interface strings (including battle
+    commands, camp menus, system tab, play groups, category hints, and scene presets) alongside 758
+    game-data entries each, and regenerated the six bundled bitmap fallback fonts with CJK
+    punctuation glyphs.
+
 ### Changed
 
-- All 13 language catalogs now cover 1,218 interface strings, including battle commands,
-  camp menus and scene presets. The six bundled bitmap fonts include the new glyphs.
+- **Modding & Packs**
+  - Migrated pack producers to `.zip` primary output (`languages.zip`, `brightmaps.zip`, and
+    `widescreen-hud.zip`) with legacy `.pk4` read compatibility only, and upscaled
+    `packs/widescreen-hud` skins 4x.
+  - Kept passive Chrysm zero-emission and hue-locked Dragon Genes in `packs/brightmaps`.
+- **Tooling & Hygiene**
+  - Refactored pack builders and tools to `ruff` C901 complexity `<= 15` with frozen dataclasses and
+    SPDX `LicenseRef-MITNC-1.0` headers while keeping `make check` on Python 3.11+ stdlib only.
+  - Parallelized tests and linters with an mtime build-stamp fast path and moved pack verification
+    CI to GitHub-hosted Ubuntu.
+  - Rewrote the `README.md` quick start around the three `.zip` packs, fixed the macOS install
+    block, fixed broken example template links, and simplified `AGENTS.md` and docs prose.
 
-- The companion tools preserve Enhanced render keys, isolate UI, export sprite coverage
-  and record material and shadow settings. Run `modernize_assets.py --check` with the
-  original arguments to verify generated outputs and archive contents.
+### Removed
 
-- **Documentation**
-  - Rewrote the `README.md` opening around a three-step quick start, listed only the three packs
-    this repository now builds (`languages.pk4`, `brightmaps.pk4`, `widescreen-hud.pk4`), and
-    removed the outdated notes about script packs, the old 397-string language catalog, and
-    publishing only through `bof3-mods`.
-  - Fixed the one-command install block for macOS (default mods path and `shasum`) and stopped
-    writing `SHA256SUMS.txt` into the mods folder. Tightened the pack catalog intro.
+- **Studio & Wrappers**
+  - Retired the embedded Studio editor (`studio/`) and redundant wrappers (`serve.py`,
+    `run_tests.py`, and `justfile`) so pack tooling stays self-contained.
 
 ## [0.6.1] - 2026-12-23
 
@@ -370,4 +390,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [0.5.0]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.4.0...v0.5.0
 [0.6.0]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.5.0...v0.6.0
 [0.6.1]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.6.0...v0.6.1
-[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.6.1...HEAD
+[0.7.0]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.6.1...v0.7.0
+[unreleased]: https://github.com/raulcorreia7/bof3-modpacks/compare/v0.7.0...HEAD
