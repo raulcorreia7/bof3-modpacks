@@ -113,7 +113,10 @@ class LocalePacks(unittest.TestCase):
 
     def test_complete_supported_v1_keys(self):
         reference = catalog("en")
-        self.assertEqual(len(reference), 499)
+        self.assertEqual(len(reference), 1218)
+        self.assertIn("setting.video.scene_preset.choice.diorama", reference)
+        self.assertIn("ui.camp.stock", reference)
+        self.assertIn("ui.battle.cmd.attack", reference)
         self.assertIn("action.language.label", reference)
         self.assertIn("action.language.help", reference)
         for locale in LOCALES.values():

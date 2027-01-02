@@ -9,6 +9,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- All 13 language catalogs now cover 1,218 interface strings, including battle commands,
+  camp menus and scene presets. The six bundled bitmap fonts include the new glyphs.
+
 - The companion tools preserve Enhanced render keys, isolate UI, export sprite coverage
   and record material and shadow settings. Run `modernize_assets.py --check` with the
   original arguments to verify generated outputs and archive contents.

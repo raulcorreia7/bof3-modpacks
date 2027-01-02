@@ -2,7 +2,7 @@
 
 **Category:** `language` · **Tags:** `localization`, `fonts`, `text` · **Conflicts:** none · **Preview:** [BOF3 Modern Font & UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=modern-font)
 
-Choose **Gameplay > Language** in the Enhanced menu. **Auto** follows your system language and
+Choose **System > Language & Packs > Language** in the Enhanced menu. **Auto** follows your system language and
 region. Install the optional bundle of 13 catalogs as `languages/languages.pk4` beside the Enhanced
 executable. A `localization.toml` or modular `localization/` folder beside your settings file
 overrides the selected language entry by entry and hot-reloads while playing.
@@ -23,10 +23,14 @@ overrides the selected language entry by entry and hot-reloads while playing.
 | 中文 (繁體) | `locale-zh-tw` | [zh-TW](zh-TW/assets/localization.toml) | [game_data.toml](zh-TW/assets/game_data.toml) |
 | 한국어 | `locale-ko-kr` | [ko-KR](ko-KR/assets/localization.toml) | [game_data.toml](ko-KR/assets/game_data.toml) |
 
-These catalogs cover the title shortcut, settings, scaling presets, touch controls, updater prompts,
-search, navigation, and all 758 in-game names across characters, masters, areas, vital items, items,
-weapons, armor, accessories, and abilities. Story dialogue stays sourced from your own regional disc
-or local tables.
+Each language has 1,218 interface entries and 758 game names. The bundle includes title and
+settings labels, help, choices, navigation, touch controls and in-game menu labels. Game names
+cover characters, masters, areas, vital items, items, weapons, armor, accessories and abilities.
+Some entries support older menus. Developer diagnostics and dynamic status messages may still use
+English. Story dialogue, battle messages and credits come from your disc or private translations.
+
+Run `make build` to produce `build/packs/languages.pk4`. Enhanced can select an installed language
+for one session with `--lang fr-FR`.
 
 ![BOF3 localization coverage](../docs/assets/localization_coverage.svg)
 
@@ -52,12 +56,27 @@ translation. Keep identifiers, option tokens, CLI flags, and control codes (`{WA
 
 Users who own official regional PS1/PSP releases (`US`, `UK`, `DE`, `FR`, `ES`, `IT`, `JP`) or the
 2001 PC port (`ZH-CN`, `ZH-TW`) can build a personal `bof3-locale-<lang>.pk4` pack locally with
-Enhanced's `tools/import_localization.py` (pure Python standard library, zero external image
-libraries):
+Enhanced's `tools/l10n_tool.py import`. Use extracted UTF-8 tables for translations. The raw
+disc check reads metadata only. The built-in export layout currently covers the US PS1 disc.
+
+For a small test pack, save the following as `$HOME/my-regional-text/ui.toml` outside the repository.
+
+```toml
+version = 1
+[strings]
+"title.settings" = "Optionen"
+"submenu.touch.label" = "Touch-Eingabe"
+```
+
+From the Enhanced source directory, build a personal German pack with the following command.
 
 ```sh
-python3 tools/import_localization.py --source "$HOME/my-regional-text" --region DE --lang de-DE --reference "$HOME/bof3-translations" --out "$HOME/bof3-locale-de-de.pk4"
+python3 tools/l10n_tool.py import --source "$HOME/my-regional-text" --region DE --lang de-DE --reference "$HOME/bof3-translations" --out "$HOME/bof3-locale-de-de.pk4"
 ```
+
+Install this example under `languages/` in a separate test profile and select German. To translate
+the game, copy the modular tables you want to edit into the source directory. Keep the original
+export as `--reference` for control and format checks. Treat the resulting pack as private.
 
 Never commit copyrighted retail scripts, extracted disc dumps, or PC-port text files to this
 repository.
