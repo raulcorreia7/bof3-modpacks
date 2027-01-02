@@ -101,7 +101,7 @@ Menu and game text in 13 languages: English, Brazilian and European Portuguese, 
 
 #### How to reproduce
 
-Enhanced bundles `languages/languages.pk4`. Choose a language under **Gameplay → Language**. For older builds, install the catalog archive and select the language there.
+Enhanced bundles `languages/languages.pk4`. Choose a language under **System → Language & Packs → Language**. For older builds, install the catalog archive and select the language there.
 
 To rebuild from source, run `python3 build.py dist`, `python3 tests/test_packs.py dist`, and `python3 -m unittest discover -s tests`; copy `dist/languages.pk4` into `mods/`.
 

@@ -1,6 +1,6 @@
 # Polski (Polska)
 
-Wstrzymaj grę, otwórz **Gameplay → Language** i wybierz **Polski (Polska)**. Aby zainstalować pakiet
+Wstrzymaj grę, otwórz **System → Language & Packs → Language** i wybierz **Polski (Polska)**. Aby zainstalować pakiet
 ręcznie, skopiuj plik PK4 do folderu `mods/` obok pliku wykonywalnego Enhanced.
 
 Pakiet tłumaczy obsługiwane menu, ustawienia, podpowiedzi wyszukiwania i skrót do ustawień na ekranie

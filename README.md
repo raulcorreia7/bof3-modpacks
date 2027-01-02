@@ -66,7 +66,7 @@ mkdir -p "$MODS" && cd "$MODS" && \
 
 Enable installed packs under **Gameplay → Mods**. Enhanced already bundles
 `languages/languages.pk4`; download it again only for a newer build and place it in `languages/`
-beside `bof3-enhanced`, then pick a language under **Gameplay → Language**.
+beside `bof3-enhanced`, then pick a language under **System → Language & Packs → Language**.
 
 To update or remove a pack, disable it in **Gameplay → Mods**, close Enhanced, replace or delete
 the archive, and start Enhanced again. [Changelog](CHANGELOG.md)
@@ -79,7 +79,7 @@ comparisons are in the [BOF3 Previews gallery](https://raulcorreia7.github.io/bo
 
 | Pack | Archive | Category & tags | Benefit | Default | Preview | Discuss |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Menu & Game Languages](locales/README.md) | `languages.pk4` | `language` · `localization`, `fonts`, `text` | 13 menu and game-data languages (494 UI strings, 758 game entries each) with regional bitmap fonts | Bundled | [Modern Font & UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=modern-font) | [#21](https://github.com/raulcorreia7/bof3-mods/discussions/21) |
+| [Menu & Game Languages](locales/README.md) | `languages.pk4` | `language` · `localization`, `fonts`, `text` | 13 menu and game-data languages (1,218 UI strings, 758 game entries each) with regional bitmap fonts | Bundled | [Modern Font & UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=modern-font) | [#21](https://github.com/raulcorreia7/bof3-mods/discussions/21) |
 | [Brightmaps & Lighting Rules](packs/brightmaps/README.md) | `brightmaps.pk4` | `brightmaps` · `lighting`, `emissive`, `materials` | 13 declarative rule files and lighting mappings for crystals, flames, spells, and consoles (UI safe) | Enabled | [Radiance Bleed Fix](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=radiance-bleed) | [#18](https://github.com/raulcorreia7/bof3-mods/discussions/18) |
 | [Widescreen UI & HUD](packs/widescreen-hud/README.md) | `widescreen-hud.pk4` | `ui` · `ui`, `hud`, `layout` | Hor+ HUD layouts from `4:3` to `32:9`, safe zones, and azure-brass 9-slice UI skins | Enabled | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) | [#29](https://github.com/raulcorreia7/bof3-mods/discussions/29) |
 | [Opening Movie 60fps](docs/opening-movie.md) | `opening-60fps.pk4` | `movie` · `movie`, `video`, `optional` | Packages your own 720p, 1080p, or 1440p MPEG-1 opening stream (no video stored here; restart required) | Optional | [Gallery](https://raulcorreia7.github.io/bof3-previews/) | [#24](https://github.com/raulcorreia7/bof3-mods/discussions/24) |

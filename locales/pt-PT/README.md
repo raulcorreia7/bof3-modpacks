@@ -1,6 +1,6 @@
 # Português (Portugal)
 
-Para usar os menus e a pesquisa em português de Portugal, abre **Gameplay → Language** e escolhe
+Para usar os menus e a pesquisa em português de Portugal, abre **System → Language & Packs → Language** e escolhe
 **PT Portugal**. Também podes abrir as **Definições** no ecrã de título. Para voltar
 a usar o idioma do sistema, escolhe **Auto** em **Jogo → Idioma**.
 
