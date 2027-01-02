@@ -17,7 +17,7 @@ from texture_pack import write_rgb_png
 from tools.routes import capture_env, checked_report
 
 
-class FaithfulTest(unittest.TestCase):
+class CaptureTest(unittest.TestCase):
     def test_capture_isolation_and_failed_replay(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder).resolve()
@@ -32,6 +32,8 @@ class FaithfulTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "route failed"):
                 checked_report(root)
 
+
+class FaithfulTest(unittest.TestCase):
     def test_keys_and_first_group_ownership(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

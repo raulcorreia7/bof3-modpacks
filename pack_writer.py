@@ -10,12 +10,7 @@ from io import BytesIO
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parent
-PACK_EXT = ".zip"
 PACK_SUFFIXES = (".zip", ".pk4")
-
-
-def is_pack_file(path: Path) -> bool:
-    return path.suffix.lower() in PACK_SUFFIXES
 
 
 def iter_packs(directory: Path, prefix: str = "") -> list[Path]:
@@ -28,16 +23,6 @@ def iter_packs(directory: Path, prefix: str = "") -> list[Path]:
         and path.suffix.lower() in PACK_SUFFIXES
         and path.name.startswith(prefix)
     )
-
-
-def resolve_pack(directory: Path, stem: str) -> Path:
-    primary = directory / f"{stem}{PACK_EXT}"
-    if primary.is_file():
-        return primary
-    legacy = directory / f"{stem}.pk4"
-    if legacy.is_file():
-        return legacy
-    return primary
 
 
 @functools.lru_cache(maxsize=1)

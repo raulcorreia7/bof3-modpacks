@@ -76,7 +76,7 @@ def _solid_rgba(width: int, height: int, r: int, g: int, b: int, a: int = 255) -
     return bytes([r, g, b, a]) * (width * height)
 
 
-class ModernizeAssetsTests(unittest.TestCase):
+class PngTests(unittest.TestCase):
     def test_pure_python_png_roundtrip_all_filters(self) -> None:
         width, height = 6, 4
         pixels = bytearray()
@@ -100,6 +100,8 @@ class ModernizeAssetsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 png_size(data, "map")
 
+
+class ModernizeAssetsTests(unittest.TestCase):
     def test_normal_map_flat_and_edge(self) -> None:
         flat = _solid_rgba(8, 8, 128, 128, 128)
         normal, _, _ = generate_pbr_maps(8, 8, flat, material_class="stone")
