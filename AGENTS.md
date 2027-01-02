@@ -4,7 +4,8 @@
 
 - `bof3-modpacks` owns pack sources (`packs/`, `examples/`), localization catalogs
   (`locales/`), pack build tools (`build.py`, `pack_writer.py`, `catalog.py`,
-  `texture_pack.py`, `faithful.py`, `opening_pack.py`), and artist tools under `tools/`.
+  `texture_pack.py`, `faithful.py`, `opening_pack.py`), artist tools under `tools/`, and
+  the `studio/` tooling tree (`studio/*.py`, `studio/tests/`, `studio/native/`).
 - Pack archives and `catalog.toml` publish from
   [bof3-mods](https://github.com/raulcorreia7/bof3-mods); the runtime lives in
   [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced); retail fixes go to
@@ -24,9 +25,14 @@
   zero debt, slop, or duplication in touched areas.
 - Design shallow interfaces over deep implementations. Keep functions cohesive and
   small, target CCN `<= 15`, and never exceed 25.
-- Ablate aggressively: delete dead code, redundant scripts or wrappers, duplicate rules,
-  and low-value or tautological tests. Keep tests lean, deterministic, behavioral, and
-  tied to real gates.
+- **Physics-limit engineering on hot paths:** compute hardware floors (memory bandwidth,
+  cycles per frame, core scaling, p99 latency) before optimizing; reject caches, timeouts,
+  limits, and caps as crutches until the underlying code is fast; keep only paired measured
+  wins.
+- Ablate aggressively: enforce `ripwire --quality-delta` 0 gating and `ripwire --dead-code` 0
+  without waivers, `ast-grep` structural invariants, and continuous deletion of dead code,
+  redundant scripts or wrappers, duplicate rules, and low-value or tautological tests. Keep
+  tests lean, deterministic, behavioral, and tied to real gates.
 - Prefer the standard library, existing repo libraries, and native tools (`rg`, `fd`,
   `ast-grep`, `ruff`, `stylua`, `selene`, `luau-analyze`) over custom wrappers.
   `make check` needs no third-party Python package.

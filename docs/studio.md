@@ -47,7 +47,7 @@ The app command prints the required version if the CLI is missing.
 ```sh
 rustup target add wasm32-unknown-unknown
 python3 -m studio app --root "$ROOT"
-bof3-edit serve --bind 127.0.0.1:8765
+bof3-edit serve --disc build/disc --workspace my-workspace --bind 127.0.0.1:8765 --open
 ```
 
 Open [BOF3 Previews](https://raulcorreia7.github.io/bof3-previews/) (or the

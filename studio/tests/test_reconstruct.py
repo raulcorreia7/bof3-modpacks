@@ -77,7 +77,7 @@ class Reconstruction(unittest.TestCase):
                     if 0 <= j < source.height
                 ]
                 for value, channel in zip(
-                    output.getpixel((x, y)), zip(*neighbors), strict=True
+                    output.getpixel((x, y)), zip(*neighbors, strict=False), strict=True
                 ):
                     self.assertLessEqual(min(channel), value)
                     self.assertLessEqual(value, max(channel))

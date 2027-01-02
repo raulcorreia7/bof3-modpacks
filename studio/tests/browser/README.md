@@ -16,7 +16,7 @@ build/browser-tests/bin/python -m pip install playwright pillow
 build/browser-tests/bin/python -m playwright install chromium firefox webkit
 ```
 
-Start the [editor](../../../docs/studio.md) with its watcher. For a build
+Serve the built [editor](../../../docs/studio.md) locally. For a build
 installed without live reload, add `--static` to the checks below. It rejects
 unexpected revision polling. Use `--base-url` for a trusted LAN address; use
 HTTPS (or localhost) when the check needs WebGPU, since plain HTTP LAN pages

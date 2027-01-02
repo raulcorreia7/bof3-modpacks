@@ -298,7 +298,9 @@ def decorate(store, items):
         ).fetchone()
         if row:
             names.add(row[0])
-            for version, extra in zip(item["versions"], json.loads(row[1])):
+            for version, extra in zip(
+                item["versions"], json.loads(row[1]), strict=True
+            ):
                 version.update(annotations(extra))
     if "name" not in data and len(names) == 1 and None not in names:
         data["name"] = names.pop()

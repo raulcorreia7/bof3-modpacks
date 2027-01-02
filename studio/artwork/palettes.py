@@ -280,7 +280,7 @@ def actor_cells(files, words, dimensions, battle=()):
             except (ValueError, IndexError, struct.error):
                 continue
             for frame in frames:
-                for x, y, u, v, w, h, flip in frame:
+                for _x, _y, u, v, w, h, _flip in frame:
                     cells.add((u, v, w, h))
         for u, v, w, h in sorted(cells):
             tile = uv[np.ix_(np.arange(v, v + h) % 256, np.arange(u, u + w) % 256)]

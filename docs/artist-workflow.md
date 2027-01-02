@@ -14,11 +14,10 @@ Extract your own US disc (`SLUS-00422`) and launch **BOF3 Studio (`bof3-edit`)**
 ```sh
 bof3 disc extract -i "Breath of Fire III (USA).cue" -o build/disc
 bof3-edit export build/disc my-workspace
-bof3-edit serve --disc build/disc --workspace my-workspace --open
+bof3-edit serve --disc build/disc --workspace my-workspace --bind 127.0.0.1:8765 --open
 ```
 
-The browser studio runs without a GPU or Vulkan. Use `bof3-edit gui build/disc my-workspace` only
-if you built with `--features gpui`.
+The browser studio runs without a GPU or Vulkan.
 
 ## 2. Paint or upscale exported PNGs
 

@@ -44,7 +44,7 @@ The [desktop and browser editor](studio.md) share one Rust application.
 Use `python3 -m studio app --root "$BOF3_MODPACKS_ROOT"` to install the browser
 build. You can run the pipeline before installing either client. For a later
 index change outside the pipeline, run `python3 -m studio app --catalog-only
---root "$BOF3_MODPACKS_ROOT"` or start the server with `--watch`.
+--root "$BOF3_MODPACKS_ROOT"`.
 
 Neural editions need the selected
 [local models](model-selection.md). All 20 editions together use eight model
