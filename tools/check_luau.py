@@ -243,21 +243,26 @@ def run_luau_analyze(
 def _collect_luau_files(
     root: Path, raw_paths: list[str], sdk_defs: Path, types_defs: Path
 ) -> list[Path]:
-    files: list[Path] = []
-    for item in raw_paths:
-        p = Path(item) if Path(item).is_absolute() else root / item
-        files.extend(
-            sorted(p.rglob("*.luau")) if p.is_dir() else [p] if p.is_file() else []
-        )
-    if not raw_paths:
-        if sdk_defs.is_file():
-            files.extend(sorted((root / "sdk" / "luau").rglob("*.luau")))
-        if types_defs.is_file():
-            files.append(types_defs)
-        if (root / "packs").is_dir():
-            files.extend(sorted((root / "packs").rglob("*.luau")))
-        if (root / "examples").is_dir():
-            files.extend(sorted((root / "examples").rglob("*.luau")))
+    if raw_paths:
+        files: list[Path] = []
+        for item in raw_paths:
+            p = Path(item) if Path(item).is_absolute() else root / item
+            files.extend(
+                sorted(p.rglob("*.luau")) if p.is_dir() else [p] if p.is_file() else []
+            )
+        return list(dict.fromkeys(files))
+    files = []
+    scan_dirs = [
+        *(("sdk/luau",) if sdk_defs.is_file() else ()),
+        "packs",
+        "examples",
+    ]
+    if types_defs.is_file():
+        files.append(types_defs)
+    for rel in scan_dirs:
+        folder = root / rel
+        if folder.is_dir():
+            files.extend(sorted(folder.rglob("*.luau")))
     return list(dict.fromkeys(files))
 
 
