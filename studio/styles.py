@@ -17,7 +17,7 @@ def edition_root(root, edition):
 
 
 def pack_path(root, edition, group, part=1):
-    return edition_root(root, edition) / "packs" / f"{edition}-{group}-{part:02}.pk4"
+    return edition_root(root, edition) / "packs" / f"{edition}-{group}-{part:02}.zip"
 
 
 def installed(root):

@@ -278,7 +278,7 @@ class MixTests(unittest.TestCase):
                 "--pack media/xa-voice-01.pk4",
                 "--pack media/faithful.pk4 --opening-tier 1080",
                 "--set qol.skip_logo=false",
-                "--asset-pack media/selected-assets.pk4",
+                "--asset-pack media/selected-assets.zip",
                 "--set audio.character=warm",
                 "--set audio.low_pass=true",
             ]:
@@ -288,11 +288,11 @@ class MixTests(unittest.TestCase):
                 "mods/faithful-items.pk4",
                 "media/faithful.pk4",
                 "media/xa-voice-01.pk4",
-                "media/selected-assets.pk4",
+                "media/selected-assets.zip",
             ):
                 checksum = hashlib.sha256(z.read(file)).hexdigest()
                 self.assertIn(f"{checksum}  {file}", z.read("SHA256SUMS.txt").decode())
-            with ZipFile(BytesIO(z.read("media/selected-assets.pk4"))) as merged:
+            with ZipFile(BytesIO(z.read("media/selected-assets.zip"))) as merged:
                 self.assertEqual(len(merged.namelist()), 3)
         movie.symlink_to(movie.rename(self.root / "outside.pk4"))
         with self.assertRaises(ValueError):

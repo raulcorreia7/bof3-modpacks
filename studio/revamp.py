@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image
 
 from faithful import catalog
-from pack_writer import write_pack
+from pack_writer import iter_packs, write_pack
 
 from .processing.networks import DEFAULT_COMFY, DEFAULT_MODELS, MODELS
 from .processing.treatment import Treatment
@@ -68,7 +68,7 @@ def convert(path, edition, dest, treatment=None):
             image.save(folder / Path(member).name, compress_level=1)
     if sum(map(len, entries.values())) > 64 * 1024**2 or len(entries) > 1024:
         raise ValueError(f"{name} exceeds Enhanced limits")
-    write_pack(dest / "packs" / f"{name}.pk4", entries)
+    write_pack(dest / "packs" / f"{name}.zip", entries)
 
 
 def build_edition(root, edition, comfy=DEFAULT_COMFY, models=DEFAULT_MODELS):
@@ -76,7 +76,7 @@ def build_edition(root, edition, comfy=DEFAULT_COMFY, models=DEFAULT_MODELS):
     output = edition_root(root, edition)
     if output.exists():
         raise FileExistsError(f"Choose an unbuilt edition or a fresh project: {output}")
-    paths = sorted(source.glob("faithful-*.pk4"))
+    paths = iter_packs(source, "faithful-")
     if not paths or edition not in EDITIONS[1:]:
         raise ValueError("Choose a derived edition in a project with Faithful packs")
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:

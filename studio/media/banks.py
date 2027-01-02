@@ -1,7 +1,7 @@
 """Cook private US VAB edits for Enhanced --asset-pack without rebuilding instruments.
 
 The editable inputs are the native-rate mono WAVs, never rendered songs, SoundFonts
-or the 48 kHz listening masters. Each PK4 replaces only complete type-7 EMI bodies.
+or the 48 kHz listening masters. Each ZIP replaces only complete type-7 EMI bodies.
 See https://psx.arthus.net/sdk/Psy-Q/DOCS/Devrefs/Filefrmt.pdf#page=213
 and https://psx-spx.consoledev.net/soundprocessingunitspu/
 for the VH size units and SPU block flags. Enhanced's ResolveEmiAsset and ReadAssets
@@ -536,7 +536,7 @@ def build(
         counts[status] = counts.get(status, 0) + 1
     report = {
         "version": 1,
-        "pack": "banks.pk4" if rows else None,
+        "pack": "banks.zip" if rows else None,
         "changed_banks": len(rows),
         "counts": counts,
         "banks": banks,
@@ -547,11 +547,11 @@ def build(
         stage = Path(temp) / "stage"
         stage.mkdir()
         if rows:
-            write_pack(stage / "banks.pk4", entries(rows))
+            write_pack(stage / "banks.zip", entries(rows))
         if granular and rows:
             (stage / "by-bank").mkdir()
             for bank, data in rows:
-                path = f"by-bank/{bank.name}.pk4"
+                path = f"by-bank/{bank.name}.zip"
                 banks[bank.name]["pack"] = path
                 write_pack(stage / path, entries([(bank, data)]))
         (stage / "index.json").write_text(
@@ -578,7 +578,7 @@ def main():
     parser.add_argument(
         "--granular",
         action="store_true",
-        help="Also emit one independent PK4 per changed bank",
+        help="Also emit one independent ZIP per changed bank",
     )
     args = parser.parse_args()
     try:

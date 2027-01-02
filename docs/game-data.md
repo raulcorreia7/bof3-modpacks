@@ -1,6 +1,6 @@
 # Edit game data in Enhanced
 
-Create a private PK4 that changes named game records. The editor reads the USA
+Create a private ZIP pack that changes named game records. The editor reads the USA
 disc’s prepared JSON. It never writes to the original tables, disc or save files.
 Playing with changed prices, rewards or growth can affect a later save. Use a
 separate test memory card until you have checked the results.
@@ -40,11 +40,11 @@ the integer `24` in JSON. The first enemy record in that area has slot
 ```
 
 ```sh
-python -m studio game_data build "$ROOT" herb-test.json "$ROOT/edits/test-mods/herb-test.pk4"
+python -m studio game_data build "$ROOT" herb-test.json "$ROOT/edits/test-mods/herb-test.zip"
 ```
 
 Use a new filename for each export. A build creates a reproducible ZIP-format
-PK4. It does not install or activate it. To try it from a shell, point
+ZIP pack. It does not install or activate it. To try it from a shell, point
 `BINARY` to Enhanced and `DISC` to the USA CUE file. Use a fresh private
 directory for `TEST_SAVES`.
 
@@ -115,7 +115,7 @@ The mapping follows Enhanced’s `docs/mod-api.md`, `src/game/mod_records.cpp`
 and `src/game/data_tables.cpp`. On the USA disc, a 62,000-frame replay
 matched 7,938 global field reads and 909 area-local field reads, including
 repeat visits. A second 3,600-frame run used an independent observer script
-to confirm a generated PK4 changed all seven global tables and both local
+to confirm a generated ZIP pack changed all seven global tables and both local
 tables in area 024. These checks cover selected gameplay routes. They cannot
 establish that every area or combination of edits is playable.
 

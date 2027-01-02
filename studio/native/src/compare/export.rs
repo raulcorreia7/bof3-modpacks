@@ -149,9 +149,9 @@ impl Export {
         }
         if bound {
             let label = if cfg!(target_arch = "wasm32") {
-                "Exact PK4 via server"
+                "Exact ZIP via server"
             } else {
-                "Exact PK4"
+                "Exact ZIP"
             };
             line = line.child(button(
                 "compare.runtime",
@@ -166,7 +166,7 @@ impl Export {
                 .collect::<std::collections::HashSet<_>>();
             line = line.child(button(
                 "compare.playable",
-                format!("Exact PK4 ({})", keys.len()),
+                format!("Exact ZIP ({})", keys.len()),
                 false,
                 Self::playable,
             ));
@@ -175,16 +175,16 @@ impl Export {
             Some(Ok(message)) => (message.clone(), ACCENT),
             Some(Err(message)) => (message.clone(), DANGER),
             None if bound && cfg!(target_arch = "wasm32") => (
-                "Editable keeps history · PK4 sends linked images to this Studio server.".into(),
+                "Editable keeps history · ZIP sends linked images to this Studio server.".into(),
                 MUTED,
             ),
             None if bound => (
-                "Editable keeps history · PK4 uses linked artwork and the Projects base edition."
+                "Editable keeps history · ZIP uses linked artwork and the Projects base edition."
                     .into(),
                 MUTED,
             ),
             None if projects => (
-                "Editable keeps revision history. Link active artwork in Projects to build a PK4."
+                "Editable keeps revision history. Link active artwork in Projects to build a ZIP."
                     .into(),
                 MUTED,
             ),
@@ -193,7 +193,7 @@ impl Export {
                 GOLD,
             ),
             None if !all => (
-                "PK4 uses the selected render keys and pinned editions.".into(),
+                "ZIP uses the selected render keys and pinned editions.".into(),
                 MUTED,
             ),
             None => (

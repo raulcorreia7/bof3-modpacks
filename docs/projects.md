@@ -2,7 +2,7 @@
 
 Use **Source ZIP** to move work between computers, desktop Studio and the browser. The archive carries the files, revisions, names, texture keys and processing history. The recipient can open it without the original disk paths or a copy of the exporting workspace.
 
-Use **Runtime ZIP** for Enhanced. It contains cooked PK4 packs based on the selected installed edition. Keep the source ZIP for later editing. A runtime ZIP cannot recreate the source revisions.
+Use **Runtime ZIP** for Enhanced. It contains cooked ZIP packs based on the selected installed edition. Keep the source ZIP for later editing. A runtime ZIP cannot recreate the source revisions.
 
 ## Start or switch projects
 
@@ -25,10 +25,10 @@ In **Projects**, choose **Selected** or **All active**, then select an installed
 
 | Scope | Contents | When to use it |
 |---|---|---|
-| **Full packs** (default) | Each affected PK4, including the base edition's other textures in that pack | Replace an entire pack |
+| **Full packs** (default) | Each affected pack ZIP, including the base edition's other textures in that pack | Replace an entire pack |
 | **Exact keys** | Only the linked textures and their existing coverage masks and brightmaps | Add a small override on top of existing packs |
 
-Load exact PK4s after your base textures. A shared key changes wherever the game draws it. Resolve duplicate bindings by selecting one item, unlinking or archiving a duplicate. Exporting leaves installed packs untouched.
+Load exact pack ZIPs after your base textures. A shared key changes wherever the game draws it. Resolve duplicate bindings by selecting one item, unlinking or archiving a duplicate. Exporting leaves installed packs untouched.
 
 ## Export from Compare
 
@@ -37,7 +37,7 @@ Use **Pin A** and **Pin B** to collect items from different tools. In **Compare*
 - **Original ZIP** copies each available encoded source. For a decoded 1× texture that source is a PNG. For a recording it is the recorded file. **Modern ZIP** copies the corresponding treatment or saved edit.
 - **All files ZIP** collects all available original and modern files. In these file ZIPs, `manifest.json` records each pin's role, relative name, stored path, size and SHA-256 digest. Identical bytes share one path. Limit each file to 128 MiB and each ZIP to 4,096 entries. The total input limit is 256 MiB in the browser and 2 GiB on desktop.
 - **Editable ZIP** preserves the selected project items and their history. Open it with **Import project**. If an item changed after pinning, refresh the project and pin it again.
-- **Exact PK4** uses the pinned editions for installed artwork or the **Projects** base edition for linked revisions. The button shows the key count. In the browser, **Exact PK4 via server** sends the selected artwork to the Studio server.
+- **Exact ZIP** uses the pinned editions for installed artwork or the **Projects** base edition for linked revisions. The button shows the key count. In the browser, **Exact ZIP via server** sends the selected artwork to the Studio server.
 
 ## Browser
 

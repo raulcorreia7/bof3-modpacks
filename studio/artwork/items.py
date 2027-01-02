@@ -156,7 +156,7 @@ def build(output, edits=None, tables=None, masters=ART):
     rows.sort(key=lambda r: (r["category"], r["id"]))
     (output / "index.json").write_text(json.dumps(rows, indent=2) + "\n")
     write_gallery(output, rows)
-    pack = output / "illustrated-items.pk4"
+    pack = output / "illustrated-items.zip"
     write_pack(pack, entries)
     return pack
 

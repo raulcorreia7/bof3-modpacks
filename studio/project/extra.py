@@ -8,7 +8,7 @@ Open the default project in the editor with
 
 Mount a matching add-on alongside a separate Studio project with
   python -m studio launch --root BASE --edition revamp -- \
-    --pack OUT/editions/revamp/packs/revamp-fieldextras-01.pk4
+    --pack OUT/editions/revamp/packs/revamp-fieldextras-01.zip
 """
 
 import argparse
@@ -83,7 +83,7 @@ def build(
             edition_root(project, "faithful").rename(Path(temp) / "faithful")
         project.rename(output)
     return [
-        edition_root(output, edition) / "packs" / f"{edition}-{GROUP}-01.pk4"
+        edition_root(output, edition) / "packs" / f"{edition}-{GROUP}-01.zip"
         for edition in selected
     ]
 

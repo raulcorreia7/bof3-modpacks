@@ -386,7 +386,7 @@ impl Player {
                             if self.banks[self.selected].folder.starts_with("enemy_") {
                                 "Enemy offsets and timing stay in the project."
                             } else {
-                                "Hero offsets ±32 px · mount --pack motion/offsets.pk4"
+                                "Hero offsets ±32 px · mount --pack motion/offsets.zip"
                             },
                             12.,
                             MUTED,

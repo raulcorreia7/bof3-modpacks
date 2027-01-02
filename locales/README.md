@@ -3,7 +3,7 @@
 **Category:** `language` · **Tags:** `localization`, `fonts`, `text` · **Conflicts:** none · **Preview:** [BOF3 Modern Font & UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=modern-font)
 
 Choose **System > Language & Packs > Language** in the Enhanced menu. **Auto** follows your system language and
-region. Install the optional bundle of 13 catalogs as `languages/languages.pk4` beside the Enhanced
+region. Install the optional bundle of 13 catalogs as `languages/languages.zip` beside the Enhanced
 executable. A `localization.toml` or modular `localization/` folder beside your settings file
 overrides the selected language entry by entry and hot-reloads while playing.
 
@@ -29,7 +29,7 @@ cover characters, masters, areas, vital items, items, weapons, armor, accessorie
 Some entries support older menus. Developer diagnostics and dynamic status messages may still use
 English. Story dialogue, battle messages and credits come from your disc or private translations.
 
-Run `make build` to produce `build/packs/languages.pk4`. Enhanced can select an installed language
+Run `make build` to produce `build/packs/languages.zip`. Enhanced can select an installed language
 for one session with `--lang fr-FR`.
 
 ![BOF3 localization coverage](../docs/assets/localization_coverage.svg)
@@ -55,7 +55,7 @@ translation. Keep identifiers, option tokens, CLI flags, and control codes (`{WA
 ## Importing official regional discs or PC-port text
 
 Users who own official regional PS1/PSP releases (`US`, `UK`, `DE`, `FR`, `ES`, `IT`, `JP`) or the
-2001 PC port (`ZH-CN`, `ZH-TW`) can build a personal `bof3-locale-<lang>.pk4` pack locally with
+2001 PC port (`ZH-CN`, `ZH-TW`) can build a personal `bof3-locale-<lang>.zip` pack locally with
 Enhanced's `tools/l10n_tool.py import`. Use extracted UTF-8 tables for translations. The raw
 disc check reads metadata only. The built-in export layout currently covers the US PS1 disc.
 
@@ -71,7 +71,7 @@ version = 1
 From the Enhanced source directory, build a personal German pack with the following command.
 
 ```sh
-python3 tools/l10n_tool.py import --source "$HOME/my-regional-text" --region DE --lang de-DE --reference "$HOME/bof3-translations" --out "$HOME/bof3-locale-de-de.pk4"
+python3 tools/l10n_tool.py import --source "$HOME/my-regional-text" --region DE --lang de-DE --reference "$HOME/bof3-translations" --out "$HOME/bof3-locale-de-de.zip"
 ```
 
 Install this example under `languages/` in a separate test profile and select German. To translate

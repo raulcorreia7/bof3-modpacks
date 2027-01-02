@@ -121,9 +121,9 @@ impl Textures {
             tools
         };
         let build = if small {
-            "PK4"
+            "ZIP"
         } else if cfg!(target_arch = "wasm32") {
-            "Download PK4"
+            "Download ZIP"
         } else {
             "Build pack"
         };

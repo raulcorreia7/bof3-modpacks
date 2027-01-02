@@ -707,7 +707,7 @@ impl Music {
             .child(txt(&cue.detail, 12., MUTED).wrap())
             .child(actions)
             .child(txt("Enhanced accepts the original sequence with only its starting tempo changed (40–240 BPM), or a matching bank sample. Other edits are for rehearsal.", 12., MUTED).wrap())
-            .child(command("music.command.tempo", format!(r#"python -m studio music "$ROOT" score.pk4 --score '{}' --midi {stem}-edit.mid"#, cue.id)));
+            .child(command("music.command.tempo", format!(r#"python -m studio music "$ROOT" score.zip --score '{}' --midi {stem}-edit.mid"#, cue.id)));
         if doc.local_bank.is_none()
             && let Ok(id) = doc.sample_id()
         {

@@ -31,7 +31,7 @@ warning = 0xF08C4B
 error = 0xE05A5A
 
 [textures]
-panel = { sprite = "assets/ui/panel_9slice.png", border = 12 }
-card = { sprite = "assets/ui/dialog_frame_9slice.png", border = 16 }
-button = { sprite = "assets/ui/gauge_bar_9slice.png", border = 6 }
+panel = { sprite = "assets/ui/panel_9slice.png", border = 48 }
+card = { sprite = "assets/ui/dialog_frame_9slice.png", border = 64 }
+button = { sprite = "assets/ui/gauge_bar_9slice.png", border = 24 }
 banner = "assets/ui/safe_vignette.png"

@@ -47,7 +47,7 @@ def _bindings(path, _stamp):
 
 @lru_cache(maxsize=3)
 def _catalog(root, edition, _stamp):
-    # A rebuilt catalog may change the expected textures for an unchanged PK4.
+    # A rebuilt catalog may change the expected textures for an unchanged pack.
     return mix.catalog(root, edition), set()
 
 
@@ -215,7 +215,7 @@ def write_parts(archive, folder, stem, draws, stamp=None):
     for number, (assets, sources) in enumerate(batches(draws), 1):
         code = stamp or _content_id(assets)
         mod = f"subset-{stem}-{code}-{number:03}"
-        file = folder / (mod + ".pk4")
+        file = folder / (mod + ".zip")
         assets["mod.toml"] = (
             f'api_version = 1\nid = "{mod}"\nname = "Studio {stem} {number}"\ntextures = true\n'.encode()
         )
@@ -247,7 +247,7 @@ def bundle(archive, folder, identifier, portable, draws):
 Selection {identifier}
 {len(keys)} draw keys across {len(mounts)} texture packs
 
-Extract this ZIP. Enable the contained PK4s after your base textures. For a
+Extract this ZIP. Enable the contained pack ZIPs after your base textures. For a
 standalone launch from this folder, replace game.cue with your local disc.
 
 bof3-enhanced --mods-dir mods --internal-res 4 --set video.texture_scale=4x --set video.texture_policy=all {" ".join(mounts)} "game.cue"

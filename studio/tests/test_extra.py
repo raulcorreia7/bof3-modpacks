@@ -37,7 +37,7 @@ class FieldExtras(unittest.TestCase):
         with Image.open(original) as image:
             self.assertEqual((image.mode, image.size), ("RGBA", (8, 8)))
         for edition, pack in (("faithful", faithful), ("revamp", revamp)):
-            self.assertEqual(pack.name, f"{edition}-fieldextras-01.pk4")
+            self.assertEqual(pack.name, f"{edition}-fieldextras-01.zip")
             ids = launch.select(pack.parent, "4x", ["fieldextras"], edition)
             self.assertCountEqual(ids, [f"{edition}-4x", pack.stem])
             preview = pack.parent.parent / "upscaled" / pack.stem / f"{key}.png"

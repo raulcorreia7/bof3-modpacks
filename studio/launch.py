@@ -10,6 +10,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from zipfile import BadZipFile
 
+from pack_writer import is_pack_file, iter_packs, resolve_pack
+
 from . import paths
 from .build import PROFILES
 from .media import launch_media
@@ -68,7 +70,7 @@ def data_pack(root, source, directory):
     edits = json.loads(source.read_bytes(), object_pairs_hook=game_data.unique)
     packed = game_data.cook(root, edits)
     directory.mkdir()
-    path = directory / (edits["id"] + ".pk4")
+    path = directory / (edits["id"] + ".zip")
     path.write_bytes(packed)
     return path
 
@@ -99,7 +101,7 @@ def overlay(packs, ids, replacements, addons):
 
     with workspace(packs) as work:
         for name in ids:
-            file = name + ".pk4"
+            file = resolve_pack(packs, name).name
             mix.link(overrides.get(file, packs / file), work / file)
         stage_addons(work, ids, addons)
         yield work
@@ -188,12 +190,12 @@ def artwork(args, addons):
             overrides = work / "edits"
             overrides.mkdir()
             for path in args.override:
-                if path.suffix != ".pk4" or (overrides / path.name).exists():
+                if not is_pack_file(path) or (overrides / path.name).exists():
                     raise ValueError(f"Expected a unique archive override: {path.name}")
                 mix.link(path, overrides / path.name)
         directory = work / "mods"
         mix.overlay(root, recipe, directory, overrides)
-        ids = sorted(p.stem for p in directory.glob("*.pk4"))
+        ids = sorted(p.stem for p in iter_packs(directory))
         stage_addons(directory, ids, addons)
         yield directory, [*ids, *(path.stem for path in addons)]
 
@@ -258,7 +260,7 @@ def run(args):
             return
         addons = []
         for name in dict.fromkeys(args.addon):
-            path = args.addons_dir / (name + ".pk4")
+            path = resolve_pack(args.addons_dir, name)
             if name == ITEMS and args.item_edits:
                 from .artwork.items import build
 

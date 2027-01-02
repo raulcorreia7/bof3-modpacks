@@ -56,7 +56,12 @@ fn find_edits(dir: &Path, out: &mut BTreeSet<PathBuf>) -> io::Result<()> {
         let path = entry.path();
         if kind.is_dir() {
             find_edits(&path, out)?;
-        } else if kind.is_file() && path.extension().is_some_and(|ext| ext == "pk4") {
+        } else if kind.is_file()
+            && path
+                .extension()
+                .and_then(|ext| ext.to_str())
+                .is_some_and(|ext| matches!(ext, "zip" | "pk4"))
+        {
             out.insert(path);
         }
     }
@@ -118,8 +123,13 @@ impl Play {
             if project
                 .root
                 .join("addons")
-                .join(format!("{}.pk4", addon.id))
+                .join(format!("{}.zip", addon.id))
                 .is_file()
+                || project
+                    .root
+                    .join("addons")
+                    .join(format!("{}.pk4", addon.id))
+                    .is_file()
             {
                 addons.push(addon);
             }
@@ -134,9 +144,12 @@ impl Play {
         if edition == "revamp"
             && self.groups.contains_key("portraits")
             && self.installed.contains(&"rework")
-            && pack_dir(&self.root, "rework")
-                .join("rework-portraits-01.pk4")
+            && (pack_dir(&self.root, "rework")
+                .join("rework-portraits-01.zip")
                 .is_file()
+                || pack_dir(&self.root, "rework")
+                    .join("rework-portraits-01.pk4")
+                    .is_file())
         {
             self.mix.insert("portraits".into(), "rework");
             self.refresh_preview();
@@ -229,7 +242,7 @@ impl Play {
 
     pub fn set_override(&mut self, path: PathBuf) {
         let Some(name) = path.file_name().and_then(|s| s.to_str()) else {
-            self.status = "Choose a named PK4 archive".into();
+            self.status = "Choose a named ZIP or PK4 archive".into();
             return;
         };
         let edition = name.split('-').next().unwrap_or_default();
@@ -461,9 +474,9 @@ impl Play {
         let mut list = scroll("edits")
             .child(
                 toolbar()
-                    .child(button("play.edit.add", "Choose PK4", false, |s| {
+                    .child(button("play.edit.add", "Choose ZIP", false, |s| {
                         if let Some(path) = rfd::FileDialog::new()
-                            .add_filter("Edited archive", &["pk4"])
+                            .add_filter("Edited archive", &["zip", "pk4"])
                             .pick_file()
                         {
                             s.play.set_override(path)

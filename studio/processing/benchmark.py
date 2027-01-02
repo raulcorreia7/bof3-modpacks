@@ -14,6 +14,8 @@ from zipfile import ZipFile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from pack_writer import resolve_pack
+
 from ..paths import STUDIO_DIR, studio_root
 from ..styles import EDITION_INFO, installed
 from .networks import DEFAULT_MODELS, MODELS
@@ -86,7 +88,7 @@ class Sample:
             with Image.open(folder / self.name) as im:
                 return im.convert("RGBA")
         pack, key = self.name.split("/")
-        path = root / "editions" / edition / "packs" / f"{edition}-{pack}.pk4"
+        path = resolve_pack(root / "editions" / edition / "packs", f"{edition}-{pack}")
         with ZipFile(path) as archive:
             return self.decode(archive, key)
 
@@ -392,7 +394,7 @@ def actor_pack(job):
         inputs.append(Sample(pack + "/" + path.name, source, False))
     rows = {}
     for edition in editions:
-        path = root / "editions" / edition / "packs" / f"{edition}-{pack}.pk4"
+        path = resolve_pack(root / "editions" / edition / "packs", f"{edition}-{pack}")
         digest = hashlib.sha256()
         values = []
         with ZipFile(path) as archive:

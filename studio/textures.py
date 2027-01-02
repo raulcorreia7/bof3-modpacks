@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image
 
 from faithful import catalog
-from pack_writer import write_pack
+from pack_writer import iter_packs, write_pack
 
 from .sources import dimensions, load_sources
 from .styles import EDITIONS, edition_root
@@ -26,7 +26,7 @@ LAYERS = ("render", "brightmaps", "coverage")
 
 
 def pack_files(packs):
-    files = sorted(packs.glob("*.pk4"))
+    files = iter_packs(packs)
     prefixes = {p.stem.split("-")[0] for p in files}
     if len(prefixes) != 1 or not prefixes.issubset(EDITIONS):
         raise ValueError("Choose one edition folder")
@@ -205,7 +205,7 @@ def build_edit(root, edition, key, data, layer="render"):
         "packs"
     ]
     owner = next((r["file"] for r in records if key in r["textures"]), None)
-    if not owner or not re.fullmatch(edition + r"-[a-z0-9-]+\.pk4", owner):
+    if not owner or not re.fullmatch(edition + r"-[a-z0-9-]+\.(?:zip|pk4)", owner):
         raise ValueError("Unknown render key")
     with tempfile.TemporaryDirectory() as work:
         base = Path(work) / "base"

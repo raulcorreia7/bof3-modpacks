@@ -9,6 +9,7 @@ from zipfile import ZipFile
 from PIL import Image
 
 from faithful import catalog
+from pack_writer import is_pack_file, iter_packs
 
 from ..preview import preview_alpha
 from ..styles import EDITIONS, edition_root
@@ -59,7 +60,7 @@ def install(root, editions, edits):
             for row in index["packs"]:
                 updates.append(packs / row["file"])
                 updates.extend(stage_assets(root, target, row, edits))
-            for source in (active / "packs").glob("*.pk4"):
+            for source in iter_packs(active / "packs"):
                 if not (packs / source.name).exists():
                     (packs / source.name).hardlink_to(source)
             catalog(packs, edition)
@@ -70,7 +71,7 @@ def install(root, editions, edits):
                 raise ValueError(f"Refusing a linked destination {output}")
             output.parent.mkdir(exist_ok=True)
         publish(root, stage, outputs, [])
-    return [p for p in outputs if p.suffix == ".pk4"]
+    return [p for p in outputs if is_pack_file(p)]
 
 
 def main():

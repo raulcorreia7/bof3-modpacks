@@ -12,7 +12,7 @@ fn action(key: &str, label: &str, enabled: bool, f: impl Fn(&mut Studio) + 'stat
             .child(txt(label, 13., MUTED))
     }
 }
-const IMPORTS: &[&str] = &["emi", "pk4", "glb", "json"];
+const IMPORTS: &[&str] = &["emi", "zip", "pk4", "glb", "json"];
 const LAYERS: [(&str, u32); 8] = [
     ("Terrain", ACCENT),
     ("Heights", 0xf0b661),
@@ -93,12 +93,12 @@ impl Field {
             |_| {
                 [
                     ("source", "Open source file"),
-                    ("import", "Import EMI, PK4, GLB or timing JSON"),
+                    ("import", "Import EMI, ZIP, PK4, GLB or timing JSON"),
                     #[cfg(not(target_arch = "wasm32"))]
                     ("route", "Test 1× · Recorded route"),
                     #[cfg(not(target_arch = "wasm32"))]
                     ("cell", "Test 1× · At selected cell"),
-                    ("pack", "Export Enhanced PK4"),
+                    ("pack", "Export Enhanced ZIP"),
                     ("emi", "Export archive copy"),
                     ("png", "Export map PNG"),
                     ("glb", "Export field GLB"),
@@ -174,7 +174,7 @@ impl Field {
                     .grow(1.),
                 )
                 .child(
-                    primary("field.pk4", "Export PK4", |s| s.field.export(Output::Pack)).grow(1.),
+                    primary("field.pk4", "Export ZIP", |s| s.field.export(Output::Pack)).grow(1.),
                 ),
         )
     }
@@ -265,9 +265,9 @@ impl Field {
             .child(primary(
                 "field.pk4",
                 if compact {
-                    "Export PK4"
+                    "Export ZIP"
                 } else {
-                    "Enhanced PK4"
+                    "Enhanced ZIP"
                 },
                 |s| s.field.export(Output::Pack),
             ))
@@ -421,7 +421,7 @@ impl Field {
                 ),
                 (
                     "Export and reopen",
-                    "Export PK4 for Enhanced or an EMI copy of the complete archive. Switch to the matching area before importing either file. GLB carries terrain heights and actor positions. PNG includes the visible overlays.",
+                    "Export ZIP for Enhanced or an EMI copy of the complete archive. Switch to the matching area before importing either file. GLB carries terrain heights and actor positions. PNG includes the visible overlays.",
                 ),
             ] {
                 body = body.child(

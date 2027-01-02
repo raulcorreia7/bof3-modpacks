@@ -94,7 +94,7 @@ def _sources(root, edition, table, jobs):
         path = edition_root(root, edition) / "packs" / name
         row = table[keys[0]][1]
         if (
-            not re.fullmatch(r"[a-z0-9-]+\.pk4", name)
+            not re.fullmatch(r"[a-z0-9-]+\.(?:zip|pk4)", name)
             or path.resolve() != path.absolute()
             or path.stat().st_size != row["bytes"]
             or mix.digest(path) != row["sha256"]
@@ -150,7 +150,9 @@ def runtime(root, edition, files, target, *, exact=False):
                 add_file(
                     bundle,
                     path,
-                    "mods/" + path.name if path.suffix == ".pk4" else path.name,
+                    "mods/" + path.name
+                    if path.suffix.lower() in (".zip", ".pk4")
+                    else path.name,
                 )
             manifest(bundle, metadata)
     return target

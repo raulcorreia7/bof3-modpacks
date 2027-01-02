@@ -235,7 +235,7 @@ def pack_folder(dest, edition, label, rows):
             entries[f"media/render/{key}.png"] = payload
     if len(entries) > 1024 or sum(map(len, entries.values())) > MAX_PACK_BYTES:
         raise ValueError(f"Oversize pack {stem}")
-    path = dest / "packs" / (stem + ".pk4")
+    path = dest / "packs" / (stem + ".zip")
     temp = path.with_suffix(".tmp")
     write_pack(temp, entries)
     temp.replace(path)
@@ -314,7 +314,11 @@ def verify(root, stage, editions):
         current = edition_root(root, edition) / "packs"
         if extend.index_packs(current).keys() != existing:
             raise ValueError(f"{edition} keys differ from original index")
-        if len(list(current.glob("*.pk4"))) + len(plan["packs"]) > 256:
+        if (
+            len([p for p in current.iterdir() if p.suffix.lower() in (".zip", ".pk4")])
+            + len(plan["packs"])
+            > 256
+        ):
             raise ValueError(f"{edition} would exceed 256 archives")
         verify_textures(stage, edition, originals=originals)
     return sources

@@ -11,6 +11,7 @@ from pathlib import Path
 from PIL import Image
 
 from faithful import catalog, collect, pack_group
+from pack_writer import iter_packs
 from texture_pack import padded_rgb
 
 from .preview import render
@@ -53,10 +54,10 @@ def publish(root, stage, editions, sources):
     for edition in editions:
         dest = edition_root(stage, edition)
         packs = dest / "packs"
-        additions.extend(packs.glob("*.pk4"))
+        additions.extend(iter_packs(packs))
         additions.extend((dest / "upscaled").iterdir())
         # Include existing packs only when calculating the combined catalogs.
-        for previous in (edition_root(root, edition) / "packs").glob("*.pk4"):
+        for previous in iter_packs(edition_root(root, edition) / "packs"):
             (packs / previous.name).hardlink_to(previous)
         catalog(packs, edition)
         indexes.extend([packs / "catalog.json", packs / "SHA256SUMS.txt"])
@@ -104,7 +105,7 @@ def extend(root, folder, group, comfy=DEFAULT_COMFY, models=DEFAULT_MODELS):
     if not new:
         print("No unseen keys")
         return
-    if any(base.glob(f"faithful-{group}-*.pk4")):
+    if iter_packs(base, f"faithful-{group}-"):
         raise ValueError("Choose an unused group name")
     editions = [e for e in EDITIONS if (edition_root(root, e) / "packs").is_dir()]
     for edition in editions[1:]:

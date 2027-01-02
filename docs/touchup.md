@@ -1,6 +1,6 @@
 # Finish a texture in an external editor
 
-Use **Touchup** for one menu label, a few sprite cells or a mix of existing render keys. It reads a local Studio edition, copies editable 4× PNGs into a new folder and builds one independent Enhanced PK4. It leaves the game, installed packs and source assets untouched.
+Use **Touchup** for one menu label, a few sprite cells or a mix of existing render keys. It reads a local Studio edition, copies editable 4× PNGs into a new folder and builds one independent Enhanced ZIP pack. It leaves the game, installed packs and source assets untouched.
 
 ## Edit, package and play
 
@@ -16,7 +16,7 @@ python3 -m studio touchup export polish \
 Open a top-level PNG in Aseprite, Krita, GIMP or another RGBA editor. Keep the filename, canvas size and alignment. Paint a highlight, save the flattened PNG and keep layered sources beside it. Leave `reference/` and `touchup.json` unchanged. The folder can move to another machine. Packaging uses only this folder.
 
 ```sh
-python3 -m studio touchup pack polish trial/menu-polish.pk4
+python3 -m studio touchup pack polish trial/menu-polish.zip
 ```
 
 Only changed keys enter the pack. To include every selection as a baseline, add `--all` and choose a different output filename. The filename becomes the mod ID. Use lowercase letters, digits and single hyphens. Studio refuses existing outputs and verifies the archive before handing it back.
@@ -24,7 +24,7 @@ Only changed keys enter the pack. To include every selection as a baseline, add 
 For a clean test, use just the new pack and a 4× display profile. Set `ENHANCED` to the executable and `DISC` to your own disc image. Use an empty trial directory for each comparison. The following copy adds the display profile to the trial folder.
 
 ```sh
-cp "$ROOT/editions/revamp/packs/revamp-4x.pk4" trial/
+cp "$ROOT/editions/revamp/packs/revamp-4x.zip" trial/
 "$ENHANCED" --mods-dir trial --mod revamp-4x --mod menu-polish --internal-res 4 "$DISC"
 ```
 
@@ -51,7 +51,7 @@ In a paired Enhanced replay at frame 61,000 of `yraall-party-shop-battle`, Attac
 ```sh
 python3 -m studio icon_fidelity "$ROOT" artwork --compare
 python3 -m studio touchup export symbols --icons artwork
-python3 -m studio touchup pack symbols trial/interface-art.pk4 --all
+python3 -m studio touchup pack symbols trial/interface-art.zip --all
 ```
 
 The first command reconstructs 83 render keys from the USA disc data in Studio. The empty `--compare` skips installed comparisons. Omit it to add installed Revamp and Rework to the contact sheets. The second command selects all generated masters. Supply keys after `symbols` to narrow the selection. Keys outside the artwork folder come from the installed edition. The third command packages the selection as drawn. Omit `--all` after editing to package only your changes.

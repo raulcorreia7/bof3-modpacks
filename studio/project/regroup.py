@@ -10,7 +10,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from faithful import catalog
-from pack_writer import write_pack
+from pack_writer import iter_packs, resolve_pack, write_pack
 
 from ..styles import EDITION_INFO, EDITIONS, edition_root
 from ..textures import index_packs
@@ -51,8 +51,8 @@ def prepare(root, stage, edition, group, part, owners, records, updates, moves):
     if index.keys() != records.keys():
         raise ValueError(f"Unexpected texture count in {edition}")
     label = f"{edition}-{group}-{part:02d}"
-    if (packs / f"{label}.pk4").exists() or (
-        part == 1 and any(packs.glob(f"{edition}-{group}-*.pk4"))
+    if resolve_pack(packs, label).exists() or (
+        part == 1 and iter_packs(packs, f"{edition}-{group}-")
     ):
         raise FileExistsError(label)
     name = f"{EDITION_INFO[edition]['label']} {group.title()} {part:02d}"
@@ -60,11 +60,11 @@ def prepare(root, stage, edition, group, part, owners, records, updates, moves):
     entries = {"mod.toml": manifest.encode()}
     staged = stage / packs.relative_to(root)
     staged.mkdir(parents=True)
-    for path in packs.glob("*.pk4"):
+    for path in iter_packs(packs):
         if path.stem not in owners:
             (staged / path.name).hardlink_to(path)
     for owner, keys in owners.items():
-        path = packs / f"{owner}.pk4"
+        path = resolve_pack(packs, owner)
         if any(index.get(key) != path for key in keys):
             raise ValueError(f"Incorrect ownership in {path}")
         split_pack(path, keys, staged / path.name, entries)
@@ -79,13 +79,13 @@ def prepare(root, stage, edition, group, part, owners, records, updates, moves):
                 )
     if len(entries) > 901 or sum(map(len, entries.values())) > 8 * 1024**2:
         raise ValueError("Selection exceeds one small pack")
-    write_pack(staged / f"{label}.pk4", entries)
+    write_pack(staged / f"{label}.zip", entries)
     if index_packs(staged).keys() != index.keys():
         raise ValueError(f"Key mismatch in {edition}")
     catalog(staged, edition)
     updates.extend(
         packs / filename
-        for filename in (f"{label}.pk4", "SHA256SUMS.txt", "catalog.json")
+        for filename in (f"{label}.zip", "SHA256SUMS.txt", "catalog.json")
     )
 
 

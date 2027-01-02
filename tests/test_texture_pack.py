@@ -81,7 +81,7 @@ class TexturePackTest(unittest.TestCase):
             self.assertEqual(main(["prepare", str(captures), str(inputs)]), 0)
             self.assertIn(name, (inputs / "selection.json").read_text(encoding="utf-8"))
             write_rgb_png(upscaled / f"{name}.png", 8, 8, bytes([10, 20, 30]) * 64)
-            output = root / "out" / "mod.pk4"
+            output = root / "out" / "mod.zip"
             args = [
                 "build",
                 str(captures),
@@ -142,9 +142,9 @@ class TexturePackTest(unittest.TestCase):
             capture(captures, name, 2, 2, bytes(16), "{}")
             write_rgb_png(upscaled / f"{name}.png", 2, 2, bytes(12))
             self.assertEqual(
-                main(["build", str(captures), str(upscaled), str(root / "mod.pk4")]), 2
+                main(["build", str(captures), str(upscaled), str(root / "mod.zip")]), 2
             )
-            self.assertFalse((root / "mod.pk4").exists())
+            self.assertFalse((root / "mod.zip").exists())
 
 
 if __name__ == "__main__":

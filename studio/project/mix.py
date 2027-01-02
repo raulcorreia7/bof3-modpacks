@@ -12,7 +12,7 @@ from collections import defaultdict
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile, ZipInfo
 
-from pack_writer import write_pack
+from pack_writer import iter_packs, resolve_pack, write_pack
 from texture_pack import MAX_PACK_BYTES
 
 from ..build import PROFILES
@@ -71,7 +71,7 @@ def catalog(root, edition):
     for row in data["packs"]:
         name = row.get("file") if isinstance(row, dict) else None
         if not isinstance(name, str) or not re.fullmatch(
-            rf"{edition}-[a-z0-9]+(?:-[a-z0-9]+)*\.pk4", name
+            rf"{edition}-[a-z0-9]+(?:-[a-z0-9]+)*\.(?:zip|pk4)", name
         ):
             raise ValueError(f"Invalid archive in {edition} catalog")
         part = name[len(edition) + 1 : -4]
@@ -148,7 +148,12 @@ def _authored(path, row):
 
 def items_archive(path: Path) -> Path:
     _file(path)
-    if path.name not in (f"{ITEMS}.pk4", f"{FAITHFUL_ITEMS}.pk4"):
+    if path.name not in (
+        f"{ITEMS}.zip",
+        f"{FAITHFUL_ITEMS}.zip",
+        f"{ITEMS}.pk4",
+        f"{FAITHFUL_ITEMS}.pk4",
+    ):
         raise ValueError("Expected a published item pack")
     # The optional art pack has no edition catalog. Accept only the published
     # manifest and item cells, never a script or a second profile.
@@ -220,7 +225,7 @@ def overlay(
     if overrides is not None:
         if not overrides.is_dir() or overrides.is_symlink():
             raise ValueError("Expected an override directory")
-        replacements = {p.name: p for p in overrides.glob("*.pk4")}
+        replacements = {p.name: p for p in iter_packs(overrides)}
         extra = replacements.keys() - {rows[p]["file"] for p in parts}
         if extra:
             raise ValueError(
@@ -259,7 +264,7 @@ def overlay(
             target = catalogs[edition][part]
             _combine(stage / target["file"], target, sources)
         for addon in recipe.get("addons", []):
-            items = items_archive(root / "addons" / f"{addon}.pk4")
+            items = items_archive(resolve_pack(root / "addons", addon))
             link(items, stage / items.name)
         if directory.exists():
             for path in stage.iterdir():

@@ -121,4 +121,4 @@ class Tracks:
         raw = b"".join(struct.pack("<Qbb", k, *v) for k, v in sorted(points.items()))
         target = BytesIO()
         write_pack(target, {PATH: raw})
-        return {"motion/offsets.pk4": target.getvalue()}
+        return {"motion/offsets.zip": target.getvalue()}

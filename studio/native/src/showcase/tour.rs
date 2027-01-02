@@ -245,7 +245,7 @@ pub(super) const TOUR: &[Stop] = &[
         reference: "Young Ryu · menu portrait",
         focus: None,
         detail: "Check where Ryu’s hair meets his eyebrow. Rework interprets fine curves while keeping the original crop and expression.",
-        task: "Make a small color adjustment in Textures. Export the PNG to keep editing, or build a PK4. Projects keeps revisions together.",
+        task: "Make a small color adjustment in Textures. Export the PNG to keep editing, or build a ZIP. Projects keeps revisions together.",
         links: &[
             ("Edit this portrait", Texture(PORTRAIT, "rework")),
             ("Menu and shop portraits", Set("portrait:0")),

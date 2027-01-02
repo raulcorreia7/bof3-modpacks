@@ -13,7 +13,7 @@
 [Wiki](https://github.com/raulcorreia7/bof3-wiki) ·
 [Status](https://github.com/raulcorreia7/bof3-status)
 
-Source and build tree for the optional `.pk4` packs of *Breath of Fire III* Enhanced: 13 menu
+Source and build tree for the optional `.zip` packs (with legacy `.pk4` compatibility) of *Breath of Fire III* Enhanced: 13 menu
 languages, brightmaps and the widescreen HUD. It also holds the tools for making your own texture,
 movie and mod packs. Classic does not load packs.
 
@@ -37,7 +37,7 @@ one-click download, SHA-256 verification, and install.
 
 ### 1-command CLI or drag-and-drop install
 
-Copy `.pk4` or `.zip` archives straight into your Enhanced `mods/` folder without unzipping them:
+Copy `.zip` (or legacy `.pk4`) archives straight into your Enhanced `mods/` folder without unzipping them:
 
 | Platform | Default `mods/` folder |
 | --- | --- |
@@ -57,15 +57,15 @@ else
   VERIFY="sha256sum -c -"
 fi
 mkdir -p "$MODS" && cd "$MODS" && \
-  for f in brightmaps.pk4 widescreen-hud.pk4; do \
+  for f in brightmaps.zip widescreen-hud.zip; do \
     curl -fsSLO "https://github.com/raulcorreia7/bof3-mods/releases/latest/download/$f"; \
   done && \
   curl -fsSL "https://github.com/raulcorreia7/bof3-mods/releases/latest/download/SHA256SUMS.txt" | \
-    grep -E " (brightmaps|widescreen-hud)\.pk4$" | $VERIFY
+    grep -E " (brightmaps|widescreen-hud)\.zip$" | $VERIFY
 ```
 
 Enable installed packs under **System → Mods**. Enhanced already bundles
-`languages/languages.pk4`; download it again only for a newer build and place it in `languages/`
+`languages/languages.zip`; download it again only for a newer build and place it in `languages/`
 beside `bof3-enhanced`, then pick a language under **System → Language & Packs → Language**.
 
 To update or remove a pack, disable it in **System → Mods**, close Enhanced, replace or delete
@@ -79,10 +79,10 @@ comparisons are in the [BOF3 Previews gallery](https://raulcorreia7.github.io/bo
 
 | Pack | Archive | Category & tags | Benefit | Default | Preview | Discuss |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Menu & Game Languages](locales/README.md) | `languages.pk4` | `language` · `localization`, `fonts`, `text` | 13 menu and game-data languages (1,218 UI strings, 758 game entries each) with regional bitmap fonts | Bundled | [Modern Font & UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=modern-font) | [#21](https://github.com/raulcorreia7/bof3-mods/discussions/21) |
-| [Brightmaps & Lighting Rules](packs/brightmaps/README.md) | `brightmaps.pk4` | `brightmaps` · `lighting`, `emissive`, `materials` | 13 declarative rule files and lighting mappings for crystals, flames, spells, and consoles (UI safe) | Enabled | [Radiance Bleed Fix](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=radiance-bleed) | [#18](https://github.com/raulcorreia7/bof3-mods/discussions/18) |
-| [Widescreen UI & HUD](packs/widescreen-hud/README.md) | `widescreen-hud.pk4` | `ui` · `ui`, `hud`, `layout` | Hor+ HUD layouts from `4:3` to `32:9`, safe zones, and azure-brass 9-slice UI skins | Enabled | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) | [#29](https://github.com/raulcorreia7/bof3-mods/discussions/29) |
-| [Opening Movie 60fps](docs/opening-movie.md) | `opening-60fps.pk4` | `movie` · `movie`, `video`, `optional` | Packages your own 720p, 1080p, or 1440p MPEG-1 opening stream (no video stored here; restart required) | Optional | [Gallery](https://raulcorreia7.github.io/bof3-previews/) | [#24](https://github.com/raulcorreia7/bof3-mods/discussions/24) |
+| [Menu & Game Languages](locales/README.md) | `languages.zip` | `language` · `localization`, `fonts`, `text` | 13 menu and game-data languages (1,218 UI strings, 758 game entries each) with regional bitmap fonts | Bundled | [Modern Font & UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=modern-font) | [#21](https://github.com/raulcorreia7/bof3-mods/discussions/21) |
+| [Brightmaps & Lighting Rules](packs/brightmaps/README.md) | `brightmaps.zip` | `brightmaps` · `lighting`, `emissive`, `materials` | 13 declarative rule files and lighting mappings for crystals, flames, spells, and consoles (UI safe) | Enabled | [Radiance Bleed Fix](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=radiance-bleed) | [#18](https://github.com/raulcorreia7/bof3-mods/discussions/18) |
+| [Widescreen UI & HUD](packs/widescreen-hud/README.md) | `widescreen-hud.zip` | `ui` · `ui`, `hud`, `layout` | Hor+ HUD layouts from `4:3` to `32:9`, safe zones, and azure-brass 9-slice UI skins | Enabled | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) | [#29](https://github.com/raulcorreia7/bof3-mods/discussions/29) |
+| [Opening Movie 60fps](docs/opening-movie.md) | `opening-60fps.zip` | `movie` · `movie`, `video`, `optional` | Packages your own 720p, 1080p, or 1440p MPEG-1 opening stream (no video stored here; restart required) | Optional | [Gallery](https://raulcorreia7.github.io/bof3-previews/) | [#24](https://github.com/raulcorreia7/bof3-mods/discussions/24) |
 | [Hello Toast](examples/README.md) | `hello-toast` | `example` · `script`, `luau` | Starter Luau script mod that shows a toast notification when battle starts | Template | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) | - |
 | [Clean Profile](examples/README.md) | `clean-profile` | `example` · `profile`, `display` | Starter `schema_version = 1` display profile setting 2x resolution and sharp bilinear scaling | Template | [Mods Manager UI](https://raulcorreia7.github.io/bof3-previews/?view=tracks&track=mods-ui) | - |
 
@@ -95,7 +95,7 @@ The four active packs own orthogonal axes (lighting, language, movie, UI), decla
 | --- | --- |
 | [Pack guide](docs/mods.md) | Every official pack with its archive, preview, GitHub Discussion, reproduction steps, and contribution notes |
 | [Faithful base 4×](docs/faithful.md) | 122 selectable USA texture packs, an optional 4× preset, capture and terrain tools, and editable map exports |
-| Texture pack builder (`texture_pack.py`) | Turns `--dump-textures` captures and upscaled PNGs into selectable texture `.pk4` or `.zip` packs |
+| Texture pack builder (`texture_pack.py`) | Turns `--dump-textures` captures and upscaled PNGs into selectable texture `.zip` (or legacy `.pk4`) packs |
 | [Artist workflow](docs/artist-workflow.md) | Zero-code guide: Studio, ComfyUI or chaiNNer, `tools/modernize_assets.py` for PBR companions, `--dev-mode` previews, and sharing packs |
 | [Catalog tooling](docs/hosting-a-catalog.md) | `catalog.py` packs mods, writes `schema = 1` `catalog.toml` files, and validates HTTPS, SFTP, `file://`, loopback, and relative catalogs |
 | [Example mods](examples/README.md) | Minimal templates (`hello-toast`, `clean-profile`), kept separate from official `packs/` |
@@ -111,8 +111,8 @@ that to the exact keys behind a character, map or spell.
 
 ## Build
 
-From a fresh clone, Python 3.11 or newer with only the standard library builds `languages.pk4`,
-`brightmaps.pk4` and `widescreen-hud.pk4` and runs the checks:
+From a fresh clone, Python 3.11 or newer with only the standard library builds `languages.zip`,
+`brightmaps.zip` and `widescreen-hud.zip` and runs the checks:
 
 ```sh
 git clone https://github.com/raulcorreia7/bof3-modpacks.git
@@ -143,7 +143,7 @@ video.texture_policy=all` (those `video.*` names are Enhanced's CLI setting IDs)
 ```sh
 python3 texture_pack.py prepare CAPTURES INPUTS
 # Upscale inputs to 4x PNGs (e.g. ComfyUI ImageScaleBy, upscale_method=bicubic, scale_by=4.0).
-python3 texture_pack.py build CAPTURES UPSCALED out/ui-fonts-upscale.pk4 \
+python3 texture_pack.py build CAPTURES UPSCALED out/ui-fonts-upscale.zip \
   --selection INPUTS/selection.json
 ```
 

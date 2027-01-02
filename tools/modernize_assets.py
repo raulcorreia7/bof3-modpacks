@@ -1100,7 +1100,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--name", default="Modern PBR Pack", help="Display name")
     parser.add_argument("--version", default="1.0.0", help="Pack version")
     parser.add_argument(
-        "--pk4", "--pack", type=Path, help="Optional ZIP or PK4 archive"
+        "--pack",
+        "--pk4",
+        dest="pk4",
+        type=Path,
+        help="Optional ZIP (or legacy PK4) archive",
     )
     parser.add_argument(
         "--asset-class", choices=SURFACES, help="Override folder-based classification"

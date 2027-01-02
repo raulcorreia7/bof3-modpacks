@@ -59,7 +59,7 @@ fn stems(dir: &Path) -> BTreeSet<String> {
     storage::files(dir)
         .into_iter()
         .filter_map(|p| {
-            if p.extension()? != "pk4" {
+            if !matches!(p.extension()?.to_str(), Some("zip" | "pk4")) {
                 return None;
             }
             let stem = p.file_stem()?.to_str()?;
@@ -95,11 +95,26 @@ impl Installed {
         Self {
             xa,
             banks,
-            aggregate: storage::is_file(packs.join("banks/banks.pk4")),
+            aggregate: storage::is_file(packs.join("banks/banks.zip"))
+                || storage::is_file(packs.join("banks/banks.pk4")),
             movies: stems(&root.join("movies")),
             scores: local_edits(root, "edits/music"),
             archives: local_edits(root, "edits/archives"),
         }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn resolve_pack(dir: &Path, stem: &str) -> std::path::PathBuf {
+    let primary = dir.join(format!("{stem}.zip"));
+    if storage::is_file(&primary) {
+        return primary;
+    }
+    let legacy = dir.join(format!("{stem}.pk4"));
+    if storage::is_file(&legacy) {
+        legacy
+    } else {
+        primary
     }
 }
 
@@ -236,8 +251,7 @@ impl Settings {
             ("--asset-file", "edits/archives", &self.archives),
         ] {
             for key in keys {
-                cmd.arg(flag)
-                    .arg(root.join(folder).join(format!("{key}.pk4")));
+                cmd.arg(flag).arg(resolve_pack(&root.join(folder), key));
             }
         }
         Ok(())
@@ -348,7 +362,7 @@ impl Play {
         #[cfg(not(target_arch = "wasm32"))]
         {
             content = content.child(txt("Archive edits",14.,TEXT))
-                .child(txt("Save Field or Game Files PK4s under edits/archives, then refresh. Select packs that change different entries.",13.,MUTED).wrap());
+                .child(txt("Save Field or Game Files ZIPs under edits/archives, then refresh. Select packs that change different entries.",13.,MUTED).wrap());
             if !library.archives.is_empty() || !m.archives.is_empty() {
                 content = content.child(picker(
                     self,
@@ -411,7 +425,7 @@ impl Play {
         {
             content=content
             .child(txt("Score edits",14.,TEXT).key("play.media.score.title"))
-            .child(txt("Place edited sequence PK4s under edits/music, then refresh. Save setup keeps archive and score selections on this computer. Export mix omits them.",13.,MUTED).key("play.media.score.about").wrap());
+            .child(txt("Place edited sequence ZIPs under edits/music, then refresh. Save setup keeps archive and score selections on this computer. Export mix omits them.",13.,MUTED).key("play.media.score.about").wrap());
             if !library.scores.is_empty() || !m.scores.is_empty() {
                 content = content.child(picker(
                     self,

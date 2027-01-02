@@ -69,7 +69,7 @@ def replay(
     if field:
         values = ",".join(f"{{{a},{x},{y}}}" for a, x, y in field["steps"])
         write_pack(
-            mod_dir / "fieldscan.pk4",
+            mod_dir / "fieldscan.zip",
             {
                 "mod.toml": MANIFEST,
                 "scripts/control.luau": (CONTROL % ("{" + values + "}")).encode(),
@@ -77,8 +77,13 @@ def replay(
         )
         options = ["--mod", "fieldscan"]
     for path in mods:
-        if path.suffix != ".pk4" or (mod_dir / path.name).exists():
-            raise ValueError(f"Expected a distinct PK4 for replay, got {path.name}")
+        if (
+            path.suffix.lower() not in (".zip", ".pk4")
+            or (mod_dir / path.name).exists()
+        ):
+            raise ValueError(
+                f"Expected a distinct pack archive for replay, got {path.name}"
+            )
         shutil.copyfile(path, mod_dir / path.name)
         options.extend(("--mod", path.stem))
     source = work / "input.txt"

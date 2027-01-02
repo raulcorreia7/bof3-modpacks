@@ -1,6 +1,6 @@
 # Artist workflow
 
-This guide walks artists from raw *Breath of Fire III* disc textures to a shareable `.pk4` pack with
+This guide walks artists from raw *Breath of Fire III* disc textures to a shareable `.zip` pack with
 companion PBR maps and area atmosphere presets. No programming is required.
 
 Never commit or redistribute retail disc data, extracted textures, or 60fps opening videos. Share
@@ -80,8 +80,8 @@ against the declarative `schema = 1` rules in [`packs/brightmaps/`](../packs/bri
 
 ```sh
 make brightmaps INPUT=my-textures OUT=build/brightmaps
-python3 tools/generate_brightmaps.py my-textures build/brightmaps --suffix _e --preview --pack mods/my-brightmaps.pk4
-python3 tools/generate_brightmaps.py my-textures build/brightmaps --all-categories --pack mods/brightmaps-all.pk4
+python3 tools/generate_brightmaps.py my-textures build/brightmaps --suffix _e --preview --pack mods/my-brightmaps.zip
+python3 tools/generate_brightmaps.py my-textures build/brightmaps --all-categories --pack mods/brightmaps-all.zip
 ```
 
 Passing `--all-categories` outputs companion `_e.png`, `_n.png`, and `_orm.png` maps plus a
@@ -94,7 +94,7 @@ edit [`packs/widescreen-hud/`](../packs/widescreen-hud/README.md) or regenerate 
 
 ```sh
 python3 tools/generate_widescreen_hud.py build/widescreen-hud
-python3 tools/generate_widescreen_hud.py build/widescreen-hud --pack mods/widescreen-hud.pk4
+python3 tools/generate_widescreen_hud.py build/widescreen-hud --pack mods/widescreen-hud.zip
 ```
 
 Both `brightmaps` and `widescreen-hud` ship with `default_enabled = true`.
@@ -136,10 +136,10 @@ make opening-60fps INPUT=/path/to/opening.mpg TIER=1080
 ```
 
 Non-MPEG-1 inputs (`.mp4`, `.mkv`, `.webm`) are transcoded to a temporary 60fps MPEG-1 stream when
-`ffmpeg` is installed, then packed into `build/opening-60fps.pk4`.
+`ffmpeg` is installed, then packed into `build/opening-60fps.zip`.
 
-## 7. Share your `.pk4`
+## 7. Share your `.zip`
 
-Verify your `.pk4` contains only original artist assets and TOML manifests before sharing or
+Verify your `.zip` contains only original artist assets and TOML manifests before sharing or
 publishing it in a catalog. See [Hosting a catalog](hosting-a-catalog.md) for `catalog.py`
 examples.

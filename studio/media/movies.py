@@ -338,13 +338,13 @@ def build(root, output, *, anime=False):
         master = output / f"{mode}.mkv"
         restore(source, master, mode)
         proxy(master, output / f"{mode}.webm")
-        cook(master, output / f"{mode}.pk4")
+        cook(master, output / f"{mode}.zip")
         variants.append(
             {
                 "id": mode,
                 "video": f"movies/{mode}.webm",
                 "master": f"movies/{mode}.mkv",
-                "pack": f"movies/{mode}.pk4",
+                "pack": f"movies/{mode}.zip",
                 "description": DESCRIPTIONS[mode],
                 "workflow": MODELS["anime"] if mode == "anime" else FILTERS[mode],
             }
@@ -395,7 +395,11 @@ def verify(output, binary, disc=None):
     disc = resolve_disc(disc, allow_tree=False)
     if not disc.is_file():
         raise ValueError(f"Disc image not found: {disc}")
-    packs = sorted(output.glob("*.pk4"))
+    packs = sorted(
+        p
+        for p in output.iterdir()
+        if p.is_file() and p.suffix.lower() in (".zip", ".pk4")
+    )
     if not packs:
         raise ValueError("No opening packs")
     with tempfile.TemporaryDirectory() as work:
@@ -467,7 +471,7 @@ def main():
             parser.error(str(error))
     elif args.edit:
         args.output.mkdir(parents=True)
-        cook(args.edit, args.output / "opening.pk4")
+        cook(args.edit, args.output / "opening.zip")
     else:
         build(args.root, args.output, anime=args.anime)
 

@@ -109,7 +109,7 @@ class Fidelity(unittest.TestCase):
                 with Image.open(path) as png:
                     self.assertEqual(png.convert("RGBA"), expected)
             master = (out / row["master_png"]["file"]).read_bytes()
-            with ZipFile(out / "faithful-items.pk4") as pack:
+            with ZipFile(out / "faithful-items.zip") as pack:
                 for slot in slots:
                     self.assertEqual(pack.read(f"media/items/{slot}.png"), master)
             previous = icon_fidelity.build(
@@ -121,8 +121,8 @@ class Fidelity(unittest.TestCase):
             )
             self.assertEqual(previous["renders"][:2], report["renders"][:2])
             self.assertEqual(
-                (out / "faithful-items.pk4").read_bytes(),
-                (root / "previous/faithful-items.pk4").read_bytes(),
+                (out / "faithful-items.zip").read_bytes(),
+                (root / "previous/faithful-items.zip").read_bytes(),
             )
             alternate = icon_fidelity.build(
                 root, root / "alternate", editions=(), contours=False
@@ -141,7 +141,7 @@ class Fidelity(unittest.TestCase):
                 ["refine", "refine", "crisp"],
             )
             self.assertEqual(refined["renders"][2], report["renders"][2])
-            with ZipFile(root / "refined/faithful-items.pk4") as pack:
+            with ZipFile(root / "refined/faithful-items.zip") as pack:
                 for slot in slots:
                     with (
                         pack.open(f"media/items/{slot}.png") as file,

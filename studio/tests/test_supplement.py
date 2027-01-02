@@ -362,5 +362,5 @@ class Apply(unittest.TestCase):
         self.assertEqual(json.loads(index.read_bytes()), [row])
         self.assertEqual(
             json.loads((stage / "maps/index.json").read_bytes()),
-            [dict(row, packs=["new.pk4"])],
+            [dict(row, packs=["new.zip"])],
         )

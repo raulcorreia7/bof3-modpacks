@@ -9,6 +9,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from pack_writer import resolve_pack
+
 from .build import INTERFACE
 
 
@@ -76,7 +78,7 @@ def main():
     parser.add_argument("--profile", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    default = args.root / "editions/faithful/packs/faithful-balanced.pk4"
+    default = resolve_pack(args.root / "editions/faithful/packs", "faithful-balanced")
     export(args.root, args.profile or default, args.output or args.root / "brightmaps")
 
 

@@ -9,6 +9,8 @@ from pathlib import Path
 
 from PIL import Image, features
 
+from pack_writer import resolve_pack
+
 from ..artwork.item_originals import originals
 from ..paths import STUDIO_DIR
 from ..project import indexes
@@ -155,7 +157,7 @@ def publish(root, validation, *, recordings_root=None, art_only=False):
     rows = json.loads((dst / "index.json").read_text())
     paths = originals(root, dst)
     faithful = validation / "icon-fidelity"
-    addon = faithful / "faithful-items.pk4"
+    addon = resolve_pack(faithful, "faithful-items")
     if addon.is_file():
         sheet = (STUDIO_DIR / "art") / "items-fidelity.svg"
         (dst / "source").mkdir(exist_ok=True)

@@ -279,8 +279,8 @@ def tempo_package(package, slot, usec):
 def pack(root, row, output, *, bpm=None, midi=None):
     if (bpm is None) == (midi is None):
         raise ValueError("Specify either --bpm or --midi")
-    if output.suffix.lower() != ".pk4" or output.exists():
-        raise ValueError("Choose a new .pk4 file")
+    if output.suffix.lower() not in (".zip", ".pk4") or output.exists():
+        raise ValueError("Choose a new .zip (or legacy .pk4) file")
     source = row["source"]
     entry = row["entry"]
     folder = (
@@ -319,7 +319,7 @@ def main():
     mode.add_argument(
         "--score",
         metavar="CUE",
-        help="Cook a native initial tempo change to a fresh PK4",
+        help="Cook a native initial tempo change to a fresh ZIP",
     )
     parser.add_argument("--bpm", type=int, help="40–240 beats per minute for --score")
     mode.add_argument(

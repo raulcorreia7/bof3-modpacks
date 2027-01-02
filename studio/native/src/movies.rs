@@ -283,7 +283,7 @@ impl Movies {
             .child(txt(format!("B   {}", selected.name()), 15., GOLD))
             .child(txt(&selected.description, 13., MUTED).wrap_anywhere());
         if let Some(pack) = &selected.pack {
-            bar = bar.child(open("Enhanced PK4", pack));
+            bar = bar.child(open("Enhanced ZIP", pack));
         }
         bar.child(txt("Editing files",15.,TEXT))
             .child(open("Original master",&data.variants[0].master))

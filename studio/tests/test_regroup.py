@@ -146,7 +146,7 @@ class Regroup(unittest.TestCase):
                     for row in rows
                     if "-camp-" in row["file"]
                 },
-                {f"{edition}-camp-01.pk4": [C], f"{edition}-camp-04.pk4": [B]},
+                {f"{edition}-camp-01.pk4": [C], f"{edition}-camp-04.zip": [B]},
             )
         with self.assertRaises(FileExistsError):
             regroup(self.root, "camp", {C}, part=4)

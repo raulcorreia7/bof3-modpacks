@@ -527,7 +527,7 @@ def build(
             )
         grouped[sprite].append(slot)
         items.append(row)
-    write_pack(output / "faithful-items.pk4", entries)
+    write_pack(output / "faithful-items.zip", entries)
     for family, rows in samples.items():
         labels = (
             ["Disc", *(["Illustrated"] if compare_items else []), "Fidelity"]

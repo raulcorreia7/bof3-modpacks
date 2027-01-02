@@ -217,7 +217,7 @@ def render(args, row, mode):
         inputs = [
             args.signatures[mode],
             digest(route),
-            digest(mods / "cast.pk4"),
+            digest(mods / "cast.zip"),
             row,
             (ticks.start, ticks.stop, ticks.step),
         ]

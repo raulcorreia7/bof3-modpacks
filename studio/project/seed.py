@@ -9,6 +9,8 @@ from contextlib import ExitStack
 from pathlib import Path
 from zipfile import ZipFile
 
+from pack_writer import iter_packs
+
 from ..preview import render
 from ..sources import RENDER, load_sources, publish_pairs, stage_sources
 from ..styles import edition_root
@@ -25,13 +27,13 @@ def copy_packs(release: Path, stage: Path) -> set[str]:
         shutil.copyfile(source / name, packs / name)
     rows = json.loads((packs / "catalog.json").read_bytes())["packs"]
     print(f"Checking {len(rows)} Faithful archives", flush=True)
-    names = {path.name for path in source.glob("*.pk4")}
+    names = {path.name for path in iter_packs(source)}
     if sorted(names) != sorted(row["file"] for row in rows):
         raise ValueError(f"Pack list differs from catalog in {source}")
     keys = set()
     for row in rows:
         name = row["file"]
-        if not re.fullmatch(r"faithful-[a-z0-9-]+\.pk4", name):
+        if not re.fullmatch(r"faithful-[a-z0-9-]+\.(?:zip|pk4)", name):
             raise ValueError(f"Unexpected Faithful pack {name}")
         path = packs / name
         shutil.copyfile(source / name, path)
@@ -55,7 +57,7 @@ def copy_maps(release: Path, stage: Path):
         return
     rows = json.loads(index.read_bytes())
     packs = edition_root(stage, "faithful") / "packs"
-    available = {path.name for path in packs.glob("*.pk4")}
+    available = {path.name for path in iter_packs(packs)}
     maps = stage / "maps"
     maps.mkdir()
     for row in rows:

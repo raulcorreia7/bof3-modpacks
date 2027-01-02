@@ -94,8 +94,8 @@ impl Project {
     #[cfg(not(target_arch = "wasm32"))]
     fn locate() -> Self {
         let home = env::home_dir().unwrap_or_else(|| PathBuf::from("."));
-        let root =
-            env::var_os("BOF3_MODPACKS_ROOT").map_or_else(|| home.join("bof3-tools"), PathBuf::from);
+        let root = env::var_os("BOF3_MODPACKS_ROOT")
+            .map_or_else(|| home.join("bof3-tools"), PathBuf::from);
         let root = root.canonicalize().unwrap_or(root);
         let mods = env::var_os("BOF3_STUDIO_MODS")
             .map(PathBuf::from)

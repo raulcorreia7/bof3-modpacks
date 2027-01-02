@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 from faithful import PRESET, catalog
-from pack_writer import write_pack
+from pack_writer import iter_packs, write_pack
 from texture_pack import padded_rgb, write_rgb_png
 
 from .sources import consolidate, load_sources
@@ -63,7 +63,7 @@ def build_packs(base, output, captures, scale=None):
     output.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as folder:
         temp = Path(folder) / "scaled.png"
-        for path in sorted(base.glob("faithful-*.pk4")):
+        for path in iter_packs(base, "faithful-"):
             group = path.stem.split("-")[1]
             if group in PROFILES:
                 continue
@@ -81,7 +81,7 @@ def build_packs(base, output, captures, scale=None):
     for name, quality in PROFILES.items():
         manifest = f'api_version = 1\nid = "faithful-{name}"\nname = "Faithful {name.title()}"\nprofile = "profile.toml"\n'
         write_pack(
-            output / f"faithful-{name}.pk4",
+            output / f"faithful-{name}.zip",
             {"mod.toml": manifest.encode(), "profile.toml": profile(quality)},
         )
     catalog(output)

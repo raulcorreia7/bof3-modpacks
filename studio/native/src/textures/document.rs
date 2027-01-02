@@ -472,7 +472,7 @@ impl Document {
 
     #[cfg(not(target_arch = "wasm32"))]
     pub fn output(&self) -> PathBuf {
-        self.folder.join(format!("{}.pk4", self.pack))
+        self.folder.join(format!("{}.zip", self.pack))
     }
 
     pub fn mark_saved(&mut self) {
@@ -496,7 +496,7 @@ impl Document {
             .join("editions")
             .join(&self.edition)
             .join("packs");
-        let archive = format!("{}.pk4", self.pack);
+        let archive = format!("{}.zip", self.pack);
         let owner = self.folder.join(&self.pack);
         for dir in [
             project.root.join("edits"),

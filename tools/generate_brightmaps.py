@@ -4,7 +4,7 @@
 Generates linear emissive companion PNGs (`<stem>_e.png` or `<stem>_brightmap.png`)
 from user-extracted or artist-authored PNG directories, optional side-by-side preview
 contact sheets (`source | brightmap | additive preview`), and optional deterministic
-`schema = 1` `.pk4` archives via `pack_writer.write_pack`.
+`schema = 1` `.zip` archives via `pack_writer.write_pack`.
 """
 
 from __future__ import annotations
@@ -855,7 +855,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--pack",
         type=Path,
-        help="Optional output path for deterministic schema = 1 .pk4 archive",
+        help="Optional output path for deterministic schema = 1 .zip archive",
     )
     parser.add_argument("--id", dest="pack_id", default="brightmaps-generated")
     parser.add_argument("--name", default="Generated Brightmaps")

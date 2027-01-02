@@ -53,7 +53,7 @@ class MotionTests(unittest.TestCase):
         source, timeline = fixture()
         tracks = motion_tracks.Tracks()
         tracks.add(source, 0, timeline)
-        pack = tracks.files()["motion/offsets.pk4"]
+        pack = tracks.files()["motion/offsets.zip"]
         with zipfile.ZipFile(BytesIO(pack)) as archive:
             rows = archive.read(motion_tracks.PATH)
         offsets = {k: (x, y) for k, x, y in struct.iter_unpack("<Qbb", rows)}

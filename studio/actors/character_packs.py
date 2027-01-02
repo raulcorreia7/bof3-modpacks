@@ -415,7 +415,7 @@ def package(entries, slug, edition, suffix, number):
     )
     stream = BytesIO()
     write_pack(stream, entries)
-    return f"mods/{name}.pk4", stream.getvalue()
+    return f"mods/{name}.zip", stream.getvalue()
 
 
 def integer(value, lo, hi):
@@ -646,7 +646,7 @@ out-of-bounds uploads and palette indices. Studio verifies the prepared pose
 using transparent padding or the magenta placeholder but excludes those cells
 from the engine pack because the corresponding VRAM bytes are unknown.
 
-Copy the PK4 files in mods/ to your Enhanced mods directory. Enable them and use
+Copy the ZIP files in mods/ to your Enhanced mods directory. Enable them and use
 4× texture scaling with the All policy. Disable overlapping texture packs first.
 An override affects every matching cell, including reuse by other characters.
 mapping.json distinguishes observed keys from reconstructed, pixel-checked
@@ -661,13 +661,13 @@ Each key gives the original width and height before horizontal flip. If
 battleKey appears, a separate replacement covers the battle palette's STP
 bits alongside the original colors for field or pre-battle draws. Scale
 the positions by the project scale for the PNG. Duration is milliseconds.
-Texture PK4s replace RGB on existing sprite cells. Enhanced keeps coverage,
+Texture ZIPs replace RGB on existing sprite cells. Enhanced keeps coverage,
 transparency and the original animation script. Keep mapping.json with the sources.
 
 Optional display offsets
 {stats["motionClips"]} exported motions, {stats["motionSkipped"]} unsupported or conflicting motions.
 If included, mount the separate pack in a motion-capable Enhanced build with
---pack path/to/motion/offsets.pk4. Use one offsets pack at a time.
+--pack path/to/motion/offsets.zip. Use one offsets pack at a time.
 Only validated hero animation banks qualify. Keep dx/dy within ±32 legacy
 pixels. Linear interpolation runs on native animation ticks. Edited durations
 weight the curve without changing pose timing, hit detection or simulation.

@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 from capture_faithful import JOURNEY
 from faithful import capture_info, catalog, collect, package
-from pack_writer import write_pack
+from pack_writer import iter_packs, write_pack
 from terrain_faithful import rgba
 
 from .. import extend, paths, sources, styles, textures, verify
@@ -163,7 +163,7 @@ def journey(root, binary, disc, captures, seen):
     script = route(JOURNEY)
     with tempfile.TemporaryDirectory(dir=captures.parent) as temp:
         work = Path(temp)
-        mod = work / "items.pk4"
+        mod = work / "items.zip"
         write_pack(mod, ITEMS)
         dumps = base.replay(
             binary,
@@ -392,7 +392,7 @@ def map_index(root, stage, records, owners):
                 raise ValueError(
                     f"No matching Faithful source for a terrain tile in {name}"
                 )
-            packs.add(owners[key] + ".pk4")
+            packs.add(owners[key] + ".zip")
         bindings[name.rsplit("_", 1)[-1]] = sorted(packs)
     if len(rows) != len(bindings) or {row["area"] for row in rows} != bindings.keys():
         raise ValueError("The map index and extracted terrain uploads disagree")
@@ -429,7 +429,7 @@ def repack(root, stage, previous, owners):
     # Keep untouched packs and the display profiles byte-for-byte. The input
     # archives remain open for the duration of this pass only.
     updates = []
-    for path in packs.glob("*.pk4"):
+    for path in iter_packs(packs):
         if path.stem not in changed:
             sources.stage_file(path, target / path.name, copy=False)
         elif path.stem not in members:
@@ -443,7 +443,7 @@ def repack(root, stage, previous, owners):
         for label in sorted(changed.intersection(members)):
             entries = pack_entries(members[label], previous, archives)
             package(target, label.removeprefix("faithful-"), entries)
-            updates.append(packs / f"{label}.pk4")
+            updates.append(packs / f"{label}.zip")
     catalog(target)
     if {k: p.stem for k, p in textures.index_packs(target).items()} != owners:
         raise ValueError("Staged archives disagree with USA texture ownership")

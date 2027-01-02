@@ -121,7 +121,7 @@ def _artwork(root, gallery):
             ]
     for pack in gallery["packs"]:
         if pack["textures"]:
-            part = pack["file"].removeprefix("faithful-").removesuffix(".pk4")
+            part = Path(pack["file"]).stem.removeprefix("faithful-")
             yield [
                 part.replace("-", " ").title(),
                 f"textures?pack={part}",

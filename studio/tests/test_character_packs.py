@@ -195,7 +195,7 @@ class CharacterPackTests(unittest.TestCase):
                     [{"key": self.key, "x": 0, "y": 0, "flip": True}],
                 )
                 self.assertEqual(clip["motion"], "exported")
-                with ZipFile(BytesIO(bundle.read("motion/offsets.pk4"))) as motion:
+                with ZipFile(BytesIO(bundle.read("motion/offsets.zip"))) as motion:
                     data = motion.read("media/motion/offsets.v1")
                     self.assertEqual(
                         [(x, y) for _, x, y in struct.iter_unpack("<Qbb", data)],

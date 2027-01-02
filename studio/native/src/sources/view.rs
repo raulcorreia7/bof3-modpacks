@@ -99,7 +99,7 @@ impl Sources {
         let status = if !self.status.is_empty() {
             &self.status
         } else if narrow {
-            "Import a work file. Save a copy or export PK4."
+            "Import a work file. Save a copy or export ZIP."
         } else {
             "Work on copies. Import a work file, then export an EMI or an Enhanced pack."
         };
@@ -210,7 +210,7 @@ impl Sources {
             if width < 585. {
                 "Open…"
             } else {
-                "Open EMI / PK4"
+                "Open EMI / ZIP"
             },
             false,
             |s| s.sources.pick(Import::Archive),
@@ -243,7 +243,7 @@ impl Sources {
                 s.sources.result(result);
             }));
             if doc.packable() {
-                bar = bar.child(primary("sources.pack", "Export PK4", |s| {
+                bar = bar.child(primary("sources.pack", "Export ZIP", |s| {
                     let result = s.sources.save(true);
                     s.sources.result(result);
                 }));

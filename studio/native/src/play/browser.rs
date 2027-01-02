@@ -21,7 +21,10 @@ impl Play {
             include_str!("../../../art/illustrated-items.toml"),
         ] {
             let item: Addon = toml::from_str(manifest).map_err(|e| e.to_string())?;
-            if storage::is_file(project.root.join("addons").join(format!("{}.pk4", item.id))) {
+            let addons_dir = project.root.join("addons");
+            if storage::is_file(addons_dir.join(format!("{}.zip", item.id)))
+                || storage::is_file(addons_dir.join(format!("{}.pk4", item.id)))
+            {
                 addons.push(item);
             }
         }
