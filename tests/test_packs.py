@@ -1,5 +1,6 @@
 """Check the archive layout and bundle manifests in the release packs."""
 
+import filecmp
 import re
 import subprocess
 import sys
@@ -367,6 +368,22 @@ def _check_pack_set(output: Path) -> None:
     assert RETIRED_PACKS.isdisjoint({path.stem for path in output.glob("*.zip")})
 
 
+def _check_reproducible(output: Path, repeat: Path) -> None:
+    def files(root: Path) -> set[Path]:
+        return {
+            path.relative_to(root)
+            for path in root.rglob("*")
+            if path.is_file() and path.name != ".build-stamp.json"
+        }
+
+    left, right = files(output), files(repeat)
+    if left != right:
+        raise AssertionError(f"Pack outputs differ: {sorted(left ^ right)}")
+    for path in sorted(left):
+        if not filecmp.cmp(output / path, repeat / path, shallow=False):
+            raise AssertionError(f"Pack bytes differ: {path}")
+
+
 def main(output: Path) -> None:
     check_archive_layout()
     _check_pack_set(output)
@@ -386,4 +403,6 @@ def main(output: Path) -> None:
 
 if __name__ == "__main__":
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist"
+    if len(sys.argv) > 2:
+        _check_reproducible(target, Path(sys.argv[2]))
     main(target)

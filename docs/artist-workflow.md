@@ -6,28 +6,16 @@ companion PBR maps and area atmosphere presets. No programming is required.
 Never commit or redistribute retail disc data, extracted textures, or 60fps opening videos. Share
 only original artwork, preset files, and generated manifests.
 
-## 1. Extract your disc and open BOF3 Studio
+## 1. Prepare source textures
 
-Extract your own US disc (`SLUS-00422`) and launch **BOF3 Studio (`bof3-edit`)** from
-[`bof3-tools`](https://github.com/raulcorreia7/bof3-tools):
-
-```sh
-bof3 disc extract -i "Breath of Fire III (USA).cue" -o build/disc
-bof3-edit export build/disc my-workspace
-bof3-edit serve --disc build/disc --workspace my-workspace --bind 127.0.0.1:8765 --open
-```
-
-The browser studio runs without a GPU or Vulkan.
+Use [BOF3 Studio](https://github.com/raulcorreia7/bof3-studio) to inspect your own data or
+follow the [capture guide](../README.md#make-a-4-texture-pack) to collect textures in Enhanced.
+For captured textures, run `python3 texture_pack.py prepare CAPTURES INPUTS` to create PNGs and a
+selection manifest.
 
 ## 2. Paint or upscale exported PNGs
 
-Edit exported PNGs in your image editor (Aseprite, Krita, GIMP, Photoshop), or generate batch
-upscale and PBR templates for ComfyUI or chaiNNer:
-
-```sh
-bof3-edit workflow comfyui upscale input.png 4x-AnimeSharp.pth
-bof3-edit workflow chainner pbr_maps assets/ model.pth
-```
+Edit the PNGs in Aseprite, Krita, GIMP or Photoshop, or upscale them with ComfyUI or chaiNNer.
 
 Keep original filenames or add material hints (`stone`, `wood`, `metal`, `water`, `foliage`,
 `crystal`, `lantern`) so automatic material classification picks matching defaults.

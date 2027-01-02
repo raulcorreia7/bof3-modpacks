@@ -36,8 +36,8 @@ if str(ROOT) not in sys.path:
 
 from pack_writer import write_pack
 from texture_pack import write_texture_set
+from tools.verify import PNG_SIGNATURE, png_size
 
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 FORBIDDEN_MOVIE_RE = re.compile(
     r"(?:opening.*60\s*fps|\.(?:mpg|mpeg|mp4|mkv|webm)$)",
     re.IGNORECASE,
@@ -990,7 +990,6 @@ def _terrain_pair(job: tuple[str, bytes]) -> dict[str, bytes]:
 
 
 def _index_terrain(archive, layers):
-    from studio.verify import png_size
 
     for name in archive.namelist():
         parts = name.split("/")

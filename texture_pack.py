@@ -16,8 +16,8 @@ from collections import deque
 from pathlib import Path
 
 from pack_writer import write_pack
+from tools.verify import PNG_SIGNATURE, png_size
 
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 MAX_PACK_BYTES = 256 * 1024 * 1024
 
 PROFILE = """schema_version = 1
@@ -99,14 +99,6 @@ def write_rgb_png(path: Path, width: int, height: int, pixels: bytes) -> None:
         + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
         + chunk(b"IEND", b"")
     )
-
-
-def png_size(path: Path) -> tuple[int, int]:
-    data = path.read_bytes()
-    if len(data) < 24 or data[:8] != PNG_SIGNATURE or data[12:16] != b"IHDR":
-        raise ValueError(f"{path}: not a PNG")
-    width, height = struct.unpack(">II", data[16:24])
-    return int(width), int(height)
 
 
 def read_capture(path: Path) -> tuple[int, int, bytes]:
@@ -248,12 +240,12 @@ def build(args: argparse.Namespace) -> int:
         source = args.upscaled / f"{record['id']}.png"
         if not source.is_file():
             raise ValueError(f"missing upscaled image {source}")
-        sw, sh = png_size(source)
+        data = source.read_bytes()
+        sw, sh = png_size(data, source)
         if (sw, sh) != (record["width"] * 4, record["height"] * 4):
             raise ValueError(
                 f"{source}: expected {record['width'] * 4}x{record['height'] * 4}, got {sw}x{sh}"
             )
-        data = source.read_bytes()
         entries[f"media/render/{record['id']}.png"] = data
         lines.append(
             f"[[textures]]\n"

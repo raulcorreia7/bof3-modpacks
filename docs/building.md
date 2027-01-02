@@ -3,10 +3,13 @@
 Use Python 3.11 or newer. Run these commands from this repository's root.
 
 ```sh
-python3 build.py dist
-python3 tests/test_packs.py dist
-python3 -m unittest discover -s tests
+make format-check
+make lint
+make check
 ```
+
+The first two commands use Ruff and the available Luau tools. The pack build and unit tests
+use the Python standard library. Blender enables the optional tangent integration check.
 
 `build.py` writes the three shipped packs (`languages.zip`, `brightmaps.zip`, and
 `widescreen-hud.zip`) in parallel with a stable print order and fixed ZIP timestamps. It records a

@@ -100,14 +100,8 @@ The four active packs own orthogonal axes (lighting, language, movie, UI), decla
 | [Catalog tooling](docs/hosting-a-catalog.md) | `catalog.py` packs mods, writes `schema = 1` `catalog.toml` files, and validates HTTPS, SFTP, `file://`, loopback, and relative catalogs |
 | [Example mods](examples/README.md) | Minimal templates (`hello-toast`, `clean-profile`), kept separate from official `packs/` |
 
-[BOF3 Studio](docs/studio.md) is a Rust editor for desktop and browser, paired
-with WebAssembly modpack cooking in [bof3-tools](https://github.com/raulcorreia7/bof3-tools)
-and [BOF3 Previews](https://raulcorreia7.github.io/bof3-previews/).
-[Create a project](docs/pipeline.md) from your own USA disc, inspect raw files, edit working copies,
-compare them with the original, and export individual assets or whole packs. The
-[full pipeline](docs/pipeline.md) prepares 20 interchangeable 4× editions; a complete USA build has
-236 texture archives and three display presets per edition. [Mix and play](docs/play.md) narrows
-that to the exact keys behind a character, map or spell.
+For the standalone editor, see [BOF3 Studio](https://github.com/raulcorreia7/bof3-studio).
+This repository builds and verifies packs independently of the editor.
 
 ## Build
 

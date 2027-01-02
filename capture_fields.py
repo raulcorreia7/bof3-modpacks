@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from pack_writer import write_pack
-from studio.rendering.routes import capture_env, checked_report
+from tools.routes import capture_env, checked_report
 
 MANIFEST = b"""api_version = 1
 api = 1
