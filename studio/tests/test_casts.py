@@ -132,7 +132,7 @@ class CastTests(unittest.TestCase):
             folder = self.root / str(direct)
             folder.mkdir()
             _, mods, end = casts.setup_battle(args, 113, folder)
-            with zipfile.ZipFile(mods / "cast.pk4") as pack:
+            with zipfile.ZipFile(mods / "cast.zip") as pack:
                 script = pack.read("scripts/control.luau").decode()
             self.assertEqual("b.action_type == 4" in script, direct)
             self.assertEqual("battle.ability_use" in script, direct)

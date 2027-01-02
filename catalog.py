@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlparse
 
-from pack_writer import write_pack
+from pack_writer import iter_packs, write_pack
 
 MAX_PACK_BYTES = 256 * 1024 * 1024
 PACK_ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -95,7 +95,7 @@ def _validate_manifest(manifest: dict) -> str:
 
 
 def pack_directory(source_dir: Path, output: Path) -> Path:
-    """Deterministically pack a mod source directory into a .pk4 archive."""
+    """Deterministically pack a mod source directory into a .zip archive."""
     manifest_path = source_dir / "mod.toml"
     if not manifest_path.is_file():
         raise ValueError(f"missing mod.toml in {source_dir}")
@@ -149,65 +149,77 @@ def _read_pack_metadata(path: Path) -> dict:
     return entry
 
 
+def _format_pack_entry(meta: dict, url: str) -> list[str]:
+    lines = [
+        "",
+        "[[packs]]",
+        f"id = {_toml_string(str(meta['id']))}",
+        f"name = {_toml_string(str(meta['name']))}",
+    ]
+    for key in ("description", "version", "category", "min_engine_version"):
+        if key in meta:
+            lines.append(f"{key} = {_toml_string(str(meta[key]))}")
+    lines.append("schema = 1")
+    if meta.get("default_enabled") is True:
+        lines.append("default_enabled = true")
+    if meta.get("restart_required") is True:
+        lines.append("restart_required = true")
+    lines.extend(
+        [
+            f"url = {_toml_string(url)}",
+            f"sha256 = {_toml_string(str(meta['sha256']))}",
+            f"bytes = {int(meta['bytes'])}",
+        ]
+    )
+    return lines
+
+
+def _resolve_base_url(base_url: str | None, relative: bool) -> str | None:
+    if relative and base_url:
+        raise ValueError("use either --base-url or --relative, not both")
+    if not base_url:
+        return None
+    if not base_url.endswith("/"):
+        base_url = base_url + "/"
+    if not is_valid_catalog_url(base_url + "check.zip", allow_relative=False):
+        raise ValueError(f"unsupported or unsafe base URL: {base_url}")
+    return base_url
+
+
+def _collect_pack_lines(packs_dir: Path, resolved_base: str | None) -> list[str]:
+    archives = iter_packs(packs_dir)
+    if not archives:
+        raise ValueError(f"no .zip or .pk4 files found in {packs_dir}")
+    lines = ["schema = 1", "version = 1"]
+    seen_ids: set[str] = set()
+    for archive in archives:
+        meta = _read_pack_metadata(archive)
+        pack_id = str(meta["id"])
+        if pack_id in seen_ids:
+            raise ValueError(f"duplicate pack id: {pack_id}")
+        seen_ids.add(pack_id)
+        url = (
+            str(meta["filename"])
+            if resolved_base is None
+            else f"{resolved_base}{meta['filename']}"
+        )
+        lines.extend(_format_pack_entry(meta, url))
+    return lines
+
+
 def generate_catalog(
     packs_dir: Path,
     *,
     base_url: str | None = None,
     relative: bool = False,
 ) -> str:
-    """Build unified schema 1 catalog.toml text for every .pk4 in packs_dir."""
-    if relative and base_url:
-        raise ValueError("use either --base-url or --relative, not both")
-    if not relative and not base_url:
-        relative = True
-    if base_url and not base_url.endswith("/"):
-        base_url = base_url + "/"
-    if base_url and not is_valid_catalog_url(
-        base_url + "check.pk4", allow_relative=False
-    ):
-        raise ValueError(f"unsupported or unsafe base URL: {base_url}")
-
-    pk4s = sorted(path for path in packs_dir.glob("*.pk4") if path.is_file())
-    if not pk4s:
-        raise ValueError(f"no .pk4 files found in {packs_dir}")
-
-    lines = ["schema = 1", "version = 1"]
-    seen_ids: set[str] = set()
-    for pk4 in pk4s:
-        meta = _read_pack_metadata(pk4)
-        pack_id = str(meta["id"])
-        if pack_id in seen_ids:
-            raise ValueError(f"duplicate pack id: {pack_id}")
-        seen_ids.add(pack_id)
-        url = str(meta["filename"]) if relative else f"{base_url}{meta['filename']}"
-        lines.extend(
-            [
-                "",
-                "[[packs]]",
-                f"id = {_toml_string(pack_id)}",
-                f"name = {_toml_string(str(meta['name']))}",
-            ]
-        )
-        for key in ("description", "version", "category", "min_engine_version"):
-            if key in meta:
-                lines.append(f"{key} = {_toml_string(str(meta[key]))}")
-        lines.append("schema = 1")
-        if meta.get("default_enabled") is True:
-            lines.append("default_enabled = true")
-        if meta.get("restart_required") is True:
-            lines.append("restart_required = true")
-        lines.extend(
-            [
-                f"url = {_toml_string(url)}",
-                f"sha256 = {_toml_string(str(meta['sha256']))}",
-                f"bytes = {int(meta['bytes'])}",
-            ]
-        )
-    return "\n".join(lines) + "\n"
+    """Build unified schema 1 catalog.toml text for every .zip or legacy .pk4 in packs_dir."""
+    resolved_base = _resolve_base_url(base_url, relative)
+    return "\n".join(_collect_pack_lines(packs_dir, resolved_base)) + "\n"
 
 
 def validate_catalog(catalog_path: Path, packs_dir: Path | None = None) -> list[str]:
-    """Validate a catalog.toml document and optionally verify local .pk4 digests."""
+    """Validate a catalog.toml document and optionally verify local pack digests."""
     errors: list[str] = []
     data = tomllib.loads(catalog_path.read_text(encoding="utf-8"))
     has_schema = "schema" in data
@@ -261,16 +273,16 @@ def validate_catalog(catalog_path: Path, packs_dir: Path | None = None) -> list[
     return errors
 
 
-def main(argv: list[str] | None = None) -> int:
+def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_pack = sub.add_parser("pack", help="Pack a mod source directory into a .pk4")
+    p_pack = sub.add_parser("pack", help="Pack a mod source directory into a .zip")
     p_pack.add_argument("source_dir", type=Path)
     p_pack.add_argument("output", type=Path)
 
     p_gen = sub.add_parser(
-        "generate", help="Generate catalog.toml from a folder of .pk4 packs"
+        "generate", help="Generate catalog.toml from .zip or legacy .pk4 packs"
     )
     p_gen.add_argument("packs_dir", type=Path)
     group = p_gen.add_mutually_exclusive_group()
@@ -289,8 +301,11 @@ def main(argv: list[str] | None = None) -> int:
     p_val.add_argument(
         "--packs-dir", type=Path, help="Verify relative pack files in this folder"
     )
+    return parser
 
-    args = parser.parse_args(argv)
+
+def main(argv: list[str] | None = None) -> int:
+    args = _build_parser().parse_args(argv)
     if args.command == "pack":
         out = pack_directory(args.source_dir, args.output)
         print(out)

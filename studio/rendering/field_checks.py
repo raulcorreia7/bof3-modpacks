@@ -15,7 +15,9 @@ from .frames import digest
 def options(parser):
     group = parser.add_argument_group("Check a field edit against the disc at 1×")
     group.add_argument(
-        "--test-pack", type=Path, help="Local asset PK4 to mount on the second run"
+        "--test-pack",
+        type=Path,
+        help="Local asset ZIP (or legacy PK4) to mount on the second run",
     )
     group.add_argument(
         "--json", action="store_true", help="Print the published scene row as JSON"
@@ -45,8 +47,11 @@ def validate_options(parser, args):
             parser.error(
                 "Use cell coordinates 0–255 and a capture tick from 2201 to 36000"
             )
-    if not args.test_pack.is_file() or args.test_pack.suffix.lower() != ".pk4":
-        parser.error("Choose an existing Enhanced asset PK4")
+    if not args.test_pack.is_file() or args.test_pack.suffix.lower() not in (
+        ".zip",
+        ".pk4",
+    ):
+        parser.error("Choose an existing Enhanced asset ZIP or PK4")
 
 
 def configure(args):
@@ -100,7 +105,7 @@ def check(args):
             if bool(mounted) != bool(patch):
                 raise ValueError("Unexpected asset mount state during the field check")
         if digest(asset) != source:
-            raise ValueError("The PK4 changed during capture. Run the check again.")
+            raise ValueError("The pack changed during capture. Run the check again.")
 
         # A long hold can produce identical images on different ticks or
         # cameras. A shared link needs the exact route as well as both images.

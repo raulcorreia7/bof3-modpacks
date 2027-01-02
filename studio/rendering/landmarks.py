@@ -111,7 +111,7 @@ def scene_views(folder):
         f"after({3900 + 180 * i}, function() game.field.warp(5,{x},{y},0) end)"
         for i, (x, y) in enumerate(cells)
     )
-    mod = folder / "landmarks.pk4"
+    mod = folder / "landmarks.zip"
     write_pack(
         mod,
         {

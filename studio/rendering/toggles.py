@@ -52,7 +52,7 @@ def prepare(work):
         % "{{47,9,50},{75,12,108},{89,16,36}}"
     )
     write_pack(
-        mods / "fieldscan.pk4",
+        mods / "fieldscan.zip",
         {"mod.toml": MANIFEST, "scripts/control.luau": code.encode()},
     )
     (work / "tour.txt").write_text(ensure_route("fields").read_text() + TOUR)
@@ -73,7 +73,7 @@ def snapshot(work, packs, keys):
     if not selected:
         raise ValueError("The replays matched no Revamp textures")
     for name, checksum in selected.items():
-        if Path(name).name != name or not name.endswith(".pk4"):
+        if Path(name).name != name or not name.endswith((".zip", ".pk4")):
             raise ValueError(f"Invalid pack name {name}")
         target = work / "mods" / name
         if not frozen:
@@ -278,7 +278,7 @@ def configure():
     args.version = [
         stamp,
         digest(args.work / "snapshot.json"),
-        digest(args.work / "mods/fieldscan.pk4"),
+        digest(args.work / "mods/fieldscan.zip"),
     ]
     return args
 

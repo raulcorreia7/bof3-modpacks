@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Literal
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
+from pack_writer import resolve_pack
+
 from ..project import mix
 
 FAITHFUL_ITEMS = mix.FAITHFUL_ITEMS
@@ -65,14 +67,14 @@ def options(parser):
         type=Path,
         action="append",
         default=[],
-        help="Optional edited sequence PK4 (repeat for disjoint archives)",
+        help="Optional edited sequence ZIP (or legacy PK4; repeat for disjoint archives)",
     )
     media.add_argument(
         "--asset-file",
         type=Path,
         action="append",
         default=[],
-        metavar="FILE.pk4",
+        metavar="FILE.zip",
         help="Mount a checked Studio field or archive edit. Repeat for distinct entries.",
     )
     media.add_argument("--movie", choices=MOVIES, default="stock")
@@ -193,7 +195,7 @@ def xa_packs(folder, wanted):
         name = row["file"]
         if (
             group not in ("magic", "movie", "voice", "scenes")
-            or not re.fullmatch(rf"xa-{group}-[0-9]+\.pk4", name)
+            or not re.fullmatch(rf"xa-{group}-[0-9]+\.(?:zip|pk4)", name)
             or name in seen
         ):
             raise ValueError(f"Invalid XA pack name {name}")
@@ -217,16 +219,16 @@ def bank_packs(folder, wanted):
     if not banks or len(banks) != data["changed_banks"]:
         raise ValueError("Inconsistent bank catalog")
     if not wanted:
-        yield AssetPack(mix._file(folder / "banks.pk4"), "bank", banks)
+        yield AssetPack(mix._file(resolve_pack(folder, "banks")), "bank", banks)
         return
     matched = set()
     for name, row in banks.items():
         matches = {name, name.split("_", 1)[0]}.intersection(wanted)
         if not matches:
             continue
-        if (
-            not re.fullmatch(r"[a-z0-9_]+", name)
-            or row.get("pack") != f"by-bank/{name}.pk4"
+        if not re.fullmatch(r"[a-z0-9_]+", name) or row.get("pack") not in (
+            f"by-bank/{name}.zip",
+            f"by-bank/{name}.pk4",
         ):
             raise ValueError(f"Missing individual pack for {name}")
         matched.update(matches)
@@ -345,7 +347,7 @@ def assets(inputs, temp):
         for _ in read_assets(inputs[0]):
             pass
         return inputs[0].path
-    path = temp / "selected-assets.pk4"
+    path = temp / "selected-assets.zip"
     seen = set()
     files = set()
     manifest = []
@@ -397,7 +399,7 @@ def arguments(args, temp):
     if path := assets(selected, temp):
         flags.extend(["--asset-pack", path])
     if args.movie != "stock":
-        path = args.root / "movies" / f"{args.movie}.pk4"
+        path = resolve_pack(args.root / "movies", args.movie)
         with ZipFile(mix._file(path)) as movie:
             names = movie.namelist()
             allowed = {f"media/movies/opening{k}.mpg" for k in ("", "-720", "-1440")}

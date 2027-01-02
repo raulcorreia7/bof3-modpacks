@@ -68,14 +68,14 @@ demand. If you also use offline header exports, rebuild them after the CSV.
 
 ## Cook an edited opening
 
-Use a fresh output directory and a square-pixel 4∶3 edit with 231 frames at 30 fps or 462 at 60 fps. Cooking requires FFmpeg and ffprobe. Verification also needs Studio's image dependencies, an Enhanced binary with PK4 support and the original disc.
+Use a fresh output directory and a square-pixel 4∶3 edit with 231 frames at 30 fps or 462 at 60 fps. Cooking requires FFmpeg and ffprobe. Verification also needs Studio's image dependencies, an Enhanced binary with ZIP pack support and the original disc.
 
 ```sh
 python -m studio movies "$NEW" --edit "$EDIT"
 python -m studio movies "$NEW" --verify "$ENHANCED" --disc "$BOF3_DISC"
 ```
 
-The private `opening.pk4` contains 720p, 1080p and 1440p MPEG-1 picture streams. Each plays at 60 fps with XA audio from the game. To generate restored variants from an extracted master, use `python -m studio movies "$NEW" --root "$ROOT"` in place of the first command. This requires NumPy and `work/t2-prepared/fmv/capcom30.mkv`. The catalog WebM preview is generated separately by the previews stage.
+The private `opening.zip` contains 720p, 1080p and 1440p MPEG-1 picture streams. Each plays at 60 fps with XA audio from the game. To generate restored variants from an extracted master, use `python -m studio movies "$NEW" --root "$ROOT"` in place of the first command. This requires NumPy and `work/t2-prepared/fmv/capcom30.mkv`. The catalog WebM preview is generated separately by the previews stage.
 
 ## Verify
 

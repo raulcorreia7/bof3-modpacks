@@ -117,8 +117,8 @@ events, controller commands, PPQN and loop timing in ticks. Each changed tempo
 must stay within 40-240 BPM. Choose one approach per archive.
 
 ```sh
-python -m studio music "$ROOT" score.pk4 --score 'audio:music:DEMO#0' --bpm 115
-python -m studio music "$ROOT" from-midi.pk4 --score 'audio:music:DEMO#0' \
+python -m studio music "$ROOT" score.zip --score 'audio:music:DEMO#0' --bpm 115
+python -m studio music "$ROOT" from-midi.zip --score 'audio:music:DEMO#0' \
   --midi DEMO-0-edit.mid
 ```
 
@@ -151,8 +151,8 @@ accepted changes produces only the report.
 Launch with one selected pack, replacing the example disc path.
 
 ```sh
-bof3-enhanced "/path/to/Breath of Fire III (USA).cue" --asset-pack score.pk4
-bof3-enhanced "/path/to/Breath of Fire III (USA).cue" --asset-pack cooked/banks.pk4
+bof3-enhanced "/path/to/Breath of Fire III (USA).cue" --asset-pack score.zip
+bof3-enhanced "/path/to/Breath of Fire III (USA).cue" --asset-pack cooked/banks.zip
 ```
 
 Granular packs are under `cooked-many/by-bank/`. Select the bank's pack or the

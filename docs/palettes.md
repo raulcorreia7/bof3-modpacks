@@ -78,14 +78,14 @@ python -m studio palettes cook "$testroot" "$id" "$testroot/edit.json" \
   "$testroot/shop.zip" --edition faithful
 python -m zipfile -e "$testroot/shop.zip" "$testroot/shop"
 python -m studio launch --edition faithful \
-  --override "$testroot/shop/packs/faithful-icons-01.pk4"
+  --override "$testroot/shop/packs/faithful-icons-01.zip"
 ```
 
 The ZIP includes full replacement archives for the affected owners, a catalog,
 a receipt listing keys and indices, CLUT and JSON drafts, and a launch command.
-Pass each extracted PK4 with its own `--override`. Keep the same base edition
+Pass each extracted pack ZIP with its own `--override`. Keep the same base edition
 and omit the overrides to return to its original look. Two ZIPs that replace
-the same PK4 cannot be stacked. A change to a shared render key follows that
+the same pack ZIP cannot be stacked. A change to a shared render key follows that
 key across scenes.
 
 The JSON request for the browser cooker has exactly `id`, `sha256`, `words` and
@@ -284,7 +284,7 @@ mkdir "$run/save"
 BOF3_SAVE_DIR="$run/save" XDG_CACHE_HOME="$run/save" \
 SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy \
 python -m studio launch --edition faithful \
-  --override "$testroot/shop/packs/faithful-icons-01.pk4" \
+  --override "$testroot/shop/packs/faithful-icons-01.zip" \
   -- --headless --fast-cd-load --input build/routes/yraall-party-shop-battle.txt \
   --out "$run/frames" --frames 62000 \
   --shot 1500,17000,19000,24000,30000,43000,44800,47000,52500,52900,53300,53700,54100,54500,54900,55300,55700,56100,56700,57250,58700,61000,61320

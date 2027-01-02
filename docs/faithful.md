@@ -7,7 +7,7 @@ The source kit contains only code, instructions and the area capture recipe.
 ## Install
 
 Use Enhanced with the texture-only manifest fix (`17774e2` or later). Older builds can silently
-skip these packs. Use the Vulkan renderer. Copy your choice of `faithful-*.pk4` files into `mods/`
+skip these packs. Use the Vulkan renderer. Copy your choice of `faithful-*.zip` files into `mods/`
 beside the executable, then enable them in **Gameplay → Mods**. Leave the archives zipped.
 
 Enable **Faithful 4x** for 2× internal resolution and 4× texture scaling on all eligible
@@ -49,7 +49,7 @@ Enhanced requests in play. A matching key replaces the texture automatically.
 All 200 maps have an editable glTF 2.0 binary (`.glb`) with embedded 1024 × 1024 RGBA PNGs.
 Separate PNGs sit beside each model. Geometry covers the static terrain tops and walls.
 Characters, scripts, animated palette cycles and complete scenes are outside these files.
-Keep the GLBs outside the game's mods folder. Enhanced reads the PK4 archives.
+Keep the GLBs outside the game's mods folder. Enhanced reads the ZIP archives (and legacy `.pk4` archives).
 
 Completed captures loaded 199 distinct area IDs including the starting camp. Direct jumps
 to area 075 crashed the isolated test session. Its terrain comes from the disc and remains
@@ -70,7 +70,7 @@ python play_faithful.py "$BINARY" "$DISC" "$COMFYUI" "$UPSCALE_MODELS" "$PACKS" 
 
 After a clean exit it compares captured keys with every Faithful archive in that folder.
 It skips known keys and writes new parts under `sessions/session-*/output/packs/`. Copy
-the new PK4s into the same folder before the next session and enable the desired parts.
+the new ZIPs into the same folder before the next session and enable the desired parts.
 Existing packs are left intact. The game limits each capture session to 256 MiB and the
 mod catalog to 256 packs. Keep only the groups you need installed. Archive unsorted
 captures privately. Each new session starts with a fresh capture budget.
@@ -108,16 +108,16 @@ and `FIELD` to the helper executable. Run in Bash with fresh output directories.
 
 ```bash
 mkdir -p build/library
-cp build/usa/output/packs/*.pk4 build/library/
+cp build/usa/output/packs/*.zip build/library/
 python capture_fields.py "$ENHANCED" "$BINARY" "$DISC" build/usa/save-and-load-93000/saves \
   "$COMFYUI" "$UPSCALE_MODELS" build/library build/fields
-cp build/fields/output/packs/*.pk4 build/library/
+cp build/fields/output/packs/*.zip build/library/
 python terrain_faithful.py "$TREE" "$REMASTER" "$FIELD" build/terrain
 python terrain_export.py "$REMASTER" build/terrain build/maps
 groups=()
 for dir in build/terrain/terrain-*; do groups+=("$(basename "$dir")=$dir"); done
 python faithful.py "$COMFYUI" "$UPSCALE_MODELS" build/tiles --extend build/library "${groups[@]}"
-cp build/tiles/packs/*.pk4 build/library/
+cp build/tiles/packs/*.zip build/library/
 python -c 'from faithful import catalog, Path; catalog(Path("build/library"))'
 ```
 

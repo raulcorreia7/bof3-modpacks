@@ -123,7 +123,7 @@ class FreshBase(unittest.TestCase):
             self.assertEqual(atlas.getpixel((1, 1)), (255, 0, 0, 255))
             self.assertEqual(atlas.getpixel((259, 259))[3], 0)
         rows = json.loads((area.parent / "index.json").read_bytes())
-        self.assertEqual(rows[0]["packs"], ["faithful-terrain-020-01.pk4"])
+        self.assertEqual(rows[0]["packs"], ["faithful-terrain-020-01.zip"])
 
     def test_complete_map_previews_share_geometry_and_4x_pages(self):
         terrain_fixture(self.root)

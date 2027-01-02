@@ -19,10 +19,10 @@ fn next_step(project: &Project) -> &'static str {
     if !project.has_textures() {
         return "textures";
     }
-    if !ACTOR_PACKS
-        .iter()
-        .all(|group| project.has(&format!("editions/faithful/packs/faithful-{group}-01.pk4")))
-    {
+    if !ACTOR_PACKS.iter().all(|group| {
+        project.has(&format!("editions/faithful/packs/faithful-{group}-01.zip"))
+            || project.has(&format!("editions/faithful/packs/faithful-{group}-01.pk4"))
+    }) {
         return "actors";
     }
     if !project.has("duplicates/index.json") {

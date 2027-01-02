@@ -41,7 +41,7 @@ def capture(args, name, spec, source):
     steps = spec["steps"]
     values = ",".join(f"{{{int(a)},{int(x)},{int(y)}}}" for a, x, y in steps)
     write_pack(
-        folder / "fieldscan.pk4",
+        folder / "fieldscan.zip",
         {
             "mod.toml": MANIFEST,
             "scripts/control.luau": (CONTROL % ("{" + values + "}")).encode(),

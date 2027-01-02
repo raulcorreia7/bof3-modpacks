@@ -255,7 +255,7 @@ class Launch(unittest.TestCase):
             self.assertEqual(cmd[-1], disc)
             self.assertEqual(cmd.count("my-mod"), 1)
             self.assertNotIn(edits, cmd)
-            with ZipFile(cmd[cmd.index("--mods-dir") + 1] / "my-mod.pk4") as pack:
+            with ZipFile(cmd[cmd.index("--mods-dir") + 1] / "my-mod.zip") as pack:
                 self.assertEqual(
                     set(pack.namelist()), {"scripts/data.luau", "mod.toml"}
                 )
@@ -275,7 +275,7 @@ class Launch(unittest.TestCase):
                 inspect=inspect,
             )
             self.assertFalse(cmd[cmd.index("--mods-dir") + 1].exists())
-            self.assertFalse((self.packs / "my-mod.pk4").exists())
+            self.assertFalse((self.packs / "my-mod.zip").exists())
             self.assertFalse(any(disc.iterdir()))
 
     def test_game_data_rejects_scripts_duplicates_and_collisions(self):

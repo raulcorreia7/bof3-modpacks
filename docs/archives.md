@@ -55,7 +55,7 @@ only when notes can reach an instrument in the local bank. Silent slots
 still support MIDI export.
 
 The **EMI only** label identifies entries that require a rebuilt archive.
-**EMI + PK4** marks candidates for Enhanced validation. Save the original
+**EMI + ZIP** marks candidates for Enhanced validation. Save the original
 source separately with **Save original**. The browser streams large
 original downloads directly from the project server.
 
@@ -80,8 +80,8 @@ warning when several scenes share the same script section.
 4. Save **PNG + timing** for an indexed PNG and Aseprite JSON. The JSON
    keeps the pivot, slot and step information, original tick counts for the
    current draft, and the loop position in `meta.bof3` and `meta.frameTags`.
-   Use **Enhanced PK4** to play the edit or **EMI copy** for a rebuilt
-   archive. Import the PK4 or EMI into the same area to continue editing.
+   Use **Enhanced ZIP** to play the edit or **EMI copy** for a rebuilt
+   archive. Import the ZIP, legacy PK4, or EMI into the same area to continue editing.
 
 **Pin A** and **Pin B** in the actor and scene panels capture the selected
 frame. The original bundle includes its source animation record. The
@@ -129,13 +129,13 @@ wipe, inspect the difference image, pin it for Compare, or use the pair as
 a Composer backdrop. Repeating the same check reuses its gallery entry.
 A different pack or changed frame gets its own entry.
 
-For the browser, export a PK4 and run the matching command from the
+For the browser, export a ZIP and run the matching command from the
 mods checkout on the machine with Enhanced. Set `ROOT` to the Studio
 project and refresh Scenes after the check.
 
 ```sh
-python -m studio fields --root "$ROOT" --test-pack AREA061.pk4 --area 61
-python -m studio fields --root "$ROOT" --test-pack AREA090.pk4 --area 90 --camera 60 13 2500
+python -m studio fields --root "$ROOT" --test-pack AREA061.zip --area 61
+python -m studio fields --root "$ROOT" --test-pack AREA090.zip --area 90 --camera 60 13 2500
 ```
 
 Both runs use 320 × 240 with the vanilla look and no texture replacements.
@@ -185,17 +185,17 @@ the structural checks against the disc before mounting the pack.
    and relocates sectors when entry sizes change. A successful rebuild
    proves the container is writable. It cannot establish that a console
    loader has room for resized data.
-4. Choose **Enhanced PK4** for a playable patch. Keep the original open
-   when importing an earlier PK4 or EMI. Studio includes existing changes
+4. Choose **Enhanced ZIP** for a playable patch. Keep the original open
+   when importing an earlier ZIP, legacy PK4, or EMI. Studio includes existing changes
    when you export again. Only changed, supported entries go in the pack.
 
 ### Play and combine
 
-On desktop, save these PK4s under `edits/archives` in the Studio project.
+On desktop, save these ZIPs under `edits/archives` in the Studio project.
 Open **Mix & play → Media → Refresh → Add archive**. Select one or more
 packs. **Remove** drops one selection. **Original files** clears the archive
 selection. **Save setup** remembers the local filenames. **Export mix**
-omits local edits. In the browser, download the PK4 and use a local launcher.
+omits local edits. In the browser, download the ZIP and use a local launcher.
 
 To try an edit with stock graphics, use the media-only mode. Repeat
 `--asset-file` for additional archives.
@@ -203,11 +203,11 @@ To try an edit with stock graphics, use the media-only mode. Repeat
 ```sh
 DISC="/path/to/Breath of Fire III (USA).cue"
 python -m studio launch --disc "$DISC" --media-only \
-  --asset-file "$ROOT/edits/archives/AREA024.pk4"
+  --asset-file "$ROOT/edits/archives/AREA024.zip"
 
 python -m studio launch --disc "$DISC" --root "$ROOT" --edition revamp \
-  --asset-file "$ROOT/edits/archives/AREA024.pk4" \
-  --asset-file "$ROOT/edits/archives/AREA029.pk4" --bank world00_area024
+  --asset-file "$ROOT/edits/archives/AREA024.zip" \
+  --asset-file "$ROOT/edits/archives/AREA029.zip" --bank world00_area024
 ```
 
 The [launcher](../studio/media/launch_media.py) checks for duplicate archive and
@@ -217,7 +217,7 @@ export from Studio. Renderer controls and `--vanilla` exclude replacements.
 For a single pack, Enhanced can also load it directly.
 
 ```sh
-bof3-enhanced "$DISC" --asset-pack "$ROOT/edits/archives/AREA024.pk4"
+bof3-enhanced "$DISC" --asset-pack "$ROOT/edits/archives/AREA024.zip"
 ```
 
 Check the engine log for `mounted N assets`. Older Enhanced builds accept

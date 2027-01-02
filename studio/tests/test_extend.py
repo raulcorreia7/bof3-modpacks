@@ -62,8 +62,8 @@ class Extend(unittest.TestCase):
             packs = dest / "packs"
             self.assertEqual(set(index_packs(packs)), {self.old.stem, self.new.stem})
             self.assertEqual(
-                (packs / f"{edition}-first-01.pk4").read_bytes(),
-                before[(packs / f"{edition}-first-01.pk4").relative_to(self.root)],
+                (packs / f"{edition}-first-01.zip").read_bytes(),
+                before[(packs / f"{edition}-first-01.zip").relative_to(self.root)],
             )
             rows = json.loads((packs / "catalog.json").read_text())["packs"]
             self.assertEqual(len(rows), 2)
@@ -105,8 +105,8 @@ class Extend(unittest.TestCase):
 
         dest = edition_root(self.root, "rework")
         copytree(edition_root(self.root, "faithful"), dest)
-        old = dest / "packs/faithful-first-01.pk4"
-        old.rename(old.with_name("rework-first-01.pk4"))
+        old = dest / "packs/faithful-first-01.zip"
+        old.rename(old.with_name("rework-first-01.zip"))
         before = self.snapshot()
         args = [
             "extend",

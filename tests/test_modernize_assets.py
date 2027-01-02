@@ -137,7 +137,7 @@ class ModernizeAssetsTests(unittest.TestCase):
         self.assertEqual(tuple(emissive[6:9]), (0, 0, 0))
         self.assertEqual(tuple(emissive[9:12]), (0, 0, 0))
 
-    def test_deduplication_schema1_and_deterministic_pk4(self) -> None:
+    def test_deduplication_schema1_and_deterministic_zip(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             src = root / "src"
@@ -148,17 +148,25 @@ class ModernizeAssetsTests(unittest.TestCase):
             (src / "lantern_a.png").write_bytes(png_bytes)
             (src / "lantern_b.png").write_bytes(png_bytes)
 
-            pk4_a = root / "a.pk4"
-            pk4_b = root / "b.pk4"
+            pack_a = root / "a.zip"
+            pack_b = root / "b.zip"
             res_a = modernize_directory(
-                src, root / "out_a", pack_id="test-pbr", pk4_out=pk4_a, pure_python=True
+                src,
+                root / "out_a",
+                pack_id="test-pbr",
+                pk4_out=pack_a,
+                pure_python=True,
             )
             res_b = modernize_directory(
-                src, root / "out_b", pack_id="test-pbr", pk4_out=pk4_b, pure_python=True
+                src,
+                root / "out_b",
+                pack_id="test-pbr",
+                pk4_out=pack_b,
+                pure_python=True,
             )
             self.assertEqual(len(res_a), 1)
             self.assertEqual(res_a, res_b)
-            self.assertEqual(pk4_a.read_bytes(), pk4_b.read_bytes())
+            self.assertEqual(pack_a.read_bytes(), pack_b.read_bytes())
 
             pack_meta = tomllib.loads((root / "out_a" / "pack.toml").read_text("utf-8"))
             mat_meta = tomllib.loads(
@@ -172,7 +180,7 @@ class ModernizeAssetsTests(unittest.TestCase):
             self.assertEqual(mat_meta["schema"], 1)
             self.assertEqual(mat_meta["materials"][0]["class"], "emissive")
 
-            with zipfile.ZipFile(pk4_a) as zf:
+            with zipfile.ZipFile(pack_a) as zf:
                 names = set(zf.namelist())
                 self.assertIn("mod.toml", names)
                 self.assertIn("pack.toml", names)

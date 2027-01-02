@@ -8,8 +8,8 @@ python3 tests/test_packs.py dist
 python3 -m unittest discover -s tests
 ```
 
-`build.py` writes the three shipped packs (`languages.pk4`, `brightmaps.pk4`, and
-`widescreen-hud.pk4`) in parallel with a stable print order and fixed ZIP timestamps. It records a
+`build.py` writes the three shipped packs (`languages.zip`, `brightmaps.zip`, and
+`widescreen-hud.zip`) in parallel with a stable print order and fixed ZIP timestamps. It records a
 `.build-stamp.json` in the output directory and skips packs whose inputs and existing archive bytes
 are unchanged; pass `--force` to rebuild every pack. `tests/test_packs.py` inspects the manifests,
 declarative schemas, and archive entries. `tests/test_locales.py` checks catalog keys, configuration

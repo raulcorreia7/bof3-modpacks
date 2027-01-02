@@ -30,7 +30,11 @@ def command(edition, profile, options, *, binary=None, disc=None, root=None):
     packs = edition_root(root or paths.studio_root(), edition) / "packs"
     name = f"{edition}-4x"
     records = json.loads((packs / "catalog.json").read_text())["packs"]
-    (record,) = (r for r in records if r["file"] == f"{name}.pk4" and not r["textures"])
+    (record,) = (
+        r
+        for r in records
+        if r["file"] in (f"{name}.zip", f"{name}.pk4") and not r["textures"]
+    )
     verify_pack(packs / record["file"], record)
     return [
         binary or paths.binary(),

@@ -1,4 +1,4 @@
-"""Package an optional user-supplied 60fps opening movie into an Enhanced PK4 pack.
+"""Package an optional user-supplied 60fps opening movie into an Enhanced ZIP pack.
 
 Video binaries are never committed to this repository or bundled in release
 archives. Supply your own encoded MPEG-1 stream (`opening-720.mpg`,
@@ -34,7 +34,7 @@ def build_opening_pack(
     version: str = "1.0.0",
     description: str = "Optional 60fps MPEG-1 opening movie pack.",
 ) -> tuple[Path, str, int]:
-    """Write a deterministic standalone movie PK4 and return `(path, sha256, bytes)`."""
+    """Write a deterministic standalone movie ZIP and return `(path, sha256, bytes)`."""
     if not sources:
         raise ValueError(
             "Provide at least one opening movie stream (720, 1080, or 1440)"
@@ -125,7 +125,7 @@ def _transcode_to_mpg(source: Path, dest: Path, tier: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path, help="Output .pk4 path")
+    parser.add_argument("output", type=Path, help="Output .zip path (or legacy .pk4)")
     parser.add_argument(
         "--input",
         dest="input_video",
@@ -146,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", default="1.0.0")
     parser.add_argument(
         "--url",
-        default="https://github.com/raulcorreia7/bof3-mods/releases/download/opening-60fps/opening-60fps.pk4",
+        default="https://github.com/raulcorreia7/bof3-mods/releases/download/opening-60fps/opening-60fps.zip",
         help="Published HTTPS release URL to print in the catalog snippet",
     )
     args = parser.parse_args(argv)

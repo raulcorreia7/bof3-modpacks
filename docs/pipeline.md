@@ -182,7 +182,7 @@ available. The optional 154 neighboring field draws stay in
 `BUILD/validation/supplement-extra`. Build them as an independent project with
 `python3 -m studio pipeline extra`. Its default editions are Faithful and
 Revamp. Repeat `--edition` to choose others. Open `BUILD/extra` separately or
-mount its matching `EDITION-fieldextras-01.pk4` alongside the primary packs.
+mount its matching `EDITION-fieldextras-01.zip` alongside the primary packs.
 
 ## Rebuild selected artwork
 

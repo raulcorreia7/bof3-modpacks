@@ -168,11 +168,11 @@ def _members(folder, key, row, include_all):
 def pack(folder, output, *, include_all=False):
     slug = output.stem
     if (
-        output.suffix != ".pk4"
+        output.suffix.lower() not in (".zip", ".pk4")
         or len(slug) > 128
         or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug)
     ):
-        raise ValueError("Choose a lowercase pack name such as menu-polish.pk4")
+        raise ValueError("Choose a lowercase pack name such as menu-polish.zip")
     project = json.loads((folder / "touchup.json").read_text())
     if not isinstance(project, dict) or project.get("version") != 1:
         raise ValueError("Unsupported touch-up project")
@@ -239,7 +239,9 @@ def main():
         type=Path,
         help="Prefer straight RGBA masters from an icon_fidelity build",
     )
-    finish = modes.add_parser("pack", help="Build one standalone PK4 from edited PNGs")
+    finish = modes.add_parser(
+        "pack", help="Build one standalone ZIP pack from edited PNGs"
+    )
     finish.add_argument("folder", type=Path)
     finish.add_argument("output", type=Path)
     finish.add_argument("--all", action="store_true", help="Include unchanged textures")

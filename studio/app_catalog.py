@@ -46,11 +46,17 @@ FIXED = (
     "toggles/index.json",
     "workflows/metrics.json",
     "draw-stream/index.json",
+    "addons/faithful-items.zip",
     "addons/faithful-items.pk4",
+    "addons/illustrated-items.zip",
     "addons/illustrated-items.pk4",
+    "movies/faithful.zip",
     "movies/faithful.pk4",
+    "movies/detail.zip",
     "movies/detail.pk4",
+    "movies/anime.zip",
     "movies/anime.pk4",
+    "audio/packs/banks/banks.zip",
     "audio/packs/banks/banks.pk4",
 )
 
@@ -253,7 +259,7 @@ def _presence(root, textures, sheets, published):
                 if p.name in sheets and not p.is_symlink() and p.is_dir()
             )
     for folder in ("audio/packs/xa", "audio/packs/banks/by-bank"):
-        names = _names(root, folder, re.compile(r"[a-z0-9_-]+\.pk4"))
+        names = _names(root, folder, re.compile(r"[a-z0-9_-]+\.(?:zip|pk4)"))
         files.update(f"{folder}/{name}" for name in names)
     manifest = {"files": sorted(files), "dirs": sorted(dirs)}
     if data := load(root):

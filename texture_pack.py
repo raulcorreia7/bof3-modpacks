@@ -1,7 +1,7 @@
 """Prepare 4x texture inputs and build a selectable Enhanced texture mod.
 
 `prepare` turns `--dump-textures` captures into 1x RGB PNGs for ComfyUI and a
-selection manifest. `build` packs the 4x outputs into a selectable `.pk4` with
+selection manifest. `build` packs the 4x outputs into a selectable `.zip` with
 `mod.toml`, `profile.toml`, `media/render/*.png` and a human-readable manifest.
 """
 

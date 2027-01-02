@@ -43,7 +43,7 @@ Point `tools/generate_brightmaps.py` at any folder of user-extracted or artist-a
 ```sh
 make brightmaps INPUT=my-textures OUT=build/brightmaps
 python3 tools/generate_brightmaps.py my-textures build/brightmaps --suffix _e --preview
-python3 tools/generate_brightmaps.py my-textures build/brightmaps --all-categories --pack mods/brightmaps-all.pk4
+python3 tools/generate_brightmaps.py my-textures build/brightmaps --all-categories --pack mods/brightmaps-all.zip
 ```
 
 Passing `--all-categories` generates companion `_e.png` (emissive brightmap), `_n.png` (normal),

@@ -170,7 +170,7 @@ def build(work, mastered, output, groups):
 
 
 def save_pack(stage, group, number, ids, entries):
-    path = stage / f"xa-{group}-{number:02}.pk4"
+    path = stage / f"xa-{group}-{number:02}.zip"
     write_pack(path, {MARKER: b"1\n", **entries})
     return {
         "file": path.name,

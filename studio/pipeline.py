@@ -12,6 +12,8 @@ import tempfile
 from itertools import groupby
 from pathlib import Path
 
+from pack_writer import iter_packs, resolve_pack
+
 from . import paths, pipeline_inputs
 from .processing import networks
 from .project import indexes
@@ -96,7 +98,7 @@ def status(root):
         read("audio/masters/index.json", {}).get("tracks", {})
     )
     counts["listening_samples"] = sum(1 for _ in (root / "listening").glob("*/*.flac"))
-    counts["movie_packs"] = sum(1 for _ in (root / "movies").glob("*.pk4"))
+    counts["movie_packs"] = len(iter_packs(root / "movies"))
     counts["workflow_methods"] = len(read("workflows/metrics.json", {}))
     counts["xa_packs"] = len(read("audio/packs/xa/index.json", {}).get("packs", []))
     counts["scenes"] = len(read("scenes/index.json", []))
@@ -173,7 +175,7 @@ def texture_steps(args, validation):
                 else ("base", root)
             )
             yield supplement_step(root, validation)
-    elif not (packs / "faithful-landmarks-02.pk4").is_file():
+    elif not resolve_pack(packs, "faithful-landmarks-02").is_file():
         # A previous invocation may have completed the base before interruption.
         index = json.loads((packs / "catalog.json").read_bytes())
         if sum(len(p["textures"]) for p in index["packs"]) == 48040:
@@ -414,7 +416,7 @@ def plan(args):
     elif stage == "actors":
         packs = root / "editions/faithful/packs"
         if all(
-            (packs / f"faithful-{group}-01.pk4").is_file()
+            resolve_pack(packs, f"faithful-{group}-01").is_file()
             for group in CATALOG["actorPacks"]
         ):
             return
@@ -436,7 +438,9 @@ def plan(args):
             selected.discard("portraits")
         if (
             not requested
-            and not (root / "editions/faithful/packs/faithful-spells-01.pk4").is_file()
+            and not resolve_pack(
+                root / "editions/faithful/packs", "faithful-spells-01"
+            ).is_file()
         ):
             selected.discard("spells")
         steps = artwork_steps if stage == "artwork" else install_steps
@@ -498,7 +502,7 @@ def plan(args):
         if len(modes) != len(MODES):
             options += ("--modes", *modes)
         yield "fields", *options
-        item_pack = root / "addons/faithful-items.pk4"
+        item_pack = resolve_pack(root / "addons", "faithful-items")
         items = ("--items",) if "revamp" in editions and item_pack.is_file() else ()
         yield "story", *options, *items, "--workers", min(args.jobs, 2)
         yield "widescreen", "--validation", validation
@@ -552,7 +556,9 @@ def plan(args):
                 "--jobs",
                 min(args.jobs, 2),
             )
-        if not (root / "editions/faithful/packs/faithful-spells-01.pk4").is_file():
+        if not resolve_pack(
+            root / "editions/faithful/packs", "faithful-spells-01"
+        ).is_file():
             yield "extend", root, draws / "spells", "spells"
         yield "spell_finish", root, validation / "spell-finish"
         yield "install", root, validation / "spell-finish/edits", "revamp"

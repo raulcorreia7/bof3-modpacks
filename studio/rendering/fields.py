@@ -121,7 +121,7 @@ def capture(
         shutil.copytree(seed, saves)
         values = ",".join(f"{{{area},{x},{y}}}" for area, x, y in steps)
         write_pack(
-            work / "fieldscan.pk4",
+            work / "fieldscan.zip",
             {
                 "mod.toml": MANIFEST,
                 "scripts/control.luau": (CONTROL % ("{" + values + "}")).encode(),
@@ -244,7 +244,11 @@ def index_packs(root, edition, keys, snapshot):
     packs = edition_root(root, edition) / "packs"
     # An editor may atomically replace or regroup packs during a long sweep.
     link_pack(packs / "catalog.json", snapshot)
-    for path in packs.glob("*.pk4"):
+    for path in sorted(
+        p
+        for p in packs.iterdir()
+        if p.is_file() and p.suffix.lower() in (".zip", ".pk4")
+    ):
         link_pack(path, snapshot)
     select(snapshot, "4x", [], edition)
     table = {}

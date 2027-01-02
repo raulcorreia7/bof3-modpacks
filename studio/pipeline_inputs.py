@@ -3,6 +3,8 @@
 import os
 import shutil
 
+from pack_writer import resolve_pack
+
 from . import paths, prepare
 from .processing import networks
 from .project import config, indexes
@@ -197,7 +199,7 @@ def project_files(args, steps, commands):
         yield t1 / "disc/BIN/BMAGIC"
         yield root / "editions/revamp/packs/catalog.json"
     if "brightmaps" in commands:
-        yield faithful / "faithful-balanced.pk4"
+        yield resolve_pack(faithful, "faithful-balanced")
     if "spell_finish" in commands and "extend" not in commands:
         from .rendering.spell_finish import INFERNO
 

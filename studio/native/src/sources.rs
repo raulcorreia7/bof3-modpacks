@@ -307,7 +307,7 @@ impl Sources {
         let Some(doc) = &self.doc else { return };
         let ext = [doc.form.extension()];
         let extensions: &[&str] = match kind {
-            Import::Archive => &["emi", "pk4"],
+            Import::Archive => &["emi", "zip", "pk4"],
             Import::Work => &ext,
         };
         self.hide();
@@ -322,8 +322,8 @@ impl Sources {
             .unwrap_or_default();
         let changed = match kind {
             Import::Work if ext == doc.form.extension() => doc.replace(data)?,
-            Import::Archive if matches!(ext.as_str(), "emi" | "pk4") => {
-                doc.merge(data, ext == "pk4")?
+            Import::Archive if matches!(ext.as_str(), "emi" | "zip" | "pk4") => {
+                doc.merge(data, matches!(ext.as_str(), "zip" | "pk4"))?
             }
             _ => return Err("Choose a file matching the selected format.".into()),
         };
@@ -369,7 +369,7 @@ impl Sources {
 
     fn save(&mut self, pack: bool) -> Result<String, String> {
         let doc = self.doc.as_mut().ok_or("Select an archive.")?;
-        let extension = if pack { "pk4" } else { "EMI" };
+        let extension = if pack { "zip" } else { "EMI" };
         let filename = format!("{}-edited.{extension}", doc.stem());
         let bytes = doc.rebuild(pack)?;
         let saved = if pack {

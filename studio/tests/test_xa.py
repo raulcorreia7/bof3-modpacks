@@ -132,7 +132,7 @@ class XaTests(unittest.TestCase):
         self.assertEqual(len(original["packs"]), 2)
         for group in ("movie", "voice"):
             self.assertEqual(xa.build(self.root, self.root, output, [group]), original)
-        (output / "xa-voice-01.pk4").write_bytes(b"damaged")
+        (output / "xa-voice-01.zip").write_bytes(b"damaged")
         with self.assertRaisesRegex(ValueError, "checksum"):
             xa.build(self.root, self.root, output, ["movie"])
         self.assertEqual(json.loads((output / "index.json").read_text()), original)

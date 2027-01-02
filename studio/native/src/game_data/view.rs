@@ -70,7 +70,7 @@ impl GameData {
                 if self.task.is_some() {
                     "Building…"
                 } else {
-                    "Export PK4"
+                    "Export ZIP"
                 },
                 |s| {
                     if let Err(e) = s.data.export(&s.project, true) {
@@ -121,9 +121,9 @@ impl GameData {
         let mut status = toolbar();
         let note = if self.message.is_empty() {
             if cfg!(target_arch = "wasm32") {
-                "Save JSON downloads a draft. Export PK4 sends only the edited records and pack metadata to this Studio server."
+                "Save JSON downloads a draft. Export ZIP sends only the edited records and pack metadata to this Studio server."
             } else {
-                "Save JSON to keep editing. Export PK4 creates a separate mod and leaves the source files untouched."
+                "Save JSON to keep editing. Export ZIP creates a separate mod and leaves the source files untouched."
             }
         } else {
             &self.message

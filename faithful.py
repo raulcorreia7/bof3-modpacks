@@ -8,7 +8,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from pack_writer import write_pack
+from pack_writer import iter_packs, write_pack
 from texture_pack import capture_key, padded_rgb, write_rgb_png
 
 MODEL = "RealESRGAN_x4plus_anime_6B.safetensors"
@@ -99,7 +99,7 @@ def package(output, label, entries):
         'profile = "profile.toml"' if "profile.toml" in entries else "textures = true"
     )
     manifest = f'schema = 1\nid = "{mod_id}"\nname = "{name}"\ncategory = "textures"\n{payload}\n'
-    path = output / f"{mod_id}.pk4"
+    path = output / f"{mod_id}.zip"
     write_pack(path, {"mod.toml": manifest.encode(), **entries})
     print(path, len(entries), flush=True)
 
@@ -122,7 +122,7 @@ def pack_group(output, group, paths, part=1):
 
 def existing_keys(directory):
     keys = set()
-    packs = sorted(directory.glob("faithful-*.pk4"))
+    packs = iter_packs(directory, "faithful-")
     if not packs:
         raise ValueError(f"No Faithful packs in {directory}")
     for path in packs:
@@ -135,7 +135,7 @@ def existing_keys(directory):
 
 def catalog(output, prefix="faithful"):
     records = []
-    for path in sorted(output.glob(f"{prefix}-*.pk4")):
+    for path in iter_packs(output, f"{prefix}-"):
         with zipfile.ZipFile(path) as archive:
             textures = [
                 Path(name).stem
@@ -195,7 +195,7 @@ def main():
             last = max(
                 (
                     int(p.stem.split("-")[-1])
-                    for p in args.extend.glob(f"faithful-{group}-*.pk4")
+                    for p in iter_packs(args.extend, f"faithful-{group}-")
                     if p.stem.rsplit("-", 1)[0] == f"faithful-{group}"
                     and p.stem.split("-")[-1].isdigit()
                 ),

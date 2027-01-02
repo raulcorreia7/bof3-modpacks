@@ -7,7 +7,7 @@ OUT ?= build/packs
 BRIGHTMAPS_OUT := $(if $(filter command line environment,$(origin OUT)),$(OUT),build/brightmaps)
 REPEAT ?= build/packs-repeat
 TIER ?= 1080
-OPENING_OUT ?= build/opening-60fps.pk4
+OPENING_OUT ?= build/opening-60fps.zip
 PYTHON := $(shell if command -v python3 >/dev/null 2>&1; then echo python3; elif command -v python >/dev/null 2>&1; then echo python; else echo python3; fi)
 
 .PHONY: help doctor setup build opening-60fps brightmaps test format format-check lint check-fast check clean distclean
@@ -28,7 +28,7 @@ build: ## Build all mod packs into OUT.
 	$(PYTHON) build.py "$(OUT)" --force
 
 opening-60fps: ## Build optional 60fps opening movie pack: make opening-60fps INPUT=<video>.
-	@if [ -z "$(INPUT)" ]; then echo "usage: make opening-60fps INPUT=<video> [TIER=1080] [OPENING_OUT=build/opening-60fps.pk4]" >&2; exit 2; fi
+	@if [ -z "$(INPUT)" ]; then echo "usage: make opening-60fps INPUT=<video> [TIER=1080] [OPENING_OUT=build/opening-60fps.zip]" >&2; exit 2; fi
 	$(PYTHON) opening_pack.py "$(OPENING_OUT)" --input "$(INPUT)" --tier "$(TIER)"
 
 brightmaps: ## Generate companion brightmaps: make brightmaps INPUT=<png-dir> [OUT=build/brightmaps].

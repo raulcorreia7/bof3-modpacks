@@ -199,10 +199,10 @@ impl Textures {
                 };
                 bytes.and_then(|bytes| {
                     if !bytes.starts_with(b"PK\x03\x04") {
-                        return Err("The texture builder did not return a PK4 archive.".into());
+                        return Err("The texture builder did not return a ZIP archive.".into());
                     }
                     let doc = t.doc.as_mut().ok_or("Select a texture")?;
-                    let name = format!("{}.pk4", doc.pack);
+                    let name = format!("{}.zip", doc.pack);
                     web::download(&name, &bytes)?;
                     doc.mark_saved();
                     Ok(format!("Download started for {name} · one edited texture"))

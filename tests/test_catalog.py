@@ -98,5 +98,31 @@ class CatalogToolingTests(unittest.TestCase):
             self.assertTrue(validate_catalog(bad, packs_dir=out))
 
 
+class CatalogZipPrimaryTests(unittest.TestCase):
+    def test_url_policy_and_mixed_zip_pk4_catalog(self) -> None:
+        self.assertEqual(
+            [
+                is_valid_catalog_url("https://mods.example.org/bof3/demo.zip"),
+                is_valid_catalog_url("sftp://alice@mods.example.org/bof3/demo.zip"),
+                is_valid_catalog_url("file:///tmp/bof3/demo.zip"),
+                is_valid_catalog_url("http://127.0.0.1:8080/demo.zip"),
+                is_valid_catalog_url("packs/demo.zip"),
+                is_valid_catalog_url("http://mods.example.org/demo.zip"),
+                is_valid_catalog_url("file:///tmp/../secret.zip"),
+            ],
+            [True, True, True, True, True, False, False],
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            pack_directory(EXAMPLES / "hello-toast", out / "hello-toast.zip")
+            pack_directory(EXAMPLES / "clean-profile", out / "clean-profile.pk4")
+            rel_text = generate_catalog(out, relative=True)
+            self.assertIn('url = "hello-toast.zip"\n', rel_text)
+            self.assertIn('url = "clean-profile.pk4"\n', rel_text)
+            rel_path = out / "catalog.toml"
+            rel_path.write_text(rel_text, encoding="utf-8")
+            self.assertEqual(validate_catalog(rel_path, packs_dir=out), [])
+
+
 if __name__ == "__main__":
     unittest.main()

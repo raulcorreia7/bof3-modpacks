@@ -6,11 +6,11 @@ a loopback HTTP server (for local testing), or a local directory.
 
 ## Generate a catalog
 
-Use `catalog.py` to build `.pk4` archives and emit `catalog.toml` with verified SHA-256 digests and
+Use `catalog.py` to build `.zip` archives (legacy `.pk4` archives are also accepted) and emit `catalog.toml` with verified SHA-256 digests and
 byte counts:
 
 ```sh
-python3 catalog.py pack examples/hello-toast dist-custom/hello-toast.pk4
+python3 catalog.py pack examples/hello-toast dist-custom/hello-toast.zip
 python3 catalog.py generate dist-custom --base-url https://mods.example.org/bof3/ --output dist-custom/catalog.toml
 python3 catalog.py validate dist-custom/catalog.toml
 ```

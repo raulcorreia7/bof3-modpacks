@@ -126,14 +126,14 @@ class Reconstruction(unittest.TestCase):
                         engine = Treatment.__new__(Treatment)
                         engine.edition = edition
                         engine.network = Rework.__new__(Rework)
-                    for path in packs.glob("*.pk4"):
+                    for path in packs.glob("*.zip"):
                         convert(path, edition, dest, engine)
                     catalog(dest / "packs", edition)
                     verify_textures(root, edition)
                     ids = select(dest / "packs", "balanced", ["lettering"], edition)
                     name = edition + "-lettering-01"
                     self.assertIn(name, ids)
-                    with zipfile.ZipFile(dest / "packs" / (name + ".pk4")) as archive:
+                    with zipfile.ZipFile(dest / "packs" / (name + ".zip")) as archive:
                         payload = archive.read(member)
                     with (
                         Image.open(BytesIO(payload)) as runtime,

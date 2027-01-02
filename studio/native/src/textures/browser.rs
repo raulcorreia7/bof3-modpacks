@@ -257,7 +257,10 @@ impl Browser {
         let terms: Vec<_> = q
             .split_whitespace()
             .map(|word| {
-                let term = word.strip_suffix(".pk4").unwrap_or(word);
+                let term = word
+                    .strip_suffix(".zip")
+                    .or_else(|| word.strip_suffix(".pk4"))
+                    .unwrap_or(word);
                 let labels: Vec<_> = self
                     .groups
                     .keys()

@@ -533,7 +533,7 @@ def setup_battle(args, ability, folder):
                 3200 if ability in FIELD else 7000
             )
         write_pack(
-            mods / "cast.pk4",
+            mods / "cast.zip",
             {
                 "mod.toml": manifest,
                 "scripts/control.luau": assignment.encode(),

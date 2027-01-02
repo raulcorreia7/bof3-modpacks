@@ -1,4 +1,4 @@
-"""Tests for optional 60fps opening movie PK4 packaging."""
+"""Tests for optional 60fps opening movie ZIP packaging."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ class OpeningPackTests(unittest.TestCase):
             root = Path(folder)
             src = root / "opening-1080.mpg"
             src.write_bytes(b"\x00\x00\x01\xb3stub-mpeg1")
-            out = root / "opening-60fps.pk4"
+            out = root / "opening-60fps.zip"
             path, digest, size_bytes = build_opening_pack({"1080": src}, out)
             self.assertEqual(path, out)
             self.assertEqual(size_bytes, out.stat().st_size)
@@ -43,7 +43,7 @@ class OpeningPackTests(unittest.TestCase):
                 name="Opening Movie 60fps",
                 version="1.0.0",
                 description="Optional 60fps MPEG-1 opening movie pack.",
-                url="https://github.com/raulcorreia7/bof3-mods/releases/download/opening-60fps/opening-60fps.pk4",
+                url="https://github.com/raulcorreia7/bof3-mods/releases/download/opening-60fps/opening-60fps.zip",
                 sha256=digest,
                 size_bytes=size_bytes,
             )
@@ -55,14 +55,14 @@ class OpeningPackTests(unittest.TestCase):
 
     def test_rejects_empty_sources(self) -> None:
         with tempfile.TemporaryDirectory() as folder, self.assertRaises(ValueError):
-            build_opening_pack({}, Path(folder) / "empty.pk4")
+            build_opening_pack({}, Path(folder) / "empty.zip")
 
     def test_cli_input_mpg_and_missing_file(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             src = root / "clip.mpg"
             src.write_bytes(b"\x00\x00\x01\xb3stub-mpeg1")
-            out = root / "opening-60fps.pk4"
+            out = root / "opening-60fps.zip"
             rc = main([str(out), "--input", str(src), "--tier", "720"])
             self.assertEqual(rc, 0)
             with zipfile.ZipFile(out) as archive:

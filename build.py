@@ -19,7 +19,7 @@ LOCALIZATION_GAME_DATA = "assets/game_data.toml"
 LOCALIZATION_FONT = "assets/localization.hex"
 LOCALIZATION_FONT_LICENSE = "assets/FONT-LICENSE.txt"
 BUNDLE_DIR = "assets/localizations"
-BUNDLE_FILE = "languages.pk4"
+BUNDLE_FILE = "languages.zip"
 LOCALES = {
     "locale-en": "en",
     "locale-pt-pt": "pt-PT",
@@ -200,7 +200,7 @@ def data_entries(key: str) -> dict[str, bytes]:
 
 
 def build_data_pack(output: Path, key: str) -> Path:
-    return _write_entries(output, f"{key}.pk4", data_entries(key), announce=True)
+    return _write_entries(output, f"{key}.zip", data_entries(key), announce=True)
 
 
 def _sha256_file(path: Path) -> str:
@@ -286,7 +286,7 @@ def _build_pack(
         filename = PACKS[key][1]
         entries = language_entries(key)
     else:
-        filename = f"{key}.pk4"
+        filename = f"{key}.zip"
         entries = data_entries(key)
     digest = _pack_digest(filename, entries)
     pack = output / filename

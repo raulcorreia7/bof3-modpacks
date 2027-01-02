@@ -1,5 +1,5 @@
 //! Versioned, sparse edits to prepared game tables. The Python builder is
-//! authoritative for Enhanced scripts and the PK4 container.
+//! authoritative for Enhanced scripts and the ZIP container.
 #[cfg(target_arch = "wasm32")]
 mod browser;
 mod document;
@@ -372,7 +372,7 @@ impl GameData {
         }
         let bytes = page.doc.json()?;
         let (ext, title) = if pack {
-            ("pk4", "Export an Enhanced pack")
+            ("zip", "Export an Enhanced pack")
         } else {
             ("json", "Save a portable draft")
         };

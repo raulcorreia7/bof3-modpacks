@@ -54,8 +54,13 @@ class FaithfulTest(unittest.TestCase):
             self.assertEqual(existing_keys(root), {p.stem for p in paths})
             self.assertEqual(sum(len(p["textures"]) for p in records), 901)
             seen = set()
-            parts = sorted(root.glob("*.pk4"))
+            parts = sorted(root.glob("*.zip"))
             self.assertEqual(len(parts), 2)
+            # Legacy .pk4 archive remains readable by existing_keys and catalog.
+            legacy = parts[0].with_suffix(".pk4")
+            parts[0].rename(legacy)
+            self.assertEqual(existing_keys(root), {p.stem for p in paths})
+            legacy.rename(parts[0])
             for part in parts:
                 with zipfile.ZipFile(part) as archive:
                     manifest = tomllib.loads(archive.read("mod.toml").decode())

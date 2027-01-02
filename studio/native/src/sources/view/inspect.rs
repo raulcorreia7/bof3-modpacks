@@ -12,7 +12,7 @@ impl Sources {
             entry.file_type, entry.ram_ptr, entry.offset
         );
         let target = if doc.source.packable(slot) {
-            "EMI + PK4"
+            "EMI + ZIP"
         } else {
             "EMI only"
         };

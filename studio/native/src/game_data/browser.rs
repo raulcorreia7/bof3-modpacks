@@ -1,4 +1,4 @@
-//! Drafts are local. Only a deliberate PK4 export sends validated sparse changes.
+//! Drafts are local. Only a deliberate ZIP export sends validated sparse changes.
 use super::GameData;
 use crate::{Project, web};
 use std::path::PathBuf;
@@ -27,10 +27,10 @@ impl GameData {
                 return Err("The pack request exceeds 2 MiB. Export fewer edits at a time.".into());
             }
             self.task = Some(Task::Export(
-                format!("{id}.pk4"),
+                format!("{id}.zip"),
                 web::post("/api/game-data", "application/json", bytes),
             ));
-            self.message = "Building the selected records into a PK4…".into();
+            self.message = "Building the selected records into a ZIP…".into();
         } else {
             web::download(&format!("{id}.json"), &bytes)?;
             page.doc.saved();
@@ -54,7 +54,7 @@ impl GameData {
                 };
                 result.and_then(|bytes| {
                     if !bytes.starts_with(b"PK\x03\x04") {
-                        return Err("Studio did not return a PK4 archive.".into());
+                        return Err("Studio did not return a ZIP archive.".into());
                     }
                     web::download(name, &bytes)?;
                     self.message = format!("Requested {name}. Check your downloads.");

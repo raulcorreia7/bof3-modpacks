@@ -15,7 +15,7 @@ from zipfile import ZipFile
 import numpy as np
 from PIL import Image
 
-from pack_writer import write_pack
+from pack_writer import resolve_pack, write_pack
 from terrain_faithful import rgba
 from texture_pack import capture_key
 
@@ -795,7 +795,7 @@ def build(root, request):
         edits = Path(work) / "edits"
         edits.mkdir()
         for pack, keys in affected.items():
-            with ZipFile(base / f"{pack}.pk4") as archive:
+            with ZipFile(resolve_pack(base, pack)) as archive:
                 for key, (indices, _) in keys.items():
                     # Carry the signed source color change into each detailed 4× block.
                     # Never match colors by RGB proximity or touch unrelated slots.
@@ -825,10 +825,10 @@ def build(root, request):
         "python -m studio.launch --edition "
         + edition
         + " "
-        + " ".join(f"--override packs/{name}.pk4" for name in sorted(affected))
+        + " ".join(f"--override packs/{name}.zip" for name in sorted(affected))
     )
     entries["README.txt"] = (
-        "Extract this ZIP. Load each PK4 as a replacement for the same edition and filename.\n"
+        "Extract this ZIP. Load each pack ZIP as a replacement for the same edition and filename.\n"
         "The ZIP contains changed owner archives only. Keep the matching base edition.\n"
         "Render keys can appear in more than one scene. See receipt.json for the exact keys and slots.\n"
         "The renderer retains original coverage and STP. The raw palette is for editing only.\n"

@@ -129,7 +129,7 @@ impl Document {
         }
         let path = self.archive.path();
         let data = match ext.as_str() {
-            "pk4" => self.archive.patched(&self.archive.pack_entries(&bytes)?)?,
+            "zip" | "pk4" => self.archive.patched(&self.archive.pack_entries(&bytes)?)?,
             "emi" => {
                 if let Some(id) = area_number(&format!("BIN/WORLD00/{}", name.to_ascii_uppercase()))
                     && id != self.id
@@ -138,7 +138,7 @@ impl Document {
                 }
                 bytes
             }
-            _ => return Err("Choose an area EMI, its PK4 or a field GLB.".into()),
+            _ => return Err("Choose an area EMI, its ZIP/PK4 pack, or a field GLB.".into()),
         };
         let archive = Archive::parse(path, data)?;
         let changes = archive.changes_from(&self.archive)?;
@@ -162,9 +162,9 @@ impl Document {
             Output::Pack => {
                 let changes = self.combined();
                 if changes.is_empty() {
-                    return Err("Edit the field before exporting a PK4.".into());
+                    return Err("Edit the field before exporting a ZIP pack.".into());
                 }
-                Ok((format!("{stem}.pk4"), self.archive.pack(&changes)?))
+                Ok((format!("{stem}.zip"), self.archive.pack(&changes)?))
             }
             Output::Emi => Ok((
                 format!("{stem}.EMI"),

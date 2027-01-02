@@ -68,7 +68,10 @@ struct Pack {
 }
 
 fn archive_id<'a>(name: &'a str, edition: &str) -> Option<&'a str> {
-    let (owner, part) = name.strip_suffix(".pk4")?.split_once('-')?;
+    let (owner, part) = name
+        .strip_suffix(".zip")
+        .or_else(|| name.strip_suffix(".pk4"))?
+        .split_once('-')?;
     (owner == edition && !part.is_empty()).then_some(part)
 }
 
@@ -257,7 +260,7 @@ impl Play {
 
     fn select_items(&mut self, id: &str) {
         if !self.addons.iter().any(|a| a.id == id) {
-            self.status = format!("Install {id}.pk4 in the project add-ons folder");
+            self.status = format!("Install {id}.zip in the project add-ons folder");
             return;
         }
         for addon in &mut self.addons {
@@ -622,7 +625,10 @@ impl Play {
             "Preview only  ·  Archive excluded"
         } else if self
             .overrides
-            .contains_key(&format!("{}-{}.pk4", self.edition, self.pack))
+            .contains_key(&format!("{}-{}.zip", self.edition, self.pack))
+            || self
+                .overrides
+                .contains_key(&format!("{}-{}.pk4", self.edition, self.pack))
         {
             "Preview only  ·  Local archive replaces this mix"
         } else {

@@ -92,7 +92,7 @@ class ActorStageTests(unittest.TestCase):
             with Image.open(a) as image:
                 self.assertEqual(image.getpixel((0, 0))[3], 255)
                 self.assertEqual(image.getpixel((7, 0))[3], 0)
-            with ZipFile(packs / (folder + ".pk4")) as archive:
+            with ZipFile(packs / (folder + ".zip")) as archive:
                 self.assertEqual(a.read_bytes(), archive.read("media/render/" + b.name))
         before = (packs / "catalog.json").read_bytes()
         self.assertEqual(stage.publish(self.root, self.output), 10)

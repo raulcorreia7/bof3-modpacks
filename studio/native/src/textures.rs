@@ -127,7 +127,7 @@ impl Textures {
         if installed {
             pin = pin
                 .draws(vec![(key.clone(), edition.clone())])
-                .detail("1× source · PK4 includes the installed color and masks.");
+                .detail("1× source · ZIP includes the installed color and masks.");
         } else {
             pin = pin.detail("Frozen working layer · Use Textures to build the edited pack.");
         }

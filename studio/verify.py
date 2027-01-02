@@ -15,6 +15,7 @@ from functools import partial
 from io import BytesIO
 from pathlib import Path
 
+from pack_writer import iter_packs
 from texture_pack import MAX_PACK_BYTES
 
 from .build import PROFILES, profile
@@ -302,7 +303,7 @@ def verify_textures(
     check(catalog["scale"] == 4 and catalog["version"] == 1, packs)
     rows = catalog["packs"]
     check(
-        sorted(r["file"] for r in rows) == sorted(p.name for p in packs.glob("*.pk4")),
+        sorted(r["file"] for r in rows) == sorted(p.name for p in iter_packs(packs)),
         packs,
     )
     checksums = (packs / "SHA256SUMS.txt").read_text().splitlines()

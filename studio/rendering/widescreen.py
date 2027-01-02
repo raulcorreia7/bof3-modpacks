@@ -74,7 +74,7 @@ def encounter(work, scene):
             b'"party.write"', b'"party.write","battle.write"'
         )
         write_pack(
-            mods / "cast.pk4",
+            mods / "cast.zip",
             {"mod.toml": manifest, "scripts/control.luau": script},
         )
     (work / "route.txt").write_text(route)

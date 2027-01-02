@@ -332,7 +332,7 @@ def main():
     export.add_argument("root", type=Path)
     export.add_argument("output", type=Path)
     build = commands.add_parser(
-        "build", help="Validate a JSON recipe and create a new PK4"
+        "build", help="Validate a JSON recipe and create a new ZIP pack"
     )
     build.add_argument("root", type=Path)
     build.add_argument("edits", type=Path)
@@ -342,8 +342,8 @@ def main():
         if args.command == "index":
             index(args.root, args.output)
         else:
-            if args.output.suffix.lower() != ".pk4":
-                parser.error("Choose a new .pk4 file")
+            if args.output.suffix.lower() not in (".zip", ".pk4"):
+                parser.error("Choose a new .zip (or legacy .pk4) file")
             edits = json.loads(args.edits.read_bytes(), object_pairs_hook=unique)
             packed = cook(args.root, edits)
             args.output.parent.mkdir(exist_ok=True, parents=True)

@@ -347,7 +347,7 @@ impl Field {
             match result {
                 Ok(Some((name, bytes))) => {
                     let ext = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
-                    if matches!(ext.as_str(), "emi" | "pk4")
+                    if matches!(ext.as_str(), "emi" | "zip" | "pk4")
                         && self.loaded.as_ref().is_some_and(|d| d.dirty)
                     {
                         self.confirmation = Some(Confirmation::Replace(name, bytes));
@@ -499,7 +499,7 @@ impl Field {
                 }
                 if kind == Output::Pack && cfg!(not(target_arch = "wasm32")) {
                     self.notice(
-                        "Exported PK4 · In Mix & play, open Media and refresh the archive list.",
+                        "Exported ZIP · In Mix & play, open Media and refresh the archive list.",
                     );
                 } else {
                     self.notice(format!("Exported {name}"));

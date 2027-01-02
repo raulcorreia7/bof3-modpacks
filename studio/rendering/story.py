@@ -13,6 +13,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from pack_writer import is_pack_file, resolve_pack
+
 from .. import paths
 from ..project.mix import FAITHFUL_ITEMS, items_archive
 from ..replay import SHOTS
@@ -71,7 +73,7 @@ def texture_packs(root, mode):
         path = folder / row["file"]
         if (
             path.parent != folder
-            or path.suffix != ".pk4"
+            or not is_pack_file(path)
             or path in packs
             or digest(path) != row["sha256"]
         ):
@@ -461,7 +463,7 @@ def run(args):
             inputs(binary, args.disc, args.input),
             "revamp",
             reference,
-            addon=args.root / "addons" / f"{FAITHFUL_ITEMS}.pk4",
+            addon=resolve_pack(args.root / "addons", FAITHFUL_ITEMS),
         )
     name = "index.json" if len(modes) == len(MODES) else "selection.json"
     with tempfile.TemporaryDirectory(dir=matrix) as work:

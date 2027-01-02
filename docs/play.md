@@ -131,7 +131,7 @@ Controller haptics, post-battle recovery, shared training, master guard, tactica
 difficulty scaling curves, and the seven area atmosphere presets are built natively into Enhanced.
 The legacy Luau script packs (`battle-chain`, `elite-affixes`, `seeded-remix`) and the standalone
 `remaster.zip` kit have been retired in favor of built-in presets and the four active packs
-(`languages.pk4`, `brightmaps.pk4`, `widescreen-hud.pk4`, and optional `opening-60fps.pk4`).
+(`languages.zip`, `brightmaps.zip`, `widescreen-hud.zip`, and optional `opening-60fps.zip`).
 
 To inspect your own builds, run the following in the mods workspace:
 
@@ -247,7 +247,7 @@ individual selectors activate just the requested sources. Sound character
 (`--audio-character off|warm|clear`) and filtering (`--low-pass on|off`) are
 independent session settings. Omit these flags to inherit the game settings.
 
-For a deliberately edited musical sequence, place its PK4 under `edits/music`
+For a deliberately edited musical sequence, place its ZIP under `edits/music`
 and select it under **Score edits**, or use `--score FILE`. A score edit is
 independent of the instrument banks. It requires a build of Enhanced supporting
 type 10 sequence replacements. A 48 kHz listening master does not replace a
@@ -257,14 +257,14 @@ sequence in the game.
 
 | Project path | Runtime route |
 | --- | --- |
-| `audio/packs/xa/index.json` and `xa-*.pk4` beside it | Repeated Enhanced `--pack` mounts after byte count and SHA-256 checks |
-| `audio/packs/banks/index.json`, `banks.pk4` and `by-bank/*.pk4` | Enhanced `--asset-pack` with the selected bank bodies |
-| `edits/music/*.pk4` | Optional sequence replacements in the same asset mount |
-| `movies/{faithful,detail,anime}.pk4` | Enhanced `--pack` with `--opening-tier` |
-| `addons/{faithful-items,illustrated-items}.pk4` | Explicitly selected Enhanced mods |
+| `audio/packs/xa/index.json` and `xa-*.zip` beside it | Repeated Enhanced `--pack` mounts after byte count and SHA-256 checks |
+| `audio/packs/banks/index.json`, `banks.zip` and `by-bank/*.zip` | Enhanced `--asset-pack` with the selected bank bodies |
+| `edits/music/*.zip` | Optional sequence replacements in the same asset mount |
+| `movies/{faithful,detail,anime}.zip` | Enhanced `--pack` with `--opening-tier` |
+| `addons/{faithful-items,illustrated-items}.zip` | Explicitly selected Enhanced mods |
 
 Enhanced accepts one asset mount. When several packs are selected, Studio
-combines their verified entries into a temporary PK4 and removes it when the
+combines their verified entries into a temporary ZIP and removes it when the
 game exits. Conflicting targets, unknown selections and damaged indexed bank
 or XA payloads stop the launch. Enhanced checks the source entry sizes and
 original hashes against the disc. Use **Original** to run without optional

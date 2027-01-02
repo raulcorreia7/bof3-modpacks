@@ -6,6 +6,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from pack_writer import iter_packs
+
 from .sources import dimensions
 from .styles import EDITIONS, edition_root
 
@@ -28,7 +30,7 @@ def preview_alpha(archive, key, original, size):
 
 def render(root, edition="faithful"):
     base = edition_root(root, edition)
-    for pack in sorted((base / "packs").glob(f"{edition}-*.pk4")):
+    for pack in iter_packs(base / "packs", f"{edition}-"):
         folder = base / "upscaled" / pack.stem
         with zipfile.ZipFile(pack) as archive:
             for name in archive.namelist():

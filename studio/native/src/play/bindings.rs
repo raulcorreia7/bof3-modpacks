@@ -468,7 +468,10 @@ impl Browser {
             && self.asset().is_some_and(|a| {
                 a.packs.iter().any(|&i| {
                     play.overrides
-                        .contains_key(&format!("{}-{}.pk4", play.edition, self.packs[i]))
+                        .contains_key(&format!("{}-{}.zip", play.edition, self.packs[i]))
+                        || play
+                            .overrides
+                            .contains_key(&format!("{}-{}.pk4", play.edition, self.packs[i]))
                 })
             })
     }
@@ -500,6 +503,9 @@ impl Play {
             (id, asset.name.clone(), draws)
         } else {
             if !self.included(&self.pack)
+                || self
+                    .overrides
+                    .contains_key(&format!("{}-{}.zip", self.edition, self.pack))
                 || self
                     .overrides
                     .contains_key(&format!("{}-{}.pk4", self.edition, self.pack))

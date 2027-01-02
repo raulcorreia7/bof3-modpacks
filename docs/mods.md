@@ -6,9 +6,9 @@ This repository holds the pack sources, build scripts, and Studio tooling; [bof3
 
 1. Install BOF3 Enhanced from the [latest release](https://github.com/raulcorreia7/bof3-enhanced/releases/latest) and provide your own US PlayStation disc image (`SLUS-00422`). No retail game data is bundled. Classic does not load mod packs.
 2. In-game: open **Gameplay → Mods → Browse** in Enhanced. It reads `catalog.toml` from [bof3-mods](https://github.com/raulcorreia7/bof3-mods) for one-click download, SHA-256 verification, and install.
-3. Manual: download the `.pk4` from its release, verify its byte count and SHA-256, copy it into the `mods/` folder beside the Enhanced executable (or the per-user mods folder on Linux, Windows, and macOS), leave it packed, and enable it under **Gameplay → Mods**.
+3. Manual: download the `.zip` (or legacy `.pk4`) from its release, verify its byte count and SHA-256, copy it into the `mods/` folder beside the Enhanced executable (or the per-user mods folder on Linux, Windows, and macOS), leave it packed, and enable it under **Gameplay → Mods**.
 4. To update or remove a pack, disable it under **Gameplay → Mods**, close Enhanced, replace or delete the archive, and start Enhanced again.
-5. From source for active packs, use Python 3.11 or newer from the repository root: `python3 build.py dist`, `python3 tests/test_packs.py dist`, and `python3 -m unittest discover -s tests`. See [building.md](building.md). `build.py` writes `languages.pk4`, `brightmaps.pk4`, and `widescreen-hud.pk4`; `opening_pack.py` builds the optional movie pack from your own MPEG-1 stream.
+5. From source for active packs, use Python 3.11 or newer from the repository root: `python3 build.py dist`, `python3 tests/test_packs.py dist`, and `python3 -m unittest discover -s tests`. See [building.md](building.md). `build.py` writes `languages.zip`, `brightmaps.zip`, and `widescreen-hud.zip`; `opening_pack.py` builds the optional movie pack from your own MPEG-1 stream.
 
 ## How to discuss and contribute
 
@@ -69,9 +69,9 @@ Declarative spectral brightmap rules and legacy-to-modern lighting mappings.
 
 Open **Gameplay → Mods → Browse**, install **Brightmaps**, and confirm it is enabled under **Gameplay → Mods**. It is enabled by default. Crystal rules keep subtle hue-locked purple amethyst emission with zero green or cyan washout.
 
-To rebuild from source, run `python3 build.py dist`, `python3 tests/test_packs.py dist`, and `python3 -m unittest discover -s tests`; copy `dist/brightmaps.pk4` into `mods/`.
+To rebuild from source, run `python3 build.py dist`, `python3 tests/test_packs.py dist`, and `python3 -m unittest discover -s tests`; copy `dist/brightmaps.zip` into `mods/`.
 
-For manual installs, verify the archive byte count and SHA-256 above, copy the `.pk4` into `mods/`, leave it packed, and enable it under **Gameplay → Mods**.
+For manual installs, verify the archive byte count and SHA-256 above, copy the `.zip` (or legacy `.pk4`) into `mods/`, leave it packed, and enable it under **Gameplay → Mods**.
 
 #### How to contribute
 
@@ -101,11 +101,11 @@ Menu and game text in 13 languages: English, Brazilian and European Portuguese, 
 
 #### How to reproduce
 
-Enhanced bundles `languages/languages.pk4`. Choose a language under **System → Language & Packs → Language**. For older builds, install the catalog archive and select the language there.
+Enhanced bundles `languages/languages.zip`. Choose a language under **System → Language & Packs → Language**. For older builds, install the catalog archive and select the language there.
 
-To rebuild from source, run `python3 build.py dist`, `python3 tests/test_packs.py dist`, and `python3 -m unittest discover -s tests`; copy `dist/languages.pk4` into `mods/`.
+To rebuild from source, run `python3 build.py dist`, `python3 tests/test_packs.py dist`, and `python3 -m unittest discover -s tests`; copy `dist/languages.zip` into `mods/`.
 
-For manual installs, verify the archive byte count and SHA-256 above, copy the `.pk4` into `mods/`, leave it packed, and enable it under **Gameplay → Mods**.
+For manual installs, verify the archive byte count and SHA-256 above, copy the `.zip` (or legacy `.pk4`) into `mods/`, leave it packed, and enable it under **Gameplay → Mods**.
 
 #### How to contribute
 
@@ -137,7 +137,7 @@ Optional 60fps 1080p MPEG-1 opening movie pack.
 
 Open **Gameplay → Mods → Browse**, install **Opening Movie 60fps**, then choose `auto` or `1080` under **Display → Opening Movie** and restart Enhanced. To package your own MPEG-1 video, follow [docs/opening-movie.md](https://github.com/raulcorreia7/bof3-modpacks/blob/main/docs/opening-movie.md) with `opening_pack.py`.
 
-For manual installs, verify the archive byte count and SHA-256 above, copy the `.pk4` into `mods/`, leave it packed, and enable it under **Gameplay → Mods**.
+For manual installs, verify the archive byte count and SHA-256 above, copy the `.zip` (or legacy `.pk4`) into `mods/`, leave it packed, and enable it under **Gameplay → Mods**.
 
 #### How to contribute
 
@@ -169,9 +169,9 @@ Aspect-aware Hor+ HUD layouts, azure and gold 9-slice UI skins, and safe zones.
 
 Open **Gameplay → Mods → Browse**, install **Widescreen UI & HUD**, and confirm it is enabled under **Gameplay → Mods**. It is enabled by default.
 
-To rebuild from source, run `python3 build.py dist`, `python3 tests/test_packs.py dist`, and `python3 -m unittest discover -s tests`; copy `dist/widescreen-hud.pk4` into `mods/`.
+To rebuild from source, run `python3 build.py dist`, `python3 tests/test_packs.py dist`, and `python3 -m unittest discover -s tests`; copy `dist/widescreen-hud.zip` into `mods/`.
 
-For manual installs, verify the archive byte count and SHA-256 above, copy the `.pk4` into `mods/`, leave it packed, and enable it under **Gameplay → Mods**.
+For manual installs, verify the archive byte count and SHA-256 above, copy the `.zip` (or legacy `.pk4`) into `mods/`, leave it packed, and enable it under **Gameplay → Mods**.
 
 #### How to contribute
 
