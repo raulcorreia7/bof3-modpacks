@@ -1,4 +1,4 @@
-# Faithful 4× for Breath of Fire III Enhanced
+# Faithful 4x for Breath of Fire III Enhanced
 
 Open `index.html` in the local release folder to search 122 texture packs, select a terrain
 area, or open the 15-scene comparison. The optional display preset is a separate archive.
@@ -8,10 +8,10 @@ The source kit contains only code, instructions and the area capture recipe.
 
 Use Enhanced with the texture-only manifest fix (`17774e2` or later). Older builds can silently
 skip these packs. Use the Vulkan renderer. Copy your choice of `faithful-*.zip` files into `mods/`
-beside the executable, then enable them in **Gameplay → Mods**. Leave the archives zipped.
+beside the executable, then enable them in **System -> Mods**. Leave the archives zipped.
 
-Enable **Faithful 4x** for 2× internal resolution and 4× texture scaling on all eligible
-surfaces. To keep another display profile, skip that preset and set texture scaling to **4×**
+Enable **Faithful 4x** for 2x internal resolution and 4x texture scaling on all eligible
+surfaces. To keep another display profile, skip that preset and set texture scaling to **4x**
 and the texture policy to **All** yourself. Other scales bypass replacements. Disable any
 older combined UI upscale to avoid overlapping keys. Overlay themes are retired and new pack
 releases omit them. Remove an existing `themes.pk4` from your own installation to retire them.
@@ -23,30 +23,30 @@ No scripts, game balance edits, or save changes are required.
 
 ## What the USA build covers
 
-| Filename group | Textures | First appearance or source |
-| --- | ---: | --- |
-| lettering | 1,201 | Font page, including small interface symbols |
-| title | 14 | Title art and prompts |
-| menus | 116 | Load, configuration and new game |
-| party | 60 | Party menu pages |
-| shop | 34 | Buying and selling |
-| dauna | 2,975 | Mine, encounters and train sequence |
-| woods | 2,307 | Cedar Woods and Rei's house |
-| map | 293 | Yraall world map |
-| mcneil | 379 | Village and road |
-| battle | 907 | Encounter and battle sequence |
-| camp | 1,391 | Camp, saves, Mt. Glaus and game over |
-| journey | 3,845 | Additional camp routes, inn, forest and battles |
-| glaus | 301 | Additional Mt. Glaus and game-over routes |
-| areas | 7,728 | Additional field samples grouped by area range |
-| terrain | 26,489 | Additional disc-derived terrain keys across 200 maps |
+| Filename group | Textures | First appearance or source                           |
+| -------------- | -------: | ---------------------------------------------------- |
+| lettering      |    1,201 | Font page, including small interface symbols         |
+| title          |       14 | Title art and prompts                                |
+| menus          |      116 | Load, configuration and new game                     |
+| party          |       60 | Party menu pages                                     |
+| shop           |       34 | Buying and selling                                   |
+| dauna          |    2,975 | Mine, encounters and train sequence                  |
+| woods          |    2,307 | Cedar Woods and Rei's house                          |
+| map            |      293 | Yraall world map                                     |
+| mcneil         |      379 | Village and road                                     |
+| battle         |      907 | Encounter and battle sequence                        |
+| camp           |    1,391 | Camp, saves, Mt. Glaus and game over                 |
+| journey        |    3,845 | Additional camp routes, inn, forest and battles      |
+| glaus          |      301 | Additional Mt. Glaus and game-over routes            |
+| areas          |    7,728 | Additional field samples grouped by area range       |
+| terrain        |   26,489 | Additional disc-derived terrain keys across 200 maps |
 
 The release has 48,040 distinct keys. Of those, 21,551 were captured in Enhanced. The
 terrain decoder derived 30,351 unique candidate keys from map draws, including 3,862 exact
 matches to the captures. The remaining 26,489 depend on the rectangles and palettes that
 Enhanced requests in play. A matching key replaces the texture automatically.
 
-All 200 maps have an editable glTF 2.0 binary (`.glb`) with embedded 1024 × 1024 RGBA PNGs.
+All 200 maps have an editable glTF 2.0 binary (`.glb`) with embedded 1024x1024 RGBA PNGs.
 Separate PNGs sit beside each model. Geometry covers the static terrain tops and walls.
 Characters, scripts, animated palette cycles and complete scenes are outside these files.
 Keep the GLBs outside the game's mods folder. Enhanced reads the ZIP archives (and legacy `.pk4` archives).
@@ -62,7 +62,7 @@ are separate from the disc UI.
 
 Run this optional launcher from the ComfyUI Python environment. Pass the folder holding
 your existing Faithful packs. The game uses your normal save configuration and starts
-with 2× internal resolution, 4× texture scaling and All policy.
+with 2x internal resolution, 4x texture scaling and All policy.
 
 ```sh
 python play_faithful.py "$BINARY" "$DISC" "$COMFYUI" "$UPSCALE_MODELS" "$PACKS" sessions
@@ -123,11 +123,11 @@ python -c 'from faithful import catalog, Path; catalog(Path("build/library"))'
 
 The field helper resolves the original quads and UVs. The decoder uses the USA texture
 upload at 0x0A081000 and palette block at 0x80033E00. A 32-word by 32-line upload yields
-64 × 32 indexed pixels. The builder also generates 16 × 16 keys for exact tile rectangles.
+64x32 indexed pixels. The builder also generates 16x16 keys for exact tile rectangles.
 For editing, each GLB layer uses 70% bicubic filtering, 30% nearest and nearest coverage.
 It keeps the source mesh bytes. The engine packs use the ComfyUI process below.
 
-For additional areas, play with 4× scaling, All policy and `--dump-textures FRESH_DIRECTORY`.
+For additional areas, play with 4x scaling, All policy and `--dump-textures FRESH_DIRECTORY`.
 Run the following command using fresh output paths. List the earlier capture directories
 first to keep shared keys in their original groups. Each group name uses lowercase letters,
 digits and hyphens and starts with a letter.

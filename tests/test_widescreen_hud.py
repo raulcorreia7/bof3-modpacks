@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Unit tests for the Widescreen UI & HUD pack, skins, and brightmaps default."""
 
 from __future__ import annotations

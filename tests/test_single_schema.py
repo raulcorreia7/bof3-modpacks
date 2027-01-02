@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Shift-left guard asserting unified schema = 1 / api = 1 across bof3-modpacks."""
 
 from __future__ import annotations

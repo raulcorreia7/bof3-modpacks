@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Verify texture groups without game data or a ComfyUI installation."""
 
 import json

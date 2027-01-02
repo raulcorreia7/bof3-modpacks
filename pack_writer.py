@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Write reproducible ZIP archives (and legacy PK4 aliases)."""
 
 import functools

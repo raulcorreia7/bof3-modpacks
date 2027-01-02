@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Tests for optional 60fps opening movie ZIP packaging."""
 
 from __future__ import annotations
@@ -14,7 +15,13 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from opening_pack import build_opening_pack, format_catalog_entry, main
+from opening_pack import (
+    CatalogEntryMeta,
+    OpeningPackSpec,
+    build_opening_pack,
+    format_catalog_entry,
+    main,
+)
 
 
 class OpeningPackTests(unittest.TestCase):
@@ -39,13 +46,12 @@ class OpeningPackTests(unittest.TestCase):
                 self.assertEqual(manifest["category"], "movie")
                 self.assertIs(manifest["movie"], True)
             snippet = format_catalog_entry(
-                pack_id="opening-60fps",
-                name="Opening Movie 60fps",
-                version="1.0.0",
-                description="Optional 60fps MPEG-1 opening movie pack.",
-                url="https://github.com/raulcorreia7/bof3-mods/releases/download/opening-60fps/opening-60fps.zip",
-                sha256=digest,
-                size_bytes=size_bytes,
+                CatalogEntryMeta(
+                    spec=OpeningPackSpec(),
+                    url="https://github.com/raulcorreia7/bof3-mods/releases/download/opening-60fps/opening-60fps.zip",
+                    sha256=digest,
+                    size_bytes=size_bytes,
+                )
             )
             parsed = tomllib.loads("schema = 1\nversion = 1\n" + snippet)
             entry = parsed["packs"][0]

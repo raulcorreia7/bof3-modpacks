@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Deterministic companion brightmap generator driven by schema = 1 TOML rules.
 
 Generates linear emissive companion PNGs (`<stem>_e.png` or `<stem>_brightmap.png`)
@@ -25,6 +26,7 @@ if str(ROOT) not in sys.path:
 
 from pack_writer import write_pack
 from tools.modernize_assets import (
+    add_pack_cli_args,
     albedo_sources,
     asset_class_for,
     clamp01,
@@ -33,6 +35,7 @@ from tools.modernize_assets import (
     companion_paths,
     emission_mask,
     encode_png,
+    format_pack_header_toml,
     generate_pbr_maps,
     load_rgba,
     luma_grid,
@@ -284,6 +287,108 @@ def material_for(path: Path, rgba, config: BrightmapConfig, asset_class=None):
     return role, material, None
 
 
+@dataclass(frozen=True)
+class BrightmapOptions:
+    rules_index: Path = DEFAULT_RULES_INDEX
+    suffix: str = "_e"
+    hdr_gain: float = 1.0
+    pack_out: Path | None = None
+    pack_id: str = "brightmaps-generated"
+    name: str = "Generated Brightmaps"
+    version: str = "1.0.0"
+    preview: bool = False
+    preview_path: Path | None = None
+    all_categories: bool = False
+    report_path: Path | None = None
+    pure_python: bool = False
+
+
+@dataclass(frozen=True)
+class _CanvasTarget:
+    canvas: bytearray
+    width: int
+    ox: int
+    oy: int
+    panel_w: int
+    panel_h: int
+
+
+@dataclass(frozen=True)
+class _PanelImage:
+    width: int
+    height: int
+    pixels: bytes | bytearray
+    channels: int
+    additive: bytes | bytearray | None = None
+
+
+def _is_ui_suppressed(
+    total: int,
+    rgba: bytes | bytearray,
+    luma: list[float],
+    prot: BrightmapProtection,
+) -> bool:
+    opaque = neutral_opaque = bright_neutral = 0
+    for i in range(total):
+        p = i * 4
+        if rgba[p + 3] < prot.alpha_cutoff:
+            continue
+        opaque += 1
+        _, sat, _ = rgb_to_hsv(
+            rgba[p] / 255.0, rgba[p + 1] / 255.0, rgba[p + 2] / 255.0
+        )
+        if sat <= prot.ui_neutral_region_sat:
+            neutral_opaque += 1
+            if luma[i] >= prot.ui_flat_white_luma - 0.05:
+                bright_neutral += 1
+    return (
+        opaque > 0
+        and neutral_opaque / opaque >= prot.ui_neutral_coverage
+        and bright_neutral / opaque >= prot.ui_bright_neutral_coverage
+    )
+
+
+def _eval_pixel_rules(
+    rgb: tuple[float, float, float],
+    alpha: int,
+    lum: float,
+    rule_gains: list[tuple[BrightmapRule, float]],
+    used_ids: set[str],
+) -> tuple[int, int, int]:
+    r, g, b = rgb
+    hue, sat, _ = rgb_to_hsv(r, g, b)
+    best_r = best_g = best_b = 0
+    for rule, eff_gain in rule_gains:
+        if alpha < rule.min_alpha or lum < rule.min_luma or sat < rule.min_saturation:
+            continue
+        if rule.hue_ranges and not _hue_in_ranges(hue, rule.hue_ranges):
+            continue
+        lum_t = clamp01((lum - rule.min_luma) / max(1e-5, 1.0 - rule.min_luma))
+        sat_t = clamp01(
+            (sat - rule.min_saturation) / max(1e-5, 1.0 - rule.min_saturation)
+        )
+        soft = clamp01(rule.softness)
+        intensity = (
+            (soft + (1.0 - soft) * lum_t) * (soft + (1.0 - soft) * sat_t) * eff_gain
+        )
+        if intensity <= 0.0:
+            continue
+        if rule.profile == "hue_locked_crystal":
+            intensity = min(intensity, 0.72)
+        if rule.id == "dragon-gene-gem":
+            # Limit all three channels together so HDR gain cannot shift the hue.
+            intensity = min(intensity, 1 / srgb_to_linear(max(r, g, b)))
+        cr = clamp_byte(srgb_to_linear(r) * intensity * 255.0)
+        cg = clamp_byte(srgb_to_linear(g) * intensity * 255.0)
+        cb = clamp_byte(srgb_to_linear(b) * intensity * 255.0)
+        if cr or cg or cb:
+            used_ids.add(rule.id)
+            best_r = max(best_r, cr)
+            best_g = max(best_g, cg)
+            best_b = max(best_b, cb)
+    return best_r, best_g, best_b
+
+
 def generate_brightmap(
     width: int,
     height: int,
@@ -305,29 +410,7 @@ def generate_brightmap(
         return out_rgb, mode, (), clamped_global, 0
 
     luma = luma_grid(width, height, rgba)
-    opaque = 0
-    neutral_opaque = 0
-    bright_neutral = 0
-    for i in range(total):
-        p = i * 4
-        if rgba[p + 3] < prot.alpha_cutoff:
-            continue
-        opaque += 1
-        r = rgba[p] / 255.0
-        g = rgba[p + 1] / 255.0
-        b = rgba[p + 2] / 255.0
-        _, sat, _ = rgb_to_hsv(r, g, b)
-        if sat <= prot.ui_neutral_region_sat:
-            neutral_opaque += 1
-            if luma[i] >= prot.ui_flat_white_luma - 0.05:
-                bright_neutral += 1
-
-    if (
-        mode == "auto"
-        and opaque > 0
-        and neutral_opaque / opaque >= prot.ui_neutral_coverage
-        and bright_neutral / opaque >= prot.ui_bright_neutral_coverage
-    ):
+    if mode == "auto" and _is_ui_suppressed(total, rgba, luma, prot):
         return out_rgb, "ui_suppressed", (), clamped_global, 0
 
     rule_gains = [
@@ -348,52 +431,17 @@ def generate_brightmap(
         alpha = rgba[p + 3]
         if alpha < prot.alpha_cutoff:
             continue
-        r = rgba[p] / 255.0
-        g = rgba[p + 1] / 255.0
-        b = rgba[p + 2] / 255.0
-        hue, sat, _ = rgb_to_hsv(r, g, b)
+        rgb = (rgba[p] / 255.0, rgba[p + 1] / 255.0, rgba[p + 2] / 255.0)
+        _, sat, _ = rgb_to_hsv(*rgb)
         lum = luma[i]
         if lum >= prot.ui_flat_white_luma and sat <= prot.ui_flat_white_max_sat:
             continue
-
-        best_r = 0
-        best_g = 0
-        best_b = 0
-        for rule, eff_gain in rule_gains:
-            if alpha < rule.min_alpha:
-                continue
-            if lum < rule.min_luma or sat < rule.min_saturation:
-                continue
-            if rule.hue_ranges and not _hue_in_ranges(hue, rule.hue_ranges):
-                continue
-            lum_t = clamp01((lum - rule.min_luma) / max(1e-5, 1.0 - rule.min_luma))
-            sat_t = clamp01(
-                (sat - rule.min_saturation) / max(1e-5, 1.0 - rule.min_saturation)
-            )
-            soft = clamp01(rule.softness)
-            gate = (soft + (1.0 - soft) * lum_t) * (soft + (1.0 - soft) * sat_t)
-            intensity = gate * eff_gain
-            if intensity <= 0.0:
-                continue
-            if rule.profile == "hue_locked_crystal":
-                intensity = min(intensity, 0.72)
-            if rule.id == "dragon-gene-gem":
-                # Limit all three channels together so HDR gain cannot shift the hue.
-                intensity = min(intensity, 1 / srgb_to_linear(max(r, g, b)))
-            cr = clamp_byte(srgb_to_linear(r) * intensity * 255.0)
-            cg = clamp_byte(srgb_to_linear(g) * intensity * 255.0)
-            cb = clamp_byte(srgb_to_linear(b) * intensity * 255.0)
-            if cr or cg or cb:
-                used_ids.add(rule.id)
-                best_r = max(best_r, cr)
-                best_g = max(best_g, cg)
-                best_b = max(best_b, cb)
-
+        best_r, best_g, best_b = _eval_pixel_rules(
+            rgb, alpha, lum, rule_gains, used_ids
+        )
         if best_r or best_g or best_b:
             out = i * 3
-            out_rgb[out] = best_r
-            out_rgb[out + 1] = best_g
-            out_rgb[out + 2] = best_b
+            out_rgb[out : out + 3] = (best_r, best_g, best_b)
             lit_pixels += 1
 
     status = mode if lit_pixels > 0 else f"{mode}_unlit"
@@ -402,44 +450,34 @@ def generate_brightmap(
 
 
 def _blit_scaled_panel(
-    canvas: bytearray,
-    canvas_w: int,
-    ox: int,
-    oy: int,
-    panel_w: int,
-    panel_h: int,
-    src_w: int,
-    src_h: int,
-    pixels: bytes | bytearray,
-    *,
-    channels: int,
+    target: _CanvasTarget,
+    image: _PanelImage,
     bg_rgb: tuple[int, int, int] = (18, 22, 30),
-    additive: bytes | bytearray | None = None,
 ) -> None:
-    for py in range(panel_h):
-        sy = min(src_h - 1, (py * src_h) // panel_h)
-        for px in range(panel_w):
-            sx = min(src_w - 1, (px * src_w) // panel_w)
-            si = sy * src_w + sx
-            sp = si * channels
-            if channels == 4:
-                a = pixels[sp + 3] / 255.0
-                r = pixels[sp] * a + bg_rgb[0] * (1.0 - a)
-                g = pixels[sp + 1] * a + bg_rgb[1] * (1.0 - a)
-                b = pixels[sp + 2] * a + bg_rgb[2] * (1.0 - a)
+    for py in range(target.panel_h):
+        sy = min(image.height - 1, (py * image.height) // target.panel_h)
+        for px in range(target.panel_w):
+            sx = min(image.width - 1, (px * image.width) // target.panel_w)
+            si = sy * image.width + sx
+            sp = si * image.channels
+            if image.channels == 4:
+                a = image.pixels[sp + 3] / 255.0
+                r = image.pixels[sp] * a + bg_rgb[0] * (1.0 - a)
+                g = image.pixels[sp + 1] * a + bg_rgb[1] * (1.0 - a)
+                b = image.pixels[sp + 2] * a + bg_rgb[2] * (1.0 - a)
             else:
-                r = float(pixels[sp])
-                g = float(pixels[sp + 1])
-                b = float(pixels[sp + 2])
-            if additive is not None:
+                r = float(image.pixels[sp])
+                g = float(image.pixels[sp + 1])
+                b = float(image.pixels[sp + 2])
+            if image.additive is not None:
                 ap = si * 3
-                r += additive[ap]
-                g += additive[ap + 1]
-                b += additive[ap + 2]
-            dp = ((oy + py) * canvas_w + (ox + px)) * 3
-            canvas[dp] = clamp_byte(r)
-            canvas[dp + 1] = clamp_byte(g)
-            canvas[dp + 2] = clamp_byte(b)
+                r += image.additive[ap]
+                g += image.additive[ap + 1]
+                b += image.additive[ap + 2]
+            dp = ((target.oy + py) * target.width + (target.ox + px)) * 3
+            target.canvas[dp] = clamp_byte(r)
+            target.canvas[dp + 1] = clamp_byte(g)
+            target.canvas[dp + 2] = clamp_byte(b)
 
 
 def build_preview_sheet(
@@ -482,34 +520,19 @@ def build_preview_sheet(
     for (w, h, src_rgba, em_rgb), (pw, ph) in zip(rows, panel_dims, strict=True):
         dx = (col_w - pw) // 2
         _blit_scaled_panel(
-            canvas, canvas_w, pad + dx, y, pw, ph, w, h, src_rgba, channels=4, bg_rgb=bg
+            _CanvasTarget(canvas, canvas_w, pad + dx, y, pw, ph),
+            _PanelImage(w, h, src_rgba, 4),
+            bg,
         )
         _blit_scaled_panel(
-            canvas,
-            canvas_w,
-            pad + col_stride + dx,
-            y,
-            pw,
-            ph,
-            w,
-            h,
-            em_rgb,
-            channels=3,
-            bg_rgb=bg,
+            _CanvasTarget(canvas, canvas_w, pad + col_stride + dx, y, pw, ph),
+            _PanelImage(w, h, em_rgb, 3),
+            bg,
         )
         _blit_scaled_panel(
-            canvas,
-            canvas_w,
-            pad + col_stride * 2 + dx,
-            y,
-            pw,
-            ph,
-            w,
-            h,
-            src_rgba,
-            channels=4,
-            bg_rgb=bg,
-            additive=em_rgb,
+            _CanvasTarget(canvas, canvas_w, pad + col_stride * 2 + dx, y, pw, ph),
+            _PanelImage(w, h, src_rgba, 4, additive=em_rgb),
+            bg,
         )
         for ry in range(y, y + ph):
             for sep_x in (div1_x, div2_x):
@@ -523,28 +546,25 @@ def build_preview_sheet(
 
 
 def _format_manifest_toml(
-    *,
-    pack_id: str,
-    name: str,
-    version: str,
-    suffix: str,
+    options: BrightmapOptions,
     hdr_gain: float,
     results: list[BrightmapResult],
     unique_count: int,
 ) -> str:
-    lines = [
-        "schema = 1",
-        f"id = {toml_str(pack_id)}",
-        f"name = {toml_str(name)}",
-        f"version = {toml_str(version)}",
-        'category = "brightmaps"',
-        "brightmaps = true",
-        f"suffix = {toml_str(suffix)}",
-        f"hdr_gain = {hdr_gain:.2f}",
-        f"source_files = {len(results)}",
-        f"unique_maps = {unique_count}",
-        "",
-    ]
+    lines = format_pack_header_toml(
+        options.pack_id,
+        options.name,
+        options.version,
+        "brightmaps",
+        (
+            "brightmaps = true",
+            f"suffix = {toml_str(options.suffix)}",
+            f"hdr_gain = {hdr_gain:.2f}",
+            f"source_files = {len(results)}",
+            f"unique_maps = {unique_count}",
+            "",
+        ),
+    )
     for item in results:
         rules_toml = ", ".join(toml_str(r) for r in item.matched_rules)
         lines.extend(
@@ -568,16 +588,11 @@ def _format_manifest_toml(
 
 
 def _format_report_json(
-    *,
-    pack_id: str,
-    name: str,
-    version: str,
-    suffix: str,
+    options: BrightmapOptions,
     hdr_gain: float,
     config: BrightmapConfig,
     results: list[BrightmapResult],
     unique_count: int,
-    all_categories: bool,
 ) -> bytes:
     rule_to_category: dict[str, str] = {}
     for rule_file in config.rule_files:
@@ -600,13 +615,13 @@ def _format_report_json(
 
     payload = {
         "schema": 1,
-        "id": pack_id,
-        "name": name,
-        "version": version,
-        "all_categories": all_categories,
+        "id": options.pack_id,
+        "name": options.name,
+        "version": options.version,
+        "all_categories": options.all_categories,
         "rule_files_count": len(config.rule_files),
         "rules_count": len(config.rules),
-        "suffix": suffix,
+        "suffix": options.suffix,
         "hdr_gain": round(hdr_gain, 4),
         "total_files": len(results),
         "unique_maps": unique_count,
@@ -635,194 +650,225 @@ def _format_report_json(
     return (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode()
 
 
+def _write_brightmap_companions(
+    output_dir: Path,
+    rel_path: Path,
+    key: str,
+    width: int,
+    height: int,
+    rgba: bytes | bytearray,
+    mat_class: str,
+    pure_python: bool,
+    unique_pbr_blobs: dict[str, bytes],
+) -> tuple[str, str]:
+    normal_rgb, orm_rgb, _ = generate_pbr_maps(
+        width, height, rgba, material_class=mat_class
+    )
+    normal_blob = encode_png(
+        width, height, normal_rgb, rgba=False, pure_python=pure_python
+    )
+    orm_blob = encode_png(width, height, orm_rgb, rgba=False, pure_python=pure_python)
+    normal_rel = rel_path.with_name(f"{rel_path.stem}_n.png")
+    orm_rel = rel_path.with_name(f"{rel_path.stem}_orm.png")
+    (output_dir / normal_rel).write_bytes(normal_blob)
+    (output_dir / orm_rel).write_bytes(orm_blob)
+    normal_path, orm_path, _ = companion_paths(key)
+    if (
+        unique_pbr_blobs.setdefault(normal_path, normal_blob) != normal_blob
+        or unique_pbr_blobs.setdefault(orm_path, orm_blob) != orm_blob
+    ):
+        raise ValueError(f"Conflicting materials for {key}")
+    return normal_rel.as_posix(), orm_rel.as_posix()
+
+
+def _process_brightmap_file(
+    png_path: Path,
+    input_dir: Path,
+    output_dir: Path,
+    config: BrightmapConfig,
+    clamped_gain: float,
+    options: BrightmapOptions,
+    unique_blobs: dict[str, bytes],
+    unique_pbr_blobs: dict[str, bytes],
+    variants: dict[str, tuple[str | None, bytes]],
+) -> tuple[BrightmapResult, tuple[int, int, bytearray, bytearray]]:
+    rel_path = png_path.relative_to(input_dir)
+    rel_posix = rel_path.as_posix()
+    width, height, rgba = load_rgba(png_path, pure_python=options.pure_python)
+    digest = rgba_sha256(width, height, rgba)
+    bound = render_key(rel_path, width, height, albedo=False)
+    em_rgb, status, matched_rules, effective_gain, lit_pixels = generate_brightmap(
+        width,
+        height,
+        rgba,
+        rel_path=rel_posix,
+        config=config,
+        hdr_gain=clamped_gain,
+    )
+    if bound:
+        em_rgb = emission_mask(em_rgb)
+    blob = encode_png(
+        width, height, em_rgb, rgba=False, pure_python=options.pure_python
+    )
+    mat_class = (
+        material_for(rel_path, rgba, config)[1] if options.all_categories else None
+    )
+    key = bound or digest[:16]
+    variant = (mat_class, blob)
+    if not bound and variants.setdefault(key, variant) != variant:
+        key = hashlib.sha256(f"{digest}:{mat_class}".encode() + blob).hexdigest()[:16]
+    out_rel = rel_path.with_name(f"{rel_path.stem}{options.suffix}.png")
+    out_file = output_dir / out_rel
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_bytes(blob)
+    if (
+        unique_blobs.setdefault(f"media/emissive/{key}{options.suffix}.png", blob)
+        != blob
+    ):
+        raise ValueError(f"Conflicting brightmaps for {key}")
+    normal_out: str | None = None
+    orm_out: str | None = None
+    if mat_class is not None:
+        normal_out, orm_out = _write_brightmap_companions(
+            output_dir,
+            rel_path,
+            key,
+            width,
+            height,
+            rgba,
+            mat_class,
+            options.pure_python,
+            unique_pbr_blobs,
+        )
+    result = BrightmapResult(
+        source=rel_posix,
+        output=out_rel.as_posix(),
+        key=key,
+        sha256=digest,
+        width=width,
+        height=height,
+        status=status,
+        matched_rules=matched_rules,
+        effective_gain=effective_gain,
+        lit_pixels=lit_pixels,
+        total_pixels=width * height,
+        normal_output=normal_out,
+        orm_output=orm_out,
+        material_class=mat_class,
+    )
+    return result, (width, height, rgba, em_rgb)
+
+
+def _write_brightmap_outputs(
+    output_dir: Path,
+    options: BrightmapOptions,
+    clamped_gain: float,
+    config: BrightmapConfig,
+    results: list[BrightmapResult],
+    unique_blobs: dict[str, bytes],
+    unique_pbr_blobs: dict[str, bytes],
+    preview_rows: list[tuple[int, int, bytes | bytearray, bytes | bytearray]],
+) -> None:
+    manifest_bytes = _format_manifest_toml(
+        options, clamped_gain, results, len(unique_blobs)
+    ).encode("utf-8")
+    (output_dir / "brightmaps-manifest.toml").write_bytes(manifest_bytes)
+    report_bytes: bytes | None = None
+    if options.all_categories or options.report_path is not None:
+        report_bytes = _format_report_json(
+            options, clamped_gain, config, results, len(unique_blobs)
+        )
+        dest_report = options.report_path or (output_dir / "brightmaps-report.json")
+        dest_report.parent.mkdir(parents=True, exist_ok=True)
+        dest_report.write_bytes(report_bytes)
+    if options.preview or options.preview_path is not None:
+        sheet_w, sheet_h, sheet_rgb = build_preview_sheet(preview_rows)
+        sheet_bytes = encode_png(
+            sheet_w, sheet_h, sheet_rgb, rgba=False, pure_python=options.pure_python
+        )
+        dest_preview = options.preview_path or (output_dir / "brightmaps_preview.png")
+        dest_preview.parent.mkdir(parents=True, exist_ok=True)
+        dest_preview.write_bytes(sheet_bytes)
+    if options.pack_out is None:
+        return
+    entries: dict[str, bytes] = dict(unique_blobs)
+    entries.update(unique_pbr_blobs)
+    entries["brightmaps.toml"] = config.index_path.read_bytes()
+    entries["brightmaps-manifest.toml"] = manifest_bytes
+    if report_bytes is not None:
+        entries["brightmaps-report.json"] = report_bytes
+    if config.mapping_path is not None:
+        entries["mapping.toml"] = config.mapping_path.read_bytes()
+    for rule_file in config.rule_files:
+        entries[f"rules/{rule_file.name}"] = rule_file.read_bytes()
+    entries["mod.toml"] = (
+        "schema = 1\n"
+        f"id = {toml_str(options.pack_id)}\n"
+        f"name = {toml_str(options.name)}\n"
+        f"version = {toml_str(options.version)}\n"
+        'category = "brightmaps"\n'
+        'description = "Generated companion brightmaps with schema 1 rules and UI protection."\n'
+        "brightmaps = true\n"
+    ).encode()
+    options.pack_out.parent.mkdir(parents=True, exist_ok=True)
+    write_pack(options.pack_out, entries)
+
+
 def generate_directory(
     input_dir: Path,
     output_dir: Path,
-    *,
-    rules_index: Path = DEFAULT_RULES_INDEX,
-    suffix: str = "_e",
-    hdr_gain: float = 1.0,
-    pack_out: Path | None = None,
-    pack_id: str = "brightmaps-generated",
-    name: str = "Generated Brightmaps",
-    version: str = "1.0.0",
-    preview: bool = False,
-    preview_path: Path | None = None,
-    all_categories: bool = False,
-    report_path: Path | None = None,
-    pure_python: bool = False,
+    options: BrightmapOptions = BrightmapOptions(),
 ) -> list[BrightmapResult]:
-    if suffix not in SUPPORTED_SUFFIXES:
+    if options.suffix not in SUPPORTED_SUFFIXES:
         raise ValueError(
-            f"Unsupported suffix {suffix!r}; use one of {SUPPORTED_SUFFIXES}"
+            f"Unsupported suffix {options.suffix!r}; use one of {SUPPORTED_SUFFIXES}"
         )
     png_files = albedo_sources(input_dir, output_dir)
-    config = load_brightmap_config(rules_index)
-    clamped_gain = clamp_hdr_gain(hdr_gain, config.protection)
+    config = load_brightmap_config(options.rules_index)
+    clamped_gain = clamp_hdr_gain(options.hdr_gain, config.protection)
     output_dir.mkdir(parents=True, exist_ok=True)
     results: list[BrightmapResult] = []
     preview_rows: list[tuple[int, int, bytes | bytearray, bytes | bytearray]] = []
     unique_blobs: dict[str, bytes] = {}
     unique_pbr_blobs: dict[str, bytes] = {}
     variants: dict[str, tuple[str | None, bytes]] = {}
-
+    want_preview = options.preview or options.preview_path is not None
     for png_path in png_files:
-        rel_path = png_path.relative_to(input_dir)
-        rel_posix = rel_path.as_posix()
-        width, height, rgba = load_rgba(png_path, pure_python=pure_python)
-        digest = rgba_sha256(width, height, rgba)
-        bound = render_key(rel_path, width, height, albedo=False)
-        em_rgb, status, matched_rules, effective_gain, lit_pixels = generate_brightmap(
-            width,
-            height,
-            rgba,
-            rel_path=rel_posix,
-            config=config,
-            hdr_gain=clamped_gain,
+        result, row = _process_brightmap_file(
+            png_path,
+            input_dir,
+            output_dir,
+            config,
+            clamped_gain,
+            options,
+            unique_blobs,
+            unique_pbr_blobs,
+            variants,
         )
-        if bound:
-            em_rgb = emission_mask(em_rgb)
-        blob = encode_png(width, height, em_rgb, rgba=False, pure_python=pure_python)
-        mat_class = None
-        if all_categories:
-            _, mat_class, _ = material_for(rel_path, rgba, config)
-        key = bound or digest[:16]
-        variant = (mat_class, blob)
-        if not bound and variants.setdefault(key, variant) != variant:
-            key = hashlib.sha256(f"{digest}:{mat_class}".encode() + blob).hexdigest()[
-                :16
-            ]
-        out_rel = rel_path.with_name(f"{rel_path.stem}{suffix}.png")
-        out_file = output_dir / out_rel
-        out_file.parent.mkdir(parents=True, exist_ok=True)
-        out_file.write_bytes(blob)
-
-        pack_media_rel = f"media/emissive/{key}{suffix}.png"
-        if unique_blobs.setdefault(pack_media_rel, blob) != blob:
-            raise ValueError(f"Conflicting brightmaps for {key}")
-
-        normal_out_posix: str | None = None
-        orm_out_posix: str | None = None
-        if mat_class is not None:
-            normal_rgb, orm_rgb, _ = generate_pbr_maps(
-                width, height, rgba, material_class=mat_class
-            )
-            normal_blob = encode_png(
-                width, height, normal_rgb, rgba=False, pure_python=pure_python
-            )
-            orm_blob = encode_png(
-                width, height, orm_rgb, rgba=False, pure_python=pure_python
-            )
-            normal_rel = rel_path.with_name(f"{rel_path.stem}_n.png")
-            orm_rel = rel_path.with_name(f"{rel_path.stem}_orm.png")
-            (output_dir / normal_rel).write_bytes(normal_blob)
-            (output_dir / orm_rel).write_bytes(orm_blob)
-            normal_out_posix = normal_rel.as_posix()
-            orm_out_posix = orm_rel.as_posix()
-            normal_path, orm_path, _ = companion_paths(key)
-            if (
-                unique_pbr_blobs.setdefault(normal_path, normal_blob) != normal_blob
-                or unique_pbr_blobs.setdefault(orm_path, orm_blob) != orm_blob
-            ):
-                raise ValueError(f"Conflicting materials for {key}")
-
-        results.append(
-            BrightmapResult(
-                source=rel_posix,
-                output=out_rel.as_posix(),
-                key=key,
-                sha256=digest,
-                width=width,
-                height=height,
-                status=status,
-                matched_rules=matched_rules,
-                effective_gain=effective_gain,
-                lit_pixels=lit_pixels,
-                total_pixels=width * height,
-                normal_output=normal_out_posix,
-                orm_output=orm_out_posix,
-                material_class=mat_class,
-            )
-        )
-        if preview or preview_path is not None:
-            preview_rows.append((width, height, rgba, em_rgb))
-
-    manifest_bytes = _format_manifest_toml(
-        pack_id=pack_id,
-        name=name,
-        version=version,
-        suffix=suffix,
-        hdr_gain=clamped_gain,
-        results=results,
-        unique_count=len(unique_blobs),
-    ).encode("utf-8")
-    (output_dir / "brightmaps-manifest.toml").write_bytes(manifest_bytes)
-
-    report_bytes: bytes | None = None
-    if all_categories or report_path is not None:
-        report_bytes = _format_report_json(
-            pack_id=pack_id,
-            name=name,
-            version=version,
-            suffix=suffix,
-            hdr_gain=clamped_gain,
-            config=config,
-            results=results,
-            unique_count=len(unique_blobs),
-            all_categories=all_categories,
-        )
-        dest_report = (
-            report_path
-            if report_path is not None
-            else output_dir / "brightmaps-report.json"
-        )
-        dest_report.parent.mkdir(parents=True, exist_ok=True)
-        dest_report.write_bytes(report_bytes)
-
-    if preview or preview_path is not None:
-        sheet_w, sheet_h, sheet_rgb = build_preview_sheet(preview_rows)
-        sheet_bytes = encode_png(
-            sheet_w, sheet_h, sheet_rgb, rgba=False, pure_python=pure_python
-        )
-        dest_preview = (
-            preview_path
-            if preview_path is not None
-            else output_dir / "brightmaps_preview.png"
-        )
-        dest_preview.parent.mkdir(parents=True, exist_ok=True)
-        dest_preview.write_bytes(sheet_bytes)
-
-    if pack_out is not None:
-        entries: dict[str, bytes] = dict(unique_blobs)
-        entries.update(unique_pbr_blobs)
-        entries["brightmaps.toml"] = config.index_path.read_bytes()
-        entries["brightmaps-manifest.toml"] = manifest_bytes
-        if report_bytes is not None:
-            entries["brightmaps-report.json"] = report_bytes
-        if config.mapping_path is not None:
-            entries["mapping.toml"] = config.mapping_path.read_bytes()
-        for rule_file in config.rule_files:
-            entries[f"rules/{rule_file.name}"] = rule_file.read_bytes()
-        entries["mod.toml"] = (
-            "schema = 1\n"
-            f"id = {toml_str(pack_id)}\n"
-            f"name = {toml_str(name)}\n"
-            f"version = {toml_str(version)}\n"
-            'category = "brightmaps"\n'
-            'description = "Generated companion brightmaps with schema 1 rules and UI protection."\n'
-            "brightmaps = true\n"
-        ).encode()
-        pack_out.parent.mkdir(parents=True, exist_ok=True)
-        write_pack(pack_out, entries)
-
+        results.append(result)
+        if want_preview:
+            preview_rows.append(row)
+    _write_brightmap_outputs(
+        output_dir,
+        options,
+        clamped_gain,
+        config,
+        results,
+        unique_blobs,
+        unique_pbr_blobs,
+        preview_rows,
+    )
     return results
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input_dir", type=Path, help="Directory of source PNG textures")
-    parser.add_argument(
-        "output_dir", type=Path, help="Output directory for companion brightmap PNGs"
+    add_pack_cli_args(
+        parser,
+        output_help="Output directory for companion brightmap PNGs",
+        default_id="brightmaps-generated",
+        default_name="Generated Brightmaps",
+        pack_help="Optional output path for deterministic schema = 1 .zip archive",
     )
     parser.add_argument(
         "--rules",
@@ -853,14 +899,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional custom output path for the preview PNG",
     )
     parser.add_argument(
-        "--pack",
-        type=Path,
-        help="Optional output path for deterministic schema = 1 .zip archive",
-    )
-    parser.add_argument("--id", dest="pack_id", default="brightmaps-generated")
-    parser.add_argument("--name", default="Generated Brightmaps")
-    parser.add_argument("--version", default="1.0.0")
-    parser.add_argument(
         "--all-categories",
         action="store_true",
         help="Generate companion _e/_n/_orm maps and deterministic brightmaps-report.json",
@@ -870,23 +908,16 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="Optional custom output path for the deterministic JSON summary report",
     )
-    parser.add_argument(
-        "--pure-python",
-        action="store_true",
-        help="Force pure-Python PNG codec fallback",
-    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    results = generate_directory(
-        args.input_dir,
-        args.output_dir,
+    options = BrightmapOptions(
         rules_index=args.rules,
         suffix=args.suffix,
         hdr_gain=args.gain,
-        pack_out=args.pack,
+        pack_out=args.pack_out,
         pack_id=args.pack_id,
         name=args.name,
         version=args.version,
@@ -896,23 +927,16 @@ def main(argv: list[str] | None = None) -> int:
         report_path=args.report,
         pure_python=args.pure_python,
     )
+    results = generate_directory(args.input_dir, args.output_dir, options)
     print(f"Generated {len(results)} brightmap companion files in {args.output_dir}")
     if args.all_categories or args.report is not None:
-        dest_report = (
-            args.report
-            if args.report is not None
-            else args.output_dir / "brightmaps-report.json"
-        )
+        dest_report = args.report or (args.output_dir / "brightmaps-report.json")
         print(f"Wrote JSON summary report {dest_report}")
     if args.preview or args.preview_out is not None:
-        dest = (
-            args.preview_out
-            if args.preview_out is not None
-            else args.output_dir / "brightmaps_preview.png"
-        )
+        dest = args.preview_out or (args.output_dir / "brightmaps_preview.png")
         print(f"Wrote preview contact sheet {dest}")
-    if args.pack is not None:
-        print(f"Wrote deterministic pack {args.pack}")
+    if args.pack_out is not None:
+        print(f"Wrote deterministic pack {args.pack_out}")
     return 0
 
 

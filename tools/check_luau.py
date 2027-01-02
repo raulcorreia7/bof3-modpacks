@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Luau quality gate wrapping luau-lsp, luau-analyze, selene, and stylua.
 
 Enforces the repository contract that those tools do not check on their own:
@@ -137,12 +138,14 @@ def check_policy(path: Path) -> list[str]:
     ):
         errors.append(f"{path}:1: file must start with `--!strict`")
     code = strip_literals(text)
-    for m in ANY_RE.finditer(code):
-        errors.append(f"{path}:{line_of(code, m.start())}: forbidden `any` type")
-    for m in CAST_RE.finditer(code):
-        errors.append(
-            f"{path}:{line_of(code, m.start())}: anonymous table type in `::` cast"
-        )
+    errors.extend(
+        f"{path}:{line_of(code, m.start())}: forbidden `any` type"
+        for m in ANY_RE.finditer(code)
+    )
+    errors.extend(
+        f"{path}:{line_of(code, m.start())}: anonymous table type in `::` cast"
+        for m in CAST_RE.finditer(code)
+    )
     for m in DECL_TYPE_RE.finditer(code):
         if m.group(1) == "local" and m.group(2).lstrip().startswith("function"):
             continue
@@ -237,6 +240,80 @@ def run_luau_analyze(
         return [f"luau-analyze failed (exit {proc.returncode}):\n" + "\n".join(out)]
 
 
+def _collect_luau_files(
+    root: Path, raw_paths: list[str], sdk_defs: Path, types_defs: Path
+) -> list[Path]:
+    files: list[Path] = []
+    for item in raw_paths:
+        p = Path(item) if Path(item).is_absolute() else root / item
+        files.extend(
+            sorted(p.rglob("*.luau")) if p.is_dir() else [p] if p.is_file() else []
+        )
+    if not raw_paths:
+        if sdk_defs.is_file():
+            files.extend(sorted((root / "sdk" / "luau").rglob("*.luau")))
+        if types_defs.is_file():
+            files.append(types_defs)
+        if (root / "packs").is_dir():
+            files.extend(sorted((root / "packs").rglob("*.luau")))
+    return list(dict.fromkeys(files))
+
+
+def _run_external_tools(
+    root: Path,
+    defs: Path | None,
+    scripts: list[Path],
+    *,
+    allow_missing_tools: bool,
+) -> list[str]:
+    if not scripts:
+        return []
+    str_scripts = [str(p) for p in scripts]
+    lsp_cmd = [
+        "analyze",
+        "--platform=standard",
+        *([f"--defs={defs}"] if defs else []),
+        *str_scripts,
+    ]
+    stylua_cfg = (
+        ["--config-path", str(root / "stylua.toml")]
+        if (root / "stylua.toml").is_file()
+        else []
+    )
+    tools = [
+        ("luau-lsp", lambda t: run_cmd("luau-lsp", [t, *lsp_cmd], root)),
+        ("luau-analyze", lambda t: run_luau_analyze(t, defs, scripts, root)),
+        ("selene", lambda t: run_cmd("selene", [t, *str_scripts], root)),
+        (
+            "stylua",
+            lambda t: run_cmd(
+                "stylua", [t, "--check", *stylua_cfg, *str_scripts], root
+            ),
+        ),
+    ]
+    available: list[tuple[int, str]] = []
+    tool_errors: dict[int, list[str]] = {}
+    for idx, (name, _) in enumerate(tools):
+        binary = which(name)
+        if binary is not None:
+            available.append((idx, binary))
+        elif not allow_missing_tools:
+            tool_errors[idx] = [
+                f"required tool not found in PATH or ~/.local/bin: {name}"
+            ]
+    if available:
+        with ThreadPoolExecutor(max_workers=len(available)) as pool:
+            futures = [
+                (idx, pool.submit(tools[idx][1], binary)) for idx, binary in available
+            ]
+            for idx, future in futures:
+                tool_errors[idx] = future.result()
+    out: list[str] = []
+    for idx in range(len(tools)):
+        out.extend(tool_errors.get(idx, ()))
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="*")
@@ -262,72 +339,19 @@ def main(argv: list[str] | None = None) -> int:
             "docs/bof3-mod-api.d.luau is out of sync with sdk/luau/bof3.d.luau"
         )
 
-    files: list[Path] = []
-    for item in args.paths:
-        p = Path(item) if Path(item).is_absolute() else root / item
-        files.extend(
-            sorted(p.rglob("*.luau")) if p.is_dir() else [p] if p.is_file() else []
-        )
-    if not args.paths:
-        if sdk_defs.is_file():
-            files.extend(sorted((root / "sdk" / "luau").rglob("*.luau")))
-        if types_defs.is_file():
-            files.append(types_defs)
-        if (root / "packs").is_dir():
-            files.extend(sorted((root / "packs").rglob("*.luau")))
-    files = list(dict.fromkeys(files))
-    scripts = [p for p in files if not p.name.endswith(".d.luau")]
+    files = _collect_luau_files(root, args.paths, sdk_defs, types_defs)
     if not files:
         print("check_luau: no .luau files found", file=sys.stderr)
         return 1
 
     for path in files:
         errors.extend(check_policy(path))
-
-    str_scripts = [str(p) for p in scripts]
-    lsp_cmd = [
-        "analyze",
-        "--platform=standard",
-        *([f"--defs={defs}"] if defs else []),
-        *str_scripts,
-    ]
-    stylua_cfg = (
-        ["--config-path", str(root / "stylua.toml")]
-        if (root / "stylua.toml").is_file()
-        else []
+    scripts = [p for p in files if not p.name.endswith(".d.luau")]
+    errors.extend(
+        _run_external_tools(
+            root, defs, scripts, allow_missing_tools=args.allow_missing_tools
+        )
     )
-    tools = [
-        ("luau-lsp", lambda t: run_cmd("luau-lsp", [t, *lsp_cmd], root)),
-        ("luau-analyze", lambda t: run_luau_analyze(t, defs, scripts, root)),
-        ("selene", lambda t: run_cmd("selene", [t, *str_scripts], root)),
-        (
-            "stylua",
-            lambda t: run_cmd(
-                "stylua", [t, "--check", *stylua_cfg, *str_scripts], root
-            ),
-        ),
-    ]
-    if scripts:
-        available: list[tuple[int, str]] = []
-        tool_errors: dict[int, list[str]] = {}
-        for idx, (name, _) in enumerate(tools):
-            binary = which(name)
-            if binary is not None:
-                available.append((idx, binary))
-            elif not args.allow_missing_tools:
-                tool_errors[idx] = [
-                    f"required tool not found in PATH or ~/.local/bin: {name}"
-                ]
-        if available:
-            with ThreadPoolExecutor(max_workers=len(available)) as pool:
-                futures = [
-                    (idx, pool.submit(tools[idx][1], binary))
-                    for idx, binary in available
-                ]
-                for idx, future in futures:
-                    tool_errors[idx] = future.result()
-        for idx in range(len(tools)):
-            errors.extend(tool_errors.get(idx, ()))
 
     if errors:
         print("\n".join(errors), file=sys.stderr)

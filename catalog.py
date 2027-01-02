@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Transport-agnostic mod packer, catalog generator, and catalog validator.
 
 Supports hosting unified base version 1 Enhanced catalogs on GitHub Releases,
@@ -156,9 +157,11 @@ def _format_pack_entry(meta: dict, url: str) -> list[str]:
         f"id = {_toml_string(str(meta['id']))}",
         f"name = {_toml_string(str(meta['name']))}",
     ]
-    for key in ("description", "version", "category", "min_engine_version"):
-        if key in meta:
-            lines.append(f"{key} = {_toml_string(str(meta[key]))}")
+    lines.extend(
+        f"{key} = {_toml_string(str(meta[key]))}"
+        for key in ("description", "version", "category", "min_engine_version")
+        if key in meta
+    )
     lines.append("schema = 1")
     if meta.get("default_enabled") is True:
         lines.append("default_enabled = true")

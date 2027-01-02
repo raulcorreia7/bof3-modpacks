@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Isolate capture settings and reject failed Enhanced replay reports."""
 
 import json

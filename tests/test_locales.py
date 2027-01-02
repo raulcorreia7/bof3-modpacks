@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Validate complete v1 language catalogs and data-only release archives."""
 
 import re

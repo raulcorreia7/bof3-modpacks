@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Tests for transport-agnostic catalog tooling and example mods."""
 
 from __future__ import annotations

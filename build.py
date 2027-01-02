@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Build the Enhanced language bundle and declarative data packs."""
 
 import argparse

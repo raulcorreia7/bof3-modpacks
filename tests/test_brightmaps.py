@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Unit tests for tools/generate_brightmaps.py and packs/brightmaps/ declarative rules."""
 
 from __future__ import annotations
@@ -17,8 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tests.test_modernize_assets import assert_rejects_movie_asset, solid_rgba
 from tools.generate_brightmaps import (
     DEFAULT_RULES_INDEX,
+    BrightmapOptions,
     clamp_hdr_gain,
     generate_brightmap,
     generate_directory,
@@ -30,7 +33,7 @@ from tools.modernize_assets import encode_png_pure, read_png_pure
 
 
 def _solid_rgba(width: int, height: int, r: int, g: int, b: int, a: int = 255) -> bytes:
-    return bytes([r, g, b, a]) * (width * height)
+    return solid_rgba(width, height, (r, g, b, a))
 
 
 def _make_sprite(
@@ -354,18 +357,16 @@ class BrightmapsTests(unittest.TestCase):
             res_a = generate_directory(
                 src,
                 root / "out_a",
-                suffix="_e",
-                preview=True,
-                pack_out=pk4_a,
-                pure_python=True,
+                BrightmapOptions(
+                    suffix="_e", preview=True, pack_out=pk4_a, pure_python=True
+                ),
             )
             res_b = generate_directory(
                 src,
                 root / "out_b",
-                suffix="_e",
-                preview=True,
-                pack_out=pk4_b,
-                pure_python=True,
+                BrightmapOptions(
+                    suffix="_e", preview=True, pack_out=pk4_b, pure_python=True
+                ),
             )
             self.assertEqual(res_a, res_b)
             self.assertEqual(
@@ -385,7 +386,9 @@ class BrightmapsTests(unittest.TestCase):
 
             # Verify _brightmap suffix mode
             generate_directory(
-                src, root / "out_bm", suffix="_brightmap", pure_python=True
+                src,
+                root / "out_bm",
+                BrightmapOptions(suffix="_brightmap", pure_python=True),
             )
             self.assertTrue((root / "out_bm" / "campfire_a_brightmap.png").is_file())
 
@@ -437,16 +440,12 @@ class BrightmapsTests(unittest.TestCase):
             res_a = generate_directory(
                 src,
                 root / "out_a",
-                all_categories=True,
-                pack_out=pk4_a,
-                pure_python=True,
+                BrightmapOptions(all_categories=True, pack_out=pk4_a, pure_python=True),
             )
             res_b = generate_directory(
                 src,
                 root / "out_b",
-                all_categories=True,
-                pack_out=pk4_b,
-                pure_python=True,
+                BrightmapOptions(all_categories=True, pack_out=pk4_b, pure_python=True),
             )
             self.assertEqual(res_a, res_b)
             self.assertEqual(
@@ -510,7 +509,11 @@ class BrightmapsTests(unittest.TestCase):
             encode_png_pure(2, 2, _solid_rgba(2, 2, 0, 225, 255), rgba=True)
         )
         pack = root / "test.zip"
-        generate_directory(src.parent, root / "out", all_categories=True, pack_out=pack)
+        generate_directory(
+            src.parent,
+            root / "out",
+            BrightmapOptions(all_categories=True, pack_out=pack),
+        )
         with zipfile.ZipFile(pack) as archive:
             for folder in ("normals", "orm"):
                 self.assertIn(f"media/{folder}/{key}.png", archive.namelist())
@@ -520,13 +523,7 @@ class BrightmapsTests(unittest.TestCase):
         self.assertEqual(mask[0], mask[2])
 
     def test_rejects_forbidden_movie_assets(self) -> None:
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            src = root / "src"
-            src.mkdir()
-            (src / "opening-1080.mpg").write_bytes(b"video")
-            with self.assertRaises(ValueError):
-                generate_directory(src, root / "out")
+        assert_rejects_movie_asset(self, generate_directory)
 
     def test_mapping_toml_cross_references_and_ui_isolation(self) -> None:
         mapping_path = ROOT / "packs" / "brightmaps" / "mapping.toml"
